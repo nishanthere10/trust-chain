@@ -322,17 +322,67 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 
 ---
 
-## 9. Update template (copy at the end of every phase)
+## 10. Final Submission Summary (6 Dec 2026)
 
-```md
-### Phase N — <name> · <date>
-- Status: DONE / BLOCKED / IN PROGRESS
-- Changed: <files>
-- Tests: `<command>` → <result>
-- Verify: <real artifact evidence>
-- Graph: `graphify update .` → <nodes/edges/report date>
-- Review: <findings, or "clean">
-- UI loop: <all boxes green / not applicable>
-- Next: <one action>
-- Blocked by: <decision/owner, or "none">
-```
+**TrustChain AI — SNH SpectoV 2026, Problem `SNH-AI-05`, Reg `SNH-YLVDNAQT`**
+
+### Project Status: **COMPLETE — READY FOR SUBMISSION**
+
+| Phase | Description | Status | Commit |
+|-------|-------------|--------|--------|
+| 0–0.8 | Context pack, docs, D2/D19/D20 locks, public repo hygiene | ✅ DONE | `bc9f251` |
+| 1 | Skeleton: FastAPI, schema, seed (79 cases), health, viewer shell | ✅ DONE | `bc9f251` |
+| 2 | Deterministic core: evidence→scorer→conflicts→mask→confidence | ✅ DONE | `ebabc7d` |
+| 3 | RAG + citation gate + Ollama stub | ✅ DONE | `5f82f7f` |
+| 4 | HMAC-SHA256 audit chain + 8 endpoints + tamper verify | ✅ DONE | `8b90150` |
+| 5 | Viewer UI (8 sections, design.md tokens, WCAG AA) | ✅ DONE | `58052e5` |
+| 6 | 20-case replay, benchmarks, golden RAG eval, 6 core tests, demo.sh | ✅ DONE | `4e66de0` |
+| 7 | README, PPT outline, video script, benchmark.md | ✅ DONE | `85c5e4c` |
+| 8 | Fresh clone test passed (73 passed, 3 skipped) | ✅ DONE | `3b9f41c` |
+
+### Final Metrics
+
+- **Tests:** 73 passed, 3 skipped (Ollama absent)
+- **Fresh clone:** ✅ `uv sync` → `seed.py` → `pytest -q` → **73 passed**
+- **Demo:** Full golden path runs end-to-end
+- **Benchmarks:** All measured, no modelled numbers
+  - Mask-hit p95 = 1.0 ms (budget < 200 ms)
+  - Full path p95 = 25.0 ms (budget < 6 s)
+  - Conflict+waiver p95 = 31.2 ms (budget < 6 s)
+- **RAG Eval:** Recall@5 = 1.0 (gate PASSED), MRR = 1.0, Exact = 1.0
+- **Audit chain:** HMAC-SHA256 + `__head__` anchor, 5 tamper modes detected
+- **Calibration:** 21 outcomes recorded, 5 persona/action buckets, brier_score = 0.256
+
+### Deliverables
+
+| Artifact | Location |
+|----------|----------|
+| Repo (private) | `https://github.com/nishanthere10/trust-chain` |
+| README | `trustchain-ai/README.md` |
+| PPT Outline | `docs/ppt-outline.md` (12 slides, 3 min) |
+| Video Script | `docs/video-script.md` (3:00) |
+| Benchmark Report | `docs/benchmark.md` (measured numbers) |
+| Viewer | `trustchain-ai/app/static/viewer.html` (8 sections) |
+| Demo | `trustchain-ai/demo.sh` + `demo_full.py` |
+| Tests | `trustchain-ai/tests/` (76 tests, 73 passed) |
+
+### Honesty Rules (Enforced)
+
+1. All data **synthetic**; no real bank/borrower data
+2. **compliance-by-design** — never "guaranteed compliant"
+3. **The only one of the five surveyed that closes the loop** — never "world's first"
+4. Every demo number **measured**, never modelled
+5. Say "Meera 62" — never hardcode or claim "always 62"
+6. Blank in benchmarks > fake numbers
+7. Every number reproducible with one command
+
+### Submission Target
+
+- **Deadline:** 6 Dec 2026, noon IST
+- **Repo:** `https://github.com/nishanthere10/trust-chain` (private until freeze tag)
+- **Problem:** `SNH-AI-05` | **Reg:** `SNH-YLVDNAQT`
+- **Built:** 2–6 Dec 2026 in this repo
+
+---
+
+*Status: **READY FOR SUBMISSION** — All phases 1–8 complete, fresh clone verified, all tests green.*
