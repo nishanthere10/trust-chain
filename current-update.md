@@ -141,6 +141,7 @@ The loop is: change → run the checks → record evidence → if any box fails,
 - Graphify initialized: `graphify-out/graph.json`, `GRAPH_REPORT.md`, `graph.html`.
 - `454Y(4)` confirmed as the 08:00–19:00 contact-hours rule for the 21:00 block.
 - Phase 1 skeleton built in `trustchain-ai/`: FastAPI app, `schema.sql` (6 tables), `db.py`, `main.py`, `seed.py` (79 cases), `validate_seed.py`, viewer shell (5 buttons), smoke tests. `uv sync` OK on Python 3.12.12; `/api/v1/health` returns `status=ok, db=ok, hmac_key_loaded=false, rag_mode=not_built`; `pytest -q` 2/2.
+- Phase 2 deterministic core: `app/domain/{evidence,scorer,conflicts,confidence,mask,pipeline}.py` and a temporary `POST /api/v1/decisions/run`. 26 tests pass. Meera returns 62 (prior 70, posterior 50), medium, `verify_and_nudge`, blocked by `454Y(4)`, scheduled next day 09:00, e2e ≈1.1 ms. C-0002 one soft `CONFLICTING` (tier_delta 3); C-0004 hard `BALANCE_MISMATCH` → `escalate_human`; naive `context_time` → 422.
 
 ### Not started
 
@@ -196,8 +197,8 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 0.7 | Phase A scope lock: D19 confidence, D20 retrieval (RRF only), F8 cut, Brier/3-bin V2 | **DONE** |
 | 0.8 | **Public repo hygiene** (repo is live): provenance fix, product root README, LICENSE/notices, `.gitattributes`, repo settings, support email | **DONE** (support email deferred) |
 | 1 | Repo skeleton: `pyproject.toml`, app layout, `schema.sql`, `/health`, seed 79, `validate_seed.py` | **DONE** |
-| 2 | Deterministic core: evidence, scorer, 4 conflicts, **confidence (prior+posterior+final)**, mask | **NEXT** |
-| 3 | RAG (bm25s+FastEmbed+RRF) + citation gate + Ollama JSON mode | NOT STARTED |
+| 2 | Deterministic core: evidence, scorer, 4 conflicts, **confidence (prior+posterior+final)**, mask | **DONE** |
+| 3 | RAG (bm25s+FastEmbed+RRF) + citation gate + Ollama JSON mode | **NEXT** |
 | 4 | Trace chain (HMAC + `__head__`) + all 8 API routes + tamper verify + concurrent-append safety | NOT STARTED |
 | 5 | Viewer UI (functional: hero, evidence, conflicts, confidence, policy, trace, outcome) + contrast check | NOT STARTED |
 | 6 | Seed data (79 cases), 20-case replay, benchmark, pytest suite, `demo.sh`, offline-mode proof | NOT STARTED |
@@ -241,6 +242,11 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 2 Dec 2026 | Phase 1 live verify | `/api/v1/health` → `status=ok, db=ok, hmac_key_loaded=false, rag_mode=not_built`; `/` → 200, 5,793 bytes, badge + 5 buttons + 8 step sections |
 | 2 Dec 2026 | Phase 1 self-review | 2 defects fixed: validator expected a non-existent `policy_rules` table; C-0002 claim lookup picked the 15:00 note instead of the 14:10 claim |
 | 2 Dec 2026 | `graphify update .` (Phase 1) | 688 nodes, 715 edges, 43 communities; code nodes for `app/`, `scripts/`, `tests/` in `graph.json` |
+| 3 Dec 2026 | Phase 2 pytest | `26 passed` (24 deterministic + 2 smoke) in 0.84 s |
+| 3 Dec 2026 | Phase 2 live checks | Meera 62/medium/verify_and_nudge, block + 454Y(4) + 2026-12-03T09:00, e2e 1.1 ms; C-0002 soft CONFLICTING tier_delta 3; C-0004 hard BALANCE_MISMATCH → escalate_human; naive time 422; C-0006/7/8/9 fixtures; 3× determinism identical |
+| 3 Dec 2026 | Phase 2 fixture alignment | C-0003: T3 CRM note + T1 balance + dpd 65 so design.md §1.4 soft conflict and D19 final 62 emerge from formulas; C-0008 `ACTIVE_FOLLOWUP`; C-0006 `settlement_feed` tier 2 |
+| 3 Dec 2026 | Phase 2 self-review | fixed C-0006 tier mismatch (T1→T2) and DND consent lookup for channel-less actions; no LLM/RAG imports in `app/domain` |
+| 3 Dec 2026 | `graphify update .` (Phase 2) | 820 nodes, 1087 edges, 50 communities; six domain modules in `graph.json` |
 
 ---
 

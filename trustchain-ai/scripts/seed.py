@@ -161,7 +161,8 @@ def seed_demo_cases(conn) -> None:
         overdue_paise=60_000, emi_paise=30_000, missed_emis=1, dpd=20,
     )
     add_evidence(conn, "C-0002", 1, "payment_claim", "paid", "borrower_chat", 4, at(14, 10))
-    add_evidence(conn, "C-0002", 2, "payment_status", "unpaid", "payment_gateway", 1, at(20, 55))
+    add_evidence(conn, "C-0002", 2, "payment_status", "unpaid", "payment_gateway", 1, at(20, 55),
+                 meta={"ledger_sync_ts": at(20, 55)})
     add_evidence(conn, "C-0002", 3, "payment_claim", "promised Friday", "agent_crm_note", 3, at(15, 0))
     add_evidence(conn, "C-0002", 4, "after_hours_consent", None, "consent_ledger", 2, at(10, 0))
     add_evidence(conn, "C-0002", 5, "outstanding_paise", 1_200_000, "core_ledger", 1, at(9, 0))
@@ -169,17 +170,19 @@ def seed_demo_cases(conn) -> None:
     add_consent(conn, "C-0002", "after_hours_contact", "call", 0, None, None,
                 notes="never granted")
 
-    # C-0003 — Meera, 21:00 block (context_time is passed at request time).
+    # C-0003 — Meera, 21:00 block + soft ledger-vs-note conflict (design.md §1.4).
     add_case(
         conn, case_id="C-0003", borrower_id="B-1003", display_name="Meera Nair",
         persona="salaried", principal_paise=2_000_000, outstanding_paise=1_840_000,
-        overdue_paise=92_000, emi_paise=46_000, missed_emis=2, dpd=41,
+        overdue_paise=92_000, emi_paise=46_000, missed_emis=2, dpd=65,
         last_contact_at=at(9, 0),
     )
-    add_evidence(conn, "C-0003", 1, "missed_emis", 2, "core_ledger", 1, at(9, 0))
-    add_evidence(conn, "C-0003", 2, "dpd", 41, "core_ledger", 1, at(9, 0))
-    add_evidence(conn, "C-0003", 3, "outstanding_paise", 1_840_000, "core_ledger", 1, at(9, 0))
-    add_evidence(conn, "C-0003", 4, "payment_status", "unpaid", "payment_gateway", 1, at(9, 30))
+    add_evidence(conn, "C-0003", 1, "missed_emis", 2, "core_ledger", 1, at(18, 0))
+    add_evidence(conn, "C-0003", 2, "dpd", 65, "core_ledger", 1, at(18, 0))
+    add_evidence(conn, "C-0003", 3, "outstanding_paise", 1_840_000, "core_ledger", 1, at(18, 0))
+    add_evidence(conn, "C-0003", 4, "balance_paise", 1_840_000, "core_ledger", 1, at(18, 0))
+    add_evidence(conn, "C-0003", 5, "payment_status", "unpaid", "payment_gateway", 1, at(18, 0))
+    add_evidence(conn, "C-0003", 6, "payment_claim", "paid", "agent_crm_note", 3, at(20, 0))
     add_consent(conn, "C-0003", "recovery_contact", "call", 1, at(9, 0), at(17, 0))
 
     # C-0004 — insurance second domain (D9).
@@ -189,8 +192,8 @@ def seed_demo_cases(conn) -> None:
         meta={"insurer": "Synthetic Insurance Co", "policy_no": "POL-0004"},
     )
     add_evidence(conn, "C-0004", 1, "claim_amount_paise", 5_000_000, "policy_document", 1, at(9, 0))
-    add_evidence(conn, "C-0004", 2, "assessed_amount_paise", 3_500_000, "claims_adjuster_note", 3, at(11, 0))
-    add_evidence(conn, "C-0004", 3, "claimed_amount_paise", 5_000_000, "claimant_statement", 4, at(12, 0))
+    add_evidence(conn, "C-0004", 2, "assessed_amount_paise", 3_500_000, "claims_adjuster_note", 3, at(9, 15))
+    add_evidence(conn, "C-0004", 3, "claimed_amount_paise", 5_000_000, "claimant_statement", 4, at(9, 30))
     add_evidence(conn, "C-0004", 4, "policy_status", "ACTIVE", "claims_system", 1, at(9, 0))
     add_consent(conn, "C-0004", "data_processing", "any", 1, at(9, 0), None)
 
@@ -214,7 +217,7 @@ def seed_demo_cases(conn) -> None:
         overdue_paise=9_200, emi_paise=4_600, missed_emis=1, dpd=12,
     )
     add_evidence(conn, "C-0006", 1, "outstanding_paise", 184_000, "core_ledger", 1, at(9, 0))
-    add_evidence(conn, "C-0006", 2, "balance_paise", 183_500, "settlement_feed", 1, at(10, 30))
+    add_evidence(conn, "C-0006", 2, "balance_paise", 183_500, "settlement_feed", 2, at(10, 30))
     add_evidence(conn, "C-0006", 3, "dpd", 12, "core_ledger", 1, at(9, 0))
     add_consent(conn, "C-0006", "recovery_contact", "sms", 1, at(9, 0), at(17, 0))
 
@@ -225,7 +228,8 @@ def seed_demo_cases(conn) -> None:
         overdue_paise=32_000, emi_paise=16_000, missed_emis=1, dpd=8,
     )
     add_evidence(conn, "C-0007", 1, "payment_claim", "paid", "borrower_chat", 4, at(20, 55))
-    add_evidence(conn, "C-0007", 2, "payment_status", "unpaid", "payment_gateway", 1, at(14, 10))
+    add_evidence(conn, "C-0007", 2, "payment_status", "unpaid", "payment_gateway", 1, at(14, 10),
+                 meta={"ledger_sync_ts": at(14, 10)})
     add_evidence(conn, "C-0007", 3, "outstanding_paise", 640_000, "core_ledger", 1, at(9, 0))
     add_consent(conn, "C-0007", "recovery_contact", "whatsapp", 1, at(9, 0), at(17, 0))
 
@@ -234,7 +238,6 @@ def seed_demo_cases(conn) -> None:
         conn, case_id="C-0008", borrower_id="B-1008", display_name="Lata Menon",
         persona="small_business", principal_paise=1_200_000, outstanding_paise=960_000,
         overdue_paise=120_000, emi_paise=60_000, missed_emis=3, dpd=60,
-        crm_status="DISTRESS_HOLD",
     )
     add_evidence(conn, "C-0008", 1, "distress_note",
                  "lost job after a medical emergency; no income this month",

@@ -139,3 +139,46 @@ Delete `trustchain-ai/` directory.
 - No edited doc reintroduces the undefined hard/soft wording; the source PRD may keep its original phrase. No edited doc lets a soft conflict reach `act`.
 - Graph report includes `requirements/design.md` and is newer than the edited docs.
 
+
+---
+
+# Forge Plan — Phase 2: Deterministic Core
+
+**Started:** 3 Dec 2026
+**Flow:** normal (6 new domain modules + API route)
+**Goal:** evidence graph → scorer → conflicts → mask → confidence, wired into `POST /api/v1/decisions/run`.
+
+## Stages
+
+- [x] **Orient** — read `current-update.md`, `GRAPH_REPORT.md`, `requirements/design.md` §0/§1/§3, `docs/schema.md` §4.2, `docs/api-design.md` §1/§3/§4, rule corpus clauses.
+- [x] **Plan** — this section.
+- [x] **Build** — `app/domain/{evidence,scorer,conflicts,confidence,mask,pipeline}.py`; temporary run route in `app/main.py`; fixtures updated in `scripts/seed.py`.
+- [x] **Test** — `uv run pytest -q` → 26 passed (24 deterministic + 2 smoke).
+- [x] **Check** — no LLM/RAG imports in `app/domain`; no swallowed exceptions; rule IDs from the corpus only.
+- [x] **Verify** — live checks: Meera 62/medium/verify_and_nudge, block + 454Y(4) + next-day 09:00; C-0002 one soft CONFLICTING tier_delta 3; C-0004 hard BALANCE_MISMATCH + escalate; naive time 422; C-0006/7/8/9 fixtures; 3× determinism; e2e 1.1 ms.
+- [x] **Review** — self-review against D2/D9/D16/D18/D19; fixed C-0006 tier (settlement_feed is T2) and the DND consent lookup for channel-less actions.
+- [x] **Polish** — response shape and docstrings aligned to `docs/api-design.md`.
+- [x] **Graph** — run `graphify update .` from the repo root.
+- [x] **Update** — evidence rows in `current-update.md` §8.
+
+**Fixture decisions (recorded):** C-0003 carries a T3 CRM note so the soft conflict matches design.md §1.4, and a T1 balance row so D19 yields exactly 62; dpd is 65 so the locked scorer table yields medium (45). C-0008 uses `ACTIVE_FOLLOWUP` because the locked distress check requires it. C-0006 `settlement_feed` is tier 2 per the source table.
+
+## Acceptance checks
+
+- `uv run pytest tests/test_deterministic.py -v` → all pass.
+- `POST /api/v1/decisions/run` returns `conflict_count`, `conflicts`, `scorer`, `confidence`, `mask`, `route`, `final_action`, `e2e_ms`.
+- Meera: blocked, `whatsapp_message`, `2026-12-03T09:00:00+05:30`, 454Y(4), 62 medium, verify_and_nudge, e2e < 200 ms.
+- No hardcoded 62: the value comes from `0.60*prior + 0.40*posterior`.
+
+## Test command
+
+```bash
+cd trustchain-ai
+uv run python scripts/seed.py
+uv run python scripts/validate_seed.py
+uv run pytest -q
+```
+
+## Rollback
+
+Delete `app/domain/{evidence,scorer,conflicts,confidence,mask,pipeline}.py`, remove the run route, revert the seed edits.

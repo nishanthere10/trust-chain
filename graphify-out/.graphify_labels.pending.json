@@ -41,5 +41,12 @@
   "39": "domain/__init__.py",
   "40": "app/__init__.py",
   "41": "demo.sh",
-  "42": "tests/__init__.py"
+  "42": "tests/__init__.py",
+  "43": "test_deterministic.py",
+  "44": "confidence.py",
+  "45": "apply_mask",
+  "46": "conflicts.py",
+  "47": "EvidenceGraph",
+  "48": "evidence.py",
+  "49": "Row"
 }

@@ -200,10 +200,10 @@ def validate(db_path: Path = DB_PATH) -> list[str]:
         if meera is None:
             failures.append("C-0003 is missing")
         else:
-            if meera["dpd"] != 41 or meera["missed_emis"] != 2:
+            if meera["dpd"] != 65 or meera["missed_emis"] != 2:
                 failures.append(
                     f"C-0003 dpd/missed are {meera['dpd']}/{meera['missed_emis']}, "
-                    "expected 41/2"
+                    "expected 65/2"
                 )
     finally:
         conn.close()
