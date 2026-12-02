@@ -5,6 +5,7 @@ import json
 import sqlite3
 from datetime import datetime
 
+from app.db import begin_immediate
 from app.domain.confidence import final_confidence
 from app.domain.evidence import IST
 from app.domain.trace import _predicted_label
@@ -26,12 +27,6 @@ class AlreadyRecorded(RuntimeError):
 
 def _now_iso(now: datetime | None = None) -> str:
     return (now or datetime.now(IST)).isoformat(timespec="seconds")
-
-
-def _begin_immediate(conn: sqlite3.Connection) -> None:
-    if conn.in_transaction:
-        conn.rollback()
-    conn.execute("BEGIN IMMEDIATE")
 
 
 def _bucket_dict(row) -> dict:
@@ -90,7 +85,7 @@ def record_outcome(
     recorded_at = _now_iso(now)
 
     try:
-        _begin_immediate(conn)
+        begin_immediate(conn)
         if conn.execute(
             "SELECT 1 FROM outcomes WHERE trace_id = ?", (trace_id,)
         ).fetchone():

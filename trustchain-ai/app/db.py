@@ -46,3 +46,13 @@ def init_db(db_path: Path | None = None) -> None:
         conn.commit()
     finally:
         conn.close()
+
+
+def begin_immediate(conn: sqlite3.Connection) -> None:
+    """Start an IMMEDIATE transaction; roll back any open one first.
+
+    Used by trace/outcomes to serialize concurrent appends.
+    """
+    if conn.in_transaction:
+        conn.rollback()
+    conn.execute("BEGIN IMMEDIATE")

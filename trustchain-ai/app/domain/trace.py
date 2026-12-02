@@ -13,6 +13,7 @@ import sqlite3
 from dataclasses import asdict
 from datetime import datetime
 
+from app.db import begin_immediate
 from app.domain.confidence import final_confidence
 from app.domain.evidence import IST
 
@@ -145,12 +146,6 @@ def build_payload(
     }
 
 
-def _begin_immediate(conn: sqlite3.Connection) -> None:
-    if conn.in_transaction:
-        conn.rollback()
-    conn.execute("BEGIN IMMEDIATE")
-
-
 def _head_seq(conn: sqlite3.Connection) -> int:
     row = conn.execute(
         "SELECT COALESCE(MAX(seq), 0) AS max_seq FROM traces WHERE trace_id != ?",
@@ -198,7 +193,7 @@ def append_trace(conn, case, det, retrieval, draft, gate, timing) -> str:
 
     for attempt in range(2):
         try:
-            _begin_immediate(conn)
+            begin_immediate(conn)
             seq = _head_seq(conn) + 1
             trace_id = next_trace_id(case.id, now, seq)
             payload = build_payload(

@@ -1,6 +1,7 @@
 """All API routes except health and the viewer (api-design.md §3–§9)."""
 from __future__ import annotations
 
+import http
 import json
 import sqlite3
 from typing import Literal
@@ -28,16 +29,6 @@ from app.domain.trace import (
 
 router = APIRouter(prefix="/api/v1")
 
-HTTP_TITLES = {
-    400: "Bad Request",
-    404: "Not Found",
-    409: "Conflict",
-    413: "Payload Too Large",
-    422: "Unprocessable Entity",
-    500: "Internal Server Error",
-    503: "Service Unavailable",
-}
-
 
 def problem(status: int, code: str, detail: str, instance: str) -> JSONResponse:
     """RFC 9457-style error envelope (api-design §1)."""
@@ -46,7 +37,7 @@ def problem(status: int, code: str, detail: str, instance: str) -> JSONResponse:
         media_type="application/problem+json",
         content={
             "type": "about:blank",
-            "title": HTTP_TITLES.get(status, "Error"),
+            "title": http.HTTPStatus(status).phrase,
             "status": status,
             "detail": detail,
             "code": code,
