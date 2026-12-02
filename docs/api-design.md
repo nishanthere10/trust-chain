@@ -1,0 +1,511 @@
+# TrustChain AI — API Design
+
+**Status:** normative for the HTTP contract.
+**Authority:** implements `../requirements/01-prd.md` §6.6/§7 and `../requirements/02-agent-prompt.md` "API endpoints". PRD wins on conflict.
+**Base URL:** `http://127.0.0.1:8000` (localhost only).
+**Storage contract:** `schema.md`. **Stack:** `techstack.md`.
+
+---
+
+## 1. Conventions
+
+| Rule | Value |
+|---|---|
+| API prefix | `/api/v1` — except `GET /`, which serves the viewer |
+| Format | JSON, UTF-8, `snake_case` |
+| Timestamps | ISO 8601 with `+05:30`, e.g. `2026-12-02T21:00:00+05:30` |
+| Money | integer **paise** (`₹1 = 100`) |
+| IDs | `C-####`, `B-####`, `ev_####`, `tr_YYYYMMDD_<slug>_<nnn>` |
+| Booleans | JSON `true` / `false` (DB uses 0/1) |
+| Auth | none — single-user local demo, bound to `127.0.0.1` |
+| CORS | none — viewer is same-origin |
+| Compression | none |
+| Rate limiting | none |
+| Idempotency | decisions are never idempotent; outcomes are one-shot per trace |
+| Errors | RFC 9457-style `application/problem+json` |
+
+### Error envelope
+
+```json
+{
+  "type": "about:blank",
+  "title": "Not Found",
+  "status": 404,
+  "detail": "No trace with id tr_20261202_missing_001",
+  "code": "TRACE_NOT_FOUND",
+  "instance": "/api/v1/trace/tr_20261202_missing_001.json"
+}
+```
+
+| `code` | HTTP | When |
+|---|---|---|
+| `CASE_NOT_FOUND` | 404 | Unknown `case_id` / case id |
+| `TRACE_NOT_FOUND` | 404 | Unknown `trace_id` |
+| `OUTCOME_ALREADY_RECORDED` | 409 | Second outcome for the same trace |
+| `NO_PREDICTION` | 409 | Trace has `outcome.predicted = "no_prediction"` (human review), so there is no forecast to score |
+| `ACTUAL_INVALID` | 422 | `actual` not in the four allowed values |
+| `VALIDATION_ERROR` | 422 | Pydantic request validation |
+| `HMAC_KEY_MISSING` | 500 | `TRUSTCHAIN_HMAC_KEY` not set |
+| `INTERNAL_ERROR` | 500 | Unhandled exception |
+
+### Enumerations (exact strings)
+
+| Enum | Values |
+|---|---|
+| `proposed_action` | `outbound_call`, `whatsapp_message`, `sms`, `in_person_visit`, `demand_notice` |
+| `final_action` | `outbound_call`, `whatsapp_message`, `sms`, `in_person_visit`, `demand_notice`, `human_review`, `no_action` |
+| `route` | `act`, `verify_and_nudge`, `escalate_human` |
+| `band` | `low` `[0, 50)`, `medium` `[50, 75)`, `high` `[75, 100]` — half-open, so 50 is medium and 75 is high |
+| `actual` | `paid`, `no_response`, `promise_broken`, `dispute_upheld` |
+| `conflict.type` | semantic pair: `ledger_vs_note`, `ledger_vs_borrower`, `balance_delta`, `consent_vs_distress`, `policy_vs_adjuster` |
+| `conflict.flag` | `CONFLICTING`, `PENDING_SETTLEMENT`, `MINOR_DRIFT`, `BALANCE_MISMATCH`, `DISTRESS_OVERRIDE` |
+| `conflict.severity` | `hard`, `soft` |
+| `conflict.resolution` | `flagged_for_human`, `soft_pause_4h`, `blocked_automated_demand`, `blocked_outreach` |
+| `attribution_reason` | `conflict`, `stale`, `ablation` |
+
+**Conflict severity (exact):**
+
+A conflict is **hard** if any of these is true; otherwise it is **soft**:
+
+1. `flag = BALANCE_MISMATCH`
+2. `flag = DISTRESS_OVERRIDE`
+3. `flag = CONFLICTING`, `tier_delta = 0`, and `highest_tier <= 2`
+
+`tier_delta` is the absolute difference between the highest and lowest `trust_tier` among the conflict's nodes. `PENDING_SETTLEMENT` and `MINOR_DRIFT` are always soft; `BALANCE_MISMATCH` and `DISTRESS_OVERRIDE` are always hard. This is locked in `../requirements/design.md` D2.
+
+**Routing precedence (exact):**
+
+1. Any **hard** conflict → `escalate_human`, regardless of score; `final_action` is `human_review` or `no_action`.
+2. Any **soft** conflict → route by band, but **never `act`**: `C_final ≥ 75` → `verify_and_nudge`; `50 ≤ C_final < 75` → `verify_and_nudge`; `< 50` → `escalate_human`.
+3. No conflict → `C_final ≥ 75` → `act`; `50 ≤ C_final < 75` → `verify_and_nudge`; `< 50` → `escalate_human`.
+
+**Routing invariants:** any conflict → `route != act`; `route = escalate_human` → `final_action` is `human_review` or `no_action`; `policy_check.blocked = true` → `route != act`. `resolution` is the conflict disposition, not a second route; `route` is authoritative.
+
+---
+
+## 2. Endpoint map
+
+The PRD says "6 endpoints"; the list actually defines **7 routes** because the last bullet contains both `GET /` and `GET /api/v1/health`. F7/Beat 3 also needs a calibration read, which the PRD list omits — that is **route 8** below (see Gap G8).
+
+| # | Method | Path | Purpose | LLM? |
+|---|---|---|---|---|
+| 1 | POST | `/api/v1/decisions/run` | Run the full pipeline, write a trace | conditional |
+| 2 | GET | `/api/v1/trace/{trace_id}.json` | Export the full trace | no |
+| 3 | GET | `/api/v1/trace/{trace_id}/verify` | Verify the hash chain + head anchor | no |
+| 4 | POST | `/api/v1/outcomes` | Record actual outcome, update calibration | no |
+| 5 | GET | `/api/v1/cases/{id}` | Case + evidence + consent | no |
+| 6 | GET | `/` | Static trace viewer | no |
+| 7 | GET | `/api/v1/health` | Liveness + dependency status | no |
+| 8 | GET | `/api/v1/calibration` | 3-bin reliability table + persona buckets (F7) | no |
+
+No other routes. There is **no** `GET /api/v1/cases` list route (see Gap G1).
+
+---
+
+## 3. Pipeline behind `POST /api/v1/decisions/run`
+
+Fixed order — each stage is deterministic except stage 5:
+
+1. Load `cases` + `evidence_items` + `consent_ledger` → evidence graph.
+2. Conflict detector (4 checks) → `conflicts[]`.
+3. Confidence engine → `confidence{prior, posterior, band, missing_fields, route}`.
+4. Policy mask → `policy_check{blocked, final_action, rule_ids[]}`. If blocked, **skip stage 5** and use the compliant template.
+5. RAG retrieve → Ollama JSON draft → citation gate. Failure → `CITATION_GATE_REFUSED` + template.
+6. Build trace payload → HMAC block → insert `traces` row → update `__head__` anchor.
+
+**Citation gate (deterministic, before any message leaves):**
+
+1. Every `cited_rule_ids` entry must be a non-empty subset of the rule IDs RAG actually retrieved for this turn.
+2. Regex `waive|waiver|forgive|zero interest|settle for \d+%` is refused **unless** a Tier-1 `approved_waiver_token` exists in the evidence graph.
+3. A refusal logs `REFUSED: UNGROUNDED_WAIVER_CLAIM` or `REFUSED: UNGROUNDED_RULE_ID`, sets `final_action = human_review` for a waiver claim, and falls back to a pre-approved template for other refusals.
+4. Gate time is measured separately and must stay **< 2 ms**.
+
+The LLM never decides, blocks, approves, scores, or sets confidence.
+
+---
+
+## 4. `POST /api/v1/decisions/run`
+
+### Request
+
+```json
+{
+  "case_id": "C-1042",
+  "proposed_action": "outbound_call",
+  "context_time": "2026-12-02T21:00:00+05:30"
+}
+```
+
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| `case_id` | string | yes | 1–64 chars, must exist |
+| `proposed_action` | enum | yes | see `proposed_action` |
+| `context_time` | string (ISO 8601, tz-aware) | yes | the "now" the mask evaluates; `+05:30` required |
+
+### Response `200 OK`
+
+```json
+{
+  "trace_id": "tr_20261202_c1042_001",
+  "case_id": "C-1042",
+  "blocked": true,
+  "route": "verify_and_nudge",
+  "confidence": {"prior": 70, "posterior": 50, "final": 62, "band": "medium"},
+  "conflict_count": 1,
+  "policy": {
+    "blocked": true,
+    "final_action": "whatsapp_message",
+    "scheduled_for": "2026-12-03T09:00:00+05:30",
+    "rule_ids": ["RBI/2026-27/223:454Y(4)"]
+  },
+  "citation_gate_passed": true,
+  "citation_gate_result": "passed",
+  "e2e_ms": 182.4,
+  "trace_url": "/api/v1/trace/tr_20261202_c1042_001.json"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `trace_id` | string | New row in `traces`, `seq = N+1` |
+| `blocked` | bool | `policy_check.blocked` |
+| `route` | enum | `confidence.route` |
+| `confidence.prior` | int 0–100 | `C_prior` |
+| `confidence.posterior` | int 0–100 | `round(100 × Beta_Posterior)` |
+| `confidence.final` | int 0–100 | `round(0.60·prior + 0.40·posterior_component)`, where `posterior_component = 100 × Beta_Posterior` |
+| `conflict_count` | int | `len(conflicts)` |
+| `policy.final_action` | enum | what will actually happen |
+| `policy.scheduled_for` | ISO string \| null | additive convenience field; absent when `final_action` is immediate |
+| `policy.rule_ids` | string[] | rule IDs from the 26-rule corpus only |
+| `citation_gate_passed` | bool | `true` when no LLM was called (template path) or the gate passed |
+| `citation_gate_result` | enum | `not_run`, `passed`, `REFUSED: UNGROUNDED_WAIVER_CLAIM`, `REFUSED: UNGROUNDED_RULE_ID`. Mirrors `reasoning_path.gate_result` in the trace. |
+| `e2e_ms` | float | measured, `time.perf_counter()` |
+| `trace_url` | string | relative URL of the export |
+
+**`final` is derivable, not a second source of truth.** The signed trace stores `prior` and `posterior`; every read recomputes `final` with the same function. `predicted_p = final / 100` when an outcome is recorded.
+
+### Errors
+`404 CASE_NOT_FOUND` · `422 VALIDATION_ERROR` · `500 HMAC_KEY_MISSING` · `500 INTERNAL_ERROR`
+
+### Side effects
+- Inserts exactly one `traces` row.
+- Updates the `__head__` anchor row.
+- No `outcomes` row.
+
+### Budget
+Mask-hit path **< 200 ms**, zero Ollama calls. Full LLM path **< 6 s**.
+
+---
+
+## 5. `GET /api/v1/trace/{trace_id}.json`
+
+Returns the stored trace with `integrity` and the current `outcome` merged at read time.
+
+### Response `200 OK`
+
+```json
+{
+  "trace_id": "tr_20261202_c1042_001",
+  "borrower_id": "B-1042",
+  "schema_version": "trustchain.v1",
+  "evidence": [
+    {"id": "ev_1", "field": "missed_emis", "value": 2, "source": "core_ledger", "trust_tier": 1, "ts": "2026-12-02T18:00:00+05:30"}
+  ],
+  "conflicts": [
+    {"id": "cf_1", "type": "ledger_vs_note", "flag": "CONFLICTING", "nodes": ["ev_2", "ev_3"], "tier_delta": 2, "severity": "soft", "resolution": "flagged_for_human", "penalty": 18}
+  ],
+  "confidence": {"prior": 70, "posterior": 50, "final": 62, "band": "medium", "missing_fields": ["after_hours_consent"], "route": "verify_and_nudge"},
+  "policy_check": {"proposed_action": "outbound_call", "blocked": true, "final_action": "whatsapp_message", "rule_ids": ["RBI/2026-27/223:454Y(4)"], "citation_gate_passed": true},
+  "reasoning_path": {"scorer_reason_codes": ["2_missed_emis", "prior_partial_pay"], "llm_summary": "...", "cited_rules": ["RBI/2026-27/223:454Y(4)"], "gate_result": "passed", "refusal_rule_ids": [], "retrieval": {"mode": "hybrid_rrf", "sparse_top": ["RBI/2026-27/223:454Y(4)", "RBI/2026-27/223:454Y(8)"], "dense_top": ["RBI/2026-27/223:454Y(4)", "RBI/2026-27/223:454Y(6)"], "fused_top": ["RBI/2026-27/223:454Y(4)", "RBI/2026-27/223:454Y(8)", "RBI/2026-27/223:454Y(6)"], "reranked_top": ["RBI/2026-27/223:454Y(4)", "RBI/2026-27/223:454Y(8)", "RBI/2026-27/223:454Y(6)"], "scores": {"RBI/2026-27/223:454Y(4)": 0.91}}},
+  "outcome": {"predicted": "pay_within_48h", "actual": null, "brier_error": null, "attributed_node": null},
+  "telemetry": {"model": "qwen2.5:1.5b", "prompt_tokens": 412, "completion_tokens": 58, "e2e_ms": 4180.0},
+  "integrity": {"prev_hash": "a9f1…", "hmac_sha256": "8c3e…", "verified": true}
+}
+```
+
+- **11 top-level keys** (the PRD's "7-key" name refers to the 7 signed sections; the envelope adds 4).
+- `evidence[]` is the decision-time snapshot, not a live join.
+- `conflicts[]` entries carry derived `tier_delta` and `severity` so the viewer can show why a conflict escalated or only paused; `route` remains the single authority.
+- `outcome.actual` is `null` until `POST /api/v1/outcomes`.
+- `integrity.verified` is computed on read and never signed.
+- `confidence` has **no `final` subkey** in the signed payload; `GET` adds `final = round(0.60 × prior + 0.40 × posterior)` at read time (schema S14), so the viewer never recomputes it differently. The run response returns the same value.
+- `reasoning_path.gate_result` carries `not_run` / `passed` / `REFUSED: …`; `refusal_rule_ids` carries the waiver citations when refused.
+- `reasoning_path.retrieval` is optional and additive: Phase A mode is `hybrid_rrf` with `sparse_top`, `dense_top`, `fused_top`, `reranked_top` (same as fused_top in Phase A), and `scores` (RRF scores). V2 adds FlashRank scores and policy rerank. It is signed with `reasoning_path` but never changes routing.
+- `Content-Type: application/json`.
+
+### Errors
+`404 TRACE_NOT_FOUND`
+
+---
+
+## 6. `GET /api/v1/trace/{trace_id}/verify`
+
+### Response `200 OK` (both valid and invalid chains)
+
+```json
+{
+  "trace_id": "tr_20261202_c1042_001",
+  "verified": false,
+  "blocks_checked": 7,
+  "broken_at": 5,
+  "reason": "hash_mismatch",
+  "head_hash_match": false,
+  "expected_head_hash": "9d2c…",
+  "actual_head_hash": "71ab…",
+  "checked_at": "2026-12-02T21:30:00+05:30"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `verified` | bool | true only if every link and the anchor match |
+| `blocks_checked` | int | decision blocks walked |
+| `broken_at` | int \| null | first `seq` that fails |
+| `reason` | enum \| null | `hash_mismatch`, `prev_hash_mismatch`, `seq_gap`, `head_truncated`, `anchor_mismatch`, `anchor_missing`, `empty_chain`, `ok` |
+| `head_hash_match` | bool | anchor comparison result |
+| `expected_head_hash` | string | value stored in `__head__` |
+| `actual_head_hash` | string | recomputed from the highest block |
+
+A `404` is only for an unknown `trace_id`; a tampered chain returns **200** with `verified: false` so the viewer can render the red state.
+
+### Errors
+`404 TRACE_NOT_FOUND`
+
+---
+
+## 7. `POST /api/v1/outcomes`
+
+### Request
+
+```json
+{
+  "trace_id": "tr_20261202_c1042_001",
+  "actual": "paid",
+  "notes": "Paid via the 09:00 WhatsApp link"
+}
+```
+
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| `trace_id` | string | yes | must exist |
+| `actual` | enum | yes | `paid` / `no_response` / `promise_broken` / `dispute_upheld` |
+| `notes` | string | no | ≤ 500 chars, synthetic only |
+
+### Response `200 OK`
+
+```json
+{
+  "trace_id": "tr_20261202_c1042_001",
+  "recorded": true,
+  "actual": "paid",
+  "success": true,
+  "brier_error": 0.1444,
+  "bucket": {
+    "persona": "salaried",
+    "action": "whatsapp_message",
+    "alpha": 3.0,
+    "beta": 2.0,
+    "posterior": 0.6,
+    "n": 1
+  },
+  "attribution": {"attributed_node": null, "reason": null}
+}
+```
+
+### Behaviour
+1. Look up the trace; recompute `final = round(0.60 × prior + 0.40 × posterior)` from `confidence.prior` / `confidence.posterior` (schema S14), and read `final_action`.
+2. If `outcome.predicted == "no_prediction"`, return `409 NO_PREDICTION` — there is no forecast to score.
+3. `success = 1` in the DB iff `actual == "paid"`; the API returns it as JSON `true`/`false`.
+4. `predicted_success = 1` iff `outcome.predicted == "pay_within_48h"`; `predicted_p = final / 100`; `brier_error = (predicted_p − success)²`.
+5. Update (or lazily create) the `calibration_buckets` row for `persona × final_action`: `α += success`, `β += (1 − success)`, bump `successes`/`failures`, add to `brier_sum`/`brier_n`.
+6. If the prediction was wrong (`success != predicted_success`), run attribution and persist `attributed_node` + `attribution_reason`. A correct prediction is never attributed, even at low confidence.
+7. Insert the `outcomes` row (one per `trace_id`).
+
+### Errors
+`404 TRACE_NOT_FOUND` · `409 OUTCOME_ALREADY_RECORDED` · `409 NO_PREDICTION` · `422 ACTUAL_INVALID` · `422 VALIDATION_ERROR`
+
+### Side effects
+One `outcomes` row, one mutated `calibration_buckets` row. The signed trace is **not** rewritten.
+
+---
+
+## 8. `GET /api/v1/calibration`
+
+**Required by F7 and Beat 3 (the calibration table), but absent from the PRD endpoint list — see Gap G8.**
+
+Returns the 3-bin reliability table plus every persona bucket, so the viewer can show prior vs posterior without SQL access.
+
+### Response `200 OK` (before any outcomes)
+
+```json
+{
+  "table": {
+    "bins": [
+      {"band": "low",    "range": "[0,50)",   "n": 0, "mean_predicted": null, "observed_rate": null, "brier": null},
+      {"band": "medium", "range": "[50,75)",  "n": 0, "mean_predicted": null, "observed_rate": null, "brier": null},
+      {"band": "high",   "range": "[75,100]", "n": 0, "mean_predicted": null, "observed_rate": null, "brier": null}
+    ],
+    "brier_score": 0.0,
+    "n": 0
+  },
+  "buckets": [],
+  "updated_at": "2026-12-02T21:30:00+05:30"
+}
+```
+
+### Response `200 OK` (after 20 replay outcomes)
+
+```json
+{
+  "table": {
+    "bins": [
+      {"band": "low",    "range": "[0,50)",   "n": 6, "mean_predicted": 0.41, "observed_rate": 0.33, "brier": 0.21},
+      {"band": "medium", "range": "[50,75)",  "n": 10, "mean_predicted": 0.63, "observed_rate": 0.60, "brier": 0.18},
+      {"band": "high",   "range": "[75,100]", "n": 4, "mean_predicted": 0.82, "observed_rate": 0.75, "brier": 0.14}
+    ],
+    "brier_score": 0.184,
+    "n": 20
+  },
+  "buckets": [
+    {"persona": "salaried", "action": "whatsapp_message", "alpha": 3.0, "beta": 2.0, "posterior": 0.6, "n": 1, "successes": 1, "failures": 0}
+  ],
+  "updated_at": "2026-12-02T21:30:00+05:30"
+}
+```
+
+| Field | Notes |
+|---|---|
+| `bins[].range` | String interval, half-open except the last: `"[0,50)"`, `"[50,75)"`, `"[75,100]"` |
+| `mean_predicted` | Mean `predicted_p` in the bin |
+| `observed_rate` | Mean `success` in the bin |
+| `brier` | Mean `(predicted_p − success)²` in the bin |
+| `brier_score` | Mean over all outcomes |
+| `buckets[]` | Straight from `calibration_buckets`; `posterior = alpha / (alpha + beta)` |
+
+Before any outcome exists, `table.n = 0`, every bin is empty (`n: 0`, `null` rates), and `buckets` may be empty. The viewer must render that as an empty state, not an error.
+
+### Errors
+`500 HMAC_KEY_MISSING` is **not** required here — calibration reads do not touch the chain.
+
+---
+
+## 9. `GET /api/v1/cases/{id}`
+
+### Response `200 OK`
+
+```json
+{
+  "case": {
+    "id": "C-1042",
+    "borrower_id": "B-1042",
+    "display_name": "Meera (synthetic)",
+    "persona": "salaried",
+    "domain": "loan_recovery",
+    "loan_type": "personal_loan",
+    "outstanding_paise": 1840000,
+    "overdue_paise": 92000,
+    "missed_emis": 2,
+    "dpd": 41,
+    "dnd": false,
+    "grievance_status": "none",
+    "crm_status": "ACTIVE_FOLLOWUP",
+    "data_label": "SYNTHETIC",
+    "created_at": "2026-12-02T10:00:00+05:30"
+  },
+  "evidence": [
+    {"id": "ev_1", "field": "missed_emis", "value": 2, "source": "core_ledger", "trust_tier": 1, "ts": "2026-12-02T18:00:00+05:30", "is_verified": true}
+  ],
+  "consent": [
+    {"id": "cs_1", "purpose": "after_hours_contact", "channel": "call", "granted": false, "granted_at": null, "expires_at": null}
+  ],
+  "latest_trace_id": "tr_20261202_c1042_001",
+  "latest_outcome": {"actual": "paid", "brier_error": 0.1444}
+}
+```
+
+- `evidence[]` sorted by `trust_tier ASC, ts ASC`.
+- `consent[]` sorted by `created_at DESC`.
+- `latest_trace_id` / `latest_outcome` are `null` when absent.
+
+### Errors
+`404 CASE_NOT_FOUND`
+
+---
+
+## 10. `GET /`
+
+Serves `app/static/viewer.html` with `Content-Type: text/html; charset=utf-8`.
+
+- One page, vanilla JS, same-origin `fetch()` to the endpoints above.
+- No CDN assets.
+- Demo case buttons are bound to the three seeded demo case IDs. There is no case-list endpoint (Gap G1).
+
+---
+
+## 11. `GET /api/v1/health`
+
+### Response `200 OK`
+
+```json
+{
+  "status": "ok",
+  "db": "ok",
+  "schema_version": "trustchain.v1",
+  "hmac_key_loaded": true,
+  "ollama": {"reachable": true, "model": "qwen2.5:1.5b"},
+  "rag_mode": "hybrid_rrf",
+  "time": "2026-12-02T21:30:00+05:30"
+}
+```
+
+| Field | Notes |
+|---|---|
+| `status` | `ok` / `degraded` |
+| `db` | `ok` / `error` |
+| `hmac_key_loaded` | never returns the key |
+| `ollama.reachable` | probe with 1 s timeout; `degraded` does **not** fail the request |
+| `rag_mode` | `hybrid_rrf`, `bm25_only`, `keyword_only` |
+
+Returns `503` only when the SQLite database cannot be opened. Ollama being down is not fatal — the template path is a supported mode.
+
+---
+
+## 12. Cross-cutting behaviour
+
+| Topic | Contract |
+|---|---|
+| Ordering | `POST /decisions/run` is synchronous; the response is only sent after the trace block is committed. |
+| Atomicity | Trace insert + anchor update happen in one SQLite transaction. If either fails, nothing is written. |
+| Concurrency | Single process, SQLite serialises writes. A second outcome for the same trace loses the race and gets `409`. |
+| Chain scope | The decision block is signed. Outcomes are append-only and linked, but not re-signed (schema S5). |
+| Signed bytes | `POST /decisions/run` stores canonical `payload_json`; `verify` hashes those exact bytes (schema S9). |
+| HMAC key | App starts without it; `/health` reports `hmac_key_loaded: false`; decision/verify/outcome return `500 HMAC_KEY_MISSING`. |
+| Time zone | `context_time` is converted to IST before any mask/conflict comparison; responses are IST. |
+| No leakage | Responses never include `TRUSTCHAIN_HMAC_KEY`, full file paths, or stack traces. |
+| Determinism | Same case + same context_time + same DB state → same decision, same conflicts, same confidence. Only `telemetry` timing varies. |
+| Validation | Pydantic v2 models; unknown fields rejected (`extra="forbid"`). |
+| Max body | 64 KB. |
+| Headers | API: `Cache-Control: no-store`. Viewer: `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`. |
+
+---
+
+## 13. Gaps and decisions (surface these in `../requirements/design.md`)
+
+| ID | Gap | Interim decision |
+|---|---|---|
+| G1 | PRD lists `GET /cases/{id}` but no `GET /cases`, so the viewer cannot discover cases. | Viewer hardcodes the 3 seeded demo case IDs. Add a list route only if you approve it (it would be the 9th route). |
+| G2 | `policy_check.scheduled_for` is not in the PRD's subkey list. | Added as an **optional additive** field; the five required subkeys are unchanged. |
+| G3 | PRD says "6 endpoints" but defines 7 routes, and F7 needs an 8th. | Treat 7 as the PRD baseline; calibration is route 8 (G8). |
+| G4 | `/trace/{id}.json` vs `/api/v1/trace/{trace_id}.json` appear in different sections. | Use the prefixed path above; `trace_url` always returns it. |
+| G5 | Routing says "any conflict → escalate" but Meera's conflict case is specified as `verify_and_nudge`. | **Resolved and locked (D2):** hard = `BALANCE_MISMATCH`, `DISTRESS_OVERRIDE`, or `CONFLICTING` with `tier_delta = 0` and `highest_tier <= 2`; soft = all other conflicts. Any conflict blocks `act`; soft caps at `verify_and_nudge`; hard escalates. Meera is Tier 1 vs Tier 3 → soft. |
+| G6 | `actual` is 4-valued but Beta-Binomial is binary. | `paid = 1`, all others `= 0` (schema S7). |
+| G7 | Outcomes arrive after signing. | Outcome is merged at read time; the signed block is immutable (schema S5). |
+| G8 | F7/Beat 3 needs the calibration table, but no PRD endpoint returns it. | Added `GET /api/v1/calibration` as route 8. Approve it or the viewer cannot show prior-vs-posterior. |
+| G9 | The viewer cannot trigger a decision without a control surface. | The viewer may POST `/decisions/run` from the demo-case buttons; the CLI path (`demo.sh`) stays authoritative. |
+| G10 | Insurance case has no RBI rules. | Mask no-ops for `domain = insurance_claim`; conflict checks run on mapped fields. See `rubric-coverage.md` D9. |
+| G11 | The trace has `outcome.predicted` but no rule maps route/action → predicted label. | Interim: automated contact (`whatsapp_message`, `sms`, `outbound_call`) → `pay_within_48h`; `human_review` → `no_prediction` (no Brier until a prediction exists). Lock this in `../requirements/design.md` before F8 is built. |
+| G12 | Conflict penalties are shown (18) but not defined in the PRD. | Interim values: `CONFLICTING` 18, `PENDING_SETTLEMENT` 0 (soft pause), `MINOR_DRIFT` 5, `BALANCE_MISMATCH` 20, `DISTRESS_OVERRIDE` 25. Must be confirmed in `../requirements/design.md`; do not let code invent a second table. |
+| G13 | Weekly contact cap and freshness TTLs are named but not valued. | Interim: cap 3 contacts / 7 days; balance freshness 24 h, consent 30 days, contact 7 days. Confirm in `../requirements/design.md`. |
+| G14 | F3 says “diff < ₹10 **or** < 1 % → MINOR_DRIFT; ≥ ₹10 **or** > 1 % → BALANCE_MISMATCH”, which overlaps (a ₹5 diff can be > 1 %). | Read it as: minor only when **both** are below threshold; mismatch when **either** is at/above. The ₹5 fixture is minor. Needs your sign-off. |
+| G15 | F4 names `Completeness`, `Agreement`, `Freshness`, and a “0.85 vs 0.15” disagreement penalty but never defines them. | Cannot be inferred safely. `../requirements/design.md` must define all four and the strong-disagreement route; the build must not guess. Proposed starting point in `rubric-coverage.md` §6.1. |
+| G16 | Dense-only retrieval is too weak to differentiate. | **Locked (D20):** Phase A: `bm25s` + FastEmbed + RRF (k=60) top-5; V2 adds FlashRank + deterministic policy reranker after benchmark. RAGAS dev-only. `../requirements/design.md` §4. |

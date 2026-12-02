@@ -1,0 +1,126 @@
+-- TrustChain AI — SQLite Schema (Phase A)
+-- Applied on every startup via app/db.py
+-- PRAGMA user_version = 1
+
+-- ---------------------------------------------------------------- cases
+CREATE TABLE IF NOT EXISTS cases (
+    id                       TEXT PRIMARY KEY,
+    borrower_id              TEXT NOT NULL,
+    display_name             TEXT NOT NULL,
+    persona                  TEXT NOT NULL,
+    domain                   TEXT NOT NULL DEFAULT 'loan_recovery',
+    loan_type                TEXT,
+    principal_paise          INTEGER NOT NULL DEFAULT 0 CHECK (principal_paise >= 0),
+    outstanding_paise        INTEGER NOT NULL DEFAULT 0 CHECK (outstanding_paise >= 0),
+    overdue_paise            INTEGER NOT NULL DEFAULT 0 CHECK (overdue_paise >= 0),
+    emi_paise                INTEGER NOT NULL DEFAULT 0 CHECK (emi_paise >= 0),
+    missed_emis              INTEGER NOT NULL DEFAULT 0 CHECK (missed_emis >= 0),
+    dpd                      INTEGER NOT NULL DEFAULT 0 CHECK (dpd >= 0),
+    prior_partial_payments   INTEGER NOT NULL DEFAULT 0 CHECK (prior_partial_payments >= 0),
+    dnd                      INTEGER NOT NULL DEFAULT 0 CHECK (dnd IN (0, 1)),
+    grievance_status         TEXT NOT NULL DEFAULT 'none'
+                             CHECK (grievance_status IN ('none', 'active', 'resolved')),
+    crm_status               TEXT NOT NULL DEFAULT 'ACTIVE_FOLLOWUP',
+    last_contact_at          TEXT,
+    first_visit_notice_at    TEXT,
+    data_label               TEXT NOT NULL DEFAULT 'SYNTHETIC',
+    created_at               TEXT NOT NULL,
+    meta_json                TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE INDEX IF NOT EXISTS idx_cases_borrower ON cases (borrower_id);
+CREATE INDEX IF NOT EXISTS idx_cases_persona  ON cases (persona);
+CREATE INDEX IF NOT EXISTS idx_cases_domain   ON cases (domain);
+
+-- --------------------------------------------------------- evidence_items
+CREATE TABLE IF NOT EXISTS evidence_items (
+    id           TEXT PRIMARY KEY,
+    case_id      TEXT NOT NULL REFERENCES cases (id) ON DELETE CASCADE,
+    field        TEXT NOT NULL,
+    value_json   TEXT NOT NULL,
+    source       TEXT NOT NULL,
+    trust_tier   INTEGER NOT NULL CHECK (trust_tier BETWEEN 1 AND 4),
+    ts           TEXT NOT NULL,
+    ingested_at  TEXT NOT NULL,
+    is_verified  INTEGER NOT NULL DEFAULT 0 CHECK (is_verified IN (0, 1)),
+    meta_json    TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE INDEX IF NOT EXISTS idx_evidence_case       ON evidence_items (case_id);
+CREATE INDEX IF NOT EXISTS idx_evidence_case_field ON evidence_items (case_id, field);
+CREATE INDEX IF NOT EXISTS idx_evidence_source     ON evidence_items (source);
+CREATE INDEX IF NOT EXISTS idx_evidence_ts         ON evidence_items (ts);
+
+-- ---------------------------------------------------------- consent_ledger
+CREATE TABLE IF NOT EXISTS consent_ledger (
+    id          TEXT PRIMARY KEY,
+    case_id     TEXT NOT NULL REFERENCES cases (id) ON DELETE CASCADE,
+    purpose     TEXT NOT NULL CHECK (purpose IN (
+                    'recovery_contact', 'after_hours_contact',
+                    'visit', 'waiver_offer', 'data_processing')),
+    channel     TEXT NOT NULL CHECK (channel IN (
+                    'call', 'sms', 'whatsapp', 'email', 'visit', 'any')),
+    granted     INTEGER NOT NULL CHECK (granted IN (0, 1)),
+    granted_at  TEXT,
+    expires_at  TEXT,
+    evidence_id TEXT REFERENCES evidence_items (id) ON DELETE SET NULL,
+    notes       TEXT,
+    created_at  TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_consent_case_purpose ON consent_ledger (case_id, purpose);
+
+-- ---------------------------------------------------------------- traces
+-- One row per decision block + one reserved anchor row (seq = 0, trace_id = '__head__')
+CREATE TABLE IF NOT EXISTS traces (
+    trace_id       TEXT PRIMARY KEY,
+    seq            INTEGER NOT NULL UNIQUE,
+    case_id        TEXT REFERENCES cases (id) ON DELETE SET NULL,
+    borrower_id    TEXT,
+    schema_version TEXT NOT NULL DEFAULT 'trustchain.v1',
+    payload_json   TEXT NOT NULL,
+    prev_hash      TEXT NOT NULL,
+    hmac_sha256    TEXT NOT NULL,
+    created_at     TEXT NOT NULL,
+    e2e_ms         REAL NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_traces_case_seq ON traces (case_id, seq);
+CREATE INDEX IF NOT EXISTS idx_traces_created  ON traces (created_at);
+
+-- --------------------------------------------------------------- outcomes
+CREATE TABLE IF NOT EXISTS outcomes (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    trace_id           TEXT NOT NULL UNIQUE REFERENCES traces (trace_id) ON DELETE CASCADE,
+    case_id            TEXT NOT NULL REFERENCES cases (id) ON DELETE CASCADE,
+    predicted_label    TEXT NOT NULL,
+    predicted_p        REAL NOT NULL CHECK (predicted_p >= 0 AND predicted_p <= 1),
+    actual             TEXT NOT NULL CHECK (actual IN (
+                           'paid', 'no_response', 'promise_broken', 'dispute_upheld')),
+    success            INTEGER NOT NULL CHECK (success IN (0, 1)),
+    brier_error        REAL NOT NULL CHECK (brier_error >= 0),
+    attributed_node    TEXT,
+    attribution_reason TEXT CHECK (attribution_reason IN (
+                           'conflict', 'stale', 'ablation') OR attribution_reason IS NULL),
+    recorded_at        TEXT NOT NULL,
+    notes              TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_outcomes_case ON outcomes (case_id, recorded_at);
+
+-- ----------------------------------------------------- calibration_buckets
+CREATE TABLE IF NOT EXISTS calibration_buckets (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    persona     TEXT NOT NULL,
+    action      TEXT NOT NULL,
+    alpha       REAL NOT NULL DEFAULT 2.0 CHECK (alpha > 0),
+    beta        REAL NOT NULL DEFAULT 2.0 CHECK (beta > 0),
+    successes   INTEGER NOT NULL DEFAULT 0 CHECK (successes >= 0),
+    failures    INTEGER NOT NULL DEFAULT 0 CHECK (failures >= 0),
+    brier_sum   REAL NOT NULL DEFAULT 0,
+    brier_n     INTEGER NOT NULL DEFAULT 0 CHECK (brier_n >= 0),
+    updated_at  TEXT NOT NULL,
+    UNIQUE (persona, action)
+);
+
+CREATE INDEX IF NOT EXISTS idx_buckets_persona ON calibration_buckets (persona);

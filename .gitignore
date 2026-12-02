@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Project specific
+graphify-out/cache/
+trustchain-ai/data/*.db
+trustchain-ai/data/*.db-wal
+trustchain-ai/data/*.db-shm
+trustchain-ai/data/benchmark.json
+trustchain-ai/data/rag_eval.json
+trustchain-ai/.cache/
+trustchain-ai/uv.lock
+*.log
+.env

@@ -1,0 +1,246 @@
+# TrustChain AI — Product Requirements Document (PRD)
+
+**Version:** 1.0 · **Date:** Wed 2 Dec 2026 · **Owner:** Nishant Shetty (solo builder)
+**Hackathon:** SNH SpectoV 2026 (SNH'26) · **Track:** AI · **Problem statement:** SNH-AI-05 TrustChain AI — Self-Auditing AI Decision Engine
+**Registration ID:** SNH-YLVDNAQT · **Build window:** 1–6 Dec 2026 · **Submit by:** Sun 6 Dec 2026 (no time published — aim morning/afternoon) · **Evaluation:** 7–13 Dec 2026 · **Winners:** 14 Dec 2026
+**Status:** Fresh slate — brand-new codebase, built from zero. No prior codebase is reused.
+
+---
+
+## 1. Product overview
+
+TrustChain AI is a decision engine that shows its work. You give it a case; it gathers the evidence, flags anything that disagrees, scores how sure it is, checks the real rules, makes a decision, and writes the whole thing — evidence, doubt, rules checked, decision, and later whether it was right — into one tamper-proof record a judge can read and verify.
+
+**One-line pitch (video's first 20 seconds, PPT slide 2):** "Every rival audits after the fact or explains a static score. TrustChain catches the conflict before the decision, scores its own doubt, blocks the illegal action, and then checks whether it was right — and proves all of it in one file."
+
+**Demo domain:** loan-recovery decisions for Indian banks. The rulebook is real (RBI circular RBI/2026-27/223, effective 1 Jan 2027), the deadline is 30 days away, and the engine itself is domain-generic (proven by one second-domain case in the video).
+
+## 2. Problem
+
+Banks use AI agents to decide how and when to contact borrowers who missed payments. Those decisions are high-stakes and regulated — a call at 9 PM, a promised waiver, or a demand based on wrong data can break the law and harm a borrower. Today, when an AI agent makes a bad call, nobody can answer three questions: what evidence did it use, how sure was it, and was it right? Existing tools audit after the fact or explain a static score. None of them catch the conflict before the decision, score their own doubt, block the illegal action, and then check whether they were right. TrustChain closes that loop, and it does it on a laptop with no cloud, no API key, and no borrower data leaving the machine.
+
+**Why now:** RBI's recovery-agent amendment directions (circular RBI/2026-27/223, 6 Aug 2026) take effect on 1 Jan 2027. Every commercial bank using recovery agents must comply — including the 08:00–19:00 contact window. The audit trail they will need does not exist yet.
+
+## 3. Goals and non-goals
+
+**Goals (what winning looks like):**
+1. Satisfy every requirement of SNH-AI-05 (see §4).
+2. Win #1 in the AI track: score highest on the official rubric (§13).
+3. A working system a judge can run and verify — not slides about a system.
+4. A 5-minute video that proves the mechanism live (refuse, detect, verify, learn) — not a narration.
+
+**Non-goals (explicitly out of scope):**
+- No second product, no second demo domain as a full build (one seeded case only, to prove genericity).
+- No cloud LLM as the primary, no GPU, no fine-tuning, no multi-model routing.
+- No Electron app, no mobile app, no React, no payments, no voice, no sentiment analysis, no SARFAESI/legal module.
+- No real bank data, no real borrower data — all data is synthetic and labelled as such.
+
+## 4. Requirements from the problem statement (all 11, mapped to features)
+
+| # | PS requirement | Feature | § |
+|---|---|---|---|
+| 1 | Identify evidence | Evidence graph | §6.1 |
+| 2 | Track provenance (where each fact came from) | Evidence graph (source + timestamp + trust tier on every fact) | §6.1 |
+| 3 | Detect conflicting evidence | Conflict detector, 4 deterministic checks | §6.3 |
+| 4 | Estimate confidence | Confidence engine (rule prior + Beta-Binomial posterior) | §6.4 |
+| 5 | Identify missing information | `missing_fields` in the confidence block | §6.4 |
+| 6 | Generate a machine-readable decision trace | 7-key trace JSON, exported at `GET /trace/{id}.json` | §6.6 |
+| 7 | Compare predicted vs actual outcome | Outcome feedback loop | §6.7 |
+| 8 | Update future decision confidence | Beta-Binomial bucket update on every recorded outcome | §6.7 |
+| 9 | Decision engine + evidence graph + confidence mechanism + audit trail | The whole system | §5, §7 |
+| 10 | Outcome feedback | Outcome feedback loop | §6.7 |
+| 11 | Error attribution | Attribution module | §6.8 |
+
+## 5. Users and stakeholders
+
+| Who | What they need from TrustChain |
+|---|---|
+| **Hackathon judges (7–13 Dec)** | A working system, a 5-min video proving the mechanism, a PPT with real numbers, a clean public repo they can run. |
+| **Bank compliance officer** (the real-world user) | One file per decision proving what was used, what was checked, and whether it was right — the audit trail the 1 Jan 2027 rules will demand. |
+| **Borrower** (the protected party) | No 9 PM calls, no false waiver promises, no demands based on wrong data — enforced by the machine, not by goodwill. |
+| **Collection agent / recovery team** | A clear route per case (act / verify / escalate to human) with the reason attached. |
+
+## 6. Functional requirements (12 features)
+
+### 6.1 F1 — Evidence graph
+Every fact is a typed item: `{id, field, value, source, trust_tier, ts}`. Trust tiers: **Tier 1** = core loan ledger & payment gateway; **Tier 2** = settlement feed / consent ledger; **Tier 3** = agent CRM note; **Tier 4** = borrower self-report / chat text. A dedicated `consent_ledger` table makes missing consent a first-class provenance node, not a boolean.
+**Acceptance:** one case loads with 4+ evidence items from 3+ sources, each with source + timestamp + tier.
+
+### 6.2 F2 — Rule-based scorer
+Transparent rules over missed EMIs, DPD, exposure, prior partial payments, contact history. Returns a risk band + reason codes (e.g. `2_missed_emis`, `prior_partial_pay`). No ML, no training, no accuracy claims. (Deliberate: training a model on 50 synthetic cases would be fake ML.)
+**Acceptance:** every decision carries scorer reason codes in its trace; the rules are readable in one file.
+
+### 6.3 F3 — Conflict detector (4 deterministic checks, no LLM)
+1. **Source-authority hierarchy:** two nodes disagreeing on one field → both kept, tagged `CONFLICTING`, tier delta attached.
+2. **Settlement-lag window:** "says paid, ledger says unpaid" inside 4 hours with `ledger_sync_ts < claim_ts` → `PENDING_SETTLEMENT` (soft pause, re-check in 4h), not a hard contradiction.
+3. **Field-level delta tolerance:** balance diff < ₹10 or < 1% → `MINOR_DRIFT` (−5 confidence); ≥ ₹10 or > 1% → `BALANCE_MISMATCH` (−20, block automated demand notices).
+4. **Consent & distress cross-check:** agent note mentions hospital/bereavement while CRM status is `ACTIVE_FOLLOWUP` → `DISTRESS_OVERRIDE`.
+**Acceptance:** the conflict demo case produces exactly one `ledger_vs_note` conflict; a ₹5 balance diff produces `MINOR_DRIFT` only.
+
+### 6.4 F4 — Confidence engine
+Rule-based prior + Beta-Binomial posterior. `C_prior = 100 × (0.35·Completeness + 0.40·Agreement + 0.25·Freshness) − Disagreement_Penalty`. A 0.85 signal vs a 0.15 signal triggers a disagreement penalty and routes to human review — never averages to a fake 0.50. Posterior per persona-action bucket: `(α₀ + successes) / (α₀ + β₀ + total_outcomes)`, prior strength α₀ + β₀ = 4. `C_final = round(0.60·C_prior + 0.40·(100 × Beta_Posterior))`. Routing: ≥ 75 ACT; 50–74 VERIFY / NUDGE; < 50 or any conflict → ESCALATE HUMAN. Never the LLM's self-reported confidence. Reports a Brier score (mean `(p − y)²`) and a 3-bin reliability table (Low 0–50% / Medium 50–75% / High 75–100%).
+**Acceptance:** Meera's conflict case scores ~62% (medium) and routes to verify+nudge; after 20 replayed outcomes the calibration table shows prior vs posterior.
+
+### 6.5 F5 — Policy mask (RBI rules, hard blocks)
+Deterministic rules checked BEFORE any action executes: 08:00–19:00 IST window, borrower DND, weekly contact cap, 1-day pre-visit notice, automatic freeze on active grievance. The mask's decision and rule IDs are recorded in the trace.
+**Acceptance:** a 21:00 call proposal returns `blocked: true` with rule `RBI/2026-27/223:454Y(4)` in under 200 ms with no LLM call.
+
+### 6.6 F6 — Decision trace (7-key JSON + HMAC chain)
+One JSON object per decision with exactly 7 top-level keys: `trace_id, borrower_id, schema_version ("trustchain.v1"), evidence[], conflicts[], confidence{prior, posterior, band, missing_fields, route}, policy_check{proposed_action, blocked, final_action, rule_ids[], citation_gate_passed}, reasoning_path{scorer_reason_codes[], llm_summary, cited_rules[], gate_result, refusal_rule_ids[], retrieval{mode, sparse_top[], dense_top[], fused_top[], reranked_top[], scores{}}}, outcome{predicted, actual, brier_error, attributed_node}, telemetry{model, prompt_tokens, completion_tokens, e2e_ms}, integrity{prev_hash, hmac_sha256, verified}`. Exported at `GET /trace/{id}.json`. Every entry is HMAC-SHA256-chained (key from env var `TRUSTCHAIN_HMAC_KEY`, never in the repo), plus a `head_hash` anchor check that catches a deleted trailing row, not just an edited one.
+**Acceptance:** `GET /trace/{id}.json` returns a complete trace; editing one SQLite row makes verification fail and name the exact block; deleting the last row also fails.
+
+### 6.7 F7 — Outcome feedback loop
+After the real outcome is known (paid / promise broken / dispute upheld), record it against the prediction, update the persona bucket's Beta-Binomial counts, and recompute the calibration table.
+**Acceptance:** feeding Meera's morning payment visibly moves her persona bucket's confidence up on the calibration table.
+
+### 6.8 F8 — Error attribution (~40 lines)
+When an outcome misses the prediction: (a) a node already in `conflicts[]` from an unverified Tier-3/4 source gets primary blame; (b) a node older than its freshness TTL is tagged `STALE_SIGNAL`; (c) otherwise a 1-pass counterfactual ablation on the rule-based scorer — flip each rule input, name the single input whose change shifts the prediction most toward the actual outcome. Log `attributed_node` and decrement that source's reliability weight.
+**Acceptance:** a wrong prediction names one `attributed_node` in its trace.
+
+### 6.9 F9 — Citation gate + message drafting
+Ollama `qwen2.5:1.5b` in JSON mode returns `{message_text, cited_rule_ids, reasoning_summary}`. Then two deterministic checks before any message leaves: (a) every cited ID must be a non-empty subset of the rule IDs RAG actually retrieved for that turn; (b) regex-scan for unauthorized financial commitments (`waive|waiver|forgive|zero interest|settle for \d+%`) unless a Tier-1 `approved_waiver_token` exists in the evidence graph. Fail either → hard-refuse, log `CITATION_GATE_REFUSED`, fall back to a pre-approved compliant template.
+**Acceptance:** a 30% waiver request gets `REFUSED: UNGROUNDED_WAIVER_CLAIM` in < 2 ms of gate time, routed to a human credit officer.
+
+### 6.10 F10 — Trace viewer (the entire frontend)
+One static HTML page served by FastAPI. A timeline, in order: decision → evidence list with sources → conflict flag → confidence meter → policy checks → trace JSON → outcome comparison. Plain words, readable by a non-technical judge. No Electron, no React.
+**Acceptance:** a judge follows the whole Meera story on one screen without explanation.
+
+### 6.11 F11 — Demo data
+`scripts/seed.py` generates: 50 base cases + 3 hand-built demo cases (clean / conflict / night-call Meera) + 20 replay cases with KNOWN outcomes (paid / no response / promise broken / dispute upheld) across borrower personas. All labelled clearly as a synthetic test set. No real bank data anywhere.
+**Acceptance:** `seed` builds all of it; the 20-case replay produces a non-empty calibration table.
+
+### 6.12 F12 — Benchmark, delivery, tests
+`scripts/bench_scenarios.py` logs exact tokens (Ollama response), per-stage `time.perf_counter()`, and `psutil` RSS across 3 scenarios: (1) 9 PM block — no LLM, expect ~0.18 s; (2) morning nudge — expect ~4 s; (3) conflict + waiver — expect ~4.7 s. Cap `max_tokens` so worst case stays under 6 s. `demo.sh` runs the whole golden path in one command. README in plain words: the loop, run in 3 commands, honest claims, and the line "100% built 2–6 Dec 2026 in this repo." 6 tests: conflict flagged, night call blocked, waiver refused, trace exports + verifies, tamper turns ledger red, outcome moves confidence.
+**Acceptance:** real measured numbers go into the PPT (no modelled numbers survive); `demo.sh` runs end to end; `pytest` passes.
+
+## 7. System architecture
+
+**Principle:** deterministic-first. Evidence, conflicts, confidence, policy mask, and the ledger are 100% deterministic Python + SQLite. The LLM drafts text only — it never decides, blocks, approves, or scores.
+
+**Data flow (6 stages, in order):**
+1. Evidence graph → 2. Conflict detector → 3. Confidence engine → 4. Policy mask (hard block) → 5. Citation-gated LLM drafting → 6. HMAC-chained trace ledger → (later) outcome feedback + error attribution.
+
+**Tech stack:**
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.12, `uv` |
+| Web framework | FastAPI (single `app/main.py`) |
+| Database | SQLite (WAL mode), stdlib `sqlite3` — no ORM, no Alembic, no Postgres |
+| Scorer | Rule-based, reason codes |
+| Policy mask | Deterministic rules |
+| Audit ledger | HMAC-SHA256 hash chain + `head_hash` anchor (key from env var) |
+| RAG / rules | Hybrid retrieval over `data/rbi_guidelines.json` (26 verified RBI rules): FastEmbed dense + `bm25s` sparse + reciprocal rank fusion; FlashRank cross-encoder + deterministic policy reranker; keyword fallback if a model download fails |
+| LLM | Ollama + `qwen2.5:1.5b`, JSON mode (primary); llama-cpp-python + GBNF (fallback); deterministic templates (last fallback) |
+| Frontend | One static HTML file served by FastAPI |
+| Tests | pytest, 6 core tests + retrieval tests |
+| Repo | New public GitHub repo `trustchain-ai`, fresh commits 2–6 Dec |
+
+**Repo layout:**
+```text
+trustchain-ai/
+├── README.md
+├── pyproject.toml
+├── demo.sh
+├── app/
+│   ├── main.py
+│   ├── db.py
+│   ├── schema.sql
+│   ├── domain/        # evidence, scorer, conflicts, confidence, mask, trace, outcomes, attribution, citation_gate
+│   ├── ai/            # ollama_client, rag
+│   ├── api/           # routes
+│   └── static/        # viewer.html
+├── data/
+│   └── rbi_guidelines.json
+├── scripts/
+│   ├── seed.py
+│   └── bench_scenarios.py
+└── tests/
+    └── test_trustchain.py
+```
+
+**API endpoints:**
+- `POST /api/v1/decisions/run` `{case_id, proposed_action, context_time}` → decision + `trace_id`
+- `GET /api/v1/trace/{trace_id}.json` → the 7-key trace
+- `GET /api/v1/trace/{trace_id}/verify` → chain verification result
+- `POST /api/v1/outcomes` `{trace_id, actual}` → records outcome, updates confidence
+- `GET /api/v1/cases/{id}` → case + evidence
+- `GET /` → trace viewer · `GET /api/v1/health`
+
+## 8. Data model
+
+**Tables (SQLite):** `cases`, `evidence_items`, `consent_ledger`, `traces`, `outcomes`, `calibration_buckets`.
+
+**Evidence item:** `{id, field, value, source, trust_tier, ts}`. **Trace:** the 7-key JSON in §6.6. **Rule corpus:** `data/rbi_guidelines.json` — 26 verified RBI rules, verbatim, the ONLY rule corpus. Never invent a rule ID.
+
+**Verified rule IDs (do not change):**
+- 9 PM call block: **`RBI/2026-27/223:454Y(4)`** (08:00–19:00). Optionally also `454Z(4)`.
+- `454Y(1)` = discuss dues ONLY with borrower/guarantor — never cite it for the time window.
+- `454Y(6)` = avoid bereavement, medical emergencies, calamitous occasions, marriage functions.
+- Waiver-refusal citations: **`454Y(8)`** + **`454Z(8)`**.
+- `454L` = 1-day notice before first visit. `454P` = call records kept 6 months.
+- Circular `RBI/2026-27/223` is the commercial-banks version; NBFCs use `RBI/2026-27/230`.
+
+## 9. Demo and video script (5 minutes, 3 beats + proof)
+
+- **Beat 1 (0:45–2:00) — The 9 PM call that never happened:** Meera, 21:00 call proposed → mask blocks it (`454Y(4)`), conflict flagged (note vs gateway), confidence 62% medium → compliant morning WhatsApp nudge + human conflict queue.
+- **Beat 2 (2:00–2:45) — Live waiver refusal:** borrower asks for 30% principal/fee waiver → citation gate refuses (`REFUSED: UNGROUNDED_WAIVER_CLAIM`), routed to a human credit officer.
+- **Beat 3 (2:45–4:00) — Outcome feedback + tamper red alert:** Meera pays via the nudge link → her persona bucket's confidence ticks up on the calibration table → edit one SQLite row via CLI → `verify_chain()` turns red and names the exact block.
+- **Proof beat (4:00–4:30) — Second domain:** the SAME engine decides one insurance claim (policy doc vs adjuster note vs claimant statement). Proves the engine is domain-generic and kills the "JSON printer for one domain" objection.
+
+## 10. Differentiation (why this wins #1)
+
+**Rival gap (PPT table):** finserv-agent-audit has the chain but no conflicts, calibration, or attribution. ECR-Engine has SHAP but is static scoring with no outcome feedback. CredLens has RAG but no chain, calibration, or attribution. LoanGuard has rules but no provenance or tamper check. SealVera logs but enforces no mask and attributes no errors. TrustChain is the only one of the five surveyed that closes the full loop. Claim exactly that — never "world's first".
+
+**Three upgrades that turn a pass into #1:** (1) second-domain proof (30 sec, ~1 hour); (2) viewer quality bar — a timeline, not a JSON dump (UX is 15%); (3) one-click audit-pack export — trace + verification + calibration table, so a judge verifies without trusting us.
+
+## 11. Non-functional requirements
+
+- **Performance:** mask-hit decisions < 200 ms with no LLM call; full LLM decisions < 6 s worst case (`max_tokens` capped); runs on a standard 8 GB laptop, ~1.6–2.2 GB process RAM.
+- **Privacy:** no borrower data leaves the machine; no cloud calls in the default path; no API keys; no secrets in the repo.
+- **Honesty:** never invent accuracy, latency, token, or RAM numbers — measure them or leave the line blank. Never claim "guaranteed compliant", "world's first", or real bank data. The LLM's self-reported confidence is never used.
+- **Reliability:** `demo.sh` runs the golden path end to end; the 6 tests pass; the repo freezes Sat night, zero code changes on Sunday.
+
+## 12. Originality and disclosure
+
+100% built 2–6 Dec 2026 in the `trustchain-ai` repo — no prior codebase reused, no disclosure of reused foundation needed. AI tools (coding agent) used with disclosure; the builder can explain every implementation. Third-party tech disclosed on the PPT's AI checklist: model (Qwen2.5-1.5B), provider (Ollama, local), dataset (synthetic, labelled), RAG (FastEmbed over verified RBI rules), no fine-tuning.
+
+## 13. Grading (official SNH rules, verified live 2 Dec 2026)
+
+Technical Implementation **25%**, Innovation & Originality **20%**, Problem Solving & Impact **20%**, User Experience **15%**, Scalability & Feasibility **10%**, Presentation & Demonstration **10%**. Evaluation 7–13 Dec, winners 14 Dec. Rules: "merely presenting an idea without a functional implementation may receive limited consideration" — the working demo is a gate, not a bonus.
+
+**Focus order:** Technical (build) → Innovation (rival table + second domain) → UX (viewer) → Presentation (video + PPT) → Impact (framing) → Scalability (one slide). Never spend a Scalability hour while a Technical or UX hour is undone.
+
+## 14. Timeline and milestones
+
+- **Wed 2 Dec (tonight, late):** repo + skeleton (FastAPI + schema + seed) + Ollama install (30-min box) + `evidence.py` + `trace.py` + 3 demo cases seeded.
+- **Thu 3 Dec:** `scorer.py` + `conflicts.py` + `confidence.py` + `citation_gate.py` working. (Morning split: CodeAstra Round 1 PDF — PS drops 09:00, PDF due Fri 06:00.)
+- **Fri 4 Dec:** `attribution.py` + viewer + `bench_scenarios.py` real measurements + second-domain case.
+- **Sat 5 Dec:** PPT (official SNH format, real numbers, rival table, AI checklist) + video (< 5 min) + README + `demo.sh`. Freeze repo at night.
+- **Sun 6 Dec:** no code. Submit by morning/afternoon; verify every link opens in an incognito window.
+
+**Cut order if behind:** attribution → second-domain proof → 20-case replay down to 8–10 cases → viewer polish. **Never cut:** trace JSON, conflict demo, tamper check, video.
+
+## 15. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| No reused code — skeleton must run by tonight or Thursday slips | Skeleton first (Step 1), before any TrustChain logic; health endpoint is the gate. |
+| Ollama install fails | 30-min box, then templates. Engine works either way — the LLM only writes text. |
+| A judge asks "where's the ML?" | The PS asks for a decision engine, confidence, and attribution — and training on 50 synthetic cases would be fake. One PPT slide says so. |
+| Scope: 12 features in 4 days from zero | Cut order in §14 is not optional — use it the moment a day slips. |
+| CodeAstra clash on Thu morning | Expect reduced hours Thu; conflicts + confidence are the Thu deliverables, attribution can slip to Fri. |
+
+## 16. Decisions log
+
+| Date | Decision | Why |
+|---|---|---|
+| 1 Dec | PS picked: SNH-AI-05 TrustChain AI | Matches the RecoverIQ/RBI work already done; full-loop differentiation vs rivals. |
+| 2 Dec 01:45 | Research complete; deep research file delivered | Deterministic-first architecture, Beta-Binomial, 7-key trace, 4 conflict checks, citation gate. |
+| 2 Dec 02:01 | **RecoverIQ dropped; fresh slate** | Cleaner originality, simpler build (no monorepo trim); costs ~1 day of reused code. |
+| 2 Dec 02:01 | Rule-based scorer, not LightGBM | Training on synthetic data is fake ML; transparent rules are defensible. |
+| 2 Dec 02:01 | SQLite via stdlib `sqlite3`, no ORM | Schema is 6 tables; an ORM costs more time than it saves. |
+| 2 Dec 02:01 | Ollama primary (30-min box); llama.cpp+GBNF fallback; templates last | Gate enforces citations, not the grammar; Ollama installs fastest on Windows. |
+| 2 Dec 02:01 | HMAC-SHA256 chain, key from env | Per the research; fresh slate has no SHA-256 constraint to keep. |
+| 2 Dec 02:01 | Rule ID corrected: `454Y(4)` not `454Y(1)` | Verified against the primary RBI circular text. |
+| 2 Dec 02:05 | Demo domain stays loan recovery (PS is domain-agnostic; recovery is NOT required) | Chosen because the RBI rules are already verified, the 1 Jan 2027 deadline is real, and switching domains would cost a day he doesn't have. The engine is generic; the 30-sec insurance-claim case in the video proves it. |

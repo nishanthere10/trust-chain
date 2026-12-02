@@ -1,0 +1,211 @@
+# Graph Report - trustchain-agent-context-pack  (2026-12-02)
+
+## Corpus Check
+- 34 files · ~62,187 words
+- Verdict: corpus is large enough that graph structure adds value.
+
+## Summary
+- 538 nodes · 506 edges · 32 communities (31 shown, 1 thin omitted)
+- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
+- Token cost: 0 input · 0 output
+
+## Community Hubs (Navigation)
+- TrustChain AI — API Design
+- DESIGN.md
+- TrustChain AI — Viewer Design (adaptation of `DESIGN.md`)
+- Build TrustChain AI Deterministic-First, Then Constrain the 1.5B Model
+- TrustChain AI — Product Requirements Document (PRD)
+- TrustChain AI — Current Update
+- TrustChain AI — Exact Tech Stack (Phase A: Hackathon 2–6 Dec 2026)
+- TrustChain AI — Database Schema
+- TrustChain AI — Fresh-Slate Approach (deep dive)
+- Phase 5 — Viewer UI (Functional Timeline; Run the 11-Check UI Loop to Green)
+- The prompt
+- SNH SpectoV 2026 — Exact Rules (read live 1 Dec 2026)
+- TrustChain AI — Rubric Coverage & Gap Audit
+- TrustChain AI — Documentation Index
+- TrustChain AI — Submission Checklist
+- TrustChain AI — Agent Operating Rules
+- 3. D19 — Confidence Components (Locked)
+- TrustChain AI — Updated Technology Stack (V2)
+- TrustChain AI — Agent Context Pack (read in this order)
+- Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol
+- SNH SpectoV 2026 — Problem Statements (checked live 1 Dec 2026)
+- TrustChain AI — Benchmark Template
+- TrustChain AI — Documentation Index
+- Phase 1 — Repo Skeleton + Health Endpoint
+- Phase 2 — Deterministic Core (Evidence, Scorer, Conflicts, Confidence, Mask)
+- Phase 3 — RAG + Citation Gate + Ollama JSON Mode
+- Phase 4 — Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify
+- Phase 6 — Seed Replay (20 Outcomes), Benchmarks, Golden Retrieval Eval, 6/6 Tests, Full demo.sh
+- Phase 7 — README, PPT Outline, Video Script, Submission Package
+- Phase 8 — Freeze, Fresh-Clone Final Test, Submit (No Code)
+- TrustChain AI — Phase Execution Guides
+- trustchain-ai
+
+## God Nodes (most connected - your core abstractions)
+1. `TrustChain AI — Product Requirements Document (PRD)` - 17 edges
+2. `TrustChain AI — API Design` - 14 edges
+3. `Phase 5 — Viewer UI (Functional Timeline; Run the 11-Check UI Loop to Green)` - 14 edges
+4. `Phase 1 — Repo Skeleton + Health Endpoint` - 13 edges
+5. `Phase 2 — Deterministic Core (Evidence, Scorer, Conflicts, Confidence, Mask)` - 13 edges
+6. `Phase 3 — RAG (bm25s + FastEmbed + RRF) + Citation Gate + Ollama JSON Mode` - 13 edges
+7. `Phase 4 — Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify` - 13 edges
+8. `6. Functional requirements (12 features)` - 13 edges
+9. `Phase 6 — Seed Replay (20 Outcomes), Benchmarks, Golden Retrieval Eval, 6/6 Tests, Full demo.sh` - 12 edges
+10. `Phase 7 — README, PPT Outline, Video Script, Submission Package` - 12 edges
+
+## Surprising Connections (you probably didn't know these)
+- None detected - all connections are within the same source files.
+
+## Import Cycles
+- None detected.
+
+## Communities (32 total, 1 thin omitted)
+
+### Community 0 - "TrustChain AI — API Design"
+Cohesion: 0.05
+Nodes (36): 10. `GET /`, 11. `GET /api/v1/health`, 12. Cross-cutting behaviour, 13. Gaps and decisions (surface these in `../requirements/design.md`), 1. Conventions, 2. Endpoint map, 3. Pipeline behind `POST /api/v1/decisions/run`, 4. `POST /api/v1/decisions/run` (+28 more)
+
+### Community 1 - "DESIGN.md"
+Cohesion: 0.06
+Nodes (35): Border Radius Scale, Brand & Accent, Breakpoints, Buttons, Cards & Containers, Collapsing Strategy, Colors, Components (+27 more)
+
+### Community 2 - "TrustChain AI — Viewer Design (adaptation of `DESIGN.md`)"
+Cohesion: 0.07
+Nodes (26): 1. What we take, what we leave, 2.1 Colour, 2.2 Contrast (measured, WCAG 2.2), 2.3 Type, 2.4 Shape and space, 2. Tokens (exact), 3.1 Header (sticky, 64 px, `canvas`), 3.2 Decision hero (32 px padding, 24 px radius) (+18 more)
+
+### Community 3 - "Build TrustChain AI Deterministic-First, Then Constrain the 1.5B Model"
+Cohesion: 0.11
+Nodes (17): 5-Day Execution & Strict Cut-Order Schedule, Build TrustChain AI Deterministic-First, Then Constrain the 1.5B Model, Clean Error Attribution in 40 Lines of Python, Exact Scoring & Routing Formula, Key Engineering Baseline, Minimal 7-Key `decision_trace.json` Contract (SQLite + Exportable JSON), Q1. Rule-Based Priors Plus Beta-Binomial Updates Beat Isotonic Regression at n = 20, Q2. A 7-Key Hybrid Schema Combines W3C PROV-O Lineage With OpenTelemetry Span Timing (+9 more)
+
+### Community 4 - "TrustChain AI — Product Requirements Document (PRD)"
+Cohesion: 0.07
+Nodes (29): 10. Differentiation (why this wins #1), 11. Non-functional requirements, 12. Originality and disclosure, 13. Grading (official SNH rules, verified live 2 Dec 2026), 14. Timeline and milestones, 15. Risks and mitigations, 16. Decisions log, 1. Product overview (+21 more)
+
+### Community 5 - "TrustChain AI — Current Update"
+Cohesion: 0.11
+Nodes (17): 1. What this file is, 2. Normative read order, 3. Phase protocol — Forge end to end, 4. Graphify protocol, 5. UI loop — run until every frontend check passes, 6. Current state, 7. Phase map (Phase A: Hackathon 2–6 Dec), 8. Evidence log (+9 more)
+
+### Community 6 - "TrustChain AI — Exact Tech Stack (Phase A: Hackathon 2–6 Dec 2026)"
+Cohesion: 0.12
+Nodes (15): 10. Resolved stack decisions (override here if you disagree), 1. The stack in one table, 2. Python dependencies (exact), 3. Retrieval / RAG (Phase A), 4. LLM configuration, 5. Database, 6. Trace / HMAC, 7. Secrets & env (+7 more)
+
+### Community 7 - "TrustChain AI — Database Schema"
+Cohesion: 0.12
+Nodes (15): 1. Invariants, 2. PRAGMAs (every connection), 3. DDL, 4.1 `cases`, 4.2 `evidence_items`, 4.3 `consent_ledger`, 4.4 `traces`, 4.5 `outcomes` (+7 more)
+
+### Community 8 - "TrustChain AI — Fresh-Slate Approach (deep dive)"
+Cohesion: 0.14
+Nodes (13): 10. Honest risks (fresh slate), 1. The approach in one paragraph, 2. What changes vs. the research file (read this first), 3. What stays from the research (the parts that win), 4. Tech stack (exact, fresh slate — no substitutions without asking), 5. Exact features (12 — same list, fresh build), 6. The 7-key trace (exact contract — note the corrected rule ID), 7. Differentiation — why this wins #1 (+5 more)
+
+### Community 9 - "Phase 5 — Viewer UI (Functional Timeline; Run the 11-Check UI Loop to Green)"
+Cohesion: 0.09
+Nodes (22): 0. Startup Ritual, 10. Graph Update, 11. Update `../current-update.md` §8, 12. Next Phase, 1. Orient, 2. Plan — Build Order with Time Estimates, 3. The 11 UI Checks (inlined from `current-update.md §5`) — exit gate, 4. Acceptance Criteria (checkable) (+14 more)
+
+### Community 10 - "The prompt"
+Cohesion: 0.15
+Nodes (12): Agent Prompt — Build TrustChain AI from a Fresh Slate (SUPERSEDES the RecoverIQ-clone prompt), API endpoints (exact), Day plan (hold to it; cut in this order if behind: attribution → 20-case replay down to 8–10 cases → dashboard polish; never cut the trace JSON, the conflict demo, the tamper check, or the video), Hard rules, Repo layout (create exactly this), Stack (exact — no substitutions without asking), Step 1 — Skeleton first (Wed night, before any TrustChain logic), Step 2 — Build the modules (deterministic-first) (+4 more)
+
+### Community 11 - "SNH SpectoV 2026 — Exact Rules (read live 1 Dec 2026)"
+Cohesion: 0.17
+Nodes (11): AI tools, Deadline, Judging, Originality — the RecoverIQ question (IMPORTANT), PPT format (5 sections, in order + AI checklist), SNH SpectoV 2026 — Exact Rules (read live 1 Dec 2026), Team / eligibility, Unresolved — needs SpectoV's answer (not stated anywhere) (+3 more)
+
+### Community 12 - "TrustChain AI — Rubric Coverage & Gap Audit"
+Cohesion: 0.17
+Nodes (11): 1. Official rubric, 2. Feature matrix (PRD F1–F12), 3. Problem statement — 11 requirements, 4. AI checklist (PPT section 04 + checklist), 5. Rival differentiation table (Innovation 20 %), 6.1 Behaviour constants and locked routing rules, 6. Architecture decisions — re-verified, 7. Rubric risk register (+3 more)
+
+### Community 13 - "TrustChain AI — Documentation Index"
+Cohesion: 0.22
+Nodes (8): 1.1 Operational docs (not normative), 1. Source-of-truth hierarchy, 2. Files in this folder, 3. The one-paragraph architecture, 4. Decisions and locked defaults, 5. What is not here yet, 6. Before any code, TrustChain AI — Documentation Index
+
+### Community 14 - "TrustChain AI — Submission Checklist"
+Cohesion: 0.25
+Nodes (7): 1. The 11 form fields, 2. PPT (5 sections, in order + checklist), 3. Video (max 5 min, 3 beats), 4. Pre-submit verification (do all of these), 5. Submission-day order (6 Dec), 6. Blockers to resolve before 6 Dec, TrustChain AI — Submission Checklist
+
+### Community 15 - "TrustChain AI — Agent Operating Rules"
+Cohesion: 0.29
+Nodes (6): 1. Read before every phase, 2. Run Forge end to end, 3. Keep Graphify current, 4. UI loop, 5. Non-negotiables, TrustChain AI — Agent Operating Rules
+
+### Community 16 - "3. D19 — Confidence Components (Locked)"
+Cohesion: 0.09
+Nodes (21): 0. D9 — Insurance domain mapping (locked), 1.1 Severity predicate, 1.2 Routing, 1.3 Trace invariants, 1.4 Meera fixture, 1.5 Acceptance tests, 1. D2 — Conflict severity and routing, 3.1 Completeness (+13 more)
+
+### Community 17 - "TrustChain AI — Updated Technology Stack (V2)"
+Cohesion: 0.07
+Nodes (29): 10. Final technology decisions, 1. The architecture decision, 2. Recommended V2 stack, 3. Decisions about the major frameworks, 4. LLM configuration for a 16 GB RAM, 10-core laptop, 5. Data and audit architecture, 6. Security and privacy requirements, 7. Development dependencies and quality gates (+21 more)
+
+### Community 18 - "TrustChain AI — Agent Context Pack (read in this order)"
+Cohesion: 0.33
+Nodes (5): One-line instruction to give the agent with this folder, Priority — if two files disagree, the earlier one wins, Start here — every phase, TrustChain AI — Agent Context Pack (read in this order), What is NOT in this pack (do not add these)
+
+### Community 19 - "Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol"
+Cohesion: 0.12
+Nodes (15): Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol, Forge Plan — Phase 0.6: D2 conflict-routing lock, Forge Plan — Phase 0.7: hybrid retrieval stack lock, Forge Plan — Phase 1: Repo Skeleton + Health Endpoint (+7 more)
+
+### Community 20 - "SNH SpectoV 2026 — Problem Statements (checked live 1 Dec 2026)"
+Cohesion: 0.33
+Nodes (5): AI track (his track) — all 5, in plain words, Other tracks (for reference only — not his track), SNH SpectoV 2026 — Problem Statements (checked live 1 Dec 2026), Submission (due Sun 6 Dec 2026, no time stated — aim morning/afternoon), Why AI-05 is the pick (to win)
+
+### Community 21 - "TrustChain AI — Benchmark Template"
+Cohesion: 0.33
+Nodes (5): 1. Runtime scenarios (PRD F12), 2. Retrieval quality (golden set) — Phase A: RRF only, 3. RAGAS metrics (dev-only), 4. Honesty rules, TrustChain AI — Benchmark Template (Phase A)
+
+### Community 22 - "TrustChain AI — Documentation Index"
+Cohesion: 0.22
+Nodes (8): 1.1 Operational docs (not normative), 1. Source-of-truth hierarchy, 2. Files in this folder, 3. The one-paragraph architecture, 4. Decisions and locked defaults, 5. What is not here yet, 6. Before any code, TrustChain AI — Documentation Index
+
+### Community 23 - "Phase 1 — Repo Skeleton + Health Endpoint"
+Cohesion: 0.08
+Nodes (23): 0. Startup Ritual (run before touching anything), 10. Update `../current-update.md` §8, 11. Next Phase, 1. Orient (Read These First — in this order), 2. Plan — Task Breakdown (with time estimates), 3. Acceptance Criteria (all must exit 0), 4. Constraints & Non-Negotiables, 5. Test Requirements (this phase) (+15 more)
+
+### Community 24 - "Phase 2 — Deterministic Core (Evidence, Scorer, Conflicts, Confidence, Mask)"
+Cohesion: 0.10
+Nodes (19): 0. Startup Ritual, 10. Update `../current-update.md` §8, 11. Next Phase, 1. Orient (Read First — in this order), 2. Plan — Module Specs with Code Contracts, 3. Acceptance Criteria (all must exit 0), 4. Constraints, 5. Test Requirements — `tests/test_deterministic.py` (+11 more)
+
+### Community 25 - "Phase 3 — RAG + Citation Gate + Ollama JSON Mode"
+Cohesion: 0.11
+Nodes (18): 0. Startup Ritual, 10. Update `../current-update.md` §8, 11. Next Phase, 1. Orient, 2. Plan — Module Specs with Code Contracts, 3. Acceptance Criteria (all must exit 0), 4. Test Requirements, 5. Constraints (+10 more)
+
+### Community 26 - "Phase 4 — Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify"
+Cohesion: 0.11
+Nodes (17): 0. Startup Ritual, 10. Update `../current-update.md` §8, 11. Next Phase, 1. Orient, 2. Plan — Module Specs with Code Contracts, 3. Acceptance Criteria (all must exit 0), 4. Test Requirements — `tests/test_trace_api.py`, 5. Constraints (+9 more)
+
+### Community 27 - "Phase 6 — Seed Replay (20 Outcomes), Benchmarks, Golden Retrieval Eval, 6/6 Tests, Full demo.sh"
+Cohesion: 0.11
+Nodes (18): 0. Startup Ritual, 10. Next Phase, 1. Orient, 2. Plan — Deliverables with Code Contracts, 3. Acceptance Criteria (all must exit 0), 4. Constraints, 5. Verification Steps, 6. Review Checklist (+10 more)
+
+### Community 28 - "Phase 7 — README, PPT Outline, Video Script, Submission Package"
+Cohesion: 0.12
+Nodes (16): 0. Startup Ritual, 10. Next Phase, 1. Orient, 2. Plan — Deliverables with Time Estimates, 3. Acceptance Criteria, 4. Constraints (honesty guardrails — rubric §9), 5. Verification Steps, 6. Review Checklist (+8 more)
+
+### Community 29 - "Phase 8 — Freeze, Fresh-Clone Final Test, Submit (No Code)"
+Cohesion: 0.12
+Nodes (15): 0. Startup Ritual, 1. Orient, 2. Plan — Final Steps, 3. Acceptance Criteria, 4. Constraints (non-negotiable), 5. Verification Steps, 6. Review Checklist, 7. Rollback (+7 more)
+
+### Community 30 - "TrustChain AI — Phase Execution Guides"
+Cohesion: 0.15
+Nodes (12): Behaviour decisions already locked (the agent must not re-derive them), Current Status (2 Dec 2026), Emergency Cut Order (If Behind), Forge Flow (Every Phase), Graphify Protocol, Key Documents (Read Order), Non-Negotiables (All Phases), Phase Dependencies (+4 more)
+
+## Knowledge Gaps
+- **1 isolated node(s):** `trustchain-ai`
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 455 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+
+## Suggested Questions
+_Questions this graph is uniquely positioned to answer:_
+
+- **What connects `trustchain-ai` to the rest of the system?**
+  _1 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `TrustChain AI — API Design` be split into smaller, more focused modules?**
+  _Cohesion score 0.05405405405405406 - nodes in this community are weakly interconnected._
+- **Should `DESIGN.md` be split into smaller, more focused modules?**
+  _Cohesion score 0.05555555555555555 - nodes in this community are weakly interconnected._
+- **Should `TrustChain AI — Viewer Design (adaptation of `DESIGN.md`)` be split into smaller, more focused modules?**
+  _Cohesion score 0.07407407407407407 - nodes in this community are weakly interconnected._
+- **Should `Build TrustChain AI Deterministic-First, Then Constrain the 1.5B Model` be split into smaller, more focused modules?**
+  _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
+- **Should `TrustChain AI — Product Requirements Document (PRD)` be split into smaller, more focused modules?**
+  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
+- **Should `TrustChain AI — Current Update` be split into smaller, more focused modules?**
+  _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._

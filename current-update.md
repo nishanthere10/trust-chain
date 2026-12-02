@@ -1,0 +1,242 @@
+# TrustChain AI — Current Update
+
+**Last updated:** 2 Dec 2026 · **Phase:** 0.7 — hybrid retrieval stack lock (Phase A scope + D19/D9 locked; phase plans hardened)
+**Deadline:** Sunday **6 Dec 2026** · **Registration:** `SNH-YLVDNAQT` · **Problem statement:** `SNH-AI-05`
+**Current status:** documentation complete enough to build for **Phase A (hackathon)**; **no application code has been written**. V2 items (FlashRank, policy reranker, LangGraph, PostgreSQL, Qdrant, Next.js, Langfuse, attribution, Brier/3-bin) are explicitly deferred to `trustchain-ai-updated-tech-stack.md`.
+
+> **Read this file before every phase. Then read `graphify-out/GRAPH_REPORT.md`.**
+> If this file and a normative doc disagree, the normative doc wins (see §2). Update this file at the end of every phase.
+
+---
+
+## 1. What this file is
+
+This is the operational source of truth for *where the project is right now*. It is not a replacement for the PRD or the design docs. It records:
+
+- the phase currently in progress and what “done” means;
+- the open decisions that block implementation;
+- the exact verification evidence produced so far;
+- the mandatory Graphify, Forge, review, and UI loops.
+
+It must be updated, not duplicated, at the end of every phase.
+
+---
+
+## 2. Normative read order
+
+1. `requirements/01-prd.md` — the PRD. **Authoritative.** If anything disagrees, this wins.
+2. `requirements/feats.md` — feature behaviour. **Still to be supplied by the user.**
+3. `requirements/design.md` (lowercase) — pipeline, scoring, mask thresholds. **Partial: D2 and retrieval are locked; D19 and the remaining constants are still to be supplied by the user.**
+4. `docs/techstack.md` — runtime, dependencies, AI config, env, budgets.
+5. `docs/schema.md` — six-table SQLite schema, hash-chain contract, seed data.
+6. `docs/api-design.md` — eight routes, enums, errors, endpoint map.
+7. `docs/frontend-design.md` — viewer tokens, timeline, states, accessibility.
+8. `docs/rubric-coverage.md` — rubric map, feature matrix, risk register, D1–D19.
+9. `docs/submission-checklist.md` — form fields, PPT, video, pre-submit checks.
+10. `requirements/05-rbi-guidelines.json` — the **only** rule corpus. Never invent rule IDs.
+11. `docs/DESIGN.md` (uppercase) — visual language only. **Not** a behaviour spec.
+
+**Naming trap:** `docs/DESIGN.md` (uppercase) is the Clay.com visual analysis. `requirements/design.md` (lowercase) is the behaviour spec; it is partial, with D2 and retrieval locked and D19 still open. They are different files.
+
+---
+
+## 3. Phase protocol — Forge end to end
+
+Every phase loads the `forge` skill and follows its flow. The active checklist lives in `.forge/plan.md`; do not silently skip a stage. If a stage is skipped, keep it in the plan and write the reason next to it.
+
+| Stage | What must happen | Exit gate |
+|---|---|---|
+| **Orient** | Read this file, `graphify-out/GRAPH_REPORT.md`, the phase’s normative docs, and the previous phase’s evidence. Confirm the working directory and `git log -20` once the build repo exists. | You can state the phase goal and the files in scope. |
+| **Plan** | Write the phase checklist to `.forge/plan.md`: files, acceptance checks, test command, rollback. | Plan approved, or tiny-task exception recorded. |
+| **Build** | Write changes to disk. Never answer with code in chat. | Each step has a check. |
+| **Test** | Add or update tests for changed behaviour. Tests derive from the spec, not from the implementation. | The phase’s test command passes. |
+| **Check** | Run the repo checks: `uv run pytest`, compile/import check, secret scan, synthetic-data scan. | All checks green, or failures recorded as blockers. |
+| **Verify** | Prove the real artifact works: run the endpoint, open the viewer, inspect the trace, replay the demo. | Evidence is pasted into §7. Not “it should work.” |
+| **Review** | Load `code-review`; review the diff. For security-sensitive work also load `security-reviewer`. | No unresolved critical/high finding. |
+| **Graph** | Run `graphify update .`; read the refreshed `GRAPH_REPORT.md`. | Graph includes the change; a new/renamed/deleted code file triggers a rebuild. |
+| **Update** | Update this file: status, decisions, evidence, next action. | This file matches reality. |
+
+**Forge flow to copy into `.forge/plan.md`:** `plan → build → test → check → verify → review → polish`. Risky work (auth, secrets, migrations, public API, deletes) also stops for approval at plan and before ship.
+
+---
+
+## 4. Graphify protocol
+
+The graph is a navigation aid and a drift detector, not a source of truth.
+
+### Before every phase
+
+1. Read `graphify-out/GRAPH_REPORT.md`.
+2. Check the corpus line and the community list. A stale graph is a blocker.
+3. Use `graphify query "<question>"` when the phase needs file relationships, not a full re-read.
+
+### After every code or doc change
+
+```bash
+graphify update .
+```
+
+This is the code/AST refresh; it needs no LLM. On **this Windows machine** the `graphify` on `PATH` is an older package. Use the uv-tool install explicitly:
+
+```powershell
+& "$env:USERPROFILE\.local\bin\graphify.exe" update .
+```
+
+Outputs:
+
+| Path | Purpose |
+|---|---|
+| `graphify-out/graph.json` | machine graph for query/path/explain |
+| `graphify-out/GRAPH_REPORT.md` | human summary: corpus, communities, god nodes |
+| `graphify-out/graph.html` | visual inspection |
+
+Rules:
+
+- Do **not** hand-edit anything in `graphify-out/`.
+- If a new, renamed, or deleted code file is missing from the graph, or the report’s file count is wrong, stop and rebuild. A prose-only edit can leave graph topology unchanged; that is not a stale graph.
+- When docs change and semantic links matter, run the full Graphify update in the agent session (the `/graphify --update` flow) after the AST refresh.
+- The graph currently covers the context pack. Once `trustchain-ai/` exists, run `graphify update .` from that repo root too, or move this protocol there.
+
+**Current graph snapshot (2 Dec 2026):** 19 files · ~35.9k words · ~290 nodes · ~270 edges · 21 communities · 100% EXTRACTED. Read `GRAPH_REPORT.md` for the exact current counts. This is a **docs-only** graph; code nodes appear after the first build.
+
+---
+
+## 5. UI loop — run until every frontend check passes
+
+Load these skills for any viewer/UI work, in this order:
+
+1. `ui-ux-architect` — WCAG 2.2 AA, Radix/Tailwind conventions, states, tokens.
+2. `frontend-ui-engineering` — production-quality, accessible, responsive implementation.
+3. `web-design-guidelines` — review the UI against the Web Interface Guidelines.
+4. `impeccable` — polish, hierarchy, motion, edge cases.
+5. `frontend-design` — only when choosing or challenging the visual direction.
+
+Do not close a UI phase until all of the following are verified against the real `viewer.html`:
+
+- [ ] All four async states exist and are visible: **loading / error / empty / success**.
+- [ ] Responsive at **320, 768, 1440 px**; no horizontal scroll; timeline and trace JSON remain readable.
+- [ ] Keyboard-only path works; focus is visible; no keyboard trap; skip link reaches main content.
+- [ ] Colour is never the only signal; every state has text or an icon.
+- [ ] Contrast is measured and passes WCAG 2.2 AA: body text ≥ 4.5:1, large text ≥ 3:1, UI boundaries ≥ 3:1.
+- [ ] Touch targets are ≥ 44 × 44 px.
+- [ ] Motion respects `prefers-reduced-motion`; no autoplay; no layout shift.
+- [ ] Browser console has no errors; network panel shows no 4xx/5xx during the demo path.
+- [ ] The three demo case IDs load without a list endpoint; a missing case shows the error state, not a blank page.
+- [ ] `SYNTHETIC` is visible on every screen that shows case data.
+- [ ] The nine-point viewer test in `docs/frontend-design.md §8` is re-run and recorded.
+
+The loop is: change → run the checks → record evidence → if any box fails, fix and repeat. Do not move to the next phase with a failing UI box.
+
+---
+
+## 6. Current state
+
+### Complete
+
+- Context pack read in order; `requirements/01-prd.md` treated as authoritative.
+- Context pack moved into `requirements/`; root now holds only `AGENTS.md` and `current-update.md` (plus `docs/`, `graphify-out/`, `.forge/`).
+- `docs/techstack.md`, `docs/schema.md`, `docs/api-design.md` drafted and internally cross-checked.
+- `docs/frontend-design.md`, `docs/rubric-coverage.md`, `docs/submission-checklist.md`, `docs/README.md` written.
+- `docs/DESIGN.md` identified as a visual reference only; contrast ratios measured.
+- Graphify initialized: `graphify-out/graph.json`, `GRAPH_REPORT.md`, `graph.html`.
+- `454Y(4)` confirmed as the 08:00–19:00 contact-hours rule for the 21:00 block.
+
+### Not started
+
+- `trustchain-ai/` repo, `pyproject.toml`, `schema.sql`, `seed.py`, tests, `viewer.html`, `demo.sh`.
+- Ollama install and `qwen2.5:1.5b` pull.
+- `requirements/feats.md`; the remaining `requirements/design.md` sections (D2 and retrieval are locked, D19 is not); `docs/ppt-outline.md`, `docs/video-script.md`; measured numbers in `docs/benchmark.md`.
+- Real measured token/latency/RAM numbers.
+- Public GitHub repo, PPT Drive link, demo video.
+
+### Decisions — locked vs open (Phase A Scope)
+
+| ID | Decision | Current default | Status |
+|---|---|---|---|
+| **D2** | Soft vs hard conflict routing | hard = `BALANCE_MISMATCH`, `DISTRESS_OVERRIDE`, or `CONFLICTING` with `tier_delta = 0` and `highest_tier <= 2`; soft = all other conflicts; any conflict → `route != act`; soft caps at `verify_and_nudge`; hard escalates. Meera (Tier 1 vs Tier 3) is soft. | **LOCKED** |
+| **D19** | Confidence components (Completeness, Agreement, Freshness, 0.85-vs-0.15) | Defined in `requirements/design.md` §3 | **LOCKED** |
+| **D20** | Hybrid retrieval (Phase A: RRF only; V2: FlashRank + policy reranker) | `bm25s` + FastEmbed + RRF (k=60) top-5; FlashRank + policy reranker deferred to V2 with benchmark; RAGAS dev-only | **LOCKED** |
+| **D10** | Add `GET /api/v1/calibration` as route 8 | add it (returns empty structure until outcomes) | **SIGN-OFF** |
+| **D11** | Viewer hardcodes the 3 demo case IDs | hardcode; no list route | **SIGN-OFF** |
+| **D15** | `outcome.predicted` mapping | `pay_within_48h` for automated contact; `no_prediction` for human review | **SIGN-OFF** |
+| **D16** | Conflict penalties | 18 / 0 / 5 / 20 / 25 by flag | **SIGN-OFF** |
+| **D17** | Freshness TTLs + weekly cap | 24 h / 30 d / 7 d; cap 3 per 7 days | **SIGN-OFF** |
+| **D18** | Balance-delta operator | `MINOR_DRIFT` only when both `< ₹10` and `< 1%`; otherwise `BALANCE_MISMATCH` | **SIGN-OFF** |
+| **D9** | Insurance domain mapping | **LOCKED** in `requirements/design.md §0`: source mapping table (`policy_document`→ledger role, `claims_adjuster_note`→note role, `claimant_statement`→self-report role), mask no-op, seed case C-0004 expects one hard `BALANCE_MISMATCH` | **LOCKED** |
+| **F8** | Error attribution | **Cut for Phase A** (PRD cut order); V2 in `trustchain-ai-updated-tech-stack.md` | **CUT** |
+| **F4** | Brier score + 3-bin calibration table | **V2** (Phase A: prior + posterior + final only) | **CUT** |
+
+### Seed-count change (recorded 2 Dec 2026)
+
+Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006` (₹5 drift → `MINOR_DRIFT` only), `C-0007` (settlement lag → `PENDING_SETTLEMENT`), `C-0008` (distress override), `C-0009` (after-hours consent granted bypass) — plus the D9 insurance case `C-0004` and the waiver-trigger case `C-0005` (Phase 3 gate + Beat 2). Seed totals become **79 cases** (50 base + 9 demo/fixture + 20 replay). `docs/schema.md §7` and every phase acceptance assert use 79. `requirements/feats.md` remains unwritten; `requirements/design.md` (D2/D9/D19/D20 locked) now covers the behaviour it would have carried.
+
+### Submission blockers
+
+- Project ID source/format unknown; do not present the fallback as official.
+- Exact 6 Dec cut-off time/timezone unknown; plan to submit by noon IST.
+- Video host not chosen; YouTube unlisted is the fallback.
+- PPT Drive link and public GitHub repo do not exist yet.
+- Ollama is not installed; the LLM path is unavailable until the 30-minute install box is done.
+
+---
+
+## 7. Phase map (Phase A: Hackathon 2–6 Dec)
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Context pack, docs, rubric audit, graph | **DONE** |
+| 0.5 | Phase protocol, Graphify, Forge/UI gates | **DONE** |
+| 0.6 | D2 conflict-routing lock in `requirements/design.md` + docs | **DONE** |
+| 0.7 | Phase A scope lock: D19 confidence, D20 retrieval (RRF only), F8 cut, Brier/3-bin V2 | **DONE** |
+| 1 | Repo skeleton: `pyproject.toml`, app layout, `schema.sql`, `/health` | NOT STARTED |
+| 2 | Deterministic core: evidence, scorer, 4 conflicts, **confidence (prior+posterior+final)**, mask | NOT STARTED |
+| 3 | RAG (bm25s+FastEmbed+RRF) + citation gate + Ollama JSON mode | NOT STARTED |
+| 4 | Trace chain (HMAC + `__head__`) + all 8 API routes + tamper verify | NOT STARTED |
+| 5 | Viewer UI (functional: hero, evidence, conflicts, confidence, policy, trace, outcome) | NOT STARTED |
+| 6 | Seed data (73 cases), 20-case replay, benchmark, pytest 6/6 | NOT STARTED |
+| 7 | README, PPT, video script, submission package | NOT STARTED |
+| 8 | Freeze, fresh-clone test, submit | NOT STARTED |
+
+---
+
+## 8. Evidence log
+
+| Date | Command / check | Result |
+|---|---|---|
+| 2 Dec 2026 | `graphify update .` | clean rebuild: ~290 nodes, ~270 edges, 21 communities; report + HTML written |
+| 2 Dec 2026 | D2 doc assertion check | 14/14 PASS: predicate, route cap, Meera soft case, schema fields, all status rows |
+| 2 Dec 2026 | D2 cross-doc review | clean after fixing the PRD quote and the no-conflict route-threshold row; no remaining contradictions |
+| 2 Dec 2026 | `graphify update .` (D2) | 20 files, 300 nodes, 281 edges, 20 communities; `requirements/design.md` is in `graph.json` |
+| 2 Dec 2026 | Read `GRAPH_REPORT.md` (pre-D2) | 19 files, ~35.9k words, 100% EXTRACTED; both new files are communities |
+| 2 Dec 2026 | `graphify query "phase protocol…"` | found `current-update.md`, `AGENTS.md`, and `.forge/plan.md` nodes |
+| 2 Dec 2026 | Protocol file checks | 30/30 PASS (sections, decisions, links, graph coverage, secret patterns) |
+| 2 Dec 2026 | `454Y(4)` corpus check | rule exists; 08:00–19:00 contact hours |
+| 2 Dec 2026 | Contrast check | white/pink 3.14, white/coral 2.80, ink/pink 6.30, ink/coral 7.07 |
+| 2 Dec 2026 | Web research (hybrid RAG) | 2026 sources agree on BM25+dense+RRF+cross-encoder; `bm25s` and FlashRank selected; RAGAS dev-only |
+| 2 Dec 2026 | RAG stack doc assertions | 21/21 PASS: bm25s, FlashRank, RAGAS dev-only, RRF, policy reranker, fallbacks, metadata |
+| 2 Dec 2026 | Rule-ID corpus check | all rule IDs in edited docs exist in `requirements/05-rbi-guidelines.json` |
+| 2 Dec 2026 | RAG stack review | two read-only reviews; fixed source-of-truth wording, modelled-number labels, canonical rule IDs, `rag_mode` enum, fallback blend, calibration bins, stale benchmark status |
+| 2 Dec 2026 | `graphify update .` (RAG stack) | 21 files, 315 nodes, 295 edges, 22 communities; `docs/benchmark.md` and retrieval sections in graph |
+| 2 Dec 2026 | Phase A scope lock | D19 confidence components locked in `design.md` §3; D20 retrieval = RRF only (FlashRank/policy reranker V2); F8 attribution cut; Brier/3-bin V2; docs updated across techstack, api-design, rubric-coverage, benchmark, current-update |
+| 2 Dec 2026 | D19 + D9 deepening | `design.md` §3.2 per-field normalization table + weighted-median Agreement + TTL table; §0 D9 insurance mapping locked (source table, mask no-op, seed C-0004) |
+| 2 Dec 2026 | Phase-plan gap review | 15 gaps found (waiver trigger, D15 mapping, context_time parsing, golden 20 queries, 11 UI checks, Brier NOT NULL, etc.) — all fixed by rewriting phases 1–8 with startup rituals, time estimates, code contracts, edge cases, given/when/then tests |
+| 2 Dec 2026 | Phase-plan assertion check | 123/123 PASS (9 mandatory sections × 8 phases + decision/fixture/golden-set cross-checks + no invented rule clauses) |
+| 2 Dec 2026 | `graphify update .` (phase plans) | 538 nodes, 506 edges, 32 communities; report newer than all edits |
+| — | Build tests | **not run — no code exists** |
+
+---
+
+## 9. Update template (copy at the end of every phase)
+
+```md
+### Phase N — <name> · <date>
+- Status: DONE / BLOCKED / IN PROGRESS
+- Changed: <files>
+- Tests: `<command>` → <result>
+- Verify: <real artifact evidence>
+- Graph: `graphify update .` → <nodes/edges/report date>
+- Review: <findings, or "clean">
+- UI loop: <all boxes green / not applicable>
+- Next: <one action>
+- Blocked by: <decision/owner, or "none">
+```
