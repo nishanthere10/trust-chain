@@ -25,13 +25,16 @@
 | Phase | File | Scope | Deadline |
 |-------|------|-------|----------|
 | 0 | *Done* | Context pack, docs, rubric audit, graph | 2 Dec ✅ |
-| 1 | `phase-1-skeleton.md` | Repo skeleton, `pyproject.toml`, `schema.sql`, `db.py`, `main.py`, `seed.py` (79 cases incl. C-0004 insurance + C-0005 waiver), `viewer.html` shell, `/health` | **Tonight (2 Dec)** |
+| 0.8 | `phase-0.8-public-repo-hygiene.md` | **Public repo is already live** — fix provenance (no RecoverIQ reuse claim), product root README, LICENSE + notices, `.gitattributes` (LF for `demo.sh`), repo settings, email support for Project ID + cut-off | **2 Dec, before Phase 1** |
+| 1 | `phase-1-skeleton.md` | Repo skeleton, `pyproject.toml`, `schema.sql`, `db.py`, `main.py`, `seed.py` (79 cases incl. C-0004 insurance + C-0005 waiver), `viewer.html` shell, `/health`, `validate_seed.py` | **Tonight (2 Dec)** |
 | 2 | `phase-2-deterministic-core.md` | Evidence + DomainConfig, Scorer, 4 Conflicts, Confidence (D19), Mask, pipeline; 4 new edge fixtures C-0006..C-0009 | **3 Dec** (reduced hrs) |
 | 3 | `phase-3-rag-citation-ollama.md` | RAG (bm25s+FastEmbed+RRF), citation gate, Ollama JSON mode + prompt template + template fallback; health probe | **3–4 Dec** |
-| 4 | `phase-4-trace-api-tamper.md` | HMAC chain + `__head__` anchor, 11-key payload, D15 mapping, per-outcome Brier, 8 API routes, RFC 9457 | **4 Dec** |
-| 5 | `phase-5-viewer-ui.md` | Full viewer timeline; the 11 UI checks inlined; 9-point judge test | **4–5 Dec** |
-| 6 | `phase-6-seed-replay-benchmark-tests.md` | 20-case replay, 3 measured benchmarks, 20-query golden RAG set (listed), 6 core tests, full `demo.sh` | **5 Dec AM** |
+| 4 | `phase-4-trace-api-tamper.md` | HMAC chain + `__head__` anchor, 11-key payload, D15 mapping, per-outcome Brier, 8 API routes, RFC 9457, **concurrent-append safety** | **4 Dec** |
+| 5 | `phase-5-viewer-ui.md` | Full viewer timeline; the 11 UI checks inlined; 9-point judge test; **contrast checker** | **4–5 Dec** |
+| 6 | `phase-6-seed-replay-benchmark-tests.md` | 20-case replay, 3 measured benchmarks, 20-query golden RAG set (listed), 6 core tests, full `demo.sh`, **offline-mode proof** | **5 Dec AM** |
+| 6.5 | `phase-6.5-verification-audit.md` | **New** — F1–F12 verification matrix with pasted output, threat model, adversarial chain tests (row swap, wrong key, concurrency), seed validator, stale-claim sweep | **5 Dec, before packaging** |
 | 7 | `phase-7-readme-ppt-video-submission.md` | README, 7-slide PPT outline, video script + recording, submission checklist | **5 Dec PM** |
+| 7.5 | `phase-7.5-rehearsal-drills.md` | **New** — 8 failure drills (offline, no Ollama, port busy, missing DB, no key, double-click race, tamper, timing), 10-question judge Q&A sheet, backup set | **5 Dec evening** |
 | 8 | `phase-8-freeze-submit.md` | Freeze tag, fresh-clone test, submit by noon IST | **6 Dec** |
 
 ---

@@ -86,7 +86,25 @@ Langfuse observability — see docs/trustchain-ai-updated-tech-stack.md.
 MIT
 ```
 
-Also add a `LICENSE` file (MIT, copyright 2026 Nishant Shetty).
+`LICENSE` and `THIRD_PARTY_NOTICES.md` are created in Phase 0.8 — verify they exist, do not recreate.
+
+### Task 7.1b — `docs/provenance.md` (15 min)
+
+One page, judge-facing, that answers the originality question before it is asked:
+
+```markdown
+# Provenance and disclosure
+- Build window: 2–6 Dec 2026. Repo history starts 2 Dec 2026 (first commit a8ee92c).
+- Fresh slate: no earlier codebase reused. (PRD decision log, 2 Dec 2026.)
+- AI coding assistant used for implementation — disclosed; every module is explainable from this repo.
+- Third-party components: Qwen2.5-1.5B (Apache-2.0, local via Ollama),
+  BAAI/bge-small-en-v1.5 (MIT, FastEmbed), bm25s (MIT), FastAPI/Starlette/Pydantic (MIT/BSD), NumPy (BSD).
+- Data: 100 % synthetic, labelled SYNTHETIC. No real bank or borrower data.
+- Rule corpus: 26 verbatim clauses of RBI/2026-27/223, cited by exact ID.
+- No fine-tuning, no training data, no cloud model calls.
+```
+
+The PPT section 03 quotes the first two lines verbatim; the AI checklist carries the rest.
 
 ### Task 7.2 — `docs/ppt-outline.md` (60 min)
 
@@ -95,8 +113,8 @@ One slide per section, SNH format. Per-slide: title (takeaway-led, ≤8 words), 
 | # | Slide title (takeaway-led) | Content | Numbers source |
 |---|---|---|---|
 | 1 | **TrustChain catches the conflict before the decision** | PS name/track/ID; one-line pitch (PRD §1); screenshot of viewer hero | — |
-| 2 | **Five rivals audit later — none close the loop** | Rival table (5 rows) + the "only one of five" claim; cite what each lacks | rubric §5 (qualitative table — no fake metrics) |
-| 3 | **Deterministic engine, caged LLM, provable ledger** | 6-stage architecture diagram (ASCII→slide); conflict checks; D19 confidence; mask rules with rule IDs; citation gate; HMAC+anchor | PRD §7, design.md |
+| 2 | **Five rivals audit later — none close the loop** | Rival table with **repo links and survey date** (from `requirements/04-deep-research.md`), then the "only one of five" claim; one line per repo on what it lacks | rubric §5 (qualitative, links included) |
+| 3 | **Deterministic engine, caged LLM, provable ledger** | 6-stage architecture diagram; conflict checks; D19 confidence; mask rules with rule IDs; citation gate; HMAC+anchor; **one line on what was built 2–6 Dec and that no earlier codebase was reused** | PRD §7, design.md, `docs/provenance.md` |
 | 4 | **It blocks, refuses, learns — live** | 3 beats summary + measured table: 21:00 block p50 <200 ms 0 tokens; nudge p50 + tokens; waiver refusal; calibration before/after | **benchmark.md §1 only** |
 | 5 | **Same engine, second domain** | C-0004 insurance screenshot: BALANCE_MISMATCH → escalate_human; mask no-op proof | design.md §0 |
 | 6 | **Runs on a laptop, scales to Postgres** | Local-only; measured RAM; V2 roadmap one-liner | benchmark.md |
@@ -139,6 +157,7 @@ test -s README.md && grep -q "100% built 2–6 Dec 2026" README.md
 test -s LICENSE
 test -s docs/ppt-outline.md && grep -q "AI checklist" docs/ppt-outline.md
 test -s docs/video-script.md && grep -qi "454Y(4)" docs/video-script.md
+test -s ../docs/provenance.md && grep -q "2–6 Dec 2026" ../docs/provenance.md
 # every number quoted in ppt-outline.md appears in docs/benchmark.md (manual check, note in plan)
 # drive link + youtube link recorded in ../docs/submission-checklist.md
 ```

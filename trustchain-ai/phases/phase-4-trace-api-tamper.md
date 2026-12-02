@@ -189,6 +189,15 @@ def problem(status, code, detail, instance) -> JSONResponse:
 ### Task 4.4 — `main.py` wiring (15 min)
 `app.include_router(router)`; lifespan builds retrieval index (Phase 3) and leaves HMAC lazy.
 
+### Task 4.5 — Concurrent-append safety (30 min)
+
+The viewer lets a judge click "Run decision" twice. Two concurrent requests must not read the same `MAX(seq)` and then collide on `traces.seq UNIQUE`.
+
+- Wrap the read-max → sign → insert → anchor-upsert block in `conn.execute("BEGIN IMMEDIATE")` so the write lock is taken **before** reading the max (a deferred transaction takes it too late).
+- Catch `sqlite3.IntegrityError` on the `seq` unique constraint and retry the whole append **once** (recompute `prev_hash` from the new max). A second failure is a real error → 500 `INTERNAL_ERROR`.
+- Assert `busy_timeout = 5000` is set (Phase 1 PRAGMAs) so the second writer waits instead of failing instantly.
+- Test with `ThreadPoolExecutor(max_workers=4)` firing 4 `POST /decisions/run`; assert 4 distinct `seq` and `verify.verified == true`.
+
 ---
 
 ## 3. Acceptance Criteria (all must exit 0)
@@ -289,6 +298,9 @@ Use FastAPI `TestClient` + a **per-test DB** (`tmp_path` monkeypatch of `DB_PATH
 | `test_tamper_edit_detected` | UPDATE payload_json → hash_mismatch + broken_at |
 | `test_tamper_delete_head` | delete max-seq row → head_truncated, head_hash_match False |
 | `test_tamper_seq_gap` | delete middle row → seq_gap |
+| `test_tamper_row_swap` | swap `payload_json` between seq 1 and 2 → `broken_at=1` (chain link breaks) |
+| `test_verify_wrong_key_fails` | chain built with key A, verify with key B → `verified=false`, `hash_mismatch` |
+| `test_concurrent_runs_unique_seq` | 4 parallel runs → 4 distinct seq, chain still verifies |
 | `test_verify_empty_chain` | fresh DB, anchor only → empty_chain |
 | `test_export_merges_final_and_outcome` | GET .json has `confidence.final` + `outcome.actual=null` pre-outcome |
 | `test_export_final_matches_formula` | final == round(0.6p+0.4q) exactly |

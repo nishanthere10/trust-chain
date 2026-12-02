@@ -1,6 +1,6 @@
 # Phase 1 — Repo Skeleton + Health Endpoint
 
-**Goal:** Create the `trustchain-ai/` repo with exact layout, `pyproject.toml`, `schema.sql`, `db.py`, `main.py`, `seed.py`, minimal `viewer.html`. `uv run uvicorn` serves `GET /api/v1/health` and `GET /` on a seeded SQLite DB with 73 synthetic cases.
+**Goal:** Create the `trustchain-ai/` repo with exact layout, `pyproject.toml`, `schema.sql`, `db.py`, `main.py`, `seed.py`, minimal `viewer.html`. `uv run uvicorn` serves `GET /api/v1/health` and `GET /` on a seeded SQLite DB with 79 synthetic cases.
 
 **Deadline:** Tonight (2 Dec 2026) — before any TrustChain logic.
 **Estimated effort:** 4–5 hours.
@@ -220,10 +220,10 @@ def viewer():
 **Why this shape:** `docs/api-design.md` §11 fixes the health JSON exactly — field names, `hmac_key_loaded` boolean, `ollama` subobject. Health must start without the HMAC key (D14: missing key is a request error later, never a startup crash).
 
 ### Task 1.6 — `scripts/seed.py` (60 min) — the biggest task
-**Seeds 73 cases per `docs/schema.md` §7.** Structure:
+**Seeds 79 cases per `docs/schema.md` §7.** Structure:
 
 ```python
-"""Seed 73 synthetic cases: 50 base + 3 hand-built demos + 20 replay (known outcomes).
+"""Seed 79 synthetic cases: 50 base + 9 demo/fixture + 20 replay (known outcomes).
 Every case carries data_label='SYNTHETIC'. Idempotent: deletes and recreates the DB."""
 import json, random
 from datetime import datetime, timezone, timedelta
@@ -240,9 +240,9 @@ def ist(dt: datetime) -> str:
 ```
 
 **Counts (assert at the end):**
-- `cases`: exactly **73** (50 base + 3 demo + 20 replay)
-- `evidence_items`: ≥ 219 (≥3 per case; demo cases get 4–6)
-- `consent_ledger`: ≥ 73 (≥1 per case; demo conflict case gets `after_hours_contact` granted=0)
+- `cases`: exactly **79** (50 base + 9 demo/fixture C-0001..C-0009 + 20 replay)
+- `evidence_items`: ≥ 237 (≥3 per case; demo cases get 4–6)
+- `consent_ledger`: ≥ 79 (≥1 per case; demo conflict case gets `after_hours_contact` granted=0)
 - `calibration_buckets`: 0 (created lazily by outcome recording)
 - `traces`: 0 (created by decisions, not seed)
 - `outcomes`: 0 (replay outcomes recorded in Phase 6 replay step)
@@ -287,6 +287,20 @@ def add_evidence(conn, case_id, ev_id, field, value, source, tier, ts,
 ```
 
 **Rule:** tier 1/2 rows get `is_verified=1`; tier 3/4 get `0` (schema §4.2).
+
+### Task 1.6b — `scripts/validate_seed.py` (20 min)
+
+A contract gate — fixtures are contract, not decoration. Exit 1 on any drift, so a later phase cannot silently change a demo fixture.
+
+```python
+"""Assert the seed contract from docs/schema.md §7. Exit 1 on drift."""
+# checks: case count == 79; data_label all SYNTHETIC; C-0002 claim ts 14:10 / sync ts 20:55;
+# C-0004 claim_amount_paise == 5000000 and assessed == 3500000; C-0005 contains "settle for 30%";
+# >=1 after_hours_consent row with value_json == 'null'; tier1/2 verified, tier3/4 not;
+# every *_paise value is an integer; every timestamp ends with +05:30
+```
+
+Run it at the end of `seed.py` and in Phase 1 acceptance. Phase 6.5 extends it if new fixtures appear.
 
 ### Task 1.7 — `app/static/viewer.html` minimal shell (30 min)
 Single file, inline CSS/JS, zero external requests. **This is a shell — Phase 5 builds the full timeline.** But bake in the structure Phase 5 needs:
@@ -370,7 +384,8 @@ git init && git add -A && git commit -m "chore: phase 1 skeleton (schema, db, he
 cd trustchain-ai
 uv sync                          # installs deps, writes uv.lock
 uv run python scripts/seed.py    # prints counts, exits 0
-# → stdout must show: cases=73 evidence>=219 consent>=73
+uv run python scripts/validate_seed.py   # exit 0 — fixtures match the contract
+# → stdout must show: cases=79 evidence>=237 consent>=79
 
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 &
 sleep 3
@@ -390,11 +405,11 @@ import sqlite3
 c = sqlite3.connect("data/trustchain.db")
 tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 assert {"cases","evidence_items","consent_ledger","traces","outcomes","calibration_buckets"} <= tables, tables
-assert c.execute("SELECT COUNT(*) FROM cases").fetchone()[0] == 73
+assert c.execute("SELECT COUNT(*) FROM cases").fetchone()[0] == 79
 assert c.execute("PRAGMA user_version").fetchone()[0] == 1
 assert c.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
 assert c.execute("SELECT COUNT(*) FROM cases WHERE data_label!='SYNTHETIC'").fetchone()[0] == 0
-assert c.execute("SELECT COUNT(*) FROM evidence_items").fetchone()[0] >= 219
+assert c.execute("SELECT COUNT(*) FROM evidence_items").fetchone()[0] >= 237
 # fixture integrity:
 assert c.execute("SELECT COUNT(*) FROM evidence_items WHERE case_id='C-0004' AND field='claim_amount_paise'").fetchone()[0] == 1
 assert c.execute("SELECT COUNT(*) FROM evidence_items WHERE case_id='C-0005' AND value_json LIKE '%30%'").fetchone()[0] >= 1
@@ -432,7 +447,7 @@ def test_db_init(tmp_path):
     assert "cases" in names and "traces" in names
 
 def test_seed_counts(tmp_path, monkeypatch):
-    # run seed against a temp DB by monkeypatching DB_PATH, assert 73 cases
+    # run seed against a temp DB by monkeypatching DB_PATH, assert 79 cases
 ```
 
 Run: `uv run pytest -q` → 2 passed.
@@ -455,7 +470,7 @@ Run: `uv run pytest -q` → 2 passed.
 - [ ] `schema.sql` == `docs/schema.md` §3 verbatim (6 tables, indexes, CHECKs, user_version=1)
 - [ ] `db.py` sets all 5 PRAGMAs, `row_factory`, executescript from file
 - [ ] `main.py` health shape == `docs/api-design.md` §11 exactly
-- [ ] `seed.py`: 73 cases, C-0001..C-0005 fixtures exact (timestamps, missing-consent null row, waiver text, insurance mapping), `Random(42)`
+- [ ] `seed.py`: 79 cases, C-0001..C-0009 fixtures exact (timestamps, missing-consent null row, waiver text, insurance mapping), `Random(42)`, `validate_seed.py` exits 0
 - [ ] Missing consent is an explicit `value_json='null'` row (schema §4.2), not an absent row
 - [ ] `viewer.html`: tokens correct, 5 buttons, no external requests (check DevTools Network)
 - [ ] `.gitignore` excludes DB but NOT `uv.lock`
@@ -483,7 +498,7 @@ Confirm: `.py` files and `viewer.html` now appear as code nodes; report newer th
 
 ## 10. Update `../current-update.md` §8
 
-Add evidence row: `| 2 Dec 2026 | Phase 1 skeleton | uv sync OK; health OK (hmac_key_loaded=false, rag_mode=not_built); 73 cases, ≥219 evidence, ≥73 consent rows; viewer loads; pytest smoke 2/2; graph <nodes/edges> |`
+Add evidence row: `| 2 Dec 2026 | Phase 1 skeleton | uv sync OK; health OK (hmac_key_loaded=false, rag_mode=not_built); 79 cases, ≥237 evidence, ≥79 consent rows; validate_seed exit 0; viewer loads; pytest smoke 2/2; graph <nodes/edges> |`
 
 Also flip `current-update.md §7` Phase 1 row to **DONE**.
 

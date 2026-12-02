@@ -1,4 +1,4 @@
-# Phase 6 — Seed Replay (20 Outcomes), Benchmarks, Golden Retrieval Eval, 6/6 Tests, Full demo.sh
+# Phase 6 - Seed Replay (20 Outcomes), Benchmarks, Golden Retrieval Eval, Full Test Suite, Full demo.sh
 
 **Goal:** Turn the app into a measured, reproducible product: 20-case outcome replay with a populated calibration table, real benchmark numbers for 3 scenarios, a golden retrieval evaluation (Recall@5 = 1.0 gate), the 6 core pytest tests green, and `demo.sh` running the whole golden path in one command.
 
@@ -185,6 +185,8 @@ Paste measured §1 runtime table + §2 retrieval table (RRF column) + §3 RAGAS 
 ```bash
 cd trustchain-ai
 uv run python scripts/seed.py                 # asserts 79 cases
+uv run python scripts/validate_seed.py        # fixtures match the contract
+uv run pytest -q -k fallback                  # dense-failure fallback proven (bm25_only / keyword_only)
 uv run uvicorn app.main:app --port 8000 & sleep 2
 uv run python scripts/replay.py               # 20 outcomes recorded
 curl -sf http://127.0.0.1:8000/api/v1/calibration | python -c "

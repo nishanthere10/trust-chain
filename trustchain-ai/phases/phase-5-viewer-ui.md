@@ -141,6 +141,28 @@ Every async surface (hero, each step, calibration) implements all four:
 - Headings: one `<h1>`; sections `<h2>`; cards `<h3>`. Tables: `<th scope="col">`.
 - `<details>`/`<summary>` and all buttons keyboard-operable; skip link → `#main`; focus-visible everywhere; `aria-live="polite"` on hero + verify + outcome results.
 
+### Task 5.9 — `scripts/check_contrast.py` (20 min)
+
+The 11-check #5 says "contrast measured". Measure it instead of asserting it:
+
+```python
+"""WCAG 2.2 contrast for every token pair the viewer uses. Exit 1 on any failure."""
+# 1. parse :root custom properties out of app/static/viewer.html (regex on --name: #hex;)
+# 2. for each pair in PAIRS, compute relative luminance + (L1+0.05)/(L2+0.05)
+# 3. thresholds: 4.5 for body text, 3.0 for large text (>=24px bold / >=18.66px)
+# 4. print a table; exit 1 if any pair fails
+PAIRS = [("ink on canvas", "--ink", "--canvas", 4.5),
+         ("body on canvas", "--body", "--canvas", 4.5),
+         ("muted on canvas", "--muted", "--canvas", 4.5),
+         ("white on teal", "#ffffff", "--teal", 4.5),
+         ("ink on pink", "--ink", "--pink", 4.5),
+         ("ink on coral", "--ink", "--coral", 4.5),
+         ("ink on ochre", "--ink", "--ochre", 4.5),
+         ("ink on mint", "--ink", "--mint", 4.5)]
+```
+
+Reading the tokens from the HTML means a CSS change cannot silently invalidate the check. Run it, fix any failing pair by changing the token (never the threshold), and paste the output into `.forge/plan.md`.
+
 ---
 
 ## 3. The 11 UI Checks (inlined from `current-update.md §5`) — exit gate
@@ -151,7 +173,7 @@ Verify **against the real served page** (`http://127.0.0.1:8000/`), record each 
 - [ ] 2. Responsive at **320, 768, 1440 px**; no horizontal scroll; timeline and trace JSON readable.
 - [ ] 3. Keyboard-only path works; focus visible; no keyboard trap; skip link reaches main content.
 - [ ] 4. Colour is never the only signal; every state has text or an icon.
-- [ ] 5. Contrast measured and passes WCAG 2.2 AA (use only the §2.2 pairs).
+- [ ] 5. Contrast measured and passes WCAG 2.2 AA — `scripts/check_contrast.py` exits 0 and its table is pasted in `.forge/plan.md`.
 - [ ] 6. Touch targets ≥ 44×44 px.
 - [ ] 7. Motion respects `prefers-reduced-motion`; no autoplay; no layout shift.
 - [ ] 8. Browser console has **no errors**; Network panel shows **no 4xx/5xx** during the demo path (5 buttons + verify + outcome + calibration).
@@ -264,4 +286,4 @@ Evidence rows: 11-check results (11/11 PASS), screenshots taken, judge-test run.
 
 ## 12. Next Phase
 
-**Phase 6 — Seed replay (20 outcomes), benchmarks (3 scenarios measured), golden retrieval eval, 6/6 pytest, full `demo.sh`.**
+**Phase 6 - Seed replay (20 outcomes), benchmarks (3 scenarios measured), golden retrieval eval, full pytest suite, full `demo.sh`.**

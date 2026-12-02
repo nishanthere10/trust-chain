@@ -5,7 +5,7 @@
 **Deadline:** 6 Dec 2026 (submission only)
 **Estimated effort:** 1–2 hours.
 
-**Flow:** Orient → Verify → Review → Polish → Graph → Update → **SUBMIT**
+**Forge Flow:** Orient → Verify → Review → Polish → Graph → Update → **SUBMIT**
 
 ---
 
