@@ -285,3 +285,24 @@ uv run pytest -q
 ## Rollback
 
 Delete `app/domain/trace.py`, `app/domain/outcomes.py`, `app/api/routes.py`; revert `app/main.py`, `app/db.py`, `app/domain/confidence.py`, `app/domain/pipeline.py`, `app/ai/full_pipeline.py`; restore Phase 3 run route and health shape.
+
+---
+
+## Ponytail Review (for future phases)
+
+Before every phase, run through this checklist:
+
+- [ ] **Does it need to exist?** — Skip features/options nobody asked for.
+- [ ] **Already in codebase?** — Use existing helpers, patterns, stdlib.
+- [ ] **Installed dependency?** — Never add a dependency for a few lines.
+- [ ] **One line a reader gets at a glance?** — If not, minimum code that works.
+- [ ] **Shared helper exists?** — `_begin_immediate` in `db.py` (trace/outcomes), `final_confidence` in `confidence.py`.
+- [ ] **Dead code?** — Ollama client unused; template path is what runs.
+- [ ] **Over-abstraction?** — `domain/` (10 files) → 3 files; `routes.py` → `main.py`.
+- [ ] **Test for new logic?** — New branches get an assert or small test.
+
+**Skip list for Phase 5 (viewer):**
+- No new RAG/FlashRank/reranker code (V2).
+- No new Ollama features (not installed).
+- No new domain abstractions — use existing `domain/` as-is; refactor in Phase 6 if needed.
+- No new config/options — hardcode viewer constants.
