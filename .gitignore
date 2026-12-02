@@ -10,6 +10,5 @@ trustchain-ai/data/*.db-shm
 trustchain-ai/data/benchmark.json
 trustchain-ai/data/rag_eval.json
 trustchain-ai/.cache/
-trustchain-ai/uv.lock
 *.log
 .env

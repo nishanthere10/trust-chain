@@ -50,5 +50,4 @@ data/*.db-shm
 data/benchmark.json
 data/rag_eval.json
 .cache/
-uv.lock
 *.log

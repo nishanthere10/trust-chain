@@ -53,3 +53,17 @@ Load `ui-ux-architect`, `frontend-ui-engineering`, `web-design-guidelines`, and 
 - Say “compliance-by-design”, never “guaranteed compliant”.
 - Say “the only one of the five surveyed that closes the loop”, never “world’s first”.
 - Keep the 6 Dec 2026 deadline and the noon-IST submission target visible.
+
+## 6. Git protocol (mandatory)
+
+Remote: `origin` → `https://github.com/nishanthere10/trust-chain.git`, branch `main`.
+
+- Commit **at the end of every phase**, and after any meaningful sub-step (schema change, module complete, tests green, docs milestone). Do not let work pile up uncommitted.
+- Conventional Commits: `<type>(<scope>): <subject>` — imperative mood, lowercase, ≤50 chars, no trailing period, **no AI co-author footers**.
+- Types: `feat`, `fix`, `refactor`, `perf`, `docs`, `style`, `test`, `build`, `ci`, `chore`, `revert`.
+- Subject says *what*; body (hard-wrapped at 72 chars) says *why*. Skip the body when the subject is enough.
+- One commit = one coherent change. Never mix a phase's code with its doc updates in unrelated commits.
+- Push after every commit: `git push` (main tracks `origin/main`). A phase is not done until its commit is on the remote.
+- Never commit: `data/*.db*`, `.cache/`, `.env`, real keys, `benchmark.json`/`rag_eval.json` outputs. `uv.lock` **is** committed.
+- Never rewrite pushed history (`--force`, `--amend` on pushed commits) once submission artefacts reference SHAs.
+- Keep `current-update.md §8` evidence row in the same commit as the phase it evidences.
