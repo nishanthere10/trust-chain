@@ -1,17 +1,17 @@
 # Graph Report - trustchain-agent-context-pack  (2026-12-02)
 
 ## Corpus Check
-- 37 files · ~68,374 words
+- 39 files · ~69,460 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 3 file(s) not represented in the graph (top: (none) 3)
+- Unclassified: 4 file(s) not represented in the graph (top: (none) 4)
 
 ## Summary
-- 601 nodes · 567 edges · 34 communities (33 shown, 1 thin omitted)
+- 615 nodes · 580 edges · 35 communities (34 shown, 1 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7f68ad2e`
+- Built from commit: `e3904485`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -50,18 +50,19 @@
 - trustchain-ai
 - Phase 0.8 — Public Repo Hygiene & Provenance (do TODAY, before Phase 1)
 - Phase 7.5 — Rehearsal & Failure Drills (judge-readiness)
+- Provenance and Disclosure
 
 ## God Nodes (most connected - your core abstractions)
 1. `TrustChain AI — Product Requirements Document (PRD)` - 17 edges
 2. `Phase 0.8 — Public Repo Hygiene & Provenance (do TODAY, before Phase 1)` - 15 edges
-3. `Phase 5 — Viewer UI (Functional Timeline; Run the 11-Check UI Loop to Green)` - 14 edges
-4. `TrustChain AI — API Design` - 14 edges
+3. `TrustChain AI — API Design` - 14 edges
+4. `Phase 5 — Viewer UI (Functional Timeline; Run the 11-Check UI Loop to Green)` - 14 edges
 5. `Phase 1 — Repo Skeleton + Health Endpoint` - 13 edges
-6. `Phase 4 — Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify` - 13 edges
-7. `Phase 2 — Deterministic Core (Evidence, Scorer, Conflicts, Confidence, Mask)` - 13 edges
-8. `Phase 3 — RAG (bm25s + FastEmbed + RRF) + Citation Gate + Ollama JSON Mode` - 13 edges
+6. `Phase 2 — Deterministic Core (Evidence, Scorer, Conflicts, Confidence, Mask)` - 13 edges
+7. `Phase 3 — RAG (bm25s + FastEmbed + RRF) + Citation Gate + Ollama JSON Mode` - 13 edges
+8. `Phase 4 — Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify` - 13 edges
 9. `6. Functional requirements (12 features)` - 13 edges
-10. `TrustChain AI — Phase Execution Guides` - 12 edges
+10. `Phase 6.5 — Verification & Provenance Audit (before packaging)` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -69,7 +70,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (34 total, 1 thin omitted)
+## Communities (35 total, 1 thin omitted)
 
 ### Community 0 - "TrustChain AI — API Design"
 Cohesion: 0.05
@@ -189,7 +190,7 @@ Nodes (17): 0. Startup Ritual, 10. Next Phase, 1. Orient, 2. Plan — Deliverabl
 
 ### Community 29 - "Phase 8 — Freeze, Fresh-Clone Final Test, Submit (No Code)"
 Cohesion: 0.12
-Nodes (15): 0. Startup Ritual, 1. Orient, 2. Plan — Final Steps, 3. Acceptance Criteria, 4. Constraints (non-negotiable), 5. Verification Steps, 6. Review Checklist, 7. Rollback (+7 more)
+Nodes (16): 0. Startup Ritual, 1. Orient, 2. Plan — Final Steps, 3. Acceptance Criteria, 4. Constraints (non-negotiable), 5. Verification Steps, 6. Review Checklist, 7. Rollback (+8 more)
 
 ### Community 30 - "TrustChain AI — Phase Execution Guides"
 Cohesion: 0.15
@@ -203,9 +204,13 @@ Nodes (18): 0. Startup Ritual, 10. Next Phase, 1. The problem, stated precisely,
 Cohesion: 0.12
 Nodes (16): 0. Startup Ritual, 1. Drill matrix — each drill has a pass condition, 2. Tasks, 3. Test Requirements — Acceptance Criteria, 4. Constraints, 5. Review Checklist, 6. Rollback, 7. Graph update (+8 more)
 
+### Community 34 - "Provenance and Disclosure"
+Cohesion: 0.15
+Nodes (11): Data, Honest scope, Provenance and Disclosure, Rules, Third-party components, What was built, and when, Data and rules, Fonts and visual assets (+3 more)
+
 ## Knowledge Gaps
 - **1 isolated node(s):** `trustchain-ai`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 510 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 520 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions

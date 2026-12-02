@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "current-update.md": {
-    "mtime": 1796197900.5926914,
-    "seen": 1796197938.3448246,
-    "ast_hash": "5139d8c83d26afceedca8002248b426b",
+    "mtime": 1796198300.4870765,
+    "seen": 1796198330.1494765,
+    "ast_hash": "ec1d88a80fb025fe83e341165adc53b7",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "docs/submission-checklist.md": {
-    "mtime": 1796197336.2823522,
-    "seen": 1796197938.3459594,
-    "ast_hash": "05fd3d95881808fe3c708e85ccd6fd97",
+    "mtime": 1796198284.9337633,
+    "seen": 1796198330.1501198,
+    "ast_hash": "c9968480a6eb8374955a614163b19359",
     "semantic_hash": ""
   },
   "docs/techstack.md": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "trustchain-ai/phases/phase-8-freeze-submit.md": {
-    "mtime": 1796197830.062522,
-    "seen": 1796197938.3497908,
-    "ast_hash": "44e12905865346b577acdb74e98cbce7",
+    "mtime": 1796198268.4091969,
+    "seen": 1796198330.1521544,
+    "ast_hash": "2877cbb55d0fd046ae638d2cbdb6ceab",
     "semantic_hash": ""
   },
   "requirements/approach.md": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "trustchain-ai/phases/phase-0.8-public-repo-hygiene.md": {
-    "mtime": 1796197840.55418,
-    "seen": 1796197938.3485656,
-    "ast_hash": "8443c5d3872ff0bceb20f47bdb7d2345",
+    "mtime": 1796198284.9622989,
+    "seen": 1796198330.1511354,
+    "ast_hash": "16a8e713b02b190e41de1b12e2862f60",
     "semantic_hash": ""
   },
   "trustchain-ai/phases/phase-6.5-verification-audit.md": {
@@ -213,6 +213,18 @@
     "mtime": 1796197751.1856885,
     "seen": 1796197938.3497863,
     "ast_hash": "34d6a5602c41b4998c8a74878c3f5e45",
+    "semantic_hash": ""
+  },
+  "THIRD_PARTY_NOTICES.md": {
+    "mtime": 1796198011.0298655,
+    "seen": 1796198330.1494744,
+    "ast_hash": "cae2a7474c5b62a85203616a1a4fe95b",
+    "semantic_hash": ""
+  },
+  "docs/provenance.md": {
+    "mtime": 1796198011.0352685,
+    "seen": 1796198330.1499233,
+    "ast_hash": "3596a04ee1780fd0dfaedb0a89769d69",
     "semantic_hash": ""
   }
 }
