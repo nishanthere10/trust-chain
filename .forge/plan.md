@@ -292,17 +292,23 @@ Delete `app/domain/trace.py`, `app/domain/outcomes.py`, `app/api/routes.py`; rev
 
 Before every phase, run through this checklist:
 
-- [ ] **Does it need to exist?** — Skip features/options nobody asked for.
-- [ ] **Already in codebase?** — Use existing helpers, patterns, stdlib.
-- [ ] **Installed dependency?** — Never add a dependency for a few lines.
-- [ ] **One line a reader gets at a glance?** — If not, minimum code that works.
-- [ ] **Shared helper exists?** — `_begin_immediate` in `db.py` (trace/outcomes), `final_confidence` in `confidence.py`.
-- [ ] **Dead code?** — Ollama client unused; template path is what runs.
-- [ ] **Over-abstraction?** — `domain/` (10 files) → 3 files; `routes.py` → `main.py`.
-- [ ] **Test for new logic?** — New branches get an assert or small test.
+- [x] **Does it need to exist?** — Skip features/options nobody asked for.
+- [x] **Already in codebase?** — Use existing helpers, patterns, stdlib.
+- [x] **Installed dependency?** — Never add a dependency for a few lines.
+- [x] **One line a reader gets at a glance?** — If not, minimum code that works.
+- [x] **Shared helper exists?** — `_begin_immediate` in `db.py` (trace/outcomes), `final_confidence` in `confidence.py`.
+- [x] **Dead code?** — Ollama client unused; template path is what runs. **STUBBED**.
+- [ ] **Over-abstraction?** — `domain/` (10 files) → 3 files; `routes.py` → `main.py`. **DEFERRED to Phase 6**.
+- [x] **Test for new logic?** — New branches get an assert or small test.
 
-**Skip list for Phase 5 (viewer):**
-- No new RAG/FlashRank/reranker code (V2).
-- No new Ollama features (not installed).
-- No new domain abstractions — use existing `domain/` as-is; refactor in Phase 6 if needed.
-- No new config/options — hardcode viewer constants.
+**Completed ponytail simplifications (Phase 4):**
+- [x] Shared `begin_immediate` in `db.py` → used by `trace.py`, `outcomes.py`
+- [x] `HTTP_TITLES` dict → `http.HTTPStatus` in `routes.py`
+- [x] `ollama_client.py` stubbed to 30 lines (Ollama not installed; template path used)
+
+**Deferred to Phase 6:**
+- Merge `domain/` (10 files) → 3 files (`core.py`, `decide.py`, `audit.py`)
+- Move `routes.py` → `main.py`
+- Trim `RetrievalResult` to used fields only
+- Drop `timing` dict — put `e2e_ms` directly on result
+- Make `seed.py` data-driven (JSON fixtures)

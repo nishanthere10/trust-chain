@@ -271,11 +271,11 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | `app/domain/` (10 files) | Many are single-function wrappers (`evidence.py`, `mask.py`, `conflicts.py`, `scorer.py`, `confidence.py`, `pipeline.py`). Could be 2–3 files: `domain/core.py` (evidence+graph), `domain/decide.py` (score+conflict+mask+confidence), `domain/audit.py` (trace+outcomes). | None — behaviour unchanged; only import paths shift. |
 | `app/ai/full_pipeline.py` | 150 lines handling both template + Ollama paths. Ollama is not installed; template path is what runs. Could be ~40 lines: run deterministic, if masked → template, else → retrieve → template (since Ollama unavailable). | Low — only removes dead Ollama branch; template path is proven. |
 | `app/api/routes.py` | 6 routes in separate file. Could live in `main.py` (already has health + viewer). | None — fewer files, same endpoints. |
-| `app/domain/trace.py` + `outcomes.py` | Both define `_begin_immediate(conn)`. Should be a shared `db.begin_immediate(conn)` in `db.py`. | None — DRY. |
+| `app/domain/trace.py` + `outcomes.py` | Both define `_begin_immediate(conn)`. Should be a shared `db.begin_immediate(conn)` in `db.py`. | **DONE** — shared `begin_immediate` in `db.py` |
 | `app/db.py` | `check_same_thread=False` added only for FastAPI `TestClient` thread migration. Production doesn't need it. | Low — only affects test isolation; safe to keep but flag as test-only. |
 | `scripts/seed.py` | 350 lines of inline fixture data for 79 cases. Could be JSON fixtures + a 30-line loader. | None — data unchanged; only format shifts. |
-| `HTTP_TITLES` dict in `routes.py` | Duplicates `http.HTTPStatus` phrases. Use `from http import HTTPStatus; title = HTTPStatus(status).phrase`. | None — stdlib replaces hand-written map. |
-| `app/ai/ollama_client.py` | 120 lines for a client that's never used (Ollama not installed). Could be a 10-line stub or deleted until needed. | None — Ollama tests already skip; template path works. |
+| `HTTP_TITLES` dict in `routes.py` | Duplicates `http.HTTPStatus` phrases. Use `from http import HTTPStatus; title = HTTPStatus(status).phrase`. | **DONE** — replaced with `http.HTTPStatus` |
+| `app/ai/ollama_client.py` | 120 lines for a client that's never used (Ollama not installed). Could be a 10-line stub or deleted until needed. | **DONE** — stubbed to 30 lines |
 | `app/ai/rag.py` `RetrievalResult` | Carries `sparse_top`, `dense_top`, `fused_top`, `reranked_top`, `scores`. Only `reranked_top` and `scores` are used downstream. | None — unused fields add noise. |
 | `run_full_pipeline` `timing` dict | Passed through 3 layers just for `e2e_ms` in trace. Could store `e2e_ms` directly on `FullPipelineResult`. | None — minor cleanup. |
 
@@ -286,12 +286,14 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | Trace chain canonical bytes → verify hashes stored string | ✅ `test_canonical_bytes_are_stable` |
 | `check_same_thread=False` for tests | ⚠️ No test proving prod still works without it |
 | `final_confidence` helper extracted | ✅ Used in `confidence.py`, `trace.py`, `outcomes.py`, `routes.py` |
+| Shared `begin_immediate` | ✅ Used in `trace.py`, `outcomes.py` |
 
-### One-liner simplifications (do in Phase 5 or 6)
+### One-liner simplifications (completed)
 
-1. Merge `domain/` into 3 files.
-2. Move `routes.py` → `main.py`.
-3. Delete `ollama_client.py` (or stub to 10 lines).
+1. ✅ Shared `begin_immediate` in `db.py` — used by `trace.py`, `outcomes.py`
+2. ✅ `HTTP_TITLES` → `http.HTTPStatus` in `routes.py`
+3. ✅ `ollama_client.py` stubbed to 30 lines (Ollama not installed)
+4. Deferred to Phase 6: merge `domain/` into 3 files, move `routes.py` → `main.py`, trim `RetrievalResult`, drop `timing` dict
 4. Add `_begin_immediate` to `db.py`, remove from `trace.py`/`outcomes.py`.
 5. Replace `HTTP_TITLES` with `http.HTTPStatus`.
 6. Make `seed.py` data-driven (JSON fixtures).
