@@ -1,8 +1,8 @@
 {
   ".forge/plan.md": {
-    "mtime": 1796202806.3951817,
-    "seen": 1796202839.4744155,
-    "ast_hash": "9c6a9296cf897bc662601018f49e2099",
+    "mtime": 1796208021.3047543,
+    "seen": 1796208034.769735,
+    "ast_hash": "3da0fb7f2ad2bd40c959ef1816034fb6",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "current-update.md": {
-    "mtime": 1796202829.7399273,
-    "seen": 1796202839.4750798,
-    "ast_hash": "c03846da4984673bf6d25cb3c283e05c",
+    "mtime": 1796207980.7045002,
+    "seen": 1796208034.7710123,
+    "ast_hash": "8280c7033f2eb2ccfc72105cdb3a1b28",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -240,15 +240,15 @@
     "semantic_hash": ""
   },
   "trustchain-ai/app/api/__init__.py": {
-    "mtime": 1796199116.8720615,
-    "seen": 1796199636.2401204,
-    "ast_hash": "cb9a81bc48ba5144a997ed2302d628ba",
+    "mtime": 1796205213.6796575,
+    "seen": 1796208034.762458,
+    "ast_hash": "55c212ad2d2eea9cf125b9aa361f0e30",
     "semantic_hash": ""
   },
   "trustchain-ai/app/db.py": {
-    "mtime": 1796201841.5327785,
-    "seen": 1796202839.4706216,
-    "ast_hash": "e32b8185a28bb643d83cda052640f443",
+    "mtime": 1796205255.8384516,
+    "seen": 1796208034.762469,
+    "ast_hash": "4e5f511dc2c16a1e2cfb9c78066518d9",
     "semantic_hash": ""
   },
   "trustchain-ai/app/domain/__init__.py": {
@@ -258,8 +258,8 @@
     "semantic_hash": ""
   },
   "trustchain-ai/app/main.py": {
-    "mtime": 1796201782.3622918,
-    "seen": 1796202839.471913,
+    "mtime": 1796205197.1757967,
+    "seen": 1796208034.7655046,
     "ast_hash": "1f721fcf5bdc541942f7f7ec1732273a",
     "semantic_hash": ""
   },
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "trustchain-ai/app/static/viewer.html": {
-    "mtime": 1796199141.2428162,
-    "seen": 1796199636.24767,
-    "ast_hash": "fcd7c80a0435337767f83d2ccdb4b5d5",
+    "mtime": 1796207873.0955648,
+    "seen": 1796208034.7784553,
+    "ast_hash": "596e324cafd77d05a31a74692b5320a1",
     "semantic_hash": ""
   },
   "trustchain-ai/app/domain/confidence.py": {
@@ -324,8 +324,8 @@
     "semantic_hash": ""
   },
   "trustchain-ai/app/domain/mask.py": {
-    "mtime": 1796200132.6177437,
-    "seen": 1796200503.5518575,
+    "mtime": 1796205184.4879966,
+    "seen": 1796208034.7646835,
     "ast_hash": "eab75e0b0641068ec030f4fdf56b42d3",
     "semantic_hash": ""
   },
@@ -348,21 +348,21 @@
     "semantic_hash": ""
   },
   "trustchain-ai/tests/test_deterministic.py": {
-    "mtime": 1796200342.6831677,
-    "seen": 1796200503.5529513,
+    "mtime": 1796205194.3919353,
+    "seen": 1796208034.7683659,
     "ast_hash": "03690490b3653dc547740cef5d01b2da",
     "semantic_hash": ""
   },
   "trustchain-ai/app/ai/full_pipeline.py": {
-    "mtime": 1796201591.4790535,
-    "seen": 1796202839.4697754,
+    "mtime": 1796205197.159854,
+    "seen": 1796208034.76162,
     "ast_hash": "e17d823b6a88707ef8bfdf0082b29807",
     "semantic_hash": ""
   },
   "trustchain-ai/app/ai/ollama_client.py": {
-    "mtime": 1796200719.7758498,
-    "seen": 1796201174.5929995,
-    "ast_hash": "8500752927f66abaeaceb2e960d802ad",
+    "mtime": 1796205419.2198994,
+    "seen": 1796208034.761627,
+    "ast_hash": "b6d9cedc76766c61268a3385d89e1f55",
     "semantic_hash": ""
   },
   "trustchain-ai/app/ai/rag.py": {
@@ -390,8 +390,8 @@
     "semantic_hash": ""
   },
   "trustchain-ai/tests/test_gate.py": {
-    "mtime": 1796201016.7184043,
-    "seen": 1796201174.5969403,
+    "mtime": 1796205194.3919353,
+    "seen": 1796208034.7683713,
     "ast_hash": "df3d0a6778e5e0eec1d9adf716c0f0ba",
     "semantic_hash": ""
   },
@@ -402,33 +402,51 @@
     "semantic_hash": ""
   },
   "trustchain-ai/tests/test_rag.py": {
-    "mtime": 1796201033.0300229,
-    "seen": 1796201174.5969455,
+    "mtime": 1796205194.3980758,
+    "seen": 1796208034.7687693,
     "ast_hash": "b5fb251e62e56156ca5facb4037ed9bb",
     "semantic_hash": ""
   },
   "trustchain-ai/app/api/routes.py": {
-    "mtime": 1796201682.597185,
-    "seen": 1796202839.470618,
-    "ast_hash": "2681e309b357396b9be184d1a660695e",
+    "mtime": 1796205337.9240687,
+    "seen": 1796208034.7624645,
+    "ast_hash": "3115a9c7087d44d71f404c043b3a3dd9",
     "semantic_hash": ""
   },
   "trustchain-ai/app/domain/outcomes.py": {
-    "mtime": 1796202526.3854637,
-    "seen": 1796202839.4717,
-    "ast_hash": "2083e663d8a8ace8135187e2f598dd6f",
+    "mtime": 1796205300.5297205,
+    "seen": 1796208034.7646894,
+    "ast_hash": "6cdab1fdfadf2ad98c6d9299b48a8419",
     "semantic_hash": ""
   },
   "trustchain-ai/app/domain/trace.py": {
-    "mtime": 1796202391.7108507,
-    "seen": 1796202839.4719102,
-    "ast_hash": "9286a833cb7962128a77b79099f267fa",
+    "mtime": 1796205274.9407878,
+    "seen": 1796208034.7654986,
+    "ast_hash": "9f601e22541abd150b6b58c9e0b67d72",
     "semantic_hash": ""
   },
   "trustchain-ai/tests/test_trace_api.py": {
     "mtime": 1796202173.7236419,
     "seen": 1796202839.4744115,
     "ast_hash": "dd5a0293d2310429116cd9e5904a08fd",
+    "semantic_hash": ""
+  },
+  "skills-lock.json": {
+    "mtime": 1796203195.4342232,
+    "seen": 1796208034.7606053,
+    "ast_hash": "66d9c8fb1dfab912ce801ce674d7281e",
+    "semantic_hash": ""
+  },
+  ".agents/skills/ponytail/SKILL.md": {
+    "mtime": 1796203193.5535557,
+    "seen": 1796208034.769723,
+    "ast_hash": "1dfb5c89a3089b4ee76f314258b7a2b3",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ponytail/SKILL.md": {
+    "mtime": 1796203193.5535557,
+    "seen": 1796208034.7697294,
+    "ast_hash": "1dfb5c89a3089b4ee76f314258b7a2b3",
     "semantic_hash": ""
   }
 }

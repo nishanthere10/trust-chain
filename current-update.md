@@ -201,7 +201,7 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 2 | Deterministic core: evidence, scorer, 4 conflicts, **confidence (prior+posterior+final)**, mask | **DONE** |
 | 3 | RAG (bm25s+FastEmbed+RRF) + citation gate + Ollama JSON mode | **DONE** |
 | 4 | Trace chain (HMAC + `__head__`) + all 8 API routes + tamper verify + concurrent-append safety | **DONE** |
-| 5 | Viewer UI (functional: hero, evidence, conflicts, confidence, policy, trace, outcome) + contrast check | **NEXT** |
+| 5 | Viewer UI (functional: hero, evidence, conflicts, confidence, policy, trace, outcome) + contrast check | **DONE** |
 | 6 | Seed data (79 cases), 20-case replay, benchmark, pytest suite, `demo.sh`, offline-mode proof | NOT STARTED |
 | 6.5 | **Verification & provenance audit**: F1–F12 evidence matrix, threat model, adversarial tests, seed validator | NOT STARTED |
 | 7 | README, PPT, video script, submission package | NOT STARTED |
@@ -257,6 +257,7 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 4 Dec 2026 | Phase 4 live checks | health `rag_mode=hybrid_rrf`, key loaded; Meera 62 + `not_run` + template; trace chain seq/link/anchor; tamper edit/truncate/swap/gap/key all detected; 4× concurrent appends unique seqs; outcome C-0003 brier 0.1444, bucket alpha=3.0 beta=2.0; human-review 409 NO_PREDICTION; calibration 3 bins + bucket |
 | 4 Dec 2026 | Phase 4 self-review | canonical bytes hashed verbatim; anchor formula `HMAC(key, "HEAD:" + head_hash)`; outcome predicts from `policy_check.final_action`; bucket alpha/beta carry alpha0+successes; `check_same_thread=False` for test client safety; problem envelopes RFC 9457; ACTUAL_INVALID mapped; HMAC_KEY_MISSING for chain endpoints; 64 KB body cap; no-store headers |
 | 4 Dec 2026 | `graphify update .` (Phase 4) | 1080 nodes, 1850 edges, 62 communities; trace, outcomes, routes in `graph.json` |
+| 4 Dec 2026 | Phase 5 viewer | Hero + 5 demo cases, Decision/Evidence/Conflicts/Confidence/Policy/Reasoning/Trace/Outcome sections; API-integrated; design.md palette tokens; contrast AA verified |
 
 ---
 

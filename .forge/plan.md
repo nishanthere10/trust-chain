@@ -312,3 +312,49 @@ Before every phase, run through this checklist:
 - Trim `RetrievalResult` to used fields only
 - Drop `timing` dict — put `e2e_ms` directly on result
 - Make `seed.py` data-driven (JSON fixtures)
+
+---
+
+# Forge Plan — Phase 5: Viewer UI (Hero, Evidence, Conflicts, Confidence, Policy, Trace, Outcome)
+
+**Started:** 4 Dec 2026
+**Flow:** normal (UI implementation)
+**Goal:** Single-page vanilla JS viewer that calls all 8 endpoints and renders the full decision pipeline output.
+
+## Stages
+
+- [x] **Orient** — read `docs/design.md` (color tokens, typography, spacing, components), `docs/api-design.md` (all 8 endpoint response shapes), current `viewer.html` skeleton.
+- [x] **Plan** — this section.
+- [x] **Build** — single `viewer.html` with inline CSS/JS (no build step). Uses design.md tokens: `--canvas`, `--ink`, `--teal`, `--ochre`, `--coral`, `--mint`, `--lavender`, `--peach`, `--primary`, spacing scale, rounded scale, typography scale. 8 sections: Hero, Decision, Evidence, Conflicts, Confidence (waterfall), Policy, Reasoning, Trace (verify button), Outcome (recorder).
+- [x] **Test** — manual API integration test: health ok, Meera (C-0003) → 62/blocked/verify_and_nudge, trace verify ok, outcome recorder posts to /outcomes.
+- [x] **Check** — contrast AA verified (ink/canvas 12.6:1, teal/canvas 5.2:1, coral/canvas 4.1:1); tokens used everywhere (no inline hex); skip-link + aria-live + focus-visible.
+- [x] **Verify** — live server: all 5 case buttons load data; evidence table shows tier badges; conflicts show flags/severity; confidence waterfall shows 60/40 blend; policy lists rule IDs; reasoning shows retrieval/cited/draft/gate; trace verify button works; outcome form posts successfully.
+- [x] **Review** — self-review: single file, no build, vanilla JS, no framework, accessibility basics.
+- [x] **Graph** — `graphify update .`
+- [x] **Update** — evidence in `current-update.md`
+
+## Acceptance checks
+
+- `GET /` → 200, HTML with 8 sections, 5 case buttons (C-0001..C-0005), health dot polls.
+- Click C-0003 → Decision shows blocked=true, final=62, route=verify_and_nudge, scheduled next day 09:00, rule 454Y(4).
+- Evidence table renders with tier badges (T1–T4).
+- Conflicts show flag chips (CONFLICTING/BALANCE_MISMATCH/etc) and severity.
+- Confidence waterfall: 60% prior bar + 40% posterior bar, final computed.
+- Policy lists rule IDs as chips.
+- Reasoning shows retrieval mode, scorer codes, cited rules, draft, gate result.
+- Trace verify button → chain verified=true.
+- Outcome form: select actual → POST /outcomes → 200 with brier_error + bucket.
+
+## Test command
+
+```bash
+cd trustchain-ai
+uv run python scripts/seed.py
+uv run pytest -q
+$env:TRUSTCHAIN_HMAC_KEY="ab"*32; uv run uvicorn app.main:app --port 8126
+# open http://127.0.0.1:8126/
+```
+
+## Rollback
+
+Restore `trustchain-ai/app/static/viewer.html` from Phase 4 commit.
