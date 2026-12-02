@@ -6,8 +6,9 @@ import sqlite3
 from datetime import datetime
 
 from app.db import begin_immediate
-from app.domain.confidence import final_confidence
-from app.domain.evidence import IST
+from app.domain.attribution import attribute_miss
+from app.domain.confidence import final_confidence, source_reliability_weights
+from app.domain.evidence import IST, parse_ist
 from app.domain.trace import _predicted_label
 
 BIN_RANGES = (
@@ -53,7 +54,7 @@ def record_outcome(
 ) -> dict:
     """Score one outcome, update its calibration bucket, and persist it once."""
     row = conn.execute(
-        "SELECT case_id, payload_json FROM traces "
+        "SELECT case_id, payload_json, created_at FROM traces "
         "WHERE trace_id = ? AND trace_id != '__head__'",
         (trace_id,),
     ).fetchone()
@@ -83,6 +84,9 @@ def record_outcome(
     success = 1 if actual == "paid" else 0
     brier = (predicted_p - success) ** 2
     recorded_at = _now_iso(now)
+    attr_node, attr_reason = attribute_miss(
+        conn, row["case_id"], payload, success, parse_ist(row["created_at"])
+    )
 
     try:
         begin_immediate(conn)
@@ -140,7 +144,7 @@ def record_outcome(
             INSERT INTO outcomes
                 (trace_id, case_id, predicted_label, predicted_p, actual, success,
                  brier_error, attributed_node, attribution_reason, recorded_at, notes)
-            VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 trace_id,
@@ -150,6 +154,8 @@ def record_outcome(
                 actual,
                 success,
                 brier,
+                attr_node,
+                attr_reason,
                 recorded_at,
                 notes,
             ),
@@ -176,7 +182,7 @@ def record_outcome(
         "success": bool(success),
         "brier_error": round(brier, 4),
         "bucket": _bucket_dict(updated),
-        "attribution": {"attributed_node": None, "reason": None},
+        "attribution": {"attributed_node": attr_node, "reason": attr_reason},
         "recorded_at": recorded_at,
     }
 
@@ -245,5 +251,6 @@ def read_calibration(
             "n": len(all_brier),
         },
         "buckets": [_bucket_dict(row) for row in bucket_rows],
+        "source_reliability": source_reliability_weights(conn),
         "updated_at": _now_iso(now),
     }

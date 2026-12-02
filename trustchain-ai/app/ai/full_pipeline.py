@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Awaitable, Callable
 
 from app.ai.ollama_client import (
@@ -10,7 +10,9 @@ from app.ai.ollama_client import (
     DraftResponse,
     OllamaUnavailable,
     build_prompt,
+    draft_with_cloud,
     draft_with_ollama,
+    is_cloud_configured,
     is_ollama_reachable,
 )
 from app.ai.rag import RetrievalIndex, RetrievalResult, build_query_text
@@ -40,6 +42,7 @@ class FullPipelineResult:
     prompt_tokens: int
     completion_tokens: int
     model: str
+    spans: list[dict] = field(default_factory=list)
 
 
 def _case_summary(det: PipelineResult) -> str:
@@ -66,7 +69,14 @@ def _template_response(action: str, reason: str) -> DraftResponse:
 
 
 async def _default_draft(prompt: str, rules: list[dict]) -> DraftResponse:
-    """Ollama when reachable, deterministic template otherwise."""
+    """Cloud LLM (if key set for testing) -> local Ollama -> deterministic template."""
+    if is_cloud_configured():
+        try:
+            return draft_with_cloud(prompt)
+        except OllamaUnavailable as exc:
+            return _template_response(
+                "whatsapp_message", f"cloud llm failed ({exc}); template used"
+            )
     if not is_ollama_reachable():
         return _template_response("whatsapp_message", "ollama unavailable; template used")
     try:
@@ -96,6 +106,8 @@ async def run_full_pipeline(
         case_id, proposed_action, context_time_iso, conn
     )
 
+    rag_ms = 0.0
+    llm_ms = 0.0
     if det.mask.blocked:
         # Stage 5 is skipped entirely when the mask blocks the action.
         response = _template_response(
@@ -106,13 +118,17 @@ async def run_full_pipeline(
         final_action = det.final_action
         route = det.confidence.route
     else:
+        t_rag0 = time.perf_counter()
         query = build_query_text(det.graph, det.mask, det.scorer)
         retrieval = index.retrieve(query)
         rules = _top_rules(index, retrieval)
         prompt = build_prompt(_case_summary(det), rules)
+        rag_ms = round((time.perf_counter() - t_rag0) * 1000, 3)
 
+        t_llm0 = time.perf_counter()
         provider = draft_fn or _default_draft
         response = await provider(prompt, rules)
+        llm_ms = round((time.perf_counter() - t_llm0) * 1000, 3)
 
         if response.model == TEMPLATE_MODEL:
             gate = GateResult(
@@ -144,6 +160,75 @@ async def run_full_pipeline(
     # Keep the signed route and the effective route identical.
     det.confidence.route = route
 
+    conf_status = "ok" if det.confidence.band == "high" else "warn" if det.confidence.band == "medium" else "blocked"
+    conflict_status = "blocked" if any(c.severity == "hard" for c in det.conflicts) else "warn" if det.conflicts else "ok"
+    spans = [
+        {
+            "id": "evidence",
+            "name": "Evidence Graph Load",
+            "group": "deterministic",
+            "duration_ms": det.stage_timings_ms.get("evidence", 0.0),
+            "status": "ok",
+            "summary": f"{len(det.graph.items)} items · {det.graph.config.name}",
+        },
+        {
+            "id": "scorer",
+            "name": "Rule Risk Scorer",
+            "group": "deterministic",
+            "duration_ms": det.stage_timings_ms.get("scorer", 0.0),
+            "status": "ok",
+            "summary": f"{det.scorer.risk_band} ({det.scorer.raw_score})",
+        },
+        {
+            "id": "conflicts",
+            "name": "4 Conflict Checks",
+            "group": "deterministic",
+            "duration_ms": det.stage_timings_ms.get("conflicts", 0.0),
+            "status": conflict_status,
+            "summary": ", ".join(c.flag for c in det.conflicts) or "0 conflicts",
+        },
+        {
+            "id": "confidence",
+            "name": "D19 Confidence + Beta",
+            "group": "deterministic",
+            "duration_ms": det.stage_timings_ms.get("confidence", 0.0),
+            "status": conf_status,
+            "summary": f"{det.confidence.final}% ({route})",
+        },
+        {
+            "id": "mask",
+            "name": "RBI Policy Mask",
+            "group": "policy",
+            "duration_ms": det.stage_timings_ms.get("mask", 0.0),
+            "status": "blocked" if det.mask.blocked else "ok",
+            "summary": ", ".join(det.mask.rule_ids) or "compliant",
+        },
+        {
+            "id": "rag",
+            "name": "2-Stage Hybrid RAG",
+            "group": "ai",
+            "duration_ms": rag_ms,
+            "status": "skipped" if det.mask.blocked else "ok",
+            "summary": retrieval.mode,
+        },
+        {
+            "id": "llm",
+            "name": "LLM Draft Generation",
+            "group": "ai",
+            "duration_ms": llm_ms,
+            "status": "skipped" if response.model == TEMPLATE_MODEL else "ok",
+            "summary": f"{response.model} ({response.prompt_tokens}/{response.completion_tokens} tok)",
+        },
+        {
+            "id": "gate",
+            "name": "Citation & Waiver Gate",
+            "group": "policy",
+            "duration_ms": round(gate.gate_ms, 3),
+            "status": "skipped" if gate.result == NOT_RUN else "ok" if gate.passed else "blocked",
+            "summary": gate.result,
+        },
+    ]
+
     e2e_ms = (time.perf_counter() - started) * 1000
     return FullPipelineResult(
         det=det,
@@ -156,4 +241,5 @@ async def run_full_pipeline(
         prompt_tokens=response.prompt_tokens,
         completion_tokens=response.completion_tokens,
         model=response.model,
+        spans=spans,
     )

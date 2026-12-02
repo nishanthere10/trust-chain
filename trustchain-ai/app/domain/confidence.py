@@ -102,14 +102,34 @@ def _weighted_median(pairs: list[tuple[float, float]]) -> float:
     return ordered[-1][0]
 
 
-def agreement(graph: EvidenceGraph) -> float:
+def source_reliability_weights(conn: sqlite3.Connection) -> dict[str, float]:
+    """Compute bounded per-source reliability multipliers from attributed misses."""
+    rows = conn.execute(
+        """
+        SELECT e.source, COUNT(*) AS misses
+          FROM outcomes o
+          JOIN evidence_items e ON e.id = o.attributed_node
+         WHERE o.success = 0 AND o.attributed_node IS NOT NULL
+         GROUP BY e.source
+        """
+    ).fetchall()
+    return {
+        row["source"]: max(0.5, round(1.0 - 0.1 * int(row["misses"]), 2))
+        for row in rows
+    }
+
+
+def agreement(
+    graph: EvidenceGraph, source_weights: dict[str, float] | None = None
+) -> float:
     """Tier-weighted agreement across fields with two or more nodes."""
     by_field: dict[str, list[tuple[float, float]]] = {}
     for item in graph.items:
         normalized = normalize_value(item.field, item.value)
         if normalized is None:
             continue
-        weight = 1.0 / item.trust_tier
+        multiplier = source_weights.get(item.source, 1.0) if source_weights else 1.0
+        weight = (1.0 / item.trust_tier) * multiplier
         by_field.setdefault(item.field, []).append((normalized, weight))
 
     field_scores: list[float] = []
@@ -223,7 +243,8 @@ def _route(final: int, conflicts, strong_signal: bool) -> str:
 def calculate_confidence(graph, conflicts, conn, proposed_action_mask_result) -> ConfidenceResult:
     """Compute prior, posterior and final confidence plus the D2-aware route."""
     completeness_score, missing = completeness(graph)
-    agreement_score = agreement(graph)
+    source_weights = source_reliability_weights(conn)
+    agreement_score = agreement(graph, source_weights)
     freshness_score = freshness(graph, graph.context_time)
     penalty, strong_signal = disagreement_penalty(conflicts, graph)
 

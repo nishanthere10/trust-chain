@@ -1,8 +1,8 @@
 # TrustChain AI — Current Update
 
-**Last updated:** 2 Dec 2026 · **Phase:** 0.7 — hybrid retrieval stack lock (Phase A scope + D19/D9 locked; phase plans hardened)
+**Last updated:** 2 Dec 2026 · **Phase:** V2 Agentic Middleware Layer (Domain Packs, Multi-Step Runs, Model-Agnostic Providers, MCP Server, Hybrid `trustchain-ai` npm SDK, Agent Runs Workbench)
 **Deadline:** Sunday **6 Dec 2026** · **Registration:** `SNH-YLVDNAQT` · **Problem statement:** `SNH-AI-05`
-**Current status:** documentation complete enough to build for **Phase A (hackathon)**; **no application code has been written**. V2 items (FlashRank, policy reranker, LangGraph, PostgreSQL, Qdrant, Next.js, Langfuse, attribution, Brier/3-bin) are explicitly deferred to `trustchain-ai-updated-tech-stack.md`.
+**Current status:** Phase A hackathon core + V2 agentic trust layer implemented: declarative Domain Packs (`generic_agent`, `coding_agent`, `rbi_loan_recovery`, `insurance_claim`), multi-step HMAC-chained runs (`agent_trace.py`), model-agnostic online/local providers (`providers.py`), official MCP Server (`stdio` + `/mcp`), hybrid TypeScript npm SDK (`packages/sdk-ts/`), and Agent Runs Workbench UI (`viewer.html`).
 
 > **Read this file before every phase. Then read `graphify-out/GRAPH_REPORT.md`.**
 > If this file and a normative doc disagree, the normative doc wins (see §2). Update this file at the end of every phase.

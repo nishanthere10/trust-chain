@@ -292,7 +292,7 @@ def verify_chain(
     checked_at = datetime.now(IST).isoformat(timespec="seconds")
 
     rows = conn.execute(
-        "SELECT seq, payload_json, prev_hash, hmac_sha256 FROM traces "
+        "SELECT trace_id, seq, payload_json, prev_hash, hmac_sha256 FROM traces "
         "WHERE trace_id != ? ORDER BY seq ASC",
         (ANCHOR_ID,),
     ).fetchall()
@@ -366,5 +366,15 @@ def verify_chain(
         "head_hash_match": bool(head_match),
         "expected_head_hash": expected_head,
         "actual_head_hash": actual_head,
+        "chain_blocks": [
+            {
+                "seq": int(row["seq"]),
+                "trace_id": row["trace_id"],
+                "prev_hash": row["prev_hash"][:10],
+                "hmac": row["hmac_sha256"][:10],
+                "broken": broken_at == int(row["seq"]),
+            }
+            for row in rows[-12:]
+        ],
         "checked_at": checked_at,
     }

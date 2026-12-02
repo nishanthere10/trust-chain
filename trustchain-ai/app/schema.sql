@@ -124,3 +124,70 @@ CREATE TABLE IF NOT EXISTS calibration_buckets (
 );
 
 CREATE INDEX IF NOT EXISTS idx_buckets_persona ON calibration_buckets (persona);
+
+-- ---------------------------------------------------------- agentic runs (v2)
+CREATE TABLE IF NOT EXISTS agent_runs (
+    run_id     TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL DEFAULT 'default',
+    pack_id    TEXT NOT NULL DEFAULT 'generic_agent',
+    goal       TEXT NOT NULL,
+    status     TEXT NOT NULL DEFAULT 'running',
+    model      TEXT,
+    provider   TEXT,
+    created_at TEXT NOT NULL,
+    meta_json  TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE INDEX IF NOT EXISTS idx_agent_runs_project ON agent_runs (project_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_agent_runs_pack    ON agent_runs (pack_id);
+
+-- --------------------------------------------------------- agent_steps (HMAC)
+-- Chained blocks + reserved anchor row (seq = 0, step_id = '__agent_head__')
+CREATE TABLE IF NOT EXISTS agent_steps (
+    step_id        TEXT PRIMARY KEY,
+    run_id         TEXT REFERENCES agent_runs (run_id) ON DELETE CASCADE,
+    seq            INTEGER NOT NULL UNIQUE,
+    step_index     INTEGER NOT NULL DEFAULT 0,
+    parent_step_id TEXT,
+    step_type      TEXT NOT NULL DEFAULT 'tool_call',
+    action_name    TEXT NOT NULL DEFAULT '',
+    schema_version TEXT NOT NULL DEFAULT 'trustchain.agent.v2',
+    payload_json   TEXT NOT NULL,
+    prev_hash      TEXT NOT NULL,
+    hmac_sha256    TEXT NOT NULL,
+    created_at     TEXT NOT NULL,
+    e2e_ms         REAL NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_agent_steps_run ON agent_steps (run_id, step_index);
+
+-- ------------------------------------------------------- step_evidence (v2)
+CREATE TABLE IF NOT EXISTS step_evidence (
+    id          TEXT PRIMARY KEY,
+    run_id      TEXT NOT NULL REFERENCES agent_runs (run_id) ON DELETE CASCADE,
+    step_id     TEXT,
+    field       TEXT NOT NULL,
+    value_json  TEXT NOT NULL,
+    source      TEXT NOT NULL,
+    trust_tier  INTEGER NOT NULL CHECK (trust_tier BETWEEN 1 AND 4),
+    ts          TEXT NOT NULL,
+    ttl_hours   REAL,
+    is_verified INTEGER NOT NULL DEFAULT 0 CHECK (is_verified IN (0, 1)),
+    meta_json   TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE INDEX IF NOT EXISTS idx_step_ev_run ON step_evidence (run_id, ts);
+
+-- -------------------------------------------------------- run_outcomes (v2)
+CREATE TABLE IF NOT EXISTS run_outcomes (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id             TEXT NOT NULL UNIQUE REFERENCES agent_runs (run_id) ON DELETE CASCADE,
+    actual             TEXT NOT NULL,
+    success            INTEGER NOT NULL CHECK (success IN (0, 1)),
+    brier_error        REAL NOT NULL CHECK (brier_error >= 0),
+    attributed_step_id TEXT,
+    attributed_node    TEXT,
+    attribution_reason TEXT,
+    recorded_at        TEXT NOT NULL,
+    notes              TEXT
+);

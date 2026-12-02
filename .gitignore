@@ -13,11 +13,25 @@ graphify-out/cache/
 trustchain-ai/data/*.db
 trustchain-ai/data/*.db-wal
 trustchain-ai/data/*.db-shm
+trustchain-ai/data/kuzu_db
+trustchain-ai/data/kuzu_db.wal
+trustchain-ai/data/qdrant_db/
 trustchain-ai/data/benchmark.json
 trustchain-ai/data/rag_eval.json
+trustchain-ai/data/eval_report.json
 trustchain-ai/.cache/
 .cache/
+.trustchain/
 backup/
 *.log
 .env
 .env.local
+
+# Node / TypeScript
+node_modules/
+dist/
+*.tsbuildinfo
+
+# OS
+.DS_Store
+Thumbs.db

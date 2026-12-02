@@ -417,3 +417,45 @@ def test_pipeline_is_deterministic(seeded_db) -> None:
         conn.close()
 
     assert runs[0] == runs[1] == runs[2]
+
+
+# ----------------------------------------------------------------- attribution
+def test_attribution_all_three_modes(seeded_db) -> None:
+    from app.domain.attribution import attribute_miss
+
+    conn = get_conn(seeded_db)
+    try:
+        # 1. Success returns None
+        assert attribute_miss(conn, "C-0001", {}, success=1) == (None, None)
+
+        # 2. Conflict blame picks Tier 3/4 unverified node
+        payload_conflict = {
+            "evidence": [
+                {"id": "EV-T1", "field": "payment_status", "trust_tier": 1, "ts": AT_10, "is_verified": True},
+                {"id": "EV-T3", "field": "payment_claim", "trust_tier": 3, "ts": AT_10, "is_verified": False},
+            ],
+            "conflicts": [{"nodes": ["EV-T1", "EV-T3"]}],
+        }
+        assert attribute_miss(conn, "C-0003", payload_conflict, success=0, reference_time=parse_ist(AT_10)) == ("EV-T3", "conflict")
+
+        # 3. Stale blame picks expired node beyond TTL
+        payload_stale = {
+            "evidence": [
+                {"id": "EV-OLD", "field": "balance_paise", "trust_tier": 1, "ts": "2026-11-20T10:00:00+05:30", "is_verified": True},
+            ],
+            "conflicts": [],
+        }
+        assert attribute_miss(conn, "C-0001", payload_stale, success=0, reference_time=parse_ist(AT_10)) == ("EV-OLD", "stale")
+
+        # 4. Clean + fresh falls back to 1-pass scorer ablation
+        payload_clean = {
+            "evidence": [
+                {"id": "EV-FRESH", "field": "balance_paise", "trust_tier": 1, "ts": AT_10, "is_verified": True},
+            ],
+            "conflicts": [],
+        }
+        node, reason = attribute_miss(conn, "C-0001", payload_clean, success=0, reference_time=parse_ist(AT_10))
+        assert reason == "ablation"
+        assert node is not None and node.startswith("scorer:")
+    finally:
+        conn.close()

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from app.domain.confidence import ConfidenceResult, calculate_confidence
 from app.domain.conflicts import Conflict, detect_conflicts
@@ -21,6 +21,7 @@ class PipelineResult:
     mask: MaskResult
     final_action: str
     e2e_ms: float
+    stage_timings_ms: dict[str, float] = field(default_factory=dict)
 
 
 def run_deterministic_pipeline(
@@ -33,11 +34,25 @@ def run_deterministic_pipeline(
     started = time.perf_counter()
 
     context_time = parse_ist(context_time_iso)
+    t0 = time.perf_counter()
     graph = load_evidence_graph(case_id, conn, context_time)
+    t1 = time.perf_counter()
     scorer = score_case(graph)
+    t2 = time.perf_counter()
     conflicts = detect_conflicts(graph, context_time)
+    t3 = time.perf_counter()
     mask = apply_mask(graph.case, proposed_action, context_time, graph)
+    t4 = time.perf_counter()
     confidence = calculate_confidence(graph, conflicts, conn, mask)
+    t5 = time.perf_counter()
+
+    timings = {
+        "evidence": round((t1 - t0) * 1000, 3),
+        "scorer": round((t2 - t1) * 1000, 3),
+        "conflicts": round((t3 - t2) * 1000, 3),
+        "mask": round((t4 - t3) * 1000, 3),
+        "confidence": round((t5 - t4) * 1000, 3),
+    }
 
     # A blocked mask can never leave the route at act (api-design §1).
     if mask.blocked and confidence.route == "act":
@@ -62,4 +77,5 @@ def run_deterministic_pipeline(
         mask=mask,
         final_action=final_action,
         e2e_ms=e2e_ms,
+        stage_timings_ms=timings,
     )

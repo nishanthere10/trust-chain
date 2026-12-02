@@ -204,6 +204,15 @@ trustchain-ai/
 - **Repo:** `https://github.com/nishanthere10/trust-chain` (private until Phase 8 freeze)
 - **Target:** `SNH-AI-05`, reg `SNH-YLVDNAQT`
 
+## V2 Agentic Middleware Layer (Domain-Agnostic & Model-Agnostic)
+
+TrustChain AI also runs as a universal agentic trust layer across **online and local LLMs** (`Gemini`, `OpenAI`, `Anthropic`, `Groq`, `OpenRouter`, `Ollama`, or deterministic fallback) and **any project domain** via declarative packs (`packs/generic_agent.json`, `packs/coding_agent.json`, `packs/rbi_loan_recovery.json`, `packs/insurance_claim.json`):
+
+- **Multi-Step Runs API:** `/api/v1/runs`, `/api/v1/runs/{id}/evidence`, `/api/v1/runs/{id}/evaluate`, `/api/v1/runs/{id}/steps`, `/api/v1/runs/{id}/verify`, `/api/v1/runs/{id}/explain`, `/api/v1/runs/{id}/outcome`, `/api/v1/packs`
+- **MCP Server (`stdio` + Streamable HTTP `/mcp`):** `uv run trustchain-mcp --transport stdio` (or `--transport streamable-http`)
+- **Hybrid TypeScript `npm` SDK (`../packages/sdk-ts/`):** standalone local HMAC chain + conflict/confidence/policy engine with optional connection to this Python engine for Qdrant/FlashRank RAG & Kùzu lineage.
+- **Workbench UI:** Open `http://127.0.0.1:8000/` and switch to **Agent Runs (v2)** to inspect step-by-step reasoning, considered/rejected alternatives, SVG provenance graphs, and F8 blame attribution.
+
 ## License
 
 MIT — see `LICENSE`. Third-party notices in `THIRD_PARTY_NOTICES.md`.

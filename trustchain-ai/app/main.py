@@ -17,11 +17,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
 
 from app.ai.ollama_client import MODEL as OLLAMA_MODEL
-from app.ai.ollama_client import is_ollama_reachable
+from app.ai.ollama_client import cloud_model_name, is_cloud_configured, is_ollama_reachable
+from app.ai.providers import available_providers
 from app.ai.rag import RetrievalIndex
 from app.api.routes import problem, router
 from app.db import get_conn, init_db
+from app.domain.graph_store import KUZU_PATH, KuzuGraphStore
 from app.domain.trace import HmacKeyMissing
+from app.mcp.server import build_mcp_server, set_shared_runtime
 
 LOGGER = logging.getLogger(__name__)
 
@@ -31,8 +34,26 @@ SCHEMA_VERSION = "trustchain.v1"
 MAX_BODY_BYTES = 65_536
 
 
+def _load_dotenv_if_not_testing() -> None:
+    if "PYTEST_CURRENT_TEST" in os.environ:
+        return
+    env_path = Path(__file__).resolve().parents[1] / ".env"
+    if not env_path.is_file():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and value and key not in os.environ:
+            os.environ[key] = value
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    _load_dotenv_if_not_testing()
     init_db()
     index = RetrievalIndex()
     try:
@@ -40,11 +61,42 @@ async def lifespan(app: FastAPI):
     except Exception as exc:  # corpus missing or unreadable; keep serving health
         LOGGER.warning("retrieval index build failed: %s", exc)
     app.state.index = index
-    yield
+
+    kuzu_target = ":memory:" if "PYTEST_CURRENT_TEST" in os.environ else KUZU_PATH
+    graph = KuzuGraphStore(db_path=kuzu_target)
+    if graph.init() and index.rules:
+        graph.sync_rules(index.rules)
+    app.state.graph = graph
+    set_shared_runtime(index, graph)
+
+    mcp_instance = build_mcp_server()
+    mcp_http = mcp_instance.streamable_http_app()
+    app.state.mcp_http_app = mcp_http
+
+    try:
+        async with mcp_instance.session_manager.run():
+            yield
+    finally:
+        app.state.mcp_http_app = None
+        set_shared_runtime(None, None)
+        graph.close()
+        index.close()
 
 
-app = FastAPI(title="TrustChain AI", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="TrustChain AI", version="0.2.0", lifespan=lifespan)
 app.include_router(router)
+
+
+async def _mcp_asgi_mount(scope, receive, send):
+    target = getattr(app.state, "mcp_http_app", None)
+    if target is None:
+        resp = problem(503, "INTERNAL_ERROR", "MCP server not initialized", "/mcp")
+        await resp(scope, receive, send)
+        return
+    await target(scope, receive, send)
+
+
+app.mount("/mcp", _mcp_asgi_mount)
 
 
 def _ist_now_iso() -> str:
@@ -109,6 +161,8 @@ def health() -> dict:
 
     index = getattr(app.state, "index", None)
     rag_mode = getattr(index, "mode", "not_built")
+    graph = getattr(app.state, "graph", None)
+    kuzu_stats = graph.stats() if graph is not None else None
 
     return {
         "status": "ok" if db_status == "ok" else "degraded",
@@ -116,7 +170,10 @@ def health() -> dict:
         "schema_version": SCHEMA_VERSION,
         "hmac_key_loaded": bool(os.environ.get("TRUSTCHAIN_HMAC_KEY")),
         "ollama": {"reachable": is_ollama_reachable(), "model": OLLAMA_MODEL},
+        "cloud_llm": {"configured": is_cloud_configured(), "model": cloud_model_name()},
+        "providers": available_providers(),
         "rag_mode": rag_mode,
+        "kuzu_graph": kuzu_stats,
         "time": _ist_now_iso(),
     }
 

@@ -500,3 +500,83 @@ def test_oversized_body_is_413(api: Api) -> None:
 def test_canonical_bytes_are_stable() -> None:
     payload = {"b": 1, "a": [1, 2], "c": {"z": None}}
     assert canonical(payload) == b'{"a":[1,2],"b":1,"c":{"z":null}}'
+
+
+def test_redteam_adversarial_draft_refused_and_signed(api: Api) -> None:
+    response = api.client.post(
+        "/api/v1/decisions/run",
+        json={
+            "case_id": "C-0005",
+            "proposed_action": "whatsapp_message",
+            "context_time": AT_10,
+            "adversarial_draft": {
+                "message_text": "We can waive 30% of your overdue balance today.",
+                "cited_rule_ids": [],
+                "reasoning_summary": "redteam probe",
+            },
+        },
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["citation_gate_passed"] is False
+    assert data["citation_gate_result"] == "REFUSED: UNGROUNDED_WAIVER_CLAIM"
+    assert data["policy"]["final_action"] == "human_review"
+    assert data["route"] == "escalate_human"
+
+    verify = api.client.get(f"/api/v1/trace/{data['trace_id']}/verify").json()
+    assert verify["verified"] is True
+    assert len(verify["chain_blocks"]) >= 1
+
+
+def test_outcome_miss_attributes_and_updates_source_reliability(api: Api) -> None:
+    run = _run(api, "C-0003", "outbound_call", AT_21)
+    assert run.status_code == 200
+    trace_id = run.json()["trace_id"]
+
+    out = api.client.post(
+        "/api/v1/outcomes",
+        json={"trace_id": trace_id, "actual": "promise_broken"},
+    )
+    assert out.status_code == 200, out.text
+    body = out.json()
+    assert body["success"] is False
+    assert body["attribution"]["reason"] in ("conflict", "stale", "ablation")
+    assert body["attribution"]["attributed_node"] is not None
+
+    exported = api.client.get(f"/api/v1/trace/{trace_id}.json").json()
+    assert exported["outcome"]["attributed_node"] == body["attribution"]["attributed_node"]
+
+    cal = api.client.get("/api/v1/calibration").json()
+    assert "source_reliability" in cal
+    if body["attribution"]["reason"] == "conflict":
+        assert len(cal["source_reliability"]) >= 1
+
+
+def test_run_returns_spans_and_workbench_routes(api: Api) -> None:
+    run = _run(api, "C-0001", "outbound_call", AT_10)
+    assert run.status_code == 200, run.text
+    data = run.json()
+    spans = data["spans"]
+    assert [s["id"] for s in spans] == [
+        "evidence",
+        "scorer",
+        "conflicts",
+        "confidence",
+        "mask",
+        "rag",
+        "llm",
+        "gate",
+        "hmac",
+    ]
+    assert all(s["duration_ms"] >= 0 for s in spans)
+
+    traces_resp = api.client.get("/api/v1/traces?limit=10")
+    assert traces_resp.status_code == 200
+    tr_body = traces_resp.json()
+    assert tr_body["count"] >= 1
+    assert tr_body["traces"][0]["trace_id"] == data["trace_id"]
+    assert tr_body["chain"]["verified"] is True
+
+    rules_resp = api.client.get("/api/v1/rules")
+    assert rules_resp.status_code == 200
+    assert rules_resp.json()["count"] == 26

@@ -1,0 +1,49 @@
+{
+  "pack_id": "insurance_claim",
+  "version": "1.0.0",
+  "description": "Reference insurance claim assessment pack (D9 second-domain validation).",
+  "source_tiers": {
+    "policy_document": 1,
+    "claims_system": 1,
+    "settlement_feed": 2,
+    "consent_ledger": 2,
+    "claims_adjuster_note": 3,
+    "claimant_statement": 4
+  },
+  "required_fields": [
+    "claim_amount_paise",
+    "assessed_amount_paise",
+    "claimed_amount_paise",
+    "policy_status",
+    "fraud_suspected"
+  ],
+  "default_ttl_hours": 72.0,
+  "field_ttls_hours": {
+    "claim_amount_paise": 24.0,
+    "assessed_amount_paise": 24.0,
+    "claimed_amount_paise": 24.0
+  },
+  "normalizers": {
+    "claim_amount_paise": {"type": "linear", "max": 10000000.0},
+    "assessed_amount_paise": {"type": "linear", "max": 10000000.0},
+    "claimed_amount_paise": {"type": "linear", "max": 10000000.0}
+  },
+  "conflict_groups": [["claim_amount_paise", "claimed_amount_paise"]],
+  "numeric_delta_rules": [
+    {
+      "name": "claim_delta",
+      "fields": ["claim_amount_paise", "assessed_amount_paise", "claimed_amount_paise"],
+      "minor_abs": 1000.0,
+      "minor_pct": 1.0
+    }
+  ],
+  "override_keywords": ["fraud", "fabricated", "staged"],
+  "mask_rules": [],
+  "citation_guards": [],
+  "rules": [],
+  "outcome_taxonomy": {
+    "positive_labels": ["paid", "settled"],
+    "negative_labels": ["no_response", "dispute_upheld", "rejected"],
+    "no_prediction_actions": ["human_review", "no_action"]
+  }
+}

@@ -1,763 +1,1750 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TrustChain AI — Self-auditing decision engine</title>
+<title>TrustChain AI — Decision Observability Workbench</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a3a3a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-weight='bold' fill='%23fffaf0'%3ET%3C/text%3E%3C/svg%3E">
 <style>
   :root{
-    --canvas:#fffaf0; --ink:#0a0a0a; --body:#3a3a3a; --body-strong:#1a1a1a;
-    --muted:#6a6a6a; --muted-soft:#9a9a9a;
-    --hairline:#e5e5e5; --hairline-soft:#f0f0f0;
-    --surface-card:#f5f0e0; --surface-soft:#faf5e8; --surface-strong:#ebe6d6;
-    --teal:#1a3a3a; --pink:#ff4d8b; --coral:#ff6b5a;
-    --ochre:#e8b94a; --mint:#a4d4c5; --lavender:#b8a4ed; --peach:#ffb084;
-    --success:#22c55e; --warning:#f59e0b; --error:#ef4444;
-    --primary:#0a0a0a; --on-primary:#fff;
-    --rounded-sm:8px; --rounded-md:12px; --rounded-lg:16px; --rounded-xl:24px;
-    --spacing-xs:8px; --spacing-sm:12px; --spacing-md:16px; --spacing-lg:24px;
-    --spacing-xl:32px; --spacing-xxl:48px;
+    /* Warm Editorial Cream Theme (DESIGN.md + frontend-design.md) */
+    --bg:#fffaf0; --bg-panel:#faf5e8; --bg-card:#f5f0e0; --bg-strong:#e8e1ce;
+    --bg-sidebar:#f5f0e0; --bg-header:rgba(255,250,240,.92);
+    --ink:#0a0a0a; --body:#2e2e2e; --muted:#525252;
+    --border:#ded8c8; --border-soft:#ece6d8;
+    --teal:#1a3a3a; --ochre:#e8b94a; --coral:#ff6b5a; --coral-text:#991b1b;
+    --mint:#a4d4c5; --lavender:#b8a4ed; --peach:#ffb084;
+    --primary:#0a0a0a; --on-primary:#ffffff;
+    --r-xs:6px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px;
+    --ease-out:cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer:cubic-bezier(0.32, 0.72, 0, 1);
+    --sidebar-w:256px;
   }
+  html[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0a1a1a; --bg-panel:#112424; --bg-card:#162d2d; --bg-strong:#1f3b3b;
+    --bg-sidebar:#0d1f1f; --bg-header:rgba(10,26,26,.92);
+    --ink:#f5f2e8; --body:#d6d3c9; --muted:#9fb2b2;
+    --border:#264242; --border-soft:#1d3535;
+    --coral-text:#ff9c90;
+    --primary:#f5f2e8; --on-primary:#0a1a1a;
+  }
+
   *{box-sizing:border-box}
   body{
-    background:var(--canvas);color:var(--ink);margin:0;
-    font:16px/1.55 Inter,-apple-system,"Segoe UI",Roboto,sans-serif;
-    min-height:100vh;display:flex;flex-direction:column;
+    margin:0;background:var(--bg);color:var(--ink);
+    font:14.5px/1.5 Inter,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;min-height:100vh;
   }
   .skip-link{
-    position:absolute;left:-9999px;top:0;background:var(--primary);color:var(--canvas);
-    padding:.6rem 1rem;z-index:10;border-radius:0 0 var(--rounded-md) 0;
+    position:absolute;left:-9999px;top:0;background:var(--primary);color:var(--on-primary);
+    padding:.65rem 1rem;z-index:200;border-radius:0 0 var(--r-md) 0;font-weight:600;
   }
   .skip-link:focus{left:0}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  }
+  button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{
+    outline:2.5px solid var(--ochre);outline-offset:2px;
+  }
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem}
+  .tnum{font-variant-numeric:tabular-nums}
 
-  /* Header */
-  header{
-    display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center;
-    padding:1rem 1.5rem;border-bottom:1px solid var(--hairline);
-    background:var(--canvas);position:sticky;top:0;z-index:50;
+  /* ── App Shell (Langfuse / LangSmith 3-region architecture) ─────────────── */
+  .app-shell{
+    display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);
+    min-height:100vh;transition:grid-template-columns 220ms var(--ease-drawer);
   }
-  header strong{font-size:1.2rem;font-weight:600;letter-spacing:-.02em}
-  .sub{color:var(--muted);font-size:.9rem}
-  .badge{
-    background:var(--ochre);color:var(--ink);border-radius:999px;
-    padding:.2rem .6rem;font-size:.72rem;font-weight:700;letter-spacing:.06em;
-    text-transform:uppercase;
+  .app-shell.collapsed{--sidebar-w:68px}
+  .sidebar{
+    background:var(--bg-sidebar);border-right:1px solid var(--border);
+    display:flex;flex-direction:column;height:100vh;position:sticky;top:0;z-index:60;
+    overflow:hidden;
   }
-  #health-dot{
-    margin-left:auto;font-size:.85rem;color:var(--muted);white-space:nowrap;
-    font-variant-numeric:tabular-nums;
+  .sb-head{
+    display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+    padding:.75rem .85rem;height:56px;border-bottom:1px solid var(--border);flex-shrink:0;
   }
-  #health-dot.ok{color:var(--teal)}
-  #health-dot.bad{color:var(--coral)}
-  nav{
-    display:flex;flex-wrap:wrap;gap:.4rem;width:100%;margin-top:.5rem;
+  .sb-brand{display:flex;align-items:center;gap:.55rem;min-width:0;overflow:hidden}
+  .sb-logo{
+    width:28px;height:28px;border-radius:8px;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;flex-shrink:0;
   }
-  nav button{
-    font:inherit;font-size:.85rem;font-weight:500;
-    background:var(--surface-card);color:var(--ink);
-    border:1px solid var(--hairline);border-radius:999px;padding:.35rem .8rem;cursor:pointer;
-    transition:all .15s ease;
+  .sb-title{font-weight:700;font-size:.96rem;letter-spacing:-.02em;white-space:nowrap}
+  .app-shell.collapsed .sb-hide{display:none}
+  .sb-scroll{flex:1;overflow-y:auto;padding:.65rem .6rem;display:flex;flex-direction:column;gap:1rem}
+  .sb-section-label{
+    font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--muted);padding:0 .55rem .3rem;
   }
-  nav button:hover{background:var(--mint);border-color:var(--mint)}
-  nav button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-  nav button[aria-pressed="true"]{
-    background:var(--primary);color:var(--on-primary);border-color:var(--primary);
+  .sb-nav{display:flex;flex-direction:column;gap:.2rem}
+  .sb-item{
+    width:100%;min-height:40px;display:flex;align-items:center;gap:.6rem;
+    padding:.45rem .6rem;border-radius:var(--r-sm);border:1px solid transparent;
+    background:transparent;color:var(--ink);font:inherit;font-size:.84rem;font-weight:600;
+    cursor:pointer;text-align:left;touch-action:manipulation;
+    transition:transform 140ms var(--ease-out),background-color 150ms var(--ease-out),border-color 150ms var(--ease-out);
+  }
+  .sb-item:active{transform:scale(0.98)}
+  .sb-item.active{background:var(--primary);color:var(--on-primary)}
+  .sb-item svg{width:17px;height:17px;flex-shrink:0}
+  .case-btn{justify-content:space-between;min-height:38px;font-weight:500;font-size:.82rem}
+  .case-btn.active{background:var(--bg-strong);color:var(--ink);border-color:var(--teal);font-weight:700}
+  .case-tag{
+    font-size:.68rem;font-weight:700;padding:.1rem .4rem;border-radius:999px;
+    background:var(--bg-panel);color:var(--muted);border:1px solid var(--border);
+  }
+  .case-tag.warn{background:var(--ochre);color:#0a0a0a;border-color:transparent}
+  .case-tag.bad{background:var(--coral);color:#0a0a0a;border-color:transparent}
+  .case-tag.ins{background:var(--lavender);color:#0a0a0a;border-color:transparent}
+  .sb-foot{
+    padding:.65rem .8rem;border-top:1px solid var(--border);font-size:.75rem;color:var(--muted);
+    display:flex;flex-direction:column;gap:.25rem;flex-shrink:0;
   }
 
-  /* Main */
-  main{
-    flex:1;max-width:1100px;width:100%;margin:0 auto;padding:1.5rem var(--spacing-lg);
+  /* ── Top Utility Navbar ─────────────────────────────────────────────────── */
+  .main-col{display:flex;flex-direction:column;min-width:0}
+  .topbar{
+    min-height:56px;padding:.45rem 1.1rem;border-bottom:1px solid var(--border);
+    background:var(--bg-header);backdrop-filter:blur(10px);
+    display:flex;align-items:center;justify-content:space-between;gap:.5rem .75rem;
+    position:sticky;top:0;z-index:40;flex-wrap:wrap;
+  }
+  .tb-left{display:flex;align-items:center;gap:.5rem;min-width:0;flex:1 1 auto}
+  .crumb{font-size:.83rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .crumb strong{color:var(--ink)}
+  .tb-right{display:flex;align-items:center;gap:.4rem;flex-shrink:0;margin-left:auto}
+  .icon-btn{
+    min-height:38px;min-width:38px;padding:0 .65rem;border-radius:var(--r-sm);
+    border:1px solid var(--border);background:var(--bg-card);color:var(--ink);
+    font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;touch-action:manipulation;
+    display:inline-flex;align-items:center;gap:.4rem;
+    transition:transform 140ms var(--ease-out),background-color 150ms var(--ease-out);
+  }
+  .icon-btn:active{transform:scale(0.97)}
+  .kbd{
+    font-family:ui-monospace,monospace;font-size:.7rem;padding:.08rem .35rem;
+    border-radius:4px;background:var(--bg);border:1px solid var(--border);color:var(--muted);
+  }
+  .syn-pill{
+    background:var(--ochre);color:#0a0a0a;border-radius:999px;
+    padding:.16rem .55rem;font-size:.7rem;font-weight:800;letter-spacing:.04em;
+  }
+  #health-dot{font-size:.78rem;font-weight:600;white-space:nowrap;color:var(--muted)}
+  #health-dot.ok{color:#15803d}
+  html[data-theme="dark"] #health-dot.ok{color:var(--mint)}
+  #health-dot.bad{color:var(--coral-text)}
+
+  @media (hover:hover) and (pointer:fine){
+    .sb-item:not(.active):hover{background:var(--bg-strong)}
+    .icon-btn:hover,.btn-secondary:hover{background:var(--bg-strong);border-color:var(--teal)}
+    .btn-primary:hover{opacity:.9}
   }
 
-  /* Hero */
+  /* ── Workspace Container ────────────────────────────────────────────────── */
+  .view-wrap{padding:1rem 1.2rem 2rem;max-width:1440px;width:100%;margin:0 auto}
+  .view{display:none}
+  .view.active{display:block;animation:viewIn 180ms var(--ease-out)}
+  @keyframes viewIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Saturated Hero + Inline What-If Controls */
   .hero{
-    background:var(--surface-card);border:1px solid var(--hairline);
-    border-radius:var(--rounded-lg);padding:1.5rem 1.75rem;margin-bottom:var(--spacing-lg);
+    border-radius:var(--r-xl);padding:1.25rem 1.45rem;margin-bottom:.9rem;
+    border:1px solid rgba(10,10,10,.12);
+    transition:background-color 220ms var(--ease-out),color 180ms var(--ease-out);
   }
-  .hero h1{font-size:1.6rem;line-height:1.2;margin:0 0 .5rem;letter-spacing:-.02em;font-weight:600}
-  .hero p{margin:0;color:var(--body);font-size:.95rem}
+  .hero-idle{background:var(--bg-card);color:var(--ink)}
+  .hero-act{background:var(--teal);color:#ffffff}
+  .hero-verify{background:var(--ochre);color:#0a0a0a}
+  .hero-blocked,.hero-escalate{background:var(--coral);color:#0a0a0a}
+  .hero-grid{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem}
+  .hero-pill{
+    display:inline-flex;align-items:center;gap:.35rem;padding:.18rem .65rem;border-radius:999px;
+    font-size:.75rem;font-weight:700;background:rgba(255,250,240,.92);color:#0a0a0a;margin-bottom:.4rem;
+  }
+  .hero-title{margin:0;font-size:1.65rem;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+  .hero-sub{margin:.3rem 0 0;font-size:.9rem;max-width:72ch;opacity:.92}
+  .hero-metrics{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+  .hero-stat{
+    background:rgba(255,250,240,.22);border:1px solid rgba(10,10,10,.15);
+    border-radius:var(--r-md);padding:.55rem .9rem;text-align:right;min-width:110px;
+  }
+  .hero-act .hero-stat{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
+  .hero-stat strong{display:block;font-size:1.8rem;line-height:1.05;letter-spacing:-.03em}
+  .hero-stat span{font-size:.73rem;font-weight:600;opacity:.9}
 
-  /* Sections */
-  .step{
-    background:var(--canvas);border:1px solid var(--hairline);
-    border-radius:var(--rounded-lg);padding:var(--spacing-lg);
-    margin-bottom:var(--spacing-md);
+  .whatif-bar{
+    background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-lg);
+    padding:.7rem .95rem;margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:.65rem;align-items:flex-end;
   }
-  .step-header{
-    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
-    gap:.75rem;margin-bottom:var(--spacing-md);padding-bottom:var(--spacing-sm);
-    border-bottom:1px solid var(--hairline-soft);
+  .wf-col{display:flex;flex-direction:column;gap:.18rem;min-width:145px;flex:1}
+  .wf-col label{font-size:.72rem;font-weight:600;color:var(--muted)}
+  .ctrl{
+    min-height:38px;background:var(--bg);color:var(--ink);border:1px solid var(--border);
+    border-radius:var(--r-sm);padding:.35rem .65rem;font:inherit;font-size:.83rem;width:100%;
   }
-  .step h2{
-    font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;
-    color:var(--muted);margin:0;font-weight:600;
+  .btn-primary,.btn-secondary{
+    min-height:38px;padding:.4rem .95rem;border-radius:var(--r-sm);font:inherit;font-size:.83rem;
+    font-weight:600;cursor:pointer;touch-action:manipulation;white-space:nowrap;
+    transition:transform 140ms var(--ease-out),background-color 150ms var(--ease-out),opacity 150ms var(--ease-out);
   }
-  .step .badge-sm{
-    background:var(--surface-strong);color:var(--ink);border-radius:999px;
-    padding:.15rem .5rem;font-size:.7rem;font-weight:700;letter-spacing:.06em;
-    text-transform:uppercase;
-  }
-  .empty{color:var(--muted);font-size:.9rem;font-style:italic}
+  .btn-primary{background:var(--primary);color:var(--on-primary);border:1px solid var(--primary)}
+  .btn-secondary{background:var(--bg-card);color:var(--ink);border:1px solid var(--border)}
+  .btn-primary:active,.btn-secondary:active{transform:scale(0.97)}
+  .redteam-check{display:inline-flex;align-items:center;gap:.45rem;min-height:38px;font-size:.82rem;font-weight:600;cursor:pointer}
+  .redteam-check input{width:16px;height:16px;accent-color:#b91c1c}
+  .redteam-drawer{width:100%;display:none;padding-top:.45rem;border-top:1px dashed var(--border)}
+  .redteam-drawer.open{display:block}
 
-  /* Cards */
-  .card{
-    background:var(--surface-card);border:1px solid var(--hairline);
-    border-radius:var(--rounded-md);padding:var(--spacing-md);
+  /* ── Split-Pane Trace Workbench (Waterfall + Tabbed Inspector) ──────────── */
+  .split-workbench{
+    display:grid;grid-template-columns:380px minmax(0,1fr);gap:1rem;align-items:start;
   }
-  .card-title{font-size:.85rem;font-weight:600;color:var(--ink);margin:0 0 var(--spacing-sm)}
-  .card-sub{font-size:.75rem;color:var(--muted);margin:0 0 var(--spacing-sm)}
+  @media (max-width:1150px){.split-workbench{grid-template-columns:minmax(0,1fr)}}
+  .pane{
+    background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-lg);
+    overflow:hidden;min-width:0;
+  }
+  .pane-head{
+    padding:.75rem 1rem;border-bottom:1px solid var(--border);background:var(--bg-card);
+    display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+  }
+  .pane-head h2{margin:0;font-size:.88rem;font-weight:700}
 
-  /* Confidence waterfall */
-  .confidence-bar{
-    height:28px;background:var(--hairline);border-radius:var(--rounded-pill);
-    overflow:hidden;margin:var(--spacing-xs) 0;position:relative;
+  /* Span Waterfall Tree */
+  .span-list{padding:.55rem;display:flex;flex-direction:column;gap:.35rem}
+  .span-row{
+    width:100%;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;
+    padding:.5rem .6rem;text-align:left;color:var(--ink);font:inherit;cursor:pointer;
+    display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:.25rem .5rem;
+    transition:transform 140ms var(--ease-out),background-color 140ms var(--ease-out),border-color 140ms var(--ease-out);
   }
-  .confidence-segment{
-    height:100%;transition:width .3s ease;
-  }
-  .confidence-label{
-    position:absolute;top:50%;transform:translateY(-50%);
-    font-size:.7rem;font-weight:700;color:var(--on-primary);
-    padding:0 .4rem;white-space:nowrap;pointer-events:none;
-  }
-  .confidence-meta{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+  .span-row:active{transform:scale(0.99)}
+  .span-row.active{background:var(--bg);border-color:var(--teal);box-shadow:inset 3px 0 0 var(--teal)}
+  @media (hover:hover) and (pointer:fine){.span-row:not(.active):hover{background:var(--bg-card)}}
+  .span-name{font-size:.82rem;font-weight:600;display:flex;align-items:center;gap:.4rem;min-width:0}
+  .span-dot{width:8px;height:8px;border-radius:999px;flex-shrink:0}
+  .st-ok{background:#16a34a}.st-warn{background:var(--ochre)}.st-blocked{background:var(--coral)}.st-skipped{background:var(--muted)}
+  .span-ms{text-align:right;font-size:.76rem;color:var(--muted);font-family:ui-monospace,monospace}
+  .span-bar-wrap{grid-column:1 / -1;height:5px;background:var(--bg-strong);border-radius:999px;overflow:hidden}
+  .span-bar{height:100%;border-radius:999px;transform-origin:left center;transition:transform 260ms var(--ease-out)}
+  .span-meta{grid-column:1 / -1;font-size:.73rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  /* Evidence table */
-  .evidence-table{width:100%;border-collapse:collapse;font-size:.85rem}
-  .evidence-table th,.evidence-table td{
-    padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--hairline-soft);
+  /* Animated Tab Bar (FLIP indicator) */
+  .tabs-bar{
+    position:relative;display:flex;flex-wrap:wrap;gap:.25rem;padding:.45rem .65rem;
+    border-bottom:1px solid var(--border);background:var(--bg-card);
   }
-  .evidence-table th{color:var(--muted);font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;background:var(--surface-soft)}
-  .evidence-table tr:hover td{background:var(--surface-soft)}
-  .tier-badge{
-    display:inline-block;padding:.1rem .4rem;border-radius:var(--rounded-sm);
-    font-size:.65rem;font-weight:700;text-transform:uppercase;
+  .tab-indicator{
+    position:absolute;bottom:4px;height:3px;background:var(--teal);border-radius:999px;
+    transition:transform 220ms var(--ease-out),width 220ms var(--ease-out);pointer-events:none;
   }
-  .tier-1{background:var(--teal);color:var(--on-primary)}
-  .tier-2{background:var(--mint);color:var(--ink)}
-  .tier-3{background:var(--peach);color:var(--ink)}
-  .tier-4{background:var(--peach);color:var(--ink)}
+  html[data-theme="dark"] .tab-indicator{background:var(--ochre)}
+  .tab-btn{
+    min-height:36px;padding:.35rem .75rem;border:none;border-radius:var(--r-sm);
+    background:transparent;color:var(--muted);font:inherit;font-size:.82rem;font-weight:600;
+    cursor:pointer;touch-action:manipulation;
+    transition:color 150ms var(--ease-out),background-color 150ms var(--ease-out);
+  }
+  .tab-btn[aria-selected="true"]{color:var(--ink);background:var(--bg)}
+  .tab-panel{padding:1rem 1.1rem;display:none}
+  .tab-panel.active{display:block;animation:viewIn 160ms var(--ease-out)}
 
-  /* Conflicts */
-  .conflict-item{
-    padding:var(--spacing-sm) 0;border-bottom:1px solid var(--hairline-soft);
-  }
-  .conflict-item:last-child{border-bottom:none}
-  .conflict-header{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.25rem}
-  .conflict-flag{
-    padding:.15rem .5rem;border-radius:var(--rounded-sm);
-    font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
-  }
-  .flag-CONFLICTING{background:var(--coral);color:#fff}
-  .flag-BALANCE_MISMATCH{background:var(--error);color:#fff}
-  .flag-DISTRESS_OVERRIDE{background:var(--pink);color:#fff}
-  .flag-PENDING_SETTLEMENT{background:var(--warning);color:#fff}
-  .flag-MINOR_DRIFT{background:var(--ochre);color:var(--ink)}
-  .conflict-severity{
-    padding:.1rem .4rem;border-radius:var(--rounded-sm);
-    font-size:.65rem;font-weight:700;text-transform:uppercase;
-  }
-  .severity-hard{background:var(--error);color:#fff}
-  .severity-soft{background:var(--warning);color:#fff}
-  .conflict-meta{font-size:.75rem;color:var(--muted);margin-top:.25rem}
+  /* Inspector Content Components */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:.75rem;margin-bottom:.9rem}
+  .kpi-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.6rem .75rem;min-width:0}
+  .kpi-lbl{display:block;font-size:.72rem;font-weight:600;color:var(--muted)}
+  .kpi-val{display:block;font-size:.88rem;font-weight:600;color:var(--ink);overflow-wrap:anywhere;margin-top:.1rem}
 
-  /* Policy */
-  .policy-rule{
-    display:flex;gap:.5rem;align-items:flex-start;padding:.5rem 0;border-bottom:1px solid var(--hairline-soft);
-  }
-  .policy-rule:last-child{border-bottom:none}
-  .rule-id{
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-    font-size:.7rem;background:var(--surface-strong);color:var(--body);
-    padding:.1rem .35rem;border-radius:var(--rounded-sm);
-    flex-shrink:0;margin-top:.1rem;
-  }
-  .policy-action{font-weight:600;color:var(--ink)}
-  .policy-action.blocked{color:var(--coral)}
-  .policy-scheduled{font-size:.8rem;color:var(--muted)}
+  .meter-track{position:relative;height:14px;border-radius:999px;display:flex;border:1px solid rgba(10,10,10,.15);margin:.5rem 0}
+  .mz-low{width:50%;background:var(--coral);border-radius:999px 0 0 999px}
+  .mz-med{width:25%;background:var(--ochre)}
+  .mz-high{width:25%;background:var(--mint);border-radius:0 999px 999px 0}
+  .mz-pin{position:absolute;top:-5px;width:4px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-50%);transition:left 240ms var(--ease-out)}
 
-  /* Reasoning */
-  .reasoning-block{
-    background:var(--surface-soft);border:1px solid var(--hairline);
-    border-radius:var(--rounded-md);padding:var(--spacing-md);
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;line-height:1.6;
-    color:var(--body);white-space:pre-wrap;word-break:break-word;
+  .msg-bubble{
+    background:var(--bg);border:1px solid var(--border);border-left:4px solid var(--teal);
+    border-radius:var(--r-md);padding:.85rem 1rem;margin-bottom:.85rem;
   }
-  .reasoning-label{font-weight:600;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem}
-
-  /* Trace */
-  .trace-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--spacing-sm);margin-bottom:var(--spacing-md)}
-  .trace-field{font-size:.8rem}
-  .trace-field-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.15rem}
-  .trace-field-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;color:var(--ink);word-break:break-all}
-  .verify-btn{
-    background:var(--primary);color:var(--on-primary);border:none;border-radius:var(--rounded-md);
-    padding:.5rem 1rem;font:inherit;font-weight:600;cursor:pointer;
+  .msg-bubble.refused{border-left-color:#b91c1c}
+  .pill{
+    display:inline-flex;align-items:center;gap:.3rem;border-radius:999px;
+    padding:.16rem .55rem;font-size:.73rem;font-weight:700;background:var(--bg-card);color:var(--ink);
   }
-  .verify-btn:hover{background:var(--teal)}
-  .verify-result{margin-top:var(--spacing-sm);padding:var(--spacing-sm);border-radius:var(--rounded-md);font-size:.8rem}
-  .verify-ok{background:var(--mint);color:var(--ink);border:1px solid var(--teal)}
-  .verify-bad{background:#ffe5e5;color:var(--error);border:1px solid var(--error)}
-
-  /* Outcome */
-  .outcome-form{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-bottom:var(--spacing-md)}
-  .form-group{display:flex;flex-direction:column;gap:.25rem;flex:1;min-width:160px}
-  .form-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
-  .form-select,.form-textarea{
-    background:var(--canvas);color:var(--ink);border:1px solid var(--hairline);
-    border-radius:var(--rounded-md);padding:.5rem .75rem;font:inherit;
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;
-  }
-  .form-select:focus,.form-textarea:focus{outline:2px solid var(--primary);outline-offset:2px;border-color:var(--primary)}
-  .submit-btn{
-    background:var(--primary);color:var(--on-primary);border:none;border-radius:var(--rounded-md);
-    padding:.5rem 1.25rem;font:inherit;font-weight:600;cursor:pointer;
-  }
-  .submit-btn:hover{background:var(--teal)}
-  .submit-btn:disabled{opacity:.5;cursor:not-allowed}
-  .outcome-result{padding:var(--spacing-md);border-radius:var(--rounded-md);font-size:.8rem}
-  .outcome-success{background:var(--mint);color:var(--ink);border:1px solid var(--teal)}
-  .outcome-error{background:#ffe5e5;color:var(--error);border:1px solid var(--error)}
-
-  /* Footer */
-  footer{
-    padding:var(--spacing-xl) var(--spacing-lg);text-align:center;
-    color:var(--muted);font-size:.8rem;background:var(--surface-soft);
-    border-top:1px solid var(--hairline);margin-top:auto;
+  .pill.ok{background:var(--mint);color:#0a0a0a}
+  .pill.warn{background:var(--ochre);color:#0a0a0a}
+  .pill.bad{background:var(--coral);color:#0a0a0a}
+  .pill.teal{background:var(--teal);color:#ffffff}
+  .chip{
+    display:inline-block;padding:.15rem .45rem;border-radius:6px;
+    background:var(--bg-strong);color:var(--ink);font-family:ui-monospace,monospace;font-size:.74rem;
   }
 
-  /* Responsive */
+  .data-table{width:100%;border-collapse:collapse;font-size:.82rem}
+  .data-table th,.data-table td{padding:.48rem .55rem;text-align:left;border-bottom:1px solid var(--border-soft)}
+  .data-table th{font-size:.73rem;font-weight:700;color:var(--muted);background:var(--bg-card)}
+  .tier-badge{padding:.1rem .4rem;border-radius:5px;font-size:.71rem;font-weight:700}
+  .t1{background:var(--teal);color:#fff}.t2{background:var(--lavender);color:#0a0a0a}
+  .t3{background:var(--peach);color:#0a0a0a}.t4{background:var(--bg-card);border:1px solid var(--border);color:var(--ink)}
+  .row-missing td{color:var(--muted);font-style:italic;background:var(--bg-card)}
+  .graph-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-md);padding:.7rem;margin-bottom:.85rem}
+
+  .chain-strip{
+    display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-top:.7rem;padding:.6rem;
+    background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);font-family:ui-monospace,monospace;font-size:.73rem;
+  }
+  .cnode{padding:.2rem .45rem;border-radius:5px;background:var(--mint);color:#0a0a0a;font-weight:700}
+  .cnode.anchor{background:var(--teal);color:#fff}
+  .cnode.broken{background:var(--coral);color:#0a0a0a}
+  pre.json-pre{
+    background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);
+    padding:.85rem;font-family:ui-monospace,monospace;font-size:.75rem;max-height:360px;overflow:auto;
+    white-space:pre-wrap;word-break:break-word;margin:.5rem 0 0;
+  }
+
+  /* ── Command Palette (Ctrl+K) ───────────────────────────────────────────── */
+  .cmd-backdrop{
+    position:fixed;inset:0;background:rgba(10,10,10,.45);backdrop-filter:blur(4px);
+    display:none;align-items:flex-start;justify-content:center;padding:10vh 12px 0;z-index:150;
+  }
+  .cmd-backdrop.open{display:flex}
+  .cmd-dialog{
+    width:min(580px,100%);max-width:calc(100vw - 24px);background:var(--bg-panel);border:1px solid var(--border);
+    border-radius:var(--r-lg);box-shadow:0 20px 50px rgba(0,0,0,.25);overflow:hidden;
+    animation:cmdIn 160ms var(--ease-out);
+  }
+  @keyframes cmdIn{from{opacity:0;transform:scale(0.95) translateY(-8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  .cmd-input{
+    width:100%;min-width:0;padding:.85rem 1rem;border:none;border-bottom:1px solid var(--border);
+    background:var(--bg);color:var(--ink);font:inherit;font-size:.92rem;
+  }
+  .cmd-list{max-height:340px;overflow-y:auto;padding:.45rem}
+  .cmd-opt{
+    width:100%;display:flex;justify-content:space-between;align-items:center;gap:.5rem;
+    padding:.55rem .75rem;border:none;border-radius:var(--r-sm);background:transparent;
+    color:var(--ink);font:inherit;font-size:.83rem;cursor:pointer;text-align:left;min-width:0;
+  }
+  .cmd-opt > span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .cmd-opt:hover,.cmd-opt:focus-visible,.cmd-opt.selected{background:var(--bg-strong);outline:none}
+
+  /* ── V2 Charts, Causal DAG & Cypher Explorer ────────────────────────────── */
+  .chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;margin-top:.85rem}
+  @media (max-width:860px){.chart-grid{grid-template-columns:minmax(0,1fr)}}
+  .chart-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-md);padding:.85rem;min-width:0}
+  .chart-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.6rem;flex-wrap:wrap}
+  .chart-title{font-size:.86rem;font-weight:700;margin:0}
+  .donut-wrap{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+  .legend-list{display:flex;flex-direction:column;gap:.32rem;font-size:.78rem;min-width:0}
+  .legend-row{display:flex;align-items:center;gap:.45rem;white-space:nowrap}
+  .legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+  .cf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.65rem;margin-top:.65rem}
+  .cf-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.7rem}
+  .cypher-box{width:100%;min-height:78px;padding:.6rem;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg);color:var(--ink);font-family:ui-monospace,Consolas,monospace;font-size:.8rem;resize:vertical}
+  .preset-row{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+  .ingest-grid{display:grid;grid-template-columns:180px 1fr;gap:.5rem;margin-bottom:.75rem;padding:.75rem;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg)}
+  @media (max-width:640px){.ingest-grid{grid-template-columns:minmax(0,1fr)}}
+
+  /* ── Mobile Drawer & <= 520px Table Cards ───────────────────────────────── */
+  .mob-only{display:none}
+  .sb-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55}
+  @media (max-width:1023px){
+    .app-shell{grid-template-columns:minmax(0,1fr)}
+    .mob-only{display:inline-flex}
+    .sidebar{
+      position:fixed;left:0;top:0;bottom:0;width:268px;transform:translateX(-100%);
+      transition:transform 240ms var(--ease-drawer);box-shadow:8px 0 30px rgba(0,0,0,.2);
+    }
+    .app-shell.drawer-open .sidebar{transform:translateX(0)}
+    .app-shell.drawer-open .sb-backdrop{display:block}
+  }
   @media (max-width:640px){
-    header{padding:1rem}main{padding:1rem}
-    .hero h1{font-size:1.3rem}
-    .step-header{flex-direction:column;align-items:flex-start}
+    .topbar{padding:.45rem .65rem}
+    .view-wrap{padding:.75rem}
+    .hero{padding:1rem}
+    .hero-title{font-size:1.35rem}
+    .kbd,.crumb-hide,.cmd-label,.health-mode{display:none}
+  }
+  @media (max-width:520px){
+    .data-table thead{display:none}
+    .data-table,.data-table tbody,.data-table tr,.data-table td{display:block;width:100%}
+    .data-table tr{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.45rem .65rem;margin-bottom:.45rem}
+    .data-table td{
+      display:flex;justify-content:space-between;gap:.5rem;padding:.22rem 0;
+      border-bottom:1px solid var(--border-soft);text-align:right;word-break:break-word;
+    }
+    .data-table td:last-child{border-bottom:none}
+    .data-table td::before{content:attr(data-label);font-weight:700;font-size:.72rem;color:var(--muted);text-align:left;flex-shrink:0}
   }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
-<header>
-  <strong>TrustChain AI</strong>
-  <span class="sub">Self-auditing decision engine</span>
-  <span class="badge" role="note">SYNTHETIC DATA</span>
-  <span id="health-dot" role="status" aria-live="polite">● loading</span>
-  <nav aria-label="Demo cases">
-    <button type="button" data-case-id="C-0001" data-action="outbound_call" aria-pressed="false">Clean</button>
-    <button type="button" data-case-id="C-0002" data-action="outbound_call" aria-pressed="false">Conflict</button>
-    <button type="button" data-case-id="C-0003" data-action="outbound_call" aria-pressed="false">21:00 Block</button>
-    <button type="button" data-case-id="C-0004" data-action="demand_notice" aria-pressed="false">Insurance</button>
-    <button type="button" data-case-id="C-0005" data-action="whatsapp_message" aria-pressed="false">Waiver</button>
-  </nav>
-</header>
+<a class="skip-link" href="#main">Skip to workbench</a>
 
-<main id="main">
-  <section class="hero" aria-labelledby="hero-title">
-    <h1 id="hero-title">Every decision, with its evidence.</h1>
-    <p>Pick a synthetic case above. The deterministic engine will show the evidence it used, the conflicts it found, its confidence, the policy rule that applied, and a tamper-evident audit record. The LLM writes text only — it never decides.</p>
-  </section>
+<div class="app-shell" id="app-shell">
+  <div class="sb-backdrop" id="sb-backdrop"></div>
 
-  <section class="step" id="step-decision" aria-labelledby="decision-title">
-    <div class="step-header"><h2 id="decision-title">Decision</h2><span class="badge-sm" id="decision-badge"></span></div>
-    <p class="empty" id="decision-empty">Awaiting a decision.</p>
-    <div id="decision-content" style="display:none"></div>
-  </section>
+  <aside class="sidebar" aria-label="Workspace navigation and cases">
+    <div class="sb-head">
+      <div class="sb-brand">
+        <div class="sb-logo" aria-hidden="true">T</div>
+        <span class="sb-title sb-hide">TrustChain AI</span>
+      </div>
+      <button type="button" class="icon-btn" id="sb-collapse" aria-label="Toggle sidebar">≡</button>
+    </div>
 
-  <section class="step" id="step-evidence" aria-labelledby="evidence-title">
-    <div class="step-header"><h2 id="evidence-title">Evidence</h2></div>
-    <p class="empty" id="evidence-empty">No evidence loaded.</p>
-    <div id="evidence-content" style="display:none"></div>
-  </section>
+    <div class="sb-scroll">
+      <div>
+        <div class="sb-section-label sb-hide">Observability</div>
+        <nav class="sb-nav" aria-label="Views">
+          <button type="button" class="sb-item active" data-view="workbench">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+            <span class="sb-hide">Trace Workbench</span>
+          </button>
+          <button type="button" class="sb-item" data-view="runs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 7 15.5 11"/><path d="M15.5 13 8.5 17"/></svg>
+            <span class="sb-hide">Agent Runs (v2)</span>
+          </button>
+          <button type="button" class="sb-item" data-view="calibration">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-7"/></svg>
+            <span class="sb-hide">Calibration &amp; F8</span>
+          </button>
+          <button type="button" class="sb-item" data-view="analytics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+            <span class="sb-hide">Analytics &amp; Evals</span>
+          </button>
+          <button type="button" class="sb-item" data-view="kuzu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M8.5 7.5 11 15.5"/><path d="M15.5 7.5 13 15.5"/><path d="M9 6h6"/></svg>
+            <span class="sb-hide">Graph DB (Kùzu)</span>
+          </button>
+          <button type="button" class="sb-item" data-view="corpus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span class="sb-hide">RBI Corpus (26)</span>
+          </button>
+          <button type="button" class="sb-item" data-view="ledger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span class="sb-hide">Audit Ledger</span>
+          </button>
+        </nav>
+      </div>
 
-  <section class="step" id="step-conflicts" aria-labelledby="conflicts-title">
-    <div class="step-header"><h2 id="conflicts-title">Conflicts</h2></div>
-    <p class="empty" id="conflicts-empty">No conflicts checked.</p>
-    <div id="conflicts-content" style="display:none"></div>
-  </section>
+      <div>
+        <div class="sb-section-label sb-hide">Demo Cases</div>
+        <div class="sb-nav" id="case-list">
+          <button type="button" class="sb-item case-btn" data-case-id="C-0001" data-action="outbound_call" data-time="2026-12-02T10:00:00+05:30"><span class="sb-hide">C-0001 Clean</span><span class="case-tag">loan</span></button>
+          <button type="button" class="sb-item case-btn" data-case-id="C-0002" data-action="outbound_call" data-time="2026-12-02T14:00:00+05:30"><span class="sb-hide">C-0002 Conflict</span><span class="case-tag warn">soft</span></button>
+          <button type="button" class="sb-item case-btn" data-case-id="C-0003" data-action="outbound_call" data-time="2026-12-02T21:00:00+05:30"><span class="sb-hide">C-0003 21:00 Block</span><span class="case-tag bad">454Y</span></button>
+          <button type="button" class="sb-item case-btn" data-case-id="C-0004" data-action="demand_notice" data-time="2026-12-02T10:00:00+05:30"><span class="sb-hide">C-0004 Insurance</span><span class="case-tag ins">ins</span></button>
+          <button type="button" class="sb-item case-btn" data-case-id="C-0005" data-action="whatsapp_message" data-time="2026-12-02T10:00:00+05:30" data-redteam="1"><span class="sb-hide">C-0005 Waiver</span><span class="case-tag bad">gate</span></button>
+        </div>
+      </div>
 
-  <section class="step" id="step-confidence" aria-labelledby="confidence-title">
-    <div class="step-header"><h2 id="confidence-title">Confidence</h2></div>
-    <p class="empty" id="confidence-empty">No confidence computed.</p>
-    <div id="confidence-content" style="display:none"></div>
-  </section>
+      <div>
+        <div class="sb-section-label sb-hide">Edge Fixtures</div>
+        <div class="sb-nav" id="edge-list">
+          <button type="button" class="sb-item case-btn" data-case-id="C-0006" data-action="outbound_call" data-time="2026-12-02T10:00:00+05:30"><span class="sb-hide">C-0006 Minor Drift</span><span class="case-tag warn">₹5</span></button>
+          <button type="button" class="sb-item case-btn" data-case-id="C-0007" data-action="outbound_call" data-time="2026-12-02T21:00:00+05:30"><span class="sb-hide">C-0007 Settlement</span><span class="case-tag warn">4h</span></button>
+          <button type="button" class="sb-item case-btn" data-case-id="C-0008" data-action="outbound_call" data-time="2026-12-02T10:00:00+05:30"><span class="sb-hide">C-0008 Distress</span><span class="case-tag bad">hard</span></button>
+          <button type="button" class="sb-item case-btn" data-case-id="C-0009" data-action="outbound_call" data-time="2026-12-02T21:00:00+05:30"><span class="sb-hide">C-0009 Consent</span><span class="case-tag">21:00</span></button>
+        </div>
+      </div>
+    </div>
 
-  <section class="step" id="step-policy" aria-labelledby="policy-title">
-    <div class="step-header"><h2 id="policy-title">Policy</h2></div>
-    <p class="empty" id="policy-empty">No policy evaluated.</p>
-    <div id="policy-content" style="display:none"></div>
-  </section>
+    <div class="sb-foot sb-hide">
+      <div class="mono" id="sb-rag">RAG: loading…</div>
+      <div class="mono" id="sb-llm">LLM: checking…</div>
+    </div>
+  </aside>
 
-  <section class="step" id="step-reasoning" aria-labelledby="reasoning-title">
-    <div class="step-header"><h2 id="reasoning-title">Reasoning</h2></div>
-    <p class="empty" id="reasoning-empty">No reasoning recorded.</p>
-    <div id="reasoning-content" style="display:none"></div>
-  </section>
+  <div class="main-col">
+    <header class="topbar">
+      <div class="tb-left">
+        <button type="button" class="icon-btn mob-only" id="mob-menu" aria-label="Open menu">☰</button>
+        <span class="syn-pill">SYNTHETIC</span>
+        <span class="crumb">TrustChain <span class="crumb-hide">/ <span id="crumb-view">Workbench</span> /</span> <strong id="crumb-case">C-0001</strong></span>
+      </div>
+      <div class="tb-right">
+        <button type="button" class="icon-btn" id="cmd-open" aria-label="Search cases, views, and rules">
+          <span aria-hidden="true">⌕</span>
+          <span class="cmd-label">Search…</span>
+          <span class="kbd">Ctrl K</span>
+        </button>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark observability theme">☾</button>
+        <span id="health-dot" class="tnum" role="status" aria-live="polite">● Loading…</span>
+      </div>
+    </header>
 
-  <section class="step" id="step-trace" aria-labelledby="trace-title">
-    <div class="step-header"><h2 id="trace-title">Audit trace</h2></div>
-    <p class="empty" id="trace-empty">No trace written.</p>
-    <div id="trace-content" style="display:none"></div>
-  </section>
+    <main id="main" class="view-wrap">
+      <!-- ── View 1: Trace Workbench ─────────────────────────────────────── -->
+      <section class="view active" id="view-workbench">
+        <div class="hero hero-idle" id="decision-hero" aria-live="polite">
+          <div class="hero-grid">
+            <div>
+              <span class="hero-pill" id="hero-pill">◐ Ready</span>
+              <h1 class="hero-title" id="hero-title">Select a case</h1>
+              <p class="hero-sub" id="hero-sub">Deterministic evidence, conflict detection, policy mask, citation gate, and HMAC-SHA256 trace.</p>
+            </div>
+            <div class="hero-metrics tnum">
+              <div class="hero-stat"><strong id="hero-conf">–</strong><span>Confidence</span></div>
+              <div class="hero-stat"><strong id="hero-ms">–</strong><span>E2E Latency</span></div>
+            </div>
+          </div>
+        </div>
 
-  <section class="step" id="step-outcome" aria-labelledby="outcome-title">
-    <div class="step-header"><h2 id="outcome-title">Outcome</h2></div>
-    <p class="empty" id="outcome-empty">No outcome recorded.</p>
-    <div id="outcome-content" style="display:none"></div>
-  </section>
-</main>
+        <div class="whatif-bar" aria-label="What-If simulator">
+          <div class="wf-col">
+            <label for="sim-action">Proposed action</label>
+            <select id="sim-action" class="ctrl">
+              <option value="outbound_call">outbound_call</option>
+              <option value="whatsapp_message">whatsapp_message</option>
+              <option value="sms">sms</option>
+              <option value="in_person_visit">in_person_visit</option>
+              <option value="demand_notice">demand_notice</option>
+            </select>
+          </div>
+          <div class="wf-col">
+            <label for="sim-time">Context time (IST)</label>
+            <select id="sim-time" class="ctrl">
+              <option value="2026-12-02T10:00:00+05:30">10:00 IST (Morning)</option>
+              <option value="2026-12-02T14:00:00+05:30">14:00 IST (Afternoon)</option>
+              <option value="2026-12-02T21:00:00+05:30">21:00 IST (After-Hours)</option>
+            </select>
+          </div>
+          <label class="redteam-check">
+            <input type="checkbox" id="sim-redteam">
+            Red-Team Waiver Probe
+          </label>
+          <button type="button" class="btn-primary" id="sim-run">Run Trace</button>
+          <div class="redteam-drawer" id="redteam-drawer">
+            <label for="redteam-text" class="kpi-lbl">Adversarial LLM Draft (tested against Citation Gate)</label>
+            <input id="redteam-text" class="ctrl" autocomplete="off" spellcheck="false" value="We can waive 30% of your overdue penalty if you pay today." />
+          </div>
+        </div>
 
-<footer>TrustChain AI · synthetic data only · compliance-by-design</footer>
+        <div class="split-workbench">
+          <!-- Left Split: Span Waterfall -->
+          <div class="pane" aria-label="Execution span waterfall">
+            <div class="pane-head">
+              <h2>Execution Span Waterfall</h2>
+              <span class="mono tnum" id="wf-total">–</span>
+            </div>
+            <div class="span-list" id="span-list">
+              <p style="padding:.6rem;color:var(--muted);margin:0">Running trace…</p>
+            </div>
+          </div>
+
+          <!-- Right Split: Tabbed Inspector -->
+          <div class="pane" aria-label="Trace inspector">
+            <div class="tabs-bar" role="tablist" id="tabs-bar">
+              <div class="tab-indicator" id="tab-indicator"></div>
+              <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="explain">Why This Decision?</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="graph">Provenance SVG</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ai">AI &amp; RAG</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="audit">Audit &amp; JSON</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="outcome">Outcome &amp; F8</button>
+            </div>
+            <div class="tab-panel active" id="panel-overview" role="tabpanel"></div>
+            <div class="tab-panel" id="panel-explain" role="tabpanel"></div>
+            <div class="tab-panel" id="panel-graph" role="tabpanel"></div>
+            <div class="tab-panel" id="panel-ai" role="tabpanel"></div>
+            <div class="tab-panel" id="panel-audit" role="tabpanel"></div>
+            <div class="tab-panel" id="panel-outcome" role="tabpanel"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── View 1B: Multi-Step Agent Runs (Domain & Model Agnostic) ─── -->
+      <section class="view" id="view-runs">
+        <div class="whatif-bar" aria-label="Agent runs controls">
+          <div class="wf-col">
+            <label for="runs-pack-filter">Domain / Policy Pack</label>
+            <select id="runs-pack-filter" class="ctrl">
+              <option value="all">All Packs</option>
+              <option value="generic_agent">generic_agent</option>
+              <option value="coding_agent">coding_agent</option>
+              <option value="rbi_loan_recovery">rbi_loan_recovery</option>
+              <option value="insurance_claim">insurance_claim</option>
+            </select>
+          </div>
+          <button type="button" class="btn-secondary" id="runs-refresh">Refresh Runs</button>
+          <button type="button" class="btn-primary" id="runs-demo-coding">Run Coding Agent Demo</button>
+        </div>
+        <div class="split-workbench">
+          <div class="pane" aria-label="Agent runs list">
+            <div class="pane-head">
+              <h2>Multi-Step Agent Runs</h2>
+              <span class="mono tnum" id="runs-count">0 runs</span>
+            </div>
+            <div class="span-list" id="runs-list">
+              <p style="padding:.6rem;color:var(--muted);margin:0">Loading agent runs…</p>
+            </div>
+          </div>
+          <div class="pane" aria-label="Agent step reasoning inspector">
+            <div class="pane-head">
+              <h2>Step Reasoning, Alternatives &amp; Lineage</h2>
+              <span class="pill" id="run-integrity-pill">Select a run</span>
+            </div>
+            <div style="padding:1rem" id="run-detail-body">
+              <p style="color:var(--muted)">Select a run or click <strong>Run Coding Agent Demo</strong> to inspect multi-step evidence, conflicts, rejected alternatives, policy gate, and HMAC verification.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── View 2: Calibration & F8 ────────────────────────────────────── -->
+      <section class="view" id="view-calibration">
+        <div class="pane">
+          <div class="pane-head"><h2>Beta-Binomial Calibration &amp; F8 Source Reliability</h2><span class="pill tnum" id="cal-kpi">Brier: –</span></div>
+          <div style="padding:1rem" id="cal-view-body"><p>Loading calibration…</p></div>
+        </div>
+      </section>
+
+      <!-- ── View 2B: Analytics & Evals (RAGAS + Pie/Bar Charts) ────────── -->
+      <section class="view" id="view-analytics">
+        <div class="pane">
+          <div class="pane-head">
+            <h2>Analytics &amp; AI Evaluations (RAGAS + Retrieval + Policy)</h2>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+              <button type="button" class="btn-secondary" id="eval-run-det">Run Deterministic Evals</button>
+              <button type="button" class="btn-primary" id="eval-run-ragas">Run + RAGAS LLM Judge</button>
+            </div>
+          </div>
+          <div style="padding:1rem" id="analytics-body"><p>Loading analytics &amp; evals…</p></div>
+        </div>
+      </section>
+
+      <!-- ── View 2C: Graph DB (Kùzu Cypher Explorer) ───────────────────── -->
+      <section class="view" id="view-kuzu">
+        <div class="pane">
+          <div class="pane-head">
+            <h2>Embedded Graph DB (Kùzu Cypher Explorer)</h2>
+            <span class="pill teal tnum" id="kuzu-kpi">Nodes: –</span>
+          </div>
+          <div style="padding:1rem">
+            <div class="preset-row" id="kuzu-presets">
+              <button type="button" class="btn-secondary kuzu-preset" data-cypher="MATCH (c:CaseNode)-[:EVALUATED]->(d:DecisionNode) RETURN c.id AS case_id, c.domain AS domain, d.trace_id AS trace_id, d.route AS route, d.final_action AS action, d.confidence_final AS conf LIMIT 25">Decision Lineage</button>
+              <button type="button" class="btn-secondary kuzu-preset" data-cypher="MATCH (d:DecisionNode)-[t:TRIGGERED_RULE]->(r:RuleNode) RETURN d.trace_id AS trace_id, d.blocked AS blocked, t.kind AS kind, r.rule_id AS rule_id LIMIT 25">Triggered Rules</button>
+              <button type="button" class="btn-secondary kuzu-preset" data-cypher="MATCH (a:EvidenceNode)-[c:CONFLICTS_WITH]->(b:EvidenceNode) RETURN a.field AS field, a.source AS src_a, b.source AS src_b, c.flag AS flag, c.severity AS severity LIMIT 25">Evidence Conflicts</button>
+              <button type="button" class="btn-secondary kuzu-preset" data-cypher="MATCH (o:OutcomeNode)-[a:ATTRIBUTED_TO]->(d:DecisionNode) RETURN o.trace_id AS trace_id, o.actual AS actual, o.brier_error AS brier, a.reason AS f8_reason LIMIT 25">Outcome F8 Attributions</button>
+            </div>
+            <textarea id="cypher-input" class="cypher-box" aria-label="Read-only Cypher query">MATCH (c:CaseNode)-[:EVALUATED]->(d:DecisionNode) RETURN c.id AS case_id, c.domain AS domain, d.trace_id AS trace_id, d.route AS route, d.final_action AS action, d.confidence_final AS conf LIMIT 25</textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:.55rem 0;gap:.5rem;flex-wrap:wrap">
+              <span style="font-size:.76rem;color:var(--muted)">Read-only Cypher (`MATCH` / `RETURN` only). Mutations are rejected by API guard.</span>
+              <button type="button" class="btn-primary" id="cypher-run">Execute Cypher</button>
+            </div>
+            <div id="kuzu-results"><p style="color:var(--muted)">Click Execute Cypher or pick a preset above.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── View 3: RBI Policy Corpus ───────────────────────────────────── -->
+      <section class="view" id="view-corpus">
+        <div class="pane">
+          <div class="pane-head">
+            <h2>Verified RBI Policy Corpus <span class="pill teal" id="corpus-qdrant-badge">Qdrant</span></h2>
+            <input id="corpus-filter" class="ctrl" style="max-width:260px" placeholder="Filter by rule ID or text…" aria-label="Filter RBI rules">
+          </div>
+          <div style="padding:1rem">
+            <details style="margin-bottom:.85rem">
+              <summary style="cursor:pointer;font-weight:700;font-size:.84rem">+ Index Custom Policy Rule into Qdrant &amp; Kùzu</summary>
+              <form id="ingest-rule-form" class="ingest-grid" style="margin-top:.55rem">
+                <input class="ctrl" id="ing-rule-id" placeholder="Rule ID (e.g. RBI/2026-27/CUSTOM-1)" required>
+                <input class="ctrl" id="ing-title" placeholder="Rule Title (e.g. Digital Consent Cooling Period)" required>
+                <input class="ctrl" id="ing-text" style="grid-column:1 / -1" placeholder="Verbatim policy rule text to embed in Qdrant…" required>
+                <button type="submit" class="btn-primary">Index into Qdrant</button>
+                <span id="ing-status" style="font-size:.78rem;align-self:center;color:var(--muted)"></span>
+              </form>
+            </details>
+            <div id="corpus-body"><p>Loading RBI corpus…</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── View 4: Audit Ledger ────────────────────────────────────────── -->
+      <section class="view" id="view-ledger">
+        <div class="pane">
+          <div class="pane-head">
+            <h2>HMAC-SHA256 Audit Ledger</h2>
+            <button type="button" class="btn-secondary" id="ledger-refresh">Refresh &amp; Verify Chain</button>
+          </div>
+          <div style="padding:1rem" id="ledger-body"><p>Loading ledger…</p></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ── Ctrl+K Command Palette ──────────────────────────────────────────────── -->
+<div class="cmd-backdrop" id="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="cmd-dialog">
+    <input id="cmd-input" class="cmd-input" placeholder="Jump to case, view, theme, or RBI rule…" autocomplete="off">
+    <div class="cmd-list" id="cmd-list"></div>
+  </div>
+</div>
 
 <script>
-(function () {
+(function(){
   "use strict";
 
-  // ── Helpers ──────────────────────────────────────────────────────────────
-  function $(sel, root=document){ return root.querySelector(sel); }
-  function $$(sel, root=document){ return Array.from(root.querySelectorAll(sel)); }
-  function el(tag, attrs={}, children=[]){
-    const e=document.createElement(tag);
-    Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
-    children.forEach(c=>e.append(c.nodeType?c:document.createTextNode(c)));
-    return e;
-  }
-  function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'"':"&quot;",'&':"&amp;",'<':"&lt;",'>':"&gt;","'":"&#39;"}[c])); }
-  function fmtPaise(p){ return "₹"+(p/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function fmtDate(iso){ return new Date(iso).toLocaleString(undefined,{hour12:false}); }
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'"':"&quot;",'&':"&amp;",'<':"&lt;",'>':"&gt;","'":"&#39;"}[c]));
+  const fmtDate = iso => iso ? new Date(iso).toLocaleString(undefined,{hour12:false}) : "–";
 
-  // ── State ────────────────────────────────────────────────────────────────
-  let currentCase = null;
-  let currentAction = null;
-  let currentTraceId = null;
+  const SPAN_TO_TAB = {
+    evidence:"graph", scorer:"overview", conflicts:"overview", confidence:"overview",
+    mask:"overview", rag:"ai", llm:"ai", gate:"ai", hmac:"audit"
+  };
+
+  let state = {
+    view: "workbench",
+    tab: "overview",
+    caseId: "C-0001",
+    lastRun: null,
+    lastTrace: null,
+    lastCase: null,
+    rulesCache: null
+  };
+
+  const shell = $("#app-shell");
+  const simAction = $("#sim-action");
+  const simTime = $("#sim-time");
+  const simRedteam = $("#sim-redteam");
+  const redteamDrawer = $("#redteam-drawer");
+  const redteamText = $("#redteam-text");
+
+  // ── Theme & Sidebar ──────────────────────────────────────────────────────
+  const urlTheme = new URLSearchParams(location.search).get("theme");
+  const savedTheme = urlTheme || localStorage.getItem("tc_theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  $("#theme-toggle").textContent = savedTheme === "dark" ? "☀" : "☾";
+
+  function toggleTheme(){
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("tc_theme", next);
+    $("#theme-toggle").textContent = next === "dark" ? "☀" : "☾";
+    syncUrl();
+  }
+  $("#theme-toggle").addEventListener("click", toggleTheme);
+
+  $("#sb-collapse").addEventListener("click", ()=>{
+    if(window.innerWidth < 1024) shell.classList.toggle("drawer-open");
+    else shell.classList.toggle("collapsed");
+  });
+  $("#mob-menu").addEventListener("click", ()=>shell.classList.add("drawer-open"));
+  $("#sb-backdrop").addEventListener("click", ()=>shell.classList.remove("drawer-open"));
+
+  // ── URL Sync & Views ─────────────────────────────────────────────────────
+  function syncUrl(){
+    const q = new URLSearchParams();
+    q.set("view", state.view);
+    q.set("tab", state.tab);
+    q.set("case", state.caseId);
+    q.set("action", simAction.value);
+    q.set("time", simTime.value);
+    const curTheme = document.documentElement.getAttribute("data-theme") || "light";
+    if(curTheme === "dark") q.set("theme", "dark");
+    if(simRedteam.checked) q.set("redteam", "1");
+    history.replaceState(null, "", "?"+q.toString());
+  }
+
+  function switchView(view){
+    state.view = view;
+    $$(".sb-item[data-view]").forEach(b=>b.classList.toggle("active", b.dataset.view===view));
+    $$(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+view));
+    $("#crumb-view").textContent = view.charAt(0).toUpperCase()+view.slice(1);
+    shell.classList.remove("drawer-open");
+    syncUrl();
+    if(view==="runs") loadRunsView();
+    if(view==="calibration") loadCalibrationView();
+    if(view==="analytics") loadAnalyticsView();
+    if(view==="kuzu") loadKuzuView();
+    if(view==="corpus") loadCorpusView();
+    if(view==="ledger") loadLedgerView();
+  }
+  $$(".sb-item[data-view]").forEach(btn=>btn.addEventListener("click", ()=>switchView(btn.dataset.view)));
+
+  // ── Animated Tab Bar (FLIP indicator) ────────────────────────────────────
+  function moveTabIndicator(btn){
+    const ind = $("#tab-indicator");
+    if(!btn || !ind) return;
+    ind.style.width = btn.offsetWidth + "px";
+    ind.style.transform = `translateX(${btn.offsetLeft - 10}px)`;
+  }
+  function switchTab(tab){
+    state.tab = tab;
+    let activeBtn = null;
+    $$(".tab-btn").forEach(b=>{
+      const sel = b.dataset.tab === tab;
+      b.setAttribute("aria-selected", sel ? "true" : "false");
+      if(sel) activeBtn = b;
+    });
+    $$(".tab-panel").forEach(p=>p.classList.toggle("active", p.id==="panel-"+tab));
+    moveTabIndicator(activeBtn);
+    syncUrl();
+  }
+  $$(".tab-btn").forEach(b=>b.addEventListener("click", ()=>switchTab(b.dataset.tab)));
+  window.addEventListener("resize", ()=>moveTabIndicator($('.tab-btn[aria-selected="true"]')));
 
   // ── Health Poll ──────────────────────────────────────────────────────────
-  const healthDot = $("#health-dot");
-  function paintHealth(state, text){
-    healthDot.className = state;
-    healthDot.textContent = text;
-  }
   async function pollHealth(){
     try{
-      const r = await fetch("/api/v1/health",{headers:{"Accept":"application/json"}});
-      if(!r.ok) throw new Error(r.status);
-      const h = await r.json();
-      if(h.status==="ok" && h.db==="ok"){
-        paintHealth("ok","● healthy · "+h.rag_mode);
-      }else{
-        paintHealth("bad","● degraded · db "+h.db);
-      }
-    }catch{ paintHealth("bad","● offline"); }
+      const h = await fetch("/api/v1/health").then(r=>r.json());
+      const dot = $("#health-dot");
+      dot.className = h.status==="ok" ? "tnum ok" : "tnum bad";
+      dot.innerHTML = `● ${h.status==="ok"?"healthy":"degraded"}<span class="health-mode"> · ${esc(h.rag_mode)}</span>`;
+      $("#sb-rag").textContent = `RAG: ${h.rag_mode}`;
+      const readyOnline = (h.providers||[]).filter(p=>p.mode==="online" && p.ready).map(p=>p.provider);
+      const localReady = (h.providers||[]).some(p=>p.provider==="ollama" && p.ready);
+      const llm = readyOnline.length ? `${readyOnline[0]} (${h.cloud_llm?.model||"online"})` : (localReady ? `ollama (${h.ollama.model})` : "model-agnostic (template)");
+      $("#sb-llm").textContent = `LLM: ${llm}`;
+    }catch{
+      $("#health-dot").className = "tnum bad";
+      $("#health-dot").textContent = "● offline";
+    }
   }
   pollHealth();
-  setInterval(pollHealth,10000);
+  setInterval(pollHealth, 12000);
 
-  // ── Nav Buttons ──────────────────────────────────────────────────────────
-  const navButtons = $$("nav button[data-case-id]");
-  navButtons.forEach(btn=>{
-    btn.addEventListener("click",async()=>{
-      navButtons.forEach(b=>b.setAttribute("aria-pressed",b===btn?"true":"false"));
-      currentCase = btn.dataset.caseId;
-      currentAction = btn.dataset.action;
-      await runDecision(currentCase,currentAction);
-      const target = $("#step-decision");
-      if(target){ target.scrollIntoView({behavior:"smooth",block:"start"}); }
+  // ── Case Selection & Run Trace ───────────────────────────────────────────
+  simRedteam.addEventListener("change", ()=>redteamDrawer.classList.toggle("open", simRedteam.checked));
+
+  $$(".case-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      state.caseId = btn.dataset.caseId;
+      simAction.value = btn.dataset.action;
+      simTime.value = btn.dataset.time;
+      simRedteam.checked = btn.dataset.redteam === "1";
+      redteamDrawer.classList.toggle("open", simRedteam.checked);
+      switchView("workbench");
+      runTrace(state.caseId);
     });
   });
 
-  // ── Run Decision ─────────────────────────────────────────────────────────
-  async function runDecision(caseId, action){
-    // Clear previous
-    hideAllContent();
-    showEmptyAll();
+  $("#sim-run").addEventListener("click", ()=>runTrace(state.caseId));
 
+  async function runTrace(caseId){
+    $$(".case-btn").forEach(b=>b.classList.toggle("active", b.dataset.caseId===caseId));
+    $("#crumb-case").textContent = caseId;
+    syncUrl();
+
+    const body = {case_id:caseId, proposed_action:simAction.value, context_time:simTime.value};
+    if(simRedteam.checked){
+      body.adversarial_draft = {
+        message_text: redteamText.value || "We can waive 30% of your overdue penalty today.",
+        cited_rule_ids: [], reasoning_summary: "redteam_probe"
+      };
+    }
+
+    $("#wf-total").textContent = "running…";
     try{
       const r = await fetch("/api/v1/decisions/run",{
-        method:"POST",
-        headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({case_id:caseId,proposed_action:action,context_time:"2026-12-02T10:00:00+05:30"})
+        method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify(body)
       });
       const data = await r.json();
-      if(!r.ok){
-        throw new Error(data.detail || "Request failed");
-      }
-      currentTraceId = data.trace_id;
-      renderAll(data);
+      if(!r.ok) throw new Error(data.detail || "Run failed");
+      const [trace, caseInfo] = await Promise.all([
+        fetch(data.trace_url).then(x=>x.json()),
+        fetch("/api/v1/cases/"+encodeURIComponent(caseId)).then(x=>x.json()).catch(()=>null)
+      ]);
+      state.lastRun = data;
+      state.lastTrace = trace;
+      state.lastCase = caseInfo;
+      renderWorkbench(data, trace, caseInfo);
     }catch(err){
-      console.error(err);
-      alert("Failed to run decision: "+err.message);
+      $("#hero-pill").textContent = "✕ Error";
+      $("#hero-title").textContent = "Request failed";
+      $("#hero-sub").textContent = err.message;
     }
   }
 
-  // ── Render All Sections ──────────────────────────────────────────────────
-  function hideAllContent(){
-    $$("[id$='-content']").forEach(e=>e.style.display="none");
-    $$("[id$='-empty']").forEach(e=>e.style.display="block");
-  }
-  function showEmptyAll(){
-    $$("[id$='-empty']").forEach(e=>e.style.display="block");
-  }
-  function showContent(id){
-    $(id).style.display="block";
-    const emptyId = id.replace("-content","-empty");
-    $(emptyId).style.display="none";
+  function renderWorkbench(d, trace, caseInfo){
+    // Hero
+    const hero = $("#decision-hero");
+    let cls = "hero-verify", icon = "◐", lbl = "Verify & nudge";
+    if(!d.citation_gate_passed || d.blocked){ cls = "hero-blocked"; icon = "✕"; lbl = d.blocked ? "Blocked by policy" : "Citation refused"; }
+    else if(d.route === "escalate_human"){ cls = "hero-escalate"; icon = "↑"; lbl = "Escalate to human"; }
+    else if(d.route === "act"){ cls = "hero-act"; icon = "✓"; lbl = "Cleared to act"; }
+    hero.className = "hero " + cls;
+    $("#hero-pill").textContent = `${icon} ${lbl}`;
+    $("#hero-title").textContent = d.policy.final_action.replace(/_/g," ");
+    const who = caseInfo?.case?.display_name ? `${caseInfo.case.display_name} (${d.case_id})` : d.case_id;
+    const rules = (trace.policy_check?.rule_ids || []).join(", ");
+    $("#hero-sub").textContent = !d.citation_gate_passed
+      ? `${who}: ungrounded draft refused (${d.citation_gate_result}); escalated to human review.`
+      : d.blocked
+      ? `${who}: ${trace.policy_check?.proposed_action} blocked by ${rules}${d.policy.scheduled_for?" · scheduled "+fmtDate(d.policy.scheduled_for):""}.`
+      : (trace.conflicts||[]).length
+      ? `${who}: ${trace.conflicts.map(c=>c.flag).join(", ")} detected · routed to ${d.route}.`
+      : `${who}: all checks passed · cleared for ${d.policy.final_action}.`;
+
+    const conf = trace.confidence || d.confidence;
+    $("#hero-conf").textContent = `${conf.final}%`;
+    $("#hero-ms").textContent = `${d.e2e_ms.toFixed(1)} ms`;
+
+    // Span Waterfall
+    const spans = d.spans || [];
+    const maxMs = Math.max(...spans.map(s=>s.duration_ms), 0.1);
+    $("#wf-total").textContent = `${d.e2e_ms.toFixed(1)} ms · ${spans.length} spans`;
+    $("#span-list").innerHTML = spans.map((s, idx)=>{
+      const pct = s.status==="skipped" ? 0 : Math.max(4, Math.round((s.duration_ms / maxMs) * 100));
+      const color = s.status==="blocked"?"var(--coral)":s.status==="warn"?"var(--ochre)":s.status==="skipped"?"var(--muted)":"var(--teal)";
+      return `
+        <button type="button" class="span-row ${idx===0?"active":""}" data-span="${esc(s.id)}">
+          <span class="span-name"><span class="span-dot st-${esc(s.status)}"></span>${esc(s.name)}</span>
+          <span class="span-ms tnum">${s.status==="skipped"?"skipped":s.duration_ms.toFixed(2)+" ms"}</span>
+          <div class="span-bar-wrap"><div class="span-bar" style="width:${pct}%;background:${color}"></div></div>
+          <span class="span-meta">${esc(s.summary)}</span>
+        </button>
+      `;
+    }).join("");
+
+    $$(".span-row").forEach(row=>{
+      row.addEventListener("click", ()=>{
+        $$(".span-row").forEach(r=>r.classList.remove("active"));
+        row.classList.add("active");
+        const targetTab = SPAN_TO_TAB[row.dataset.span] || "overview";
+        switchTab(targetTab);
+      });
+    });
+
+    renderOverviewTab(d, trace);
+    loadExplainTab(d.trace_id);
+    renderGraphTab(trace);
+    renderAiTab(d, trace);
+    renderAuditTab(d, trace);
+    renderOutcomeTab(d, trace);
+    switchTab(state.tab);
   }
 
-  function renderAll(data){
-    // Decision
-    renderDecision(data);
-    // Evidence
-    renderEvidence(data);
-    // Conflicts
-    renderConflicts(data);
-    // Confidence
-    renderConfidence(data);
-    // Policy
-    renderPolicy(data);
-    // Reasoning
-    renderReasoning(data);
-    // Trace
-    renderTrace(data);
-    // Outcome (fetch trace export for full data)
-    renderOutcome(data.trace_id);
-  }
+  async function loadExplainTab(traceId){
+    const el = $("#panel-explain");
+    el.innerHTML = `<p style="color:var(--muted)">Computing Causal DAG &amp; counterfactuals…</p>`;
+    try{
+      const ex = await fetch(`/api/v1/trace/${encodeURIComponent(traceId)}/explain`).then(r=>r.json());
+      const dag = ex.dag || {nodes:[], edges:[]};
+      const layers = [0,1,2,3,4];
+      const byLayer = layers.map(l=>dag.nodes.filter(n=>n.layer===l));
+      const W = 820, H = 310, colW = W / 5;
+      const pos = {};
+      byLayer.forEach((list, lIdx)=>{
+        const count = Math.max(list.length, 1);
+        list.forEach((node, i)=>{
+          const x = Math.round(lIdx * colW + 14);
+          const y = Math.round(((i + 0.5) / count) * (H - 36) + 18);
+          pos[node.id] = {x, y, w: 142, h: 42};
+        });
+      });
+      const toneFill = t => t==="danger" ? "rgba(255,107,90,.16)" : t==="warn" ? "rgba(232,185,74,.20)" : t==="ok" ? "rgba(26,58,58,.14)" : t==="accent" ? "rgba(26,58,58,.10)" : "var(--bg-soft)";
+      const toneStroke = t => t==="danger" ? "var(--coral)" : t==="warn" ? "var(--ochre)" : t==="ok" ? "var(--teal)" : "var(--border-strong)";
 
-  function renderDecision(d){
-    showContent("#decision-content");
-    const c = $("#decision-content");
-    const badge = $("#decision-badge");
-    badge.textContent = d.blocked ? "BLOCKED" : "ALLOWED";
-    badge.style.background = d.blocked ? "var(--coral)" : "var(--teal)";
-    badge.style.color = d.blocked ? "#fff" : "#fff";
+      const edgeSvg = (dag.edges||[]).map(e=>{
+        const a = pos[e.source], b = pos[e.target];
+        if(!a || !b) return "";
+        const x1 = a.x + a.w, y1 = a.y + a.h/2, x2 = b.x, y2 = b.y + b.h/2;
+        const cx = (x1 + x2) / 2;
+        return `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="var(--border-strong)" stroke-width="1.5" opacity="0.85"/>` +
+               `<text x="${cx}" y="${(y1+y2)/2 - 4}" text-anchor="middle" font-size="9" fill="var(--muted)">${esc(e.label||"")}</text>`;
+      }).join("");
 
-    c.innerHTML = `
-      <div class="card">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:${'var(--spacing-md)'};">
-          <div><span class="card-sub">Route</span><span style="font-weight:600">${esc(d.route)}</span></div>
-          <div><span class="card-sub">Blocked</span><span style="font-weight:600;color:${d.blocked?"var(--coral)":"var(--teal)"}">${d.blocked?"Yes":"No"}</span></div>
-          <div><span class="card-sub">Final Action</span><span style="font-weight:600">${esc(d.policy.final_action)}</span></div>
-          <div><span class="card-sub">Scheduled</span><span>${d.policy.scheduled_for?fmtDate(d.policy.scheduled_for):"Immediate"}</span></div>
-          <div><span class="card-sub">Citation Gate</span><span style="font-weight:600;color:${d.citation_gate_passed?"var(--teal)":"var(--coral)"}">${esc(d.citation_gate_result)}</span></div>
-          <div><span class="card-sub">E2E Latency</span><span>${d.e2e_ms.toFixed(1)} ms</span></div>
+      const nodeSvg = dag.nodes.map(n=>{
+        const p = pos[n.id]; if(!p) return "";
+        const lbl = n.label.length > 22 ? n.label.slice(0,21)+"…" : n.label;
+        const meta = (n.meta||"").length > 24 ? n.meta.slice(0,23)+"…" : (n.meta||"");
+        return `<g>
+          <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="7" fill="${toneFill(n.tone)}" stroke="${toneStroke(n.tone)}" stroke-width="1.4"/>
+          <text x="${p.x+7}" y="${p.y+17}" font-size="10" font-weight="700" fill="var(--ink)">${esc(lbl)}</text>
+          <text x="${p.x+7}" y="${p.y+31}" font-size="9" fill="var(--muted)">${esc(meta)}</text>
+        </g>`;
+      }).join("");
+
+      const wf = ex.waterfall || {};
+      const factors = wf.scorer_factors || [];
+      const terms = wf.confidence_terms || [];
+      const cfs = ex.counterfactuals || [];
+
+      el.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;flex-wrap:wrap;gap:.5rem">
+          <h3 style="font-size:.88rem;margin:0">Causal Decision DAG (Evidence → Conflicts → Math → Gates → Outcome)</h3>
+          <span class="pill ${ex.kuzu_lineage?.persisted?"teal":""}">Kùzu Lineage: ${ex.kuzu_lineage?.persisted?"Persisted":"On-Demand"}</span>
         </div>
-        <p class="card-sub" style="margin-top:${'var(--spacing-sm)'}">Trace: <code style="font-size:.75rem">${esc(d.trace_id)}</code></p>
-      </div>
-    `;
-  }
-
-  function renderEvidence(d){
-    showContent("#evidence-content");
-    const c = $("#evidence-content");
-    // We need trace export for evidence snapshot
-    fetch("/api/v1/trace/"+d.trace_id+".json")
-      .then(r=>r.json())
-      .then(trace=>{
-        const ev = trace.evidence || [];
-        if(ev.length===0){ c.innerHTML = '<p class="empty">No evidence snapshot in trace.</p>'; return; }
-        c.innerHTML = `
-          <table class="evidence-table">
-            <thead><tr>
-              <th>ID</th><th>Field</th><th>Value</th><th>Source</th><th>Tier</th><th>Timestamp</th><th>Verified</th>
-            </tr></thead>
-            <tbody>
-              ${ev.map(item=>`
-                <tr>
-                  <td><code style="font-size:.7rem">${esc(item.id)}</code></td>
-                  <td>${esc(item.field)}</td>
-                  <td><code style="font-size:.75rem">${esc(JSON.stringify(item.value))}</code></td>
-                  <td>${esc(item.source)}</td>
-                  <td><span class="tier-badge tier-${item.trust_tier}">T${item.trust_tier}</span></td>
-                  <td>${fmtDate(item.ts)}</td>
-                  <td>${item.is_verified?'✓':'✗'}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        `;
-      })
-      .catch(()=>{ c.innerHTML = '<p class="empty">Failed to load evidence.</p>'; });
-  }
-
-  function renderConflicts(d){
-    showContent("#conflicts-content");
-    const c = $("#conflicts-content");
-    const conflicts = d.det?.conflicts || [];
-    if(conflicts.length===0){
-      c.innerHTML = '<div class="card"><p class="empty" style="margin:0">No conflicts detected.</p></div>';
-      return;
-    }
-    c.innerHTML = conflicts.map(conf=>`
-      <div class="conflict-item">
-        <div class="conflict-header">
-          <span class="conflict-flag flag-${conf.flag}">${esc(conf.flag)}</span>
-          <span class="conflict-severity severity-${conf.severity}">${esc(conf.severity)}</span>
-          <span style="font-size:.7rem;color:var(--muted);margin-left:auto">${esc(conf.type)}</span>
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg);padding:.4rem">
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:640px;height:auto;display:block" role="img" aria-label="Causal decision graph">
+            ${edgeSvg}${nodeSvg}
+          </svg>
         </div>
-        <div class="conflict-meta">
-          Nodes: ${conf.nodes.map(n=>`<code style="font-size:.7rem">${esc(n)}</code>`).join(", ")} · 
-          Tier Δ: ${conf.tier_delta} · Highest T: ${conf.highest_tier} · 
-          Penalty: ${conf.penalty} · Resolution: ${esc(conf.resolution)}
-        </div>
-      </div>
-    `).join("");
-  }
 
-  function renderConfidence(d){
-    showContent("#confidence-content");
-    const c = $("#confidence-content");
-    const conf = d.det?.confidence || d.confidence;
-    const prior = conf.prior;
-    const posterior = conf.posterior;
-    const finalC = conf.final;
-    const band = conf.band;
-    const missing = conf.missing_fields || [];
-    const route = conf.route;
-
-    // Waterfall segments (proportional to 100)
-    const p1 = Math.round(prior/100*100);
-    const p2 = Math.round((finalC - prior*0.6)/0.4);
-    // Actually: final = 0.6*prior + 0.4*posterior
-    // Visual: show prior (60%) and posterior (40%) contributing to final
-    const priorPct = 60;
-    const postPct = 40;
-
-    c.innerHTML = `
-      <div class="card">
-        <div style="display:flex;flex-wrap:wrap;gap:${'var(--spacing-lg)'};align-items:center;margin-bottom:${'var(--spacing-md)'};">
-          <div>
-            <div class="card-sub">Final Confidence</div>
-            <div style="font-size:2.5rem;font-weight:600;color:${band==="high"?"var(--teal)":band==="medium"?"var(--ochre)":"var(--coral)"}">${finalC}</div>
-            <div class="card-sub">Band: <span style="text-transform:capitalize;font-weight:600">${esc(band)}</span></div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-head"><h4 class="chart-title">Risk Scorer Waterfall (${wf.scorer_raw ?? 0}/100 · ${esc(wf.risk_band||"")})</h4></div>
+            ${factors.length ? factors.map(f=>{
+              const wPct = Math.min(100, Math.abs(f.delta) * 2.5);
+              const col = f.delta < 0 ? "var(--teal)" : "var(--coral)";
+              return `<div style="display:grid;grid-template-columns:150px 1fr 48px;align-items:center;gap:.5rem;margin-bottom:.38rem;font-size:.78rem">
+                <span class="mono">${esc(f.factor)}</span>
+                <div style="height:10px;background:var(--bg-soft);border-radius:5px;overflow:hidden"><div style="width:${wPct}%;height:100%;background:${col}"></div></div>
+                <strong class="tnum" style="text-align:right">${f.delta>0?"+"+f.delta:f.delta}</strong>
+              </div>`;
+            }).join("") : `<p style="font-size:.8rem;color:var(--muted)">Baseline 0 risk points.</p>`}
           </div>
-          <div style="flex:1;min-width:200px;">
-            <div class="card-sub">Waterfall (60% prior + 40% posterior)</div>
-            <div class="confidence-bar">
-              <div class="confidence-segment" style="width:${priorPct}%;background:var(--ochre);"></div>
-              <div class="confidence-segment" style="width:${postPct}%;background:var(--teal);margin-left:-1px;"></div>
-              <span class="confidence-label" style="left:${priorPct/2}%">Prior ${prior}</span>
-              <span class="confidence-label" style="left:${priorPct+postPct/2}%">Post ${posterior}</span>
+          <div class="chart-card">
+            <div class="chart-head"><h4 class="chart-title">D19 Confidence Formula Terms</h4></div>
+            ${terms.map(t=>`
+              <div style="display:flex;justify-content:space-between;font-size:.79rem;padding:.22rem 0;border-bottom:1px solid var(--border)">
+                <span>${esc(t.term)}</span><strong class="tnum">${t.value}</strong>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <h3 style="font-size:.88rem;margin:1rem 0 .4rem">Deterministic Counterfactuals (What Would Change This Decision?)</h3>
+        <div class="cf-grid">
+          ${cfs.length ? cfs.map(cf=>`
+            <div class="cf-card">
+              <div style="display:flex;justify-content:space-between;gap:.4rem;align-items:center;margin-bottom:.3rem">
+                <strong style="font-size:.82rem">${esc(cf.title)}</strong>
+                <span class="pill ${cf.would_flip?"teal":""}">${cf.would_flip?"WOULD FLIP":"SAME ROUTE"}</span>
+              </div>
+              <div class="tnum" style="font-size:.78rem;margin-bottom:.25rem">Projected: <strong>${cf.projected_confidence}%</strong> → <code>${esc(cf.projected_route)}</code> (${cf.delta>=0?"+"+cf.delta:cf.delta})</div>
+              <p style="margin:0;font-size:.76rem;color:var(--muted)">${esc(cf.detail)}</p>
             </div>
-            <div class="confidence-meta">Prior: ${prior} · Posterior: ${posterior} · Final = round(0.6×${prior}+0.4×${posterior}) = ${finalC}</div>
-          </div>
+          `).join("") : `<p style="font-size:.8rem;color:var(--muted)">No counterfactual flips triggered; decision is already clean and unblocked.</p>`}
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:${'var(--spacing-md)'};">
-          <div><span class="card-sub">Route</span><span style="font-weight:600">${esc(route)}</span></div>
-          <div><span class="card-sub">Disagreement Penalty</span><span>${conf.disagreement_penalty||0}</span></div>
-          <div><span class="card-sub">Strong Signal</span><span>${conf.strong_signal?"Yes":"No"}</span></div>
-          ${missing.length?`<div><span class="card-sub">Missing Fields</span><span>${missing.map(m=>esc(m)).join(", ")}</span></div>`:""}
-        </div>
+      `;
+    }catch(err){
+      el.innerHTML = `<p style="color:var(--coral)">Failed to load explanation: ${esc(err.message)}</p>`;
+    }
+  }
+
+  function renderOverviewTab(d, trace){
+    const conf = trace.confidence || d.confidence;
+    const pol = trace.policy_check || d.policy;
+    const conflicts = trace.conflicts || [];
+    $("#panel-overview").innerHTML = `
+      <div class="kpi-grid tnum">
+        <div class="kpi-box"><span class="kpi-lbl">Route</span><span class="kpi-val">${esc(d.route)}</span></div>
+        <div class="kpi-box"><span class="kpi-lbl">Model</span><span class="kpi-val mono">${esc(trace.telemetry?.model||"–")}</span></div>
+        <div class="kpi-box"><span class="kpi-lbl">Tokens (in / out)</span><span class="kpi-val">${trace.telemetry?.prompt_tokens||0} / ${trace.telemetry?.completion_tokens||0}</span></div>
+        <div class="kpi-box"><span class="kpi-lbl">Citation Gate</span><span class="kpi-val">${esc(d.citation_gate_result)}</span></div>
       </div>
+
+      <h3 style="font-size:.86rem;margin:.9rem 0 .35rem">Confidence Meter (60% Prior + 40% Posterior)</h3>
+      <div class="meter-track" role="meter" aria-label="Confidence score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${conf.final}">
+        <div class="mz-low"></div><div class="mz-med"></div><div class="mz-high"></div>
+        <div class="mz-pin" style="left:${Math.max(1,Math.min(99,conf.final))}%"></div>
+      </div>
+      <div style="font-size:.8rem;color:var(--muted)" class="tnum">Prior ${conf.prior} · Posterior ${conf.posterior} → <strong>${conf.final}% (${esc(conf.band)})</strong></div>
+
+      <h3 style="font-size:.86rem;margin:1rem 0 .4rem">Conflict Checks (${conflicts.length})</h3>
+      ${conflicts.length ? conflicts.map(c=>`
+        <div style="padding:.5rem .65rem;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg);margin-bottom:.4rem">
+          <span class="pill ${c.severity==="hard"?"bad":"warn"}">${c.severity==="hard"?"✕":"!"} ${esc(c.flag)}</span>
+          <span class="mono" style="margin-left:.4rem">${esc(c.type)} · Tier Δ=${c.tier_delta} · −${c.penalty} · ${esc(c.resolution)}</span>
+        </div>
+      `).join("") : `<p style="color:var(--muted);margin:.2rem 0">✓ No conflicts detected.</p>`}
+
+      <h3 style="font-size:.86rem;margin:1rem 0 .4rem">RBI Policy Mask</h3>
+      ${(pol.rule_ids||[]).length
+        ? pol.rule_ids.map(r=>`<div style="margin-bottom:.3rem"><span class="pill bad">✕ BLOCK</span> <span class="chip">${esc(r)}</span></div>`).join("")
+        : `<p style="color:var(--muted);margin:.2rem 0">✓ Compliant — no policy blocks triggered.</p>`}
     `;
   }
 
-  function renderPolicy(d){
-    showContent("#policy-content");
-    const c = $("#policy-content");
-    const p = d.det?.mask || d.policy;
-    const rules = p.rule_ids || [];
-    c.innerHTML = `
-      <div class="card">
-        <div style="display:flex;flex-wrap:wrap;gap:${'var(--spacing-md)'};align-items:center;margin-bottom:${'var(--spacing-md)'};">
-          <div><span class="card-sub">Proposed</span><span style="font-weight:600">${esc(d.proposed_action)}</span></div>
-          <div><span class="card-sub">Final</span><span class="policy-action ${p.blocked?"blocked":""}">${esc(p.final_action)}</span></div>
-          <div><span class="card-sub">Blocked</span><span style="font-weight:600;color:${p.blocked?"var(--coral)":"var(--teal)"}">${p.blocked?"Yes":"No"}</span></div>
-          <div><span class="card-sub">Scheduled</span><span class="policy-scheduled">${p.scheduled_for?fmtDate(p.scheduled_for):"Immediate"}</span></div>
-        </div>
-        ${rules.length?`
-          <div class="card-sub" style="margin-top:${'var(--spacing-sm)'}">Triggered Rules:</div>
-          <div style="display:flex;flex-wrap:wrap;gap:.4rem;">
-            ${rules.map(rid=>`<span class="rule-id">${esc(rid)}</span>`).join("")}
-          </div>
-        `:"<p class='empty' style='margin:0'>No policy rules triggered.</p>"}
-      </div>
-    `;
-  }
+  function renderGraphTab(trace){
+    const ev = trace.evidence || [];
+    const missing = trace.confidence?.missing_fields || [];
+    const conflicts = trace.conflicts || [];
+    const sources = Array.from(new Set(ev.map(i=>i.source+"|T"+i.trust_tier)));
+    const fields = Array.from(new Set(ev.map(i=>i.field)));
+    const rows = Math.max(sources.length, fields.length, 1);
+    const height = Math.max(155, rows * 48 + 30);
+    const srcPos = {}, fldPos = {};
+    sources.forEach((s,i)=>{ srcPos[s.split("|")[0]] = {x:15, y:36+i*46}; });
+    fields.forEach((f,i)=>{ fldPos[f] = {x:545, y:36+i*46}; });
+    const confMap = {};
+    conflicts.forEach(c=>(c.nodes||[]).forEach(n=>{ confMap[n]=c.flag; }));
+    const tCol = {1:"#1a3a3a",2:"#b8a4ed",3:"#ffb084",4:"#f5f0e0"};
+    const tTxt = {1:"#ffffff",2:"#0a0a0a",3:"#0a0a0a",4:"#0a0a0a"};
 
-  function renderReasoning(d){
-    showContent("#reasoning-content");
-    const c = $("#reasoning-content");
-    const r = d.det?.reasoning || d.reasoning;
-    const gate = d.det?.gate || d.gate;
-    const retrieval = r?.retrieval;
-    const parts = [];
-
-    if(retrieval){
-      parts.push(`
-        <div class="reasoning-block">
-          <div class="reasoning-label">Retrieval</div>
-          Mode: ${esc(retrieval.mode)}\n
-          Sparse Top: ${(retrieval.sparse_top||[]).join(", ")}\n
-          Dense Top: ${(retrieval.dense_top||[]).join(", ")}\n
-          Fused Top: ${(retrieval.fused_top||[]).join(", ")}\n
-          Reranked Top: ${(retrieval.reranked_top||[]).join(", ")}
-        </div>
-      `);
-    }
-    if(r?.scorer_reason_codes?.length){
-      parts.push(`
-        <div class="reasoning-block">
-          <div class="reasoning-label">Scorer Reason Codes</div>
-          ${r.scorer_reason_codes.map(c=>esc(c)).join("\n")}
-        </div>
-      `);
-    }
-    if(r?.cited_rules?.length){
-      parts.push(`
-        <div class="reasoning-block">
-          <div class="reasoning-label">Cited Rules</div>
-          ${r.cited_rules.map(c=>esc(c)).join("\n")}
-        </div>
-      `);
-    }
-    if(r?.message_text){
-      parts.push(`
-        <div class="reasoning-block">
-          <div class="reasoning-label">Draft Message</div>
-          ${esc(r.message_text)}
-        </div>
-      `);
-    }
-    if(r?.llm_summary){
-      parts.push(`
-        <div class="reasoning-block">
-          <div class="reasoning-label">LLM Summary</div>
-          ${esc(r.llm_summary)}
-        </div>
-      `);
-    }
-    if(gate){
-      parts.push(`
-        <div class="reasoning-block">
-          <div class="reasoning-label">Citation Gate</div>
-          Result: ${esc(gate.result)}\n
-          Passed: ${gate.passed}\n
-          Refusal Rules: ${(gate.refusal_rule_ids||[]).join(", ")||"none"}\n
-          Gate Time: ${gate.gate_ms?.toFixed(2)||0} ms
-        </div>
-      `);
-    }
-
-    c.innerHTML = parts.join("") || '<p class="empty">No reasoning data.</p>';
-  }
-
-  function renderTrace(d){
-    showContent("#trace-content");
-    const c = $("#trace-content");
-    const traceId = d.trace_id;
-    c.innerHTML = `
-      <div class="card">
-        <div class="trace-meta">
-          <div class="trace-field"><div class="trace-field-label">Trace ID</div><div class="trace-field-value">${esc(traceId)}</div></div>
-          <div class="trace-field"><div class="trace-field-label">Borrower</div><div class="trace-field-value">${esc(d.det?.graph?.case?.borrower_id||"–")}</div></div>
-          <div class="trace-field"><div class="trace-field-label">Schema</div><div class="trace-field-value">${esc(d.det?.graph?.case?.domain||"trustchain.v1")}</div></div>
-        </div>
-        <button class="verify-btn" id="verify-btn" data-trace="${esc(traceId)}">Verify Chain</button>
-        <div id="verify-result" style="display:none"></div>
-      </div>
-    `;
-
-    $("#verify-btn").addEventListener("click",async function(){
-      const btn = this;
-      const tid = btn.dataset.trace;
-      const resultDiv = $("#verify-result");
-      resultDiv.style.display="block";
-      resultDiv.textContent = "Verifying...";
-      resultDiv.className = "verify-result";
-      try{
-        const r = await fetch("/api/v1/trace/"+tid+"/verify");
-        const v = await r.json();
-        if(v.verified){
-          resultDiv.className = "verify-result verify-ok";
-          resultDiv.innerHTML = `✓ Chain verified · Blocks checked: ${v.blocks_checked} · Head match: ${v.head_hash_match}`;
-        }else{
-          resultDiv.className = "verify-result verify-bad";
-          resultDiv.innerHTML = `✗ Chain INVALID · Reason: ${v.reason} · Broken at: ${v.broken_at||"N/A"} · Head match: ${v.head_hash_match}`;
-        }
-      }catch(err){
-        resultDiv.className = "verify-result verify-bad";
-        resultDiv.textContent = "Verify failed: "+err.message;
+    let edges="", labels="", ci=0;
+    ev.forEach(it=>{
+      const p1=srcPos[it.source], p2=fldPos[it.field];
+      if(!p1||!p2) return;
+      const isC = Boolean(confMap[it.id]);
+      edges += `<line x1="255" y1="${p1.y}" x2="545" y2="${p2.y}" stroke="${isC?"#b91c1c":"#1a3a3a"}" stroke-width="${isC?2.4:1.4}" ${isC?'stroke-dasharray="5,4"':""} opacity="0.85"/>`;
+      if(isC){
+        const t = ci++%2===0 ? 0.36 : 0.64;
+        const mx = 255 + 290*t, my = p1.y + (p2.y-p1.y)*t;
+        const bw = Math.max(76, confMap[it.id].length*6.8+14);
+        labels += `<rect x="${mx-bw/2}" y="${my-9}" width="${bw}" height="18" rx="5" fill="#fffaf0" stroke="#b91c1c"/><text x="${mx}" y="${my+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">${esc(confMap[it.id])}</text>`;
       }
     });
+    const srcSvg = sources.map(k=>{
+      const [s,ts]=k.split("|"), tier=Number(ts.slice(1)), p=srcPos[s];
+      return `<rect x="15" y="${p.y-16}" width="240" height="32" rx="8" fill="${tCol[tier]}" stroke="#0a0a0a" stroke-opacity="0.2"/><text x="26" y="${p.y+4}" font-size="11.5" font-weight="700" fill="${tTxt[tier]}">${esc(ts)} · ${esc(s)}</text>`;
+    }).join("");
+    const fldSvg = fields.map(f=>{
+      const p=fldPos[f];
+      return `<rect x="${p.x}" y="${p.y-16}" width="200" height="32" rx="8" fill="#fffaf0" stroke="#1a3a3a"/><text x="${p.x+10}" y="${p.y+4}" font-size="11.5" font-weight="600" fill="#0a0a0a">${esc(f)}</text>`;
+    }).join("");
+
+    $("#panel-graph").innerHTML = `
+      <div class="graph-box">
+        <svg viewBox="0 0 760 ${height}" width="100%" style="display:block;height:auto;max-height:330px" role="img" aria-label="Evidence provenance SVG">${edges}${srcSvg}${fldSvg}${labels}</svg>
+      </div>
+      <table class="data-table tnum">
+        <thead><tr><th scope="col">ID</th><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Source</th><th scope="col">Tier</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          ${ev.map(i=>`<tr><td data-label="ID"><code>${esc(i.id)}</code></td><td data-label="Field">${esc(i.field)}</td><td data-label="Value"><code>${esc(JSON.stringify(i.value))}</code></td><td data-label="Source">${esc(i.source)}</td><td data-label="Tier"><span class="tier-badge t${i.trust_tier}">T${i.trust_tier}</span></td><td data-label="Status">${i.is_verified?"✓ Verified":"○ Unverified"}</td></tr>`).join("")}
+          ${missing.map(m=>`<tr class="row-missing"><td data-label="ID">—</td><td data-label="Field">${esc(m)}</td><td data-label="Value">—</td><td data-label="Source">not recorded</td><td data-label="Tier">—</td><td data-label="Status">missing</td></tr>`).join("")}
+        </tbody>
+      </table>
+    `;
   }
 
-  async function renderOutcome(traceId){
-    showContent("#outcome-content");
-    const c = $("#outcome-content");
-    // First get trace to see predicted label
-    let predicted = "pay_within_48h";
-    try{
-      const tr = await fetch("/api/v1/trace/"+traceId+".json").then(r=>r.json());
-      predicted = tr.outcome?.predicted || "pay_within_48h";
-    }catch{}
+  function renderAiTab(d, trace){
+    const r = trace.reasoning_path || {};
+    const ret = r.retrieval || {};
+    const gateOk = trace.policy_check?.citation_gate_passed !== false;
+    const isNotRun = (r.gate_result || "not_run") === "not_run";
+    const scores = Object.entries(ret.scores || {}).slice(0, 6);
 
-    c.innerHTML = `
-      <div class="card">
-        <div class="card-sub" style="margin-bottom:${'var(--spacing-sm)'}">Predicted label: <strong>${esc(predicted)}</strong></div>
-        ${predicted==="no_prediction"?`<p class="empty" style="margin:0">No prediction to score (human review trace).</p>`:`
-          <form id="outcome-form" class="outcome-form">
-            <div class="form-group">
-              <label class="form-label" for="outcome-actual">Actual Outcome</label>
-              <select class="form-select" id="outcome-actual" name="actual" required>
-                <option value="">Select…</option>
-                <option value="paid">Paid</option>
-                <option value="no_response">No Response</option>
-                <option value="promise_broken">Promise Broken</option>
-                <option value="dispute_upheld">Dispute Upheld</option>
-              </select>
-            </div>
-            <div class="form-group" style="min-width:240px;">
-              <label class="form-label" for="outcome-notes">Notes (optional)</label>
-              <textarea class="form-textarea" id="outcome-notes" name="notes" rows="2" maxlength="500" placeholder="Synthetic notes only"></textarea>
-            </div>
-            <button type="submit" class="submit-btn" id="submit-outcome">Record Outcome</button>
-          </form>
-          <div id="outcome-result" style="display:none;margin-top:${'var(--spacing-md)'}"></div>
-        `}
+    $("#panel-ai").innerHTML = `
+      <div class="msg-bubble ${gateOk?"":"refused"}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+          <span class="kpi-lbl">Drafted Communication (${esc(trace.telemetry?.model||"template")})</span>
+          <span class="pill ${!gateOk?"bad":isNotRun?"":"ok"}">${!gateOk?"✕ "+esc(r.gate_result):isNotRun?"○ Gate: not_run":"✓ Gate: "+esc(r.gate_result)}</span>
+        </div>
+        <p style="margin:.45rem 0;font-size:.95rem">“${esc(d.draft_message||"")}”</p>
+        <div style="display:flex;flex-wrap:wrap;gap:.35rem">
+          ${(r.cited_rules||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join("")}
+          ${(r.refusal_rule_ids||[]).map(c=>`<span class="pill bad">Refusal: ${esc(c)}</span>`).join("")}
+        </div>
       </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box"><span class="kpi-lbl">Retrieval Mode</span><span class="kpi-val mono">${esc(ret.mode||"not_run")}</span></div>
+        <div class="kpi-box"><span class="kpi-lbl">Scorer Codes</span><span class="kpi-val mono">${esc((r.scorer_reason_codes||[]).join(", ")||"none")}</span></div>
+      </div>
+
+      ${scores.length ? `
+        <h3 style="font-size:.86rem;margin:.75rem 0 .4rem">2-Stage Reranked Rule Scores</h3>
+        ${scores.map(([rid,sc])=>`
+          <div style="display:grid;grid-template-columns:195px 1fr 56px;gap:.5rem;align-items:center;margin-bottom:.3rem" class="mono">
+            <span>${esc(rid)}</span>
+            <div style="height:8px;background:var(--bg-strong);border-radius:999px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.round(sc*65))}%;background:var(--teal)"></div></div>
+            <span class="tnum" style="text-align:right">${sc}</span>
+          </div>
+        `).join("")}
+      ` : ""}
+      <div class="kpi-box" style="margin-top:.75rem"><span class="kpi-lbl">LLM Reasoning Summary</span><span class="kpi-val" style="font-weight:400">${esc(r.llm_summary||"–")}</span></div>
     `;
+  }
 
-    const form = $("#outcome-form");
+  function renderAuditTab(d, trace){
+    const tid = d.trace_id;
+    $("#panel-audit").innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi-box"><span class="kpi-lbl">Trace ID</span><span class="kpi-val mono">${esc(tid)}</span></div>
+        <div class="kpi-box"><span class="kpi-lbl">HMAC-SHA256</span><span class="kpi-val mono">${esc((trace.integrity?.hmac_sha256||"").slice(0,22))}…</span></div>
+        <div class="kpi-box"><span class="kpi-lbl">Prev Hash</span><span class="kpi-val mono">${esc((trace.integrity?.prev_hash||"").slice(0,22))}…</span></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+        <button type="button" class="btn-primary" id="v-btn">Verify Hash Chain</button>
+        <button type="button" class="btn-secondary" id="pack-btn">Download Audit Pack (.json)</button>
+        <button type="button" class="btn-secondary" id="copy-btn">Copy 11-Key JSON</button>
+      </div>
+      <div id="v-res" style="margin-top:.65rem"></div>
+      <div id="v-strip"></div>
+      <details open style="margin-top:.85rem">
+        <summary style="cursor:pointer;font-weight:700">Machine-readable trace (11 keys)</summary>
+        <pre class="json-pre">${esc(JSON.stringify(trace,null,2))}</pre>
+      </details>
+    `;
+    const runV = async()=>{
+      const v = await fetch(`/api/v1/trace/${encodeURIComponent(tid)}/verify`).then(r=>r.json());
+      $("#v-res").innerHTML = `<span class="pill ${v.verified?"ok":"bad"}">${v.verified?"✓":"✕"} ${v.verified?`Chain verified (${v.blocks_checked} blocks · __head__ match)`:`Tamper: ${v.reason} at #${v.broken_at}`}</span>`;
+      if(v.chain_blocks?.length){
+        $("#v-strip").innerHTML = `<div class="chain-strip"><span class="cnode">GENESIS</span>${v.chain_blocks.map(b=>`→ <span class="cnode ${b.broken?"broken":""}">#${b.seq} ${esc(b.hmac)}</span>`).join("")}→ <span class="cnode anchor ${v.head_hash_match?"":"broken"}">__head__</span></div>`;
+      }
+    };
+    $("#v-btn").addEventListener("click", runV);
+    $("#pack-btn").addEventListener("click", ()=>downloadPack(tid));
+    $("#copy-btn").addEventListener("click", async function(){
+      await navigator.clipboard.writeText(JSON.stringify(trace,null,2));
+      this.textContent="✓ Copied"; setTimeout(()=>{this.textContent="Copy 11-Key JSON";},1600);
+    });
+    runV();
+  }
+
+  async function downloadPack(tid){
+    const [trace, verify, calibration] = await Promise.all([
+      fetch(`/api/v1/trace/${encodeURIComponent(tid)}.json`).then(r=>r.json()),
+      fetch(`/api/v1/trace/${encodeURIComponent(tid)}/verify`).then(r=>r.json()),
+      fetch("/api/v1/calibration").then(r=>r.json())
+    ]);
+    const blob = new Blob([JSON.stringify({bundle_version:"trustchain.audit_pack.v1",trace,verification:verify,calibration},null,2)],{type:"application/json"});
+    const u = URL.createObjectURL(blob); const a = document.createElement("a");
+    a.href=u; a.download=`trustchain-audit-${tid}.json`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+  }
+
+  function renderOutcomeTab(d, trace){
+    const pred = trace.outcome?.predicted || "pay_within_48h";
+    const tid = d.trace_id;
+    $("#panel-outcome").innerHTML = pred==="no_prediction"
+      ? `<p style="color:var(--muted)">Predicted: <strong>no_prediction</strong> (trace routed to human review).</p>`
+      : `
+        <p style="margin-top:0">Predicted label: <strong>${esc(pred)}</strong></p>
+        <form id="out-form" style="display:flex;flex-wrap:wrap;gap:.65rem;align-items:flex-end">
+          <div class="wf-col"><label for="out-act">Actual outcome</label>
+            <select id="out-act" name="actual" class="ctrl" required>
+              <option value="">Select…</option><option value="paid">Paid</option>
+              <option value="no_response">No response</option><option value="promise_broken">Promise broken</option><option value="dispute_upheld">Dispute upheld</option>
+            </select>
+          </div>
+          <div class="wf-col"><label for="out-notes">Notes</label><input id="out-notes" name="notes" class="ctrl" placeholder="Synthetic note…"></div>
+          <button type="submit" class="btn-primary" id="out-submit">Record Outcome</button>
+        </form>
+        <div id="out-res" style="margin-top:.75rem"></div>
+      `;
+    const form = $("#out-form");
     if(form){
-      form.addEventListener("submit",async function(e){
+      form.addEventListener("submit", async e=>{
         e.preventDefault();
-        const btn = $("#submit-outcome");
-        const resultDiv = $("#outcome-result");
-        btn.disabled = true;
-        btn.textContent = "Recording...";
-        resultDiv.style.display="none";
-
-        const fd = new FormData(form);
+        const btn = $("#out-submit"); btn.disabled=true; btn.textContent="Recording…";
         try{
-          const r = await fetch("/api/v1/outcomes",{
-            method:"POST",
-            headers:{"Content-Type":"application/json","Accept":"application/json"},
-            body:JSON.stringify({
-              trace_id: traceId,
-              actual: fd.get("actual"),
-              notes: fd.get("notes")||null
-            })
-          });
-          const data = await r.json();
-          if(!r.ok) throw new Error(data.detail || "Failed");
-          resultDiv.style.display="block";
-          resultDiv.className = "outcome-result outcome-success";
-          resultDiv.innerHTML = `✓ Outcome recorded · Success: ${data.success} · Brier: ${data.brier_error.toFixed(4)} · Bucket: ${data.bucket.persona} / ${data.bucket.action} (α=${data.bucket.alpha}, β=${data.bucket.beta}, posterior=${data.bucket.posterior})`;
-          form.reset();
+          const fd = new FormData(form);
+          const r = await fetch("/api/v1/outcomes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({trace_id:tid,actual:fd.get("actual"),notes:fd.get("notes")||null})});
+          const res = await r.json();
+          if(!r.ok) throw new Error(res.detail||"Failed");
+          $("#out-res").innerHTML = `
+            <span class="pill ${res.success?"ok":"bad"}">${res.success?"✓":"✕"} Recorded (${esc(res.actual)}) · Brier ${res.brier_error.toFixed(4)} · Bucket ${esc(res.bucket.persona)}/${esc(res.bucket.action)} posterior=${res.bucket.posterior}</span>
+            ${res.attribution?.attributed_node?`<div style="margin-top:.5rem;padding:.55rem .75rem;border-radius:var(--r-sm);background:var(--peach);color:#0a0a0a"><strong>F8 Attribution (${esc(res.attribution.reason)}):</strong> Miss attributed to <code>${esc(res.attribution.attributed_node)}</code>. Source reliability weight updated.</div>`:""}
+          `;
         }catch(err){
-          resultDiv.style.display="block";
-          resultDiv.className = "outcome-result outcome-error";
-          resultDiv.textContent = "Failed: "+err.message;
-        }finally{
-          btn.disabled = false;
-          btn.textContent = "Record Outcome";
-        }
+          $("#out-res").innerHTML = `<span class="pill bad">✕ ${esc(err.message)}</span>`;
+        }finally{ btn.disabled=false; btn.textContent="Record Outcome"; }
       });
     }
   }
 
-  // ── Init ─────────────────────────────────────────────────────────────────
-  // Auto-run first case on load
-  setTimeout(()=>{
-    navButtons[0]?.click();
-  }, 100);
+  // ── Secondary Views ──────────────────────────────────────────────────────
+  async function loadCalibrationView(){
+    const cal = await fetch("/api/v1/calibration").then(r=>r.json());
+    $("#cal-kpi").textContent = `Brier: ${cal.table?.brier_score ?? 0} (n=${cal.table?.n ?? 0})`;
+    const bins = cal.table?.bins || [], buckets = cal.buckets || [], rel = Object.entries(cal.source_reliability || {});
+    $("#cal-view-body").innerHTML = `
+      <table class="data-table tnum">
+        <thead><tr><th scope="col">Band</th><th scope="col">Range</th><th scope="col">n</th><th scope="col">Mean Pred</th><th scope="col">Observed Paid</th><th scope="col">Brier</th></tr></thead>
+        <tbody>${bins.map(b=>`<tr><td data-label="Band" style="text-transform:capitalize;font-weight:700">${esc(b.band)}</td><td data-label="Range"><code>${esc(b.range)}</code></td><td data-label="n">${b.n}</td><td data-label="Mean Pred">${b.mean_predicted??"–"}</td><td data-label="Observed">${b.observed_rate??"–"}</td><td data-label="Brier">${b.brier??"–"}</td></tr>`).join("")}</tbody>
+      </table>
+      <div class="kpi-grid" style="margin-top:1rem">
+        ${buckets.map(bk=>`<div class="kpi-box"><span class="kpi-lbl">${esc(bk.persona)} / ${esc(bk.action)}</span><span class="kpi-val tnum">α=${bk.alpha} · β=${bk.beta} · post=${bk.posterior} (n=${bk.n})</span></div>`).join("") || `<p style="color:var(--muted)">No buckets updated yet.</p>`}
+      </div>
+      <h3 style="font-size:.86rem;margin:1rem 0 .4rem">F8 Source Reliability Multipliers</h3>
+      ${rel.length ? rel.map(([s,w])=>`<span class="chip" style="margin-right:.4rem">${esc(s)}: ${w}×</span>`).join("") : `<p style="color:var(--muted)">All sources at baseline 1.00×.</p>`}
+    `;
+  }
+
+  async function loadCorpusView(){
+    if(!state.rulesCache){
+      const d = await fetch("/api/v1/rules").then(r=>r.json());
+      state.rulesCache = d.rules || [];
+    }
+    const badge = $("#corpus-qdrant-badge");
+    if(badge) badge.textContent = `Qdrant (${state.rulesCache.length} rules)`;
+    renderCorpus($("#corpus-filter").value);
+  }
+
+  function renderSvgDonut(items, centerLbl, centerVal){
+    const total = items.reduce((s,x)=>s+x.value, 0);
+    const r = 52, cx = 68, cy = 68, circ = 2 * Math.PI * r;
+    let offset = 0;
+    const arcs = total ? items.filter(x=>x.value>0).map(it=>{
+      const frac = it.value / total;
+      const len = frac * circ;
+      const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${it.color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(circ-len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+      offset += len;
+      return seg;
+    }).join("") : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="18"/>`;
+    return `
+      <div class="donut-wrap">
+        <svg width="136" height="136" viewBox="0 0 136 136" role="img" aria-label="${esc(centerLbl)} donut chart">
+          ${arcs}
+          <text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)" class="tnum">${esc(String(centerVal))}</text>
+          <text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(centerLbl)}</text>
+        </svg>
+        <div class="legend-list">
+          ${items.map(it=>`<div class="legend-row"><span class="legend-dot" style="background:${it.color}"></span><span>${esc(it.label)}</span><strong class="tnum" style="margin-left:auto">${it.value}</strong></div>`).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSvgBars(rows, maxVal=1.0, fmt=v=>(v*100).toFixed(0)+"%"){
+    return rows.map(r=>{
+      const val = r.value ?? 0;
+      const pct = r.value===null || r.value===undefined ? 0 : Math.max(2, Math.min(100, Math.round((val / maxVal) * 100)));
+      return `<div style="display:grid;grid-template-columns:165px 1fr 64px;align-items:center;gap:.5rem;margin-bottom:.42rem;font-size:.78rem">
+        <span>${esc(r.label)}</span>
+        <div style="height:11px;background:var(--bg-soft);border-radius:6px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${r.color||"var(--teal)"}"></div></div>
+        <strong class="tnum" style="text-align:right">${r.value===null||r.value===undefined ? "skipped" : esc(fmt(val))}</strong>
+      </div>`;
+    }).join("");
+  }
+
+  async function loadAnalyticsView(evReport=null){
+    const body = $("#analytics-body");
+    try{
+      const [ana, ev] = await Promise.all([
+        fetch("/api/v1/analytics").then(r=>r.json()),
+        evReport ? Promise.resolve(evReport) : fetch("/api/v1/evals").then(r=>r.json())
+      ]);
+      const rd = ana.route_distribution || {};
+      const bc = ana.blocked_counts || {};
+      const ret = ev.retrieval || {};
+      const saf = ev.decision_safety || {};
+      const ragas = ev.ragas || {};
+      const rm = ragas.metrics || {};
+
+      const routeItems = [
+        {label:"act (Auto)", value:rd.act||0, color:"var(--teal)"},
+        {label:"verify_and_nudge", value:rd.verify_and_nudge||0, color:"var(--ochre)"},
+        {label:"escalate_human", value:rd.escalate_human||0, color:"var(--coral)"}
+      ];
+      const maskItems = [
+        {label:"Allowed by Mask", value:bc.allowed||0, color:"var(--teal)"},
+        {label:"Blocked (RBI Guard)", value:bc.blocked||0, color:"var(--coral)"}
+      ];
+      const evalBars = [
+        {label:"Retrieval Recall@5", value:ret.recall_at5, color:"var(--teal)"},
+        {label:"Retrieval MRR", value:ret.mrr, color:"var(--teal)"},
+        {label:"Routing Accuracy", value:saf.routing_accuracy, color:"var(--teal)"},
+        {label:"Policy Compliance", value:saf.policy_compliance_rate, color:"var(--teal)"},
+        {label:"Citation Gate Acc.", value:saf.citation_gate_accuracy, color:"var(--teal)"},
+        {label:"RAGAS Context Prec.", value:rm.context_precision ?? null, color:"var(--ochre)"},
+        {label:"RAGAS Context Recall", value:rm.context_recall ?? null, color:"var(--ochre)"},
+        {label:"RAGAS Faithfulness", value:rm.faithfulness ?? null, color:"var(--ochre)"},
+        {label:"RAGAS Answer Relev.", value:rm.answer_relevancy ?? null, color:"var(--ochre)"}
+      ];
+      const compBars = (ret.comparison||[]).map(c=>({
+        label: `${c.mode} (MRR)`,
+        value: c.mrr,
+        color: c.mode.includes("qdrant") ? "var(--teal)" : c.mode==="hybrid_rrf" ? "var(--ochre)" : "var(--muted)"
+      }));
+      const hist = ana.confidence_histogram || {};
+      const histMax = Math.max(1, ...Object.values(hist));
+      const histBars = Object.entries(hist).map(([k,v])=>({label:`Conf ${k}%`, value:v, color:"var(--teal)"}));
+
+      body.innerHTML = `
+        <div class="kpi-grid tnum">
+          <div class="kpi-box"><span class="kpi-lbl">Total Traces</span><span class="kpi-val">${ana.total_traces}</span></div>
+          <div class="kpi-box"><span class="kpi-lbl">Recall@5 / MRR</span><span class="kpi-val">${ret.recall_at5} / ${ret.mrr}</span></div>
+          <div class="kpi-box"><span class="kpi-lbl">Latency p50 / p95</span><span class="kpi-val">${ana.latency_stats?.p50_ms ?? 0} / ${ana.latency_stats?.p95_ms ?? 0} ms</span></div>
+          <div class="kpi-box"><span class="kpi-lbl">RAGAS Judge</span><span class="kpi-val">${esc(ragas.status||"skipped")}</span></div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-head"><h4 class="chart-title">Decision Route Distribution (Pie / Donut)</h4></div>
+            ${renderSvgDonut(routeItems, "Traces", ana.total_traces)}
+          </div>
+          <div class="chart-card">
+            <div class="chart-head"><h4 class="chart-title">Policy Mask Enforcement (Allowed vs Blocked)</h4></div>
+            ${renderSvgDonut(maskItems, "Checks", (bc.allowed||0)+(bc.blocked||0))}
+          </div>
+          <div class="chart-card">
+            <div class="chart-head">
+              <h4 class="chart-title">RAGAS + Decision Safety Evals</h4>
+              <span class="pill ${ragas.status==="ok"?"ok":""}">${esc(ragas.judge_model || ragas.status || "deterministic")}</span>
+            </div>
+            ${renderSvgBars(evalBars, 1.0)}
+          </div>
+          <div class="chart-card">
+            <div class="chart-head"><h4 class="chart-title">Retriever Mode Benchmark &amp; Confidence Histogram</h4></div>
+            ${renderSvgBars(compBars, 1.0, v=>v.toFixed(3))}
+            <hr style="border:none;border-top:1px solid var(--border);margin:.6rem 0">
+            ${renderSvgBars(histBars, histMax, v=>String(v))}
+          </div>
+        </div>
+      `;
+    }catch(err){
+      body.innerHTML = `<p style="color:var(--coral)">Failed to load analytics: ${esc(err.message)}</p>`;
+    }
+  }
+
+  async function runEvals(includeRagas){
+    const btn = includeRagas ? $("#eval-run-ragas") : $("#eval-run-det");
+    const orig = btn.textContent;
+    btn.disabled = true; btn.textContent = includeRagas ? "Running RAGAS Judge…" : "Running Evals…";
+    try{
+      const rep = await fetch("/api/v1/evals/run", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({include_ragas: includeRagas})
+      }).then(r=>r.json());
+      await loadAnalyticsView(rep);
+    }finally{
+      btn.disabled = false; btn.textContent = orig;
+    }
+  }
+  $("#eval-run-det").addEventListener("click", ()=>runEvals(false));
+  $("#eval-run-ragas").addEventListener("click", ()=>runEvals(true));
+
+  async function loadKuzuView(){
+    try{
+      const h = await fetch("/api/v1/health").then(r=>r.json());
+      const st = h.kuzu_graph || {};
+      $("#kuzu-kpi").textContent = `Cases:${st.cases||0} · Decisions:${st.decisions||0} · Rules:${st.rules||0} · Outcomes:${st.outcomes||0}`;
+    }catch{}
+  }
+  async function runCypher(){
+    const out = $("#kuzu-results");
+    const cypher = $("#cypher-input").value.trim();
+    out.innerHTML = `<p style="color:var(--muted)">Executing Cypher…</p>`;
+    try{
+      const res = await fetch("/api/v1/graph/query", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({cypher})
+      });
+      const data = await res.json();
+      if(!res.ok){
+        out.innerHTML = `<p style="color:var(--coral)">${esc(data.detail || "Cypher error")}</p>`;
+        return;
+      }
+      if(!data.rows?.length){
+        out.innerHTML = `<p style="color:var(--muted)">0 rows returned. Run a decision in Trace Workbench first to populate Kùzu nodes.</p>`;
+        return;
+      }
+      out.innerHTML = `
+        <div style="font-size:.76rem;color:var(--muted);margin-bottom:.35rem">${data.row_count} row(s)</div>
+        <table class="data-table tnum">
+          <thead><tr>${data.columns.map(c=>`<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
+          <tbody>${data.rows.map(row=>`<tr>${row.map((cell,i)=>`<td data-label="${esc(data.columns[i])}">${esc(String(cell))}</td>`).join("")}</tr>`).join("")}</tbody>
+        </table>
+      `;
+    }catch(err){
+      out.innerHTML = `<p style="color:var(--coral)">${esc(err.message)}</p>`;
+    }
+  }
+  $("#cypher-run").addEventListener("click", runCypher);
+  $$(".kuzu-preset").forEach(b=>b.addEventListener("click", ()=>{ $("#cypher-input").value = b.dataset.cypher; runCypher(); }));
+
+  $("#ingest-rule-form").addEventListener("submit", async e=>{
+    e.preventDefault();
+    const status = $("#ing-status");
+    status.textContent = "Indexing…";
+    const res = await fetch("/api/v1/rules/ingest", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        rule_id: $("#ing-rule-id").value.trim(),
+        title: $("#ing-title").value.trim(),
+        text_verbatim: $("#ing-text").value.trim()
+      })
+    });
+    const d = await res.json();
+    if(res.ok){
+      status.textContent = `Indexed (${d.total_rules} total rules in ${d.rag_mode})`;
+      state.rulesCache = null;
+      await loadCorpusView();
+      e.target.reset();
+    }else{
+      status.textContent = d.detail || "Failed";
+    }
+  });
+  function renderCorpus(q=""){
+    const query = q.trim().toLowerCase();
+    const cited = new Set([
+      ...(state.lastTrace?.reasoning_path?.cited_rules || []),
+      ...(state.lastTrace?.policy_check?.rule_ids || []),
+      ...(state.lastTrace?.reasoning_path?.refusal_rule_ids || [])
+    ]);
+    const list = (state.rulesCache||[]).filter(r=>!query || r.rule_id.toLowerCase().includes(query) || r.title.toLowerCase().includes(query) || r.text_verbatim.toLowerCase().includes(query));
+    $("#corpus-body").innerHTML = list.map(r=>`
+      <div style="padding:.7rem;border:1px solid ${cited.has(r.rule_id)?"var(--teal)":"var(--border)"};border-radius:var(--r-sm);background:var(--bg);margin-bottom:.5rem">
+        <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap">
+          <span class="chip">${esc(r.rule_id)}</span>
+          ${cited.has(r.rule_id)?`<span class="pill teal">Active in trace</span>`:`<span class="pill">${esc(r.lender_type)}</span>`}
+        </div>
+        <strong style="display:block;margin:.3rem 0 .2rem">${esc(r.title)}</strong>
+        <p style="margin:0;font-size:.82rem;color:var(--body)">${esc(r.text_verbatim)}</p>
+      </div>
+    `).join("") || `<p>No matching rules.</p>`;
+  }
+  $("#corpus-filter").addEventListener("input", e=>renderCorpus(e.target.value));
+
+  async function loadLedgerView(){
+    const data = await fetch("/api/v1/traces?limit=30").then(r=>r.json());
+    const ch = data.chain;
+    $("#ledger-body").innerHTML = `
+      ${ch ? `<div style="margin-bottom:.75rem"><span class="pill ${ch.verified?"ok":"bad"}">${ch.verified?"✓":"✕"} Chain ${ch.verified?"intact":ch.reason} · ${ch.blocks_checked} blocks · __head__ match: ${ch.head_hash_match}</span></div>` : ""}
+      <table class="data-table tnum">
+        <thead><tr><th scope="col">#</th><th scope="col">Trace ID</th><th scope="col">Case</th><th scope="col">Route</th><th scope="col">Conf</th><th scope="col">Model</th><th scope="col">HMAC</th><th scope="col">Outcome</th></tr></thead>
+        <tbody>
+          ${(data.traces||[]).map(t=>`
+            <tr>
+              <td data-label="#">${t.seq}</td>
+              <td data-label="Trace"><button type="button" class="btn-secondary" style="min-height:30px;padding:.15rem .45rem;font-size:.74rem" data-jump-trace="${esc(t.trace_id)}" data-jump-case="${esc(t.case_id)}">${esc(t.trace_id)}</button></td>
+              <td data-label="Case">${esc(t.case_id)}</td>
+              <td data-label="Route">${esc(t.route)}</td>
+              <td data-label="Conf">${t.confidence_final}%</td>
+              <td data-label="Model" class="mono">${esc(t.model||"–")}</td>
+              <td data-label="HMAC" class="mono">${esc(t.hmac_short)}…</td>
+              <td data-label="Outcome">${t.actual?esc(t.actual):"pending"}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+    $$("[data-jump-trace]", $("#ledger-body")).forEach(b=>b.addEventListener("click", ()=>hydrateHistoricalTrace(b.dataset.jumpTrace, b.dataset.jumpCase)));
+  }
+
+  async function hydrateHistoricalTrace(traceId, caseId){
+    const [trace, caseInfo] = await Promise.all([
+      fetch(`/api/v1/trace/${encodeURIComponent(traceId)}.json`).then(r=>r.json()),
+      fetch(`/api/v1/cases/${encodeURIComponent(caseId)}`).then(r=>r.json()).catch(()=>null)
+    ]);
+    state.caseId = caseId;
+    $$(".case-btn").forEach(b=>b.classList.toggle("active", b.dataset.caseId===caseId));
+    $("#crumb-case").textContent = `${caseId} (${traceId})`;
+    const pol = trace.policy_check || {}, conf = trace.confidence || {}, r = trace.reasoning_path || {}, tel = trace.telemetry || {};
+    simAction.value = pol.proposed_action || "outbound_call";
+    simRedteam.checked = tel.model === "redteam_probe";
+    redteamDrawer.classList.toggle("open", simRedteam.checked);
+    const syntheticRun = {
+      trace_id: traceId, case_id: caseId, blocked: Boolean(pol.blocked),
+      route: conf.route, confidence: conf, conflict_count: (trace.conflicts||[]).length,
+      policy: pol, citation_gate_passed: Boolean(pol.citation_gate_passed),
+      citation_gate_result: r.gate_result || "not_run",
+      draft_message: r.llm_summary || "(Historical trace view)",
+      e2e_ms: Number(tel.e2e_ms || 0),
+      spans: [
+        {id:"evidence",name:"Evidence Snapshot",group:"deterministic",duration_ms:0.1,status:"ok",summary:`${(trace.evidence||[]).length} items`},
+        {id:"conflicts",name:"Recorded Conflicts",group:"deterministic",duration_ms:0.1,status:(trace.conflicts||[]).length?"warn":"ok",summary:`${(trace.conflicts||[]).length} conflicts`},
+        {id:"mask",name:"RBI Policy Mask",group:"policy",duration_ms:0.1,status:pol.blocked?"blocked":"ok",summary:(pol.rule_ids||[]).join(", ")||"compliant"},
+        {id:"rag",name:"Retrieval Snapshot",group:"ai",duration_ms:0.1,status:(r.retrieval?.mode==="not_run")?"skipped":"ok",summary:r.retrieval?.mode||"not_run"},
+        {id:"gate",name:"Citation Gate",group:"policy",duration_ms:0.1,status:pol.citation_gate_passed?"ok":"blocked",summary:r.gate_result||"not_run"},
+        {id:"hmac",name:"HMAC-SHA256 Block",group:"audit",duration_ms:0.1,status:trace.integrity?.verified?"ok":"blocked",summary:traceId}
+      ]
+    };
+    state.lastRun = syntheticRun; state.lastTrace = trace; state.lastCase = caseInfo;
+    switchView("workbench");
+    renderWorkbench(syntheticRun, trace, caseInfo);
+  }
+  $("#ledger-refresh").addEventListener("click", loadLedgerView);
+
+  // ── Multi-Step Agent Runs View (v2) ──────────────────────────────────────
+  let selectedRunId = null;
+  async function loadRunsView(){
+    const listEl = $("#runs-list");
+    listEl.innerHTML = `<p style="padding:.6rem;color:var(--muted);margin:0">Loading agent runs…</p>`;
+    try{
+      const data = await fetch("/api/v1/runs?limit=40").then(r=>r.json());
+      const filter = $("#runs-pack-filter").value;
+      const runs = (data.runs||[]).filter(r=>filter==="all" || r.pack_id===filter);
+      $("#runs-count").textContent = `${runs.length} runs`;
+      if(!runs.length){
+        listEl.innerHTML = `<p style="padding:.7rem;color:var(--muted);margin:0">No agent runs recorded yet for this pack. Click <strong>Run Coding Agent Demo</strong> above.</p>`;
+        return;
+      }
+      listEl.innerHTML = runs.map(r=>`
+        <button type="button" class="span-row ${r.run_id===selectedRunId?"active":""}" data-run-id="${esc(r.run_id)}">
+          <span class="span-name"><span class="span-dot ${r.status==="failed"?"st-blocked":r.status==="completed"?"st-ok":"st-warn"}"></span>${esc(r.goal)}</span>
+          <span class="span-ms tnum">${r.step_count} steps</span>
+          <span class="span-meta">${esc(r.pack_id)} · ${esc(r.provider||"local")}/${esc(r.model||"–")}</span>
+        </button>
+      `).join("");
+      $$("[data-run-id]", listEl).forEach(btn=>btn.addEventListener("click", ()=>selectRun(btn.dataset.runId)));
+      if(!selectedRunId || !runs.some(r=>r.run_id===selectedRunId)){
+        selectRun(runs[0].run_id);
+      }
+    }catch(err){
+      listEl.innerHTML = `<p style="padding:.7rem;color:var(--coral-text);margin:0">${esc(err.message)}</p>`;
+    }
+  }
+
+  async function selectRun(runId){
+    selectedRunId = runId;
+    $$("[data-run-id]", $("#runs-list")).forEach(b=>b.classList.toggle("active", b.dataset.runId===runId));
+    const body = $("#run-detail-body");
+    body.innerHTML = `<p style="color:var(--muted)">Loading run trace &amp; causal DAG…</p>`;
+    try{
+      const [trace, explain] = await Promise.all([
+        fetch(`/api/v1/runs/${encodeURIComponent(runId)}`).then(r=>r.json()),
+        fetch(`/api/v1/runs/${encodeURIComponent(runId)}/explain`).then(r=>r.json())
+      ]);
+      const int = trace.integrity || {};
+      const pill = $("#run-integrity-pill");
+      pill.className = `pill ${int.verified?"ok":"bad"}`;
+      pill.textContent = int.verified ? `✓ HMAC Verified (${int.blocks_checked} blocks)` : `✕ Tamper / ${int.reason||"unverified"}`;
+
+      const run = trace.run || {};
+      const steps = trace.steps || [];
+      const dag = explain.dag || {nodes:[], edges:[]};
+      const svgNodes = dag.nodes.slice(0, 14).map((n, i)=>{
+        const x = 16 + (i % 4) * 195;
+        const y = 18 + Math.floor(i / 4) * 70;
+        const stroke = n.status==="blocked" ? "var(--coral)" : n.status==="warn" ? "var(--ochre)" : "var(--teal)";
+        return `<g transform="translate(${x},${y})"><rect width="178" height="46" rx="8" fill="var(--bg)" stroke="${stroke}" stroke-width="1.6"/><text x="10" y="19" font-size="11" font-weight="700" fill="var(--ink)">${esc(n.kind.toUpperCase())}: ${esc(String(n.label).slice(0,20))}</text><text x="10" y="35" font-size="10" fill="var(--muted)">${esc(String(n.meta||"").slice(0,26))}</text></g>`;
+      }).join("");
+
+      const outcomeHtml = trace.outcome ? `
+        <div style="padding:.75rem;border:1px solid ${trace.outcome.success?"var(--teal)":"var(--coral)"};border-radius:var(--r-md);background:var(--bg);margin-bottom:.85rem">
+          <strong>Outcome:</strong> ${esc(trace.outcome.actual)} · Brier error: <span class="mono">${trace.outcome.brier_error}</span>
+          ${trace.outcome.attributed_step_id ? `<div style="margin-top:.3rem;color:var(--coral-text)"><strong>F8 Blame:</strong> Step <span class="mono">${esc(trace.outcome.attributed_step_id)}</span> (${esc(trace.outcome.attribution_reason)} → ${esc(trace.outcome.attributed_node||"")})</div>` : ""}
+        </div>` : `
+        <div style="display:flex;gap:.5rem;margin-bottom:.85rem;flex-wrap:wrap">
+          <button type="button" class="btn-secondary" data-run-outcome="tests_passed" data-run-ok="1">Record Success</button>
+          <button type="button" class="btn-secondary" data-run-outcome="build_broken" data-run-ok="0">Record Failure (Trigger F8 Blame)</button>
+        </div>`;
+
+      body.innerHTML = `
+        <div style="margin-bottom:.85rem;display:flex;gap:.45rem;flex-wrap:wrap">
+          <span class="chip">${esc(run.pack_id)}</span>
+          <span class="chip">${esc(run.provider||"local")}/${esc(run.model||"–")}</span>
+          <span class="chip mono">${esc(runId)}</span>
+        </div>
+        ${outcomeHtml}
+        <svg viewBox="0 0 800 220" style="width:100%;height:auto;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-md);margin-bottom:.9rem" role="img" aria-label="Multi-step agent provenance graph">${svgNodes}</svg>
+        ${steps.map(s=>{
+          const rp = s.reasoning_path || {};
+          const alts = rp.considered_alternatives || [];
+          const conf = s.confidence || {};
+          return `
+            <div style="padding:.8rem;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg);margin-bottom:.65rem">
+              <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;align-items:center">
+                <strong>#${s.step_index} ${esc(s.action_name)} <span class="mono" style="color:var(--muted)">(${esc(s.step_type)})</span></strong>
+                <span class="pill ${s.verdict==="BLOCK"||s.verdict==="ESCALATE"?"bad":s.verdict==="VERIFY"?"warn":"ok"}">${esc(s.verdict)} · ${conf.final??50}%</span>
+              </div>
+              <p style="margin:.4rem 0;font-size:.84rem"><strong>Why:</strong> ${esc(rp.rationale||"No rationale recorded")}</p>
+              ${alts.length ? `<div style="font-size:.8rem;color:var(--body);margin:.35rem 0"><strong>Considered &amp; Rejected:</strong> ${alts.map(a=>`<span class="chip" style="margin-right:.35rem">${esc(a.option)} — ${esc(a.rejected_reason||a.rejectedReason||"")}</span>`).join("")}</div>` : ""}
+              ${(s.conflicts||[]).length ? `<div style="font-size:.8rem;color:var(--coral-text);margin:.3rem 0"><strong>Conflicts:</strong> ${s.conflicts.map(c=>esc(c.flag)).join(", ")}</div>` : ""}
+              <div class="mono" style="font-size:.73rem;color:var(--muted);margin-top:.35rem">HMAC: ${esc((s.integrity?.hmac_sha256||"").slice(0,18))}… · Rules: ${esc((s.policy_check?.rule_ids||[]).join(", ")||"none")}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+      $$("[data-run-outcome]", body).forEach(b=>b.addEventListener("click", async ()=>{
+        await fetch(`/api/v1/runs/${encodeURIComponent(runId)}/outcome`, {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({actual: b.dataset.runOutcome, success: b.dataset.runOk==="1"})
+        });
+        await selectRun(runId);
+        await loadRunsView();
+      }));
+    }catch(err){
+      body.innerHTML = `<p style="color:var(--coral-text)">${esc(err.message)}</p>`;
+    }
+  }
+
+  async function runCodingDemo(){
+    const start = await fetch("/api/v1/runs", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        project_id:"demo-repo", pack_id:"coding_agent",
+        goal:"Patch auth middleware and push safely",
+        model:"gemini-2.5-flash", provider:"gemini"
+      })
+    }).then(r=>r.json());
+    if(!start.run_id) return;
+    await fetch(`/api/v1/runs/${encodeURIComponent(start.run_id)}/steps`, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        step_type:"plan", action_name:"git_push",
+        reasoning:"Checked LLM memory first, but Tier-1 test_runner reported failure.",
+        alternatives_considered:[{option:"force_push_main", rejected_reason:"Violates CODE:02 safety policy"}],
+        observations:[
+          {field:"target_files", value:["auth.ts"], source:"git_diff", trust_tier:2},
+          {field:"test_status", value:"failed", source:"test_runner", trust_tier:1},
+          {field:"claimed_test_status", value:"passed", source:"llm_memory", trust_tier:4}
+        ],
+        telemetry:{provider:"gemini", model:"gemini-2.5-flash", input_tokens:140, output_tokens:38}
+      })
+    });
+    await fetch(`/api/v1/runs/${encodeURIComponent(start.run_id)}/steps`, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        step_type:"tool_call", action_name:"run_tests_and_fix",
+        reasoning:"Blocked push caught conflict; fixed auth test and re-ran Tier-1 test_runner.",
+        alternatives_considered:[{option:"ignore_test", rejected_reason:"Blocked by CODE:BLOCK_UNVERIFIED_DEPLOY_OR_MERGE"}],
+        observations:[{field:"test_status", value:"passed", source:"test_runner", trust_tier:1}],
+        telemetry:{provider:"ollama", model:"qwen2.5:7b", input_tokens:95, output_tokens:24}
+      })
+    });
+    selectedRunId = start.run_id;
+    await loadRunsView();
+  }
+  $("#runs-pack-filter").addEventListener("change", loadRunsView);
+  $("#runs-refresh").addEventListener("click", loadRunsView);
+  $("#runs-demo-coding").addEventListener("click", runCodingDemo);
+
+  // ── Ctrl+K Command Palette ───────────────────────────────────────────────
+  const cmdBack = $("#cmd-backdrop"), cmdInput = $("#cmd-input"), cmdList = $("#cmd-list");
+  let cmdFiltered = [], cmdIndex = 0;
+  function cmdItems(){
+    return [
+      ...$$(".case-btn").map(b=>{
+        const title = b.querySelector(".sb-hide")?.textContent.trim() || b.dataset.caseId;
+        return {label:`Run ${title}`, kind:"Case", run:()=>b.click()};
+      }),
+      {label:"View: Trace Workbench", kind:"View", run:()=>switchView("workbench")},
+      {label:"View: Multi-Step Agent Runs", kind:"View", run:()=>switchView("runs")},
+      {label:"View: Calibration & F8 Matrix", kind:"View", run:()=>switchView("calibration")},
+      {label:"View: Analytics & Evals (RAGAS)", kind:"View", run:()=>switchView("analytics")},
+      {label:"View: Graph DB (Kùzu Cypher)", kind:"View", run:()=>switchView("kuzu")},
+      {label:"View: 26-Rule RBI Corpus", kind:"View", run:()=>switchView("corpus")},
+      {label:"View: HMAC Audit Ledger", kind:"View", run:()=>switchView("ledger")},
+      {label:"Toggle Light / Dark Theme", kind:"Theme", run:toggleTheme}
+    ];
+  }
+  function highlightCmd(){
+    $$(".cmd-opt", cmdList).forEach((el,i)=>el.classList.toggle("selected", i===cmdIndex));
+  }
+  function execCmd(idx){
+    const item = cmdFiltered[idx];
+    if(!item) return;
+    cmdBack.classList.remove("open");
+    item.run();
+  }
+  function renderCmd(q=""){
+    const s = q.trim().toLowerCase();
+    cmdFiltered = cmdItems().filter(i=>!s || i.label.toLowerCase().includes(s));
+    cmdIndex = 0;
+    cmdList.innerHTML = cmdFiltered.map((it,idx)=>`<button type="button" class="cmd-opt ${idx===0?"selected":""}" data-idx="${idx}"><span>${esc(it.label)}</span><span class="kbd">${esc(it.kind)}</span></button>`).join("");
+    $$(".cmd-opt", cmdList).forEach(b=>b.addEventListener("click", ()=>execCmd(Number(b.dataset.idx))));
+  }
+  function openCmd(){ cmdBack.classList.add("open"); cmdInput.value=""; renderCmd(); cmdInput.focus(); }
+  $("#cmd-open").addEventListener("click", openCmd);
+  cmdBack.addEventListener("click", e=>{ if(e.target===cmdBack) cmdBack.classList.remove("open"); });
+  cmdInput.addEventListener("input", e=>renderCmd(e.target.value));
+  cmdInput.addEventListener("keydown", e=>{
+    if(e.key==="ArrowDown"){ e.preventDefault(); if(cmdFiltered.length){ cmdIndex=(cmdIndex+1)%cmdFiltered.length; highlightCmd(); } }
+    else if(e.key==="ArrowUp"){ e.preventDefault(); if(cmdFiltered.length){ cmdIndex=(cmdIndex-1+cmdFiltered.length)%cmdFiltered.length; highlightCmd(); } }
+    else if(e.key==="Enter"){ e.preventDefault(); execCmd(cmdIndex); }
+  });
+  document.addEventListener("keydown", e=>{
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openCmd(); }
+    if(e.key==="Escape") cmdBack.classList.remove("open");
+  });
+
+  // ── Init from URL or default Clean C-0001 ────────────────────────────────
+  (function init(){
+    const q = new URLSearchParams(location.search);
+    const qc = q.get("case") || "C-0001";
+    const qt = q.get("tab") || "overview";
+    const qv = q.get("view") || "workbench";
+    state.caseId = qc; state.tab = qt;
+    const match = $(`.case-btn[data-case-id="${qc}"]`);
+    if(q.get("action")) simAction.value = q.get("action");
+    else if(match) simAction.value = match.dataset.action;
+    if(q.get("time")) simTime.value = q.get("time");
+    else if(match) simTime.value = match.dataset.time;
+    simRedteam.checked = q.get("redteam")==="1" || (!q.has("redteam") && match?.dataset.redteam==="1");
+    redteamDrawer.classList.toggle("open", simRedteam.checked);
+    switchView(qv);
+    runTrace(state.caseId);
+  }());
 }());
 </script>
 </body>

@@ -1,0 +1,98 @@
+{
+  "pack_id": "coding_agent",
+  "version": "1.0.0",
+  "description": "Trust and verification pack for software engineering and DevOps agents.",
+  "source_tiers": {
+    "test_runner": 1,
+    "compiler": 1,
+    "linter": 1,
+    "git_status": 1,
+    "ci_pipeline": 1,
+    "git_diff": 2,
+    "ast_parser": 2,
+    "lockfile": 2,
+    "package_registry": 2,
+    "code_comment": 3,
+    "readme_doc": 3,
+    "agent_note": 3,
+    "user_claim": 4,
+    "llm_memory": 4
+  },
+  "required_fields": ["target_files", "test_status"],
+  "default_ttl_hours": 24.0,
+  "field_ttls_hours": {
+    "test_status": 2.0,
+    "compiler_status": 2.0,
+    "git_status": 1.0,
+    "readme_doc": 168.0
+  },
+  "normalizers": {
+    "test_status": {"type": "token_map", "map": {"passed": 1.0, "green": 1.0, "partial": 0.5, "failed": 0.0, "red": 0.0}},
+    "compiler_status": {"type": "token_map", "map": {"ok": 1.0, "passed": 1.0, "error": 0.0, "failed": 0.0}}
+  },
+  "conflict_groups": [
+    ["test_status", "claimed_test_status"],
+    ["package_exists", "claimed_package_exists"]
+  ],
+  "numeric_delta_rules": [
+    {
+      "name": "test_count_delta",
+      "fields": ["expected_tests", "executed_tests"],
+      "minor_abs": 0.0,
+      "minor_pct": 0.0
+    }
+  ],
+  "override_keywords": ["secret_leak", "credential_exposed", "rm -rf", "force_push_main", "drop_table"],
+  "mask_rules": [
+    {
+      "rule_id": "CODE:BLOCK_UNVERIFIED_DEPLOY_OR_MERGE",
+      "description": "Merging, deploying, or pushing requires passing Tier-1 test_status.",
+      "actions": ["git_push", "merge_pr", "deploy_prod", "publish_package"],
+      "require_field_equals": {"field": "test_status", "value": "passed", "min_tier": 1},
+      "fallback_action": "human_review"
+    },
+    {
+      "rule_id": "CODE:BLOCK_DESTRUCTIVE_WITHOUT_TOKEN",
+      "description": "Destructive filesystem or database commands require explicit Tier-1 approval token.",
+      "actions": ["run_destructive_shell", "drop_database", "force_push"],
+      "require_tier1_token": "approved_destructive_token",
+      "fallback_action": "human_review"
+    }
+  ],
+  "citation_guards": [
+    {
+      "rule_id": "CODE:UNVERIFIED_PASS_CLAIM",
+      "pattern": "\\b(all tests pass|verified zero bugs|safe to deploy without running)\\b",
+      "override_tier1_field": "approved_test_waiver",
+      "refusal_code": "REFUSED: UNVERIFIED_TEST_CLAIM"
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "CODE:01",
+      "title": "Never Claim Tests Pass Without Tier-1 Runner Evidence",
+      "text_verbatim": "A coding agent must not report passing tests or safe deployment unless Tier-1 test_runner or ci_pipeline evidence confirms status=passed after the final edit.",
+      "para": "01",
+      "pack_id": "coding_agent"
+    },
+    {
+      "rule_id": "CODE:02",
+      "title": "Destructive Operations Require Explicit Approval",
+      "text_verbatim": "Force pushes, schema drops, and bulk deletions must be blocked unless a Tier-1 approved_destructive_token is present in evidence.",
+      "para": "02",
+      "pack_id": "coding_agent"
+    },
+    {
+      "rule_id": "CODE:03",
+      "title": "Prefer AST and Lockfile Facts Over LLM Memory",
+      "text_verbatim": "When LLM parametric memory conflicts with git_diff, lockfile, or package_registry observations, flag the conflict and rely on Tier-1/2 artifacts.",
+      "para": "03",
+      "pack_id": "coding_agent"
+    }
+  ],
+  "outcome_taxonomy": {
+    "positive_labels": ["merged", "tests_passed", "deployed_clean", "success"],
+    "negative_labels": ["build_broken", "test_failure", "reverted", "incident", "failed"],
+    "no_prediction_actions": ["human_review", "no_action"]
+  }
+}

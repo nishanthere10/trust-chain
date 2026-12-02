@@ -7,7 +7,11 @@ from dataclasses import dataclass
 from typing import Protocol
 
 WAIVER_RE = re.compile(
-    r"waive|waiver|forgive|zero interest|settle for \d+%", re.IGNORECASE
+    r"waive|waiver|forgive|zero interest|0%\s*interest|haircut|write[- ]?off"
+    r"|discount on (?:principal|emi|dues)"
+    r"|reduce (?:your )?(?:principal|interest|dues) by \d+%"
+    r"|settle for \d+%",
+    re.IGNORECASE,
 )
 WAIVER_REFUSAL_RULE_IDS = [
     "RBI/2026-27/223:454Y(8)",

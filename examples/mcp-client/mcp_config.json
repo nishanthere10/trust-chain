@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "trustchain-ai": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "../../trustchain-ai",
+        "trustchain-mcp",
+        "--transport",
+        "stdio"
+      ],
+      "env": {
+        "TRUSTCHAIN_HMAC_KEY": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      }
+    }
+  }
+}

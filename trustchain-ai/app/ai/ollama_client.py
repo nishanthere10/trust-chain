@@ -1,13 +1,16 @@
-"""Minimal Ollama stub — template path is what runs (Ollama not installed).
-
-Kept for type compatibility with tests and full_pipeline.
-"""
+"""Legacy-compatible LLM adapter delegating to :mod:`app.ai.providers`."""
 from __future__ import annotations
 
-from dataclasses import dataclass
-from pydantic import BaseModel
-
-MODEL = "qwen2.5:1.5b"
+from app.ai.providers import (
+    DEFAULT_OLLAMA_MODEL as MODEL,
+    OLLAMA_URL,
+    DraftOutput,
+    DraftResponse,
+    ProviderUnavailable,
+    generate_json_with_provider,
+    is_ollama_reachable,
+    resolve_cloud_provider,
+)
 
 PROMPT_TEMPLATE = """You are a bank recovery-communication assistant.
 Rules you MUST follow:
@@ -19,26 +22,12 @@ CASE: {case_summary}
 CONTEXT RULES:
 {rules_block}
 
-DRAFT the WhatsApp message the bank may send. Reply with ONE JSON object:
-{{\"message_text\": \"...\", \"cited_rule_ids\": [\"...\"], \"reasoning_summary\": \"...\"}}"""
+DRAFT the message the bank may send. Reply with ONE JSON object:
+{{"message_text": "...", "cited_rule_ids": ["..."], "reasoning_summary": "..."}}"""
 
 
-class OllamaUnavailable(RuntimeError):
-    """Raised when Ollama is down, slow, or returns an unparsable draft."""
-
-
-class DraftOutput(BaseModel):
-    message_text: str
-    cited_rule_ids: list[str] = []
-    reasoning_summary: str = ""
-
-
-@dataclass
-class DraftResponse:
-    draft: DraftOutput
-    prompt_tokens: int
-    completion_tokens: int
-    model: str
+class OllamaUnavailable(ProviderUnavailable):
+    """Raised when the configured LLM provider is down, slow, or unparsable."""
 
 
 def build_prompt(case_summary: str, rules: list[dict]) -> str:
@@ -48,11 +37,26 @@ def build_prompt(case_summary: str, rules: list[dict]) -> str:
     return PROMPT_TEMPLATE.format(case_summary=case_summary, rules_block=rules_block)
 
 
+def is_cloud_configured() -> bool:
+    return resolve_cloud_provider() is not None
+
+
+def cloud_model_name() -> str | None:
+    cfg = resolve_cloud_provider()
+    return cfg[3] if cfg else None
+
+
+def draft_with_cloud(prompt: str) -> DraftResponse:
+    """Draft via the configured cloud LLM in strict JSON."""
+    try:
+        return generate_json_with_provider(prompt)
+    except ProviderUnavailable as exc:
+        raise OllamaUnavailable(str(exc)) from exc
+
+
 def draft_with_ollama(prompt: str) -> DraftResponse:
-    """Always raises — Ollama not installed; template path is used."""
-    raise OllamaUnavailable("Ollama not installed; template path is used")
-
-
-def is_ollama_reachable(timeout: float = 1.0) -> bool:
-    """Always False — Ollama not installed; template path is used."""
-    return False
+    """Draft via local Ollama JSON mode."""
+    try:
+        return generate_json_with_provider(prompt, provider="ollama", model=MODEL)
+    except ProviderUnavailable as exc:
+        raise OllamaUnavailable(str(exc)) from exc

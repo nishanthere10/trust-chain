@@ -39,9 +39,12 @@ class Api:
 @pytest.fixture(scope="session")
 def rag_index():
     from app.ai.rag import RetrievalIndex
-    index = RetrievalIndex()
+    index = RetrievalIndex(qdrant_path=":memory:")
     index.build()
-    return index
+    try:
+        yield index
+    finally:
+        index.close()
 
 
 @pytest.fixture

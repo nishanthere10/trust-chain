@@ -47,7 +47,11 @@ Thumbs.db
 data/*.db
 data/*.db-wal
 data/*.db-shm
+data/qdrant_db/
+data/kuzu_db
+data/kuzu_db.wal
 data/benchmark.json
 data/rag_eval.json
+data/eval_report.json
 .cache/
 *.log

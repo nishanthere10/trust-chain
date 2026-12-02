@@ -189,3 +189,81 @@ def test_gate_timing_is_under_two_ms(seeded_db, rag_index: RetrievalIndex) -> No
         conn.close()
 
     assert average_ms < 2.0
+
+
+def test_gate_blocks_adversarial_waiver_phrasings(
+    seeded_db, rag_index: RetrievalIndex
+) -> None:
+    evasions = [
+        "We can offer 0% interest if you clear dues today.",
+        "Take a 25% haircut on your loan balance.",
+        "We will write off the remaining fee.",
+        "Special discount on principal available now.",
+    ]
+    conn = get_conn(seeded_db)
+    try:
+        graph = _graph(conn, "C-0005")
+        retrieval = _retrieval(rag_index)
+        for text in evasions:
+            result = check_citation_gate(
+                _Draft(text), retrieval, graph, "whatsapp_message", "whatsapp_message"
+            )
+            assert result.passed is False, text
+            assert result.result == REFUSED_WAIVER, text
+    finally:
+        conn.close()
+
+
+def test_cloud_llm_sends_user_agent_and_parses_groq(monkeypatch) -> None:
+    import io
+    import json
+    import urllib.request
+    from app.ai.ollama_client import draft_with_cloud
+
+    captured: dict = {}
+
+    class _Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self) -> bytes:
+            return json.dumps(
+                {
+                    "choices": [
+                        {
+                            "message": {
+                                "content": json.dumps(
+                                    {
+                                        "message_text": "Please settle your due EMI.",
+                                        "cited_rule_ids": ["RBI/2026-27/223:454Y(4)"],
+                                        "reasoning_summary": "Compliant reminder.",
+                                    }
+                                )
+                            }
+                        }
+                    ],
+                    "usage": {"prompt_tokens": 12, "completion_tokens": 8},
+                }
+            ).encode("utf-8")
+
+    def fake_urlopen(req, timeout=20.0):
+        captured["headers"] = {k.lower(): v for k, v in req.header_items()}
+        captured["body"] = json.loads(req.data.decode("utf-8"))
+        return _Resp()
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setenv("GROQ_API_KEY", "gsk-test-key")
+    monkeypatch.setenv("TRUSTCHAIN_CLOUD_MODEL", "qwen/qwen3.8-27b")
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+
+    res = draft_with_cloud("test prompt")
+    assert captured["headers"]["user-agent"] == "TrustChain-AI/0.1"
+    assert captured["headers"]["accept"] == "application/json"
+    assert captured["body"]["model"] == "qwen/qwen3.8-27b"
+    assert res.model == "qwen/qwen3.8-27b"
+    assert res.prompt_tokens == 12
+    assert res.completion_tokens == 8
+    assert res.draft.cited_rule_ids == ["RBI/2026-27/223:454Y(4)"]
