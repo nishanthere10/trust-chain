@@ -491,7 +491,7 @@ Returns `503` only when the SQLite database cannot be opened. Ollama being down 
 
 ## 13. Gaps and decisions (surface these in `../requirements/design.md`)
 
-| ID | Gap | Interim decision |
+| ID | Gap | Locked decision |
 |---|---|---|
 | G1 | PRD lists `GET /cases/{id}` but no `GET /cases`, so the viewer cannot discover cases. | Viewer hardcodes the 3 seeded demo case IDs. Add a list route only if you approve it (it would be the 9th route). |
 | G2 | `policy_check.scheduled_for` is not in the PRD's subkey list. | Added as an **optional additive** field; the five required subkeys are unchanged. |
@@ -503,9 +503,9 @@ Returns `503` only when the SQLite database cannot be opened. Ollama being down 
 | G8 | F7/Beat 3 needs the calibration table, but no PRD endpoint returns it. | Added `GET /api/v1/calibration` as route 8. Approve it or the viewer cannot show prior-vs-posterior. |
 | G9 | The viewer cannot trigger a decision without a control surface. | The viewer may POST `/decisions/run` from the demo-case buttons; the CLI path (`demo.sh`) stays authoritative. |
 | G10 | Insurance case has no RBI rules. | Mask no-ops for `domain = insurance_claim`; conflict checks run on mapped fields. See `rubric-coverage.md` D9. |
-| G11 | The trace has `outcome.predicted` but no rule maps route/action → predicted label. | Interim: automated contact (`whatsapp_message`, `sms`, `outbound_call`) → `pay_within_48h`; `human_review` → `no_prediction` (no Brier until a prediction exists). Lock this in `../requirements/design.md` before F8 is built. |
-| G12 | Conflict penalties are shown (18) but not defined in the PRD. | Interim values: `CONFLICTING` 18, `PENDING_SETTLEMENT` 0 (soft pause), `MINOR_DRIFT` 5, `BALANCE_MISMATCH` 20, `DISTRESS_OVERRIDE` 25. Must be confirmed in `../requirements/design.md`; do not let code invent a second table. |
-| G13 | Weekly contact cap and freshness TTLs are named but not valued. | Interim: cap 3 contacts / 7 days; balance freshness 24 h, consent 30 days, contact 7 days. Confirm in `../requirements/design.md`. |
-| G14 | F3 says “diff < ₹10 **or** < 1 % → MINOR_DRIFT; ≥ ₹10 **or** > 1 % → BALANCE_MISMATCH”, which overlaps (a ₹5 diff can be > 1 %). | Read it as: minor only when **both** are below threshold; mismatch when **either** is at/above. The ₹5 fixture is minor. Needs your sign-off. |
-| G15 | F4 names `Completeness`, `Agreement`, `Freshness`, and a “0.85 vs 0.15” disagreement penalty but never defines them. | Cannot be inferred safely. `../requirements/design.md` must define all four and the strong-disagreement route; the build must not guess. Proposed starting point in `rubric-coverage.md` §6.1. |
+| G11 | The trace has `outcome.predicted` but no rule maps route/action → predicted label. | **Locked (D15):** automated contact (`whatsapp_message`, `sms`, `outbound_call`) → `pay_within_48h`; `human_review`, `no_action`, `in_person_visit`, `demand_notice` → `no_prediction`. |
+| G12 | Conflict penalties are shown (18) but not defined in the PRD. | **Locked (D16):** `CONFLICTING` 18, `PENDING_SETTLEMENT` 0, `MINOR_DRIFT` 5, `BALANCE_MISMATCH` 20, `DISTRESS_OVERRIDE` 25. `../requirements/design.md §3.4`; code must not invent a second table. |
+| G13 | Weekly contact cap and freshness TTLs are named but not valued. | **Locked (D17):** cap 3 contacts / 7 days; 24 h money/payment status, 720 h consent, 168 h contact event, 72 h generic. `../requirements/design.md §3.3`. |
+| G14 | F3 says “diff < ₹10 **or** < 1 % → MINOR_DRIFT; ≥ ₹10 **or** > 1 % → BALANCE_MISMATCH”, which overlaps (a ₹5 diff can be > 1 %). | **Locked (D18):** minor only when **both** are below threshold; mismatch when **either** is at/above. The ₹5 fixture is minor. |
+| G15 | F4 names `Completeness`, `Agreement`, `Freshness`, and a “0.85 vs 0.15” disagreement penalty but never defines them. | **Locked (D19):** `../requirements/design.md §3` defines all four, the weighted-median Agreement, the TTL table and the strong-signal route. The build must not guess. |
 | G16 | Dense-only retrieval is too weak to differentiate. | **Locked (D20):** Phase A: `bm25s` + FastEmbed + RRF (k=60) top-5; V2 adds FlashRank + deterministic policy reranker after benchmark. RAGAS dev-only. `../requirements/design.md` §4. |

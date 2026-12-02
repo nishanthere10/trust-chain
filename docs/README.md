@@ -84,5 +84,5 @@ Measured numbers in `benchmark.md`; `ppt-outline.md`; `video-script.md`; `verifi
 0. Read `../current-update.md` and `../graphify-out/GRAPH_REPORT.md`; confirm the graph includes the current docs and a new/renamed/deleted file would trigger a rebuild.
 1. Read `../requirements/01-prd.md` §6 (12 features), §7 (architecture), §14 (timeline).
 2. Read `rubric-coverage.md` §2 and §6.
-3. Get sign-off on the remaining decisions above (D2/G5 is locked).
+3. All decisions are locked (D2, D9–D11, D15–D24); see `../current-update.md` §6. No sign-off remains before the skeleton.
 4. Only then start the skeleton (`app/main.py`, `schema.sql`, `seed.py`), running the Forge flow in `../AGENTS.md`.

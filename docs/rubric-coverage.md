@@ -2,7 +2,7 @@
 
 **Status:** audit of the doc set against the official SNH SpectoV 2026 rubric, the PRD's 12 features, and the problem statement's 11 requirements.
 **Date:** 2 Dec 2026.
-**Rule:** a row is only `READY` when a command can prove it. Everything else is `BUILD PENDING` or `SIGN-OFF`.
+**Rule:** a row is only `READY` when a command can prove it. Everything else is `BUILD PENDING` or `BLOCKED`.
 
 ---
 
@@ -113,15 +113,15 @@ All 11 are mapped. No requirement is orphaned.
 | D7 | `sqlite3` stdlib, no ORM, no migrations | PRD §7. `techstack §1`. | **LOCKED** |
 | D8 | Ollama JSON mode first; templates last | PRD §7/§3; 30-min box. Ollama API confirms `format: "json"`, `prompt_eval_count`, `eval_count`. | **LOCKED** |
 | D9 | Insurance case via `domain = 'insurance_claim'`, mask no-op | PRD wants one second-domain case; the 4 checks are loan-specific. **Locked 2 Dec** in `design.md §0`: source-role mapping (`policy_document`→ledger, `claims_adjuster_note`→note, `claimant_statement`→self-report), mask no-op, seed case C-0004. | **LOCKED** |
-| D10 | Add `GET /api/v1/calibration` | F7/Beat 3 need the table; the PRD endpoint list omits it. `api-design §8` (route 8). | **SIGN-OFF** |
-| D11 | Viewer hardcodes 3 demo case IDs | No `GET /cases` list in the PRD; adding one is a 9th route. `api-design G1`. | **SIGN-OFF** |
+| D10 | Add `GET /api/v1/calibration` | F7/Beat 3 need the table; the PRD endpoint list omits it. `api-design §8` (route 8). **Locked 2 Dec.** | **LOCKED** |
+| D11 | Viewer hardcodes the demo case IDs | No `GET /cases` list in the PRD; adding one is a 9th route. **Locked 2 Dec:** 5 buttons `C-0001`..`C-0005`. | **LOCKED** |
 | D12 | Borrow `DESIGN.md` tokens, not Clay assets | `DESIGN.md` is a third-party analysis; Plain Black and 3D assets are licensed/commissioned. `frontend-design §1`. | **LOCKED** |
 | D13 | Verify hashes stored `payload_json` bytes | Float re-serialisation would false-fail the chain. `schema §5`. | **LOCKED** |
 | D14 | HMAC key absent is a request error, not a startup crash | `/health` must report `hmac_key_loaded: false`. `techstack §7`. | **LOCKED** |
-| D15 | `outcome.predicted` mapping | No rule in the PRD; interim `pay_within_48h` for automated contact, `no_prediction` for human review. `api-design G11`. | **SIGN-OFF** |
-| D16 | Conflict penalty table | Only the example value 18 is given. Interim: 18 / 0 / 5 / 20 / 25 by flag. `api-design G12`. | **SIGN-OFF** |
-| D17 | Freshness TTLs + weekly cap | Named, not valued. Interim: 24 h balance, 30 d consent, 7 d contact, cap 3 / 7 days. `api-design G13`. | **SIGN-OFF** |
-| D18 | Balance-delta operator | PRD says “< ₹10 or < 1 %” and “≥ ₹10 or > 1 %”, which overlap. Read as minor only when both are below; mismatch when either is at/above. `api-design G14`. | **SIGN-OFF** |
+| D15 | `outcome.predicted` mapping | **Locked 2 Dec:** automated contact (`whatsapp_message`, `sms`, `outbound_call`) → `pay_within_48h`; `human_review`, `no_action`, `in_person_visit`, `demand_notice` → `no_prediction`. `api-design G11`. | **LOCKED** |
+| D16 | Conflict penalty table | **Locked 2 Dec:** `CONFLICTING 18` · `PENDING_SETTLEMENT 0` · `MINOR_DRIFT 5` · `BALANCE_MISMATCH 20` · `DISTRESS_OVERRIDE 25`. `api-design G12`, `design.md §3.4`. | **LOCKED** |
+| D17 | Freshness TTLs + weekly cap | **Locked 2 Dec:** 24 h money/payment status · 720 h consent · 168 h contact event · 72 h generic; cap 3 per 7 days. `api-design G13`, `design.md §3.3`. | **LOCKED** |
+| D18 | Balance-delta operator | **Locked 2 Dec:** minor only when **both** `< ₹10` and `< 1 %`; mismatch when **either** is at/above. `api-design G14`. | **LOCKED** |
 | D19 | Confidence components | `Completeness`, `Agreement`, `Freshness`, and the 0.85-vs-0.15 rule are undefined in the PRD. **Locked 2 Dec** in `../requirements/design.md §3`: per-field normalization table, weighted-median Agreement, TTL table, strong-signal +20. Schema stores only the result. | **LOCKED** |
 | D20 | Hybrid retrieval + RRF (Phase A) + FlashRank/policy reranker (V2) | Dense-only RAG is too weak. **Phase A locked:** `bm25s` + FastEmbed + RRF (k=60) top-5; **V2 adds** FlashRank + deterministic policy reranker after benchmark. RAGAS dev-only. `../requirements/design.md` §4, `techstack` T12–T13. | **LOCKED** |
 
@@ -179,7 +179,7 @@ If `../requirements/design.md` disagrees with any row, it wins and this table is
 | Attribution missing (PRD cut order) | Innovation/Technical | Explicitly cut for hackathon; documented as V2 in `trustchain-ai-updated-tech-stack.md` | Low |
 | Design copied from Clay | Originality/legal | Tokens only; no brand/assets/mascots; disclose inspiration if asked | Medium |
 | Routing contradiction visible in trace | Technical credibility | D2 locked; test `any conflict → route != act` and keep `route` + `resolution` consistent | Medium |
-| Calibration table has no endpoint | F7/Beat 3 cannot be shown | D10 sign-off; route 8 | High |
+| Calibration table has no endpoint | F7/Beat 3 cannot be shown | D10 locked; route 8 | High |
 | 6-table schema can’t hold source weights | F8 weak | Computed weight from outcomes (S1) | Low |
 
 ---

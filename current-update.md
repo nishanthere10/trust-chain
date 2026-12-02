@@ -147,25 +147,25 @@ The loop is: change → run the checks → record evidence → if any box fails,
 - Ollama install and `qwen2.5:1.5b` pull.
 - `docs/verification.md`, `docs/threat-model.md`, `docs/qa.md`, `docs/provenance.md` (Phases 0.8/6.5/7.5); `docs/ppt-outline.md`, `docs/video-script.md` (Phase 7); measured numbers in `docs/benchmark.md`.
 - Real measured token/latency/RAM numbers.
-- Public GitHub repo (exists: `nishanthere10/trust-chain`), PPT Drive link, demo video.
+- GitHub repo (exists: `nishanthere10/trust-chain`; **private until Phase 8**, then public), PPT Drive link, demo video.
 
-### Decisions — locked vs open (Phase A Scope)
+### Decisions — all locked (Phase A scope)
 
 | ID | Decision | Current default | Status |
 |---|---|---|---|
 | **D2** | Soft vs hard conflict routing | hard = `BALANCE_MISMATCH`, `DISTRESS_OVERRIDE`, or `CONFLICTING` with `tier_delta = 0` and `highest_tier <= 2`; soft = all other conflicts; any conflict → `route != act`; soft caps at `verify_and_nudge`; hard escalates. Meera (Tier 1 vs Tier 3) is soft. | **LOCKED** |
 | **D19** | Confidence components (Completeness, Agreement, Freshness, 0.85-vs-0.15) | Defined in `requirements/design.md` §3 | **LOCKED** |
 | **D20** | Hybrid retrieval (Phase A: RRF only; V2: FlashRank + policy reranker) | `bm25s` + FastEmbed + RRF (k=60) top-5; FlashRank + policy reranker deferred to V2 with benchmark; RAGAS dev-only | **LOCKED** |
-| **D10** | Add `GET /api/v1/calibration` as route 8 | add it (returns empty structure until outcomes) | **SIGN-OFF** |
-| **D11** | Viewer hardcodes the 3 demo case IDs | hardcode; no list route | **SIGN-OFF** |
-| **D15** | `outcome.predicted` mapping | `pay_within_48h` for automated contact; `no_prediction` for human review | **SIGN-OFF** |
-| **D16** | Conflict penalties | 18 / 0 / 5 / 20 / 25 by flag | **SIGN-OFF** |
-| **D17** | Freshness TTLs + weekly cap | 24 h / 30 d / 7 d; cap 3 per 7 days | **SIGN-OFF** |
-| **D18** | Balance-delta operator | `MINOR_DRIFT` only when both `< ₹10` and `< 1%`; otherwise `BALANCE_MISMATCH` | **SIGN-OFF** |
+| **D10** | Add `GET /api/v1/calibration` as route 8 | add it (returns empty structure until outcomes) | **LOCKED** |
+| **D11** | Viewer hardcodes the demo case IDs | hardcode the 5 buttons `C-0001`..`C-0005`; no list route | **LOCKED** |
+| **D15** | `outcome.predicted` mapping | automated contact (`whatsapp_message`, `sms`, `outbound_call`) → `pay_within_48h`; `human_review`, `no_action`, `in_person_visit`, `demand_notice` → `no_prediction` | **LOCKED** |
+| **D16** | Conflict penalties | `CONFLICTING 18` · `PENDING_SETTLEMENT 0` · `MINOR_DRIFT 5` · `BALANCE_MISMATCH 20` · `DISTRESS_OVERRIDE 25` | **LOCKED** |
+| **D17** | Freshness TTLs + weekly cap | 24 h (money/payment status) · 720 h (consent) · 168 h (contact event) · 72 h (generic); cap 3 per 7 days | **LOCKED** |
+| **D18** | Balance-delta operator | `MINOR_DRIFT` only when both `< ₹10` and `< 1%`; otherwise `BALANCE_MISMATCH` | **LOCKED** |
 | **D9** | Insurance domain mapping | **LOCKED** in `requirements/design.md §0`: source mapping table (`policy_document`→ledger role, `claims_adjuster_note`→note role, `claimant_statement`→self-report role), mask no-op, seed case C-0004 expects one hard `BALANCE_MISMATCH` | **LOCKED** |
 | **F8** | Error attribution | **Cut for Phase A** (PRD cut order); V2 in `trustchain-ai-updated-tech-stack.md` | **CUT** |
 | **F4** | Brier score + 3-bin calibration table | **V2** (Phase A: prior + posterior + final only; per-outcome `brier_error` still stored because the schema requires it) | **CUT** |
-| **D21** | Public repo hygiene + provenance | Repo is live and public. Fresh-slate originality is the single truth in every doc (no reuse claim). Product root README, LICENSE, third-party notices, LF-pinned shell scripts. See Phase 0.8. | **LOCKED** |
+| **D21** | Public repo hygiene + provenance | Repo is live but **private until Phase 8** (D24). Fresh-slate originality is the single truth in every doc (no reuse claim). Product root README, LICENSE, third-party notices, LF-pinned shell scripts. See Phase 0.8. | **LOCKED** |
 | **D22** | Three added phases | 0.8 repo hygiene (before Phase 1), 6.5 verification/provenance audit (before packaging), 7.5 rehearsal/failure drills (before freeze). | **LOCKED** |
 | **D23** | `docs/DESIGN.md` in the public repo | **Keep (option A)** — it is a design reference, not copied code; `frontend-design.md` already records that only colour/spacing tokens were adapted. Not used in the PPT. Reversible with one `git rm --cached` if preferred. | **LOCKED** |
 | **D24** | Repo visibility timing | Repo stays **private** through the build; flips to **public once** in Phase 8 after the freeze tag, followed by a logged-out clone of the tag. Deferring is safe: a 2 Dec scan of all history found no `.env`, key, credential or DB. The flip is a hard submission gate, not a note. | **LOCKED** |
