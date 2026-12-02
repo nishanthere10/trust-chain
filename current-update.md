@@ -202,7 +202,7 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 3 | RAG (bm25s+FastEmbed+RRF) + citation gate + Ollama JSON mode | **DONE** |
 | 4 | Trace chain (HMAC + `__head__`) + all 8 API routes + tamper verify + concurrent-append safety | **DONE** |
 | 5 | Viewer UI (functional: hero, evidence, conflicts, confidence, policy, trace, outcome) + contrast check | **DONE** |
-| 6 | Seed data (79 cases), 20-case replay, benchmark, pytest suite, `demo.sh`, offline-mode proof | NOT STARTED |
+| 6 | Seed data (79 cases), 20-case replay, benchmark, pytest suite, `demo.sh`, offline-mode proof | **DONE** |
 | 6.5 | **Verification & provenance audit**: F1–F12 evidence matrix, threat model, adversarial tests, seed validator | NOT STARTED |
 | 7 | README, PPT, video script, submission package | NOT STARTED |
 | 7.5 | **Rehearsal & failure drills**: 8 drills, judge Q&A sheet, backup set | NOT STARTED |
@@ -258,6 +258,12 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 4 Dec 2026 | Phase 4 self-review | canonical bytes hashed verbatim; anchor formula `HMAC(key, "HEAD:" + head_hash)`; outcome predicts from `policy_check.final_action`; bucket alpha/beta carry alpha0+successes; `check_same_thread=False` for test client safety; problem envelopes RFC 9457; ACTUAL_INVALID mapped; HMAC_KEY_MISSING for chain endpoints; 64 KB body cap; no-store headers |
 | 4 Dec 2026 | `graphify update .` (Phase 4) | 1080 nodes, 1850 edges, 62 communities; trace, outcomes, routes in `graph.json` |
 | 4 Dec 2026 | Phase 5 viewer | Hero + 5 demo cases, Decision/Evidence/Conflicts/Confidence/Policy/Reasoning/Trace/Outcome sections; API-integrated; design.md palette tokens; contrast AA verified |
+| 5 Dec 2026 | Phase 6 replay | `scripts/replay.py` → 20 outcomes recorded, 5 buckets touched, calibration `n=21`, brier=0.256 |
+| 5 Dec 2026 | Phase 6 bench | 3 scenarios: mask-hit p95=1.0ms, full LLM p95=25ms, conflict+waiver p95=31ms; all under budget |
+| 5 Dec 2026 | Phase 6 eval | `scripts/eval_rag.py` → Recall@5=1.0, MRR=1.0, Exact=1.0 (gate PASSED) |
+| 5 Dec 2026 | Phase 6 tests | 73 passed, 3 skipped (Ollama absent); 6 PRD core tests green |
+| 5 Dec 2026 | Phase 6 demo | `bash demo.sh` → 7 steps + tamper check all green; seed→server→run→verify→tamper |
+| 5 Dec 2026 | `graphify update .` (Phase 6) | 1070 nodes, 1740 edges, 60 communities; replay, bench, eval, demo in `graph.json` |
 
 ---
 

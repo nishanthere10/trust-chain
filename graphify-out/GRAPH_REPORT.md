@@ -1,17 +1,17 @@
 # Graph Report - trustchain-agent-context-pack  (2026-12-02)
 
 ## Corpus Check
-- 75 files · ~91,587 words
+- 79 files · ~94,917 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 6, .example 1, .lock 1)
 
 ## Summary
-- 1055 nodes · 1729 edges · 61 communities (46 shown, 15 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 63 edges (avg confidence: 0.92)
+- 1101 nodes · 1838 edges · 72 communities (56 shown, 16 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 66 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `58052e55`
+- Built from commit: `75d01446`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -60,14 +60,25 @@
 - conflicts.py
 - EvidenceGraph
 - evidence.py
-- full_pipeline.py
-- _manual_graph
+- ollama_client.py
+- RetrievalIndex
 - routes.py
 - Ponytail
+- trace.py
+- test_gate.py
+- main.py
+- test_trustchain.py
+- outcomes.py
+- run_full_pipeline
+- full_pipeline.py
+- apply_mask
+- begin_immediate
+- rag.py
+- get_trace
 
 ## God Nodes (most connected - your core abstractions)
-1. `get_conn()` - 54 edges
-2. `RetrievalIndex` - 37 edges
+1. `get_conn()` - 56 edges
+2. `RetrievalIndex` - 41 edges
 3. `Api` - 30 edges
 4. `EvidenceGraph` - 30 edges
 5. `run_full_pipeline()` - 27 edges
@@ -80,19 +91,19 @@
 ## Surprising Connections (you probably didn't know these)
 - `8. Evidence log` --references--> `seed()`  [INFERRED]
   current-update.md → trustchain-ai/scripts/seed.py
-- `What was skipped / could be deleted` --references--> `begin_immediate()`  [INFERRED]
-  current-update.md → trustchain-ai/app/db.py
-- `Ponytail Review (for future phases)` --references--> `begin_immediate()`  [INFERRED]
-  .forge/plan.md → trustchain-ai/app/db.py
 - `Stages` --references--> `seed()`  [INFERRED]
   .forge/plan.md → trustchain-ai/scripts/seed.py
 - `Stages` --references--> `test_pipeline_refuses_an_injected_waiver_draft()`  [INFERRED]
   .forge/plan.md → trustchain-ai/tests/test_gate.py
+- `Ponytail Review (for future phases)` --references--> `RetrievalResult`  [INFERRED]
+  .forge/plan.md → trustchain-ai/app/ai/rag.py
+- `Ponytail Review (for future phases)` --references--> `begin_immediate()`  [INFERRED]
+  .forge/plan.md → trustchain-ai/app/db.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (61 total, 15 thin omitted)
+## Communities (72 total, 16 thin omitted)
 
 ### Community 0 - "TrustChain AI — API Design"
 Cohesion: 0.05
@@ -172,15 +183,15 @@ Nodes (5): One-line instruction to give the agent with this folder, Priority —
 
 ### Community 19 - "Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol"
 Cohesion: 0.05
-Nodes (36): Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks (+28 more)
+Nodes (41): Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks (+33 more)
 
 ### Community 20 - "SNH SpectoV 2026 — Problem Statements (checked live 1 Dec 2026)"
 Cohesion: 0.33
 Nodes (5): AI track (his track) — all 5, in plain words, Other tracks (for reference only — not his track), SNH SpectoV 2026 — Problem Statements (checked live 1 Dec 2026), Submission (due Sun 6 Dec 2026, no time stated — aim morning/afternoon), Why AI-05 is the pick
 
 ### Community 21 - "TrustChain AI — Benchmark Template"
-Cohesion: 0.33
-Nodes (5): 1. Runtime scenarios (PRD F12), 2. Retrieval quality (golden set) — Phase A: RRF only, 3. RAGAS metrics (dev-only), 4. Honesty rules, TrustChain AI — Benchmark Template (Phase A)
+Cohesion: 0.29
+Nodes (6): 1. Runtime scenarios (PRD F12), 2. Retrieval quality (golden set) — Phase A: RRF only, 3. RAGAS metrics (dev-only), 4. Honesty rules, Reproducibility, TrustChain AI — Benchmark Template (Phase A)
 
 ### Community 22 - "Phase 6.5 — Verification & Provenance Audit (before packaging)"
 Cohesion: 0.10
@@ -232,70 +243,110 @@ Nodes (11): Data, Honest scope, Provenance and Disclosure, Rules, Third-party co
 
 ### Community 35 - "seed.py"
 Cohesion: 0.07
-Nodes (24): init_db(), health(), _ist_now_iso(), lifespan(), viewer(), add_case(), add_consent(), add_evidence() (+16 more)
+Nodes (28): init_db(), get_ollama_rss(), main(), measure_once(), p50(), p95(), post(), main() (+20 more)
 
 ### Community 36 - "TrustChain AI"
 Cohesion: 0.50
 Nodes (3): Layout, Run (three commands), TrustChain AI
 
 ### Community 43 - "test_deterministic.py"
-Cohesion: 0.17
-Nodes (25): get_conn(), parse_ist(), apply_mask(), run_deterministic_pipeline(), _graph(), test_confidence_any_conflict_never_act(), test_confidence_meera_62(), test_confidence_missing_fields() (+17 more)
+Cohesion: 0.18
+Nodes (25): get_conn(), parse_ist(), _case(), _graph(), _item(), _manual_graph(), test_confidence_missing_fields(), test_confidence_posterior_default_50() (+17 more)
 
 ### Community 44 - "confidence.py"
-Cohesion: 0.16
-Nodes (12): agreement(), _band(), calculate_confidence(), _clamp(), completeness(), ConfidenceResult, disagreement_penalty(), freshness() (+4 more)
+Cohesion: 0.15
+Nodes (13): agreement(), _band(), calculate_confidence(), _clamp(), completeness(), disagreement_penalty(), freshness(), normalize_value() (+5 more)
 
 ### Community 45 - "test_trace_api.py"
-Cohesion: 0.10
-Nodes (36): anchor_value(), sign_block(), verify_chain(), api(), Api, _key(), _Prebuilt, _rows() (+28 more)
+Cohesion: 0.12
+Nodes (32): api(), Api, _key(), _Prebuilt, _rows(), _run(), test_anchor_row_is_keyed_and_updated(), test_api_responses_are_no_store() (+24 more)
 
 ### Community 46 - "conflicts.py"
 Cohesion: 0.24
 Nodes (9): _balance_delta(), Conflict, detect_conflicts(), _distress(), _is_hard(), _make(), _pending_settlement(), _resolution() (+1 more)
 
 ### Community 47 - "EvidenceGraph"
-Cohesion: 0.18
-Nodes (9): build_query_text(), EvidenceGraph, _band(), score_case(), _score_insurance(), _score_loan(), ScorerResult, test_build_query_text_is_bounded_and_deterministic() (+1 more)
+Cohesion: 0.21
+Nodes (9): build_query_text(), EvidenceGraph, _band(), score_case(), _score_insurance(), _score_loan(), ScorerResult, test_scorer_meera_reasons() (+1 more)
 
 ### Community 48 - "evidence.py"
-Cohesion: 0.14
-Nodes (8): active_consent(), Case, ConsentRecord, DomainConfig, _load_case(), load_evidence_graph(), MaskResult, _next_day_nine()
+Cohesion: 0.19
+Nodes (7): active_consent(), Case, ConsentRecord, DomainConfig, EvidenceItem, _load_case(), load_evidence_graph()
 
-### Community 50 - "full_pipeline.py"
-Cohesion: 0.05
-Nodes (42): What was skipped / could be deleted, _case_summary(), _default_draft(), FullPipelineResult, run_full_pipeline(), _template_response(), _top_rules(), build_prompt() (+34 more)
+### Community 50 - "ollama_client.py"
+Cohesion: 0.16
+Nodes (12): _default_draft(), _template_response(), build_prompt(), draft_with_ollama(), DraftOutput, DraftResponse, is_ollama_reachable(), OllamaUnavailable (+4 more)
 
-### Community 51 - "_manual_graph"
-Cohesion: 0.36
-Nodes (8): EvidenceItem, _case(), _item(), _manual_graph(), test_confidence_strong_signal_escalates(), test_d2_same_tier_conflicting_hard(), test_mask_dnd(), test_scorer_partial_pay_relief()
+### Community 51 - "RetrievalIndex"
+Cohesion: 0.13
+Nodes (10): RetrievalIndex, main(), warm_index(), rag_index(), seeded_db(), test_index_has_26_rules(), test_rrf_is_deterministic(), test_rrf_top5_contact_hours() (+2 more)
 
 ### Community 52 - "routes.py"
-Cohesion: 0.05
-Nodes (39): One-liner simplifications (completed), Ponytail Review (4 Dec 2026 — applied to Phases 1–4), Risk the user must know, What needs a test / assert (ponytail rule), calibration(), create_outcome(), DecisionRunRequest, export_trace() (+31 more)
+Cohesion: 0.19
+Nodes (10): calibration(), create_outcome(), DecisionRunRequest, export_trace(), get_case(), get_db(), OutcomeRequest, problem() (+2 more)
 
 ### Community 54 - "Ponytail"
 Cohesion: 0.40
 Nodes (4): Before you write, Levels, Ponytail, The smallest complete change
 
+### Community 61 - "trace.py"
+Cohesion: 0.16
+Nodes (13): anchor_value(), append_trace(), build_payload(), canonical(), _evidence_snapshot(), _head_seq(), next_trace_id(), _prev_hash() (+5 more)
+
+### Community 62 - "test_gate.py"
+Cohesion: 0.21
+Nodes (12): check_citation_gate(), finish(), DraftLike, GateResult, _Draft, _graph(), _retrieval(), test_gate_allows_a_waiver_with_a_tier1_token() (+4 more)
+
+### Community 63 - "main.py"
+Cohesion: 0.13
+Nodes (8): api_guard(), health(), hmac_missing_handler(), _ist_now_iso(), lifespan(), unhandled_handler(), validation_handler(), viewer()
+
+### Community 64 - "test_trustchain.py"
+Cohesion: 0.22
+Nodes (11): api(), Api, _Prebuilt, _run(), test_conflict_flagged(), test_night_call_blocked(), test_outcome_moves_confidence(), test_tamper_head_truncated() (+3 more)
+
+### Community 65 - "outcomes.py"
+Cohesion: 0.23
+Nodes (7): AlreadyRecorded, _bucket_dict(), NoPrediction, _now_iso(), read_calibration(), record_outcome(), _predicted_label()
+
+### Community 66 - "run_full_pipeline"
+Cohesion: 0.19
+Nodes (9): One-liner simplifications (completed), Ponytail Review (4 Dec 2026 — applied to Phases 1–4), Risk the user must know, What was skipped / could be deleted, run_full_pipeline(), _top_rules(), RetrievalResult, template_for() (+1 more)
+
+### Community 67 - "full_pipeline.py"
+Cohesion: 0.31
+Nodes (5): _case_summary(), FullPipelineResult, ConfidenceResult, PipelineResult, run_deterministic_pipeline()
+
+### Community 68 - "apply_mask"
+Cohesion: 0.25
+Nodes (5): apply_mask(), MaskResult, _next_day_nine(), test_mask_after_hours_consent_bypass(), test_mask_insurance_noop()
+
+### Community 69 - "begin_immediate"
+Cohesion: 0.29
+Nodes (4): What needs a test / assert (ponytail rule), begin_immediate(), final_confidence(), test_canonical_bytes_are_stable()
+
+### Community 71 - "get_trace"
+Cohesion: 0.33
+Nodes (3): get_hmac_key(), get_trace(), HmacKeyMissing
+
 ## Knowledge Gaps
 - **1 isolated node(s):** `trustchain-ai`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 665 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 678 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `get_conn()` connect `test_deterministic.py` to `seed.py`, `test_trace_api.py`, `EvidenceGraph`, `full_pipeline.py`, `_manual_graph`, `routes.py`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `get_conn()` connect `test_deterministic.py` to `test_trustchain.py`, `run_full_pipeline`, `seed.py`, `apply_mask`, `begin_immediate`, `confidence.py`, `test_trace_api.py`, `EvidenceGraph`, `ollama_client.py`, `RetrievalIndex`, `routes.py`, `trace.py`, `test_gate.py`, `main.py`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `RetrievalIndex` (e.g. with `_retrieval()` and `test_gate_allows_a_waiver_with_a_tier1_token()`) actually correct?**
   _`RetrievalIndex` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `trustchain-ai` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `TrustChain AI — API Design` be split into smaller, more focused modules?**
   _Cohesion score 0.05405405405405406 - nodes in this community are weakly interconnected._
-- **Why does `seed()` connect `seed.py` to `TrustChain AI — Current Update`, `test_deterministic.py`, `test_trace_api.py`, `full_pipeline.py`, `Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `seed()` connect `seed.py` to `test_trustchain.py`, `TrustChain AI — Current Update`, `test_deterministic.py`, `test_trace_api.py`, `Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol`, `RetrievalIndex`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Are the 10 inferred relationships involving `EvidenceGraph` (e.g. with `_balance_delta()` and `detect_conflicts()`) actually correct?**
   _`EvidenceGraph` has 10 INFERRED edges - model-reasoned connections that need verification._
 - **Should `DESIGN.md` be split into smaller, more focused modules?**

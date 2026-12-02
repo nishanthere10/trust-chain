@@ -49,8 +49,8 @@
   "47": "EvidenceGraph",
   "48": "evidence.py",
   "49": "Row",
-  "50": "full_pipeline.py",
-  "51": "_manual_graph",
+  "50": "ollama_client.py",
+  "51": "RetrievalIndex",
   "52": "routes.py",
   "53": "datetime",
   "54": "Ponytail",
@@ -59,5 +59,16 @@
   "57": "BaseModel",
   "58": "get",
   "59": "Request",
-  "60": "Path"
+  "60": "Path",
+  "61": "trace.py",
+  "62": "test_gate.py",
+  "63": "main.py",
+  "64": "test_trustchain.py",
+  "65": "outcomes.py",
+  "66": "run_full_pipeline",
+  "67": "full_pipeline.py",
+  "68": "apply_mask",
+  "69": "begin_immediate",
+  "70": "rag.py",
+  "71": "get_trace"
 }
