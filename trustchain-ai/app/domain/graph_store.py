@@ -384,7 +384,12 @@ class KuzuGraphStore:
                     {"rid": str(rule.get("rule_id", "")), "ttl": str(rule.get("title", ""))},
                 )
 
-    def run_readonly_cypher(self, query: str, limit: int = 200) -> dict[str, Any]:
+    def run_readonly_cypher(
+        self,
+        query: str,
+        limit: int = 200,
+        params: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         if self._conn is None:
             raise RuntimeError("Kuzu graph store is not initialized")
         cleaned = query.strip()
@@ -397,7 +402,7 @@ class KuzuGraphStore:
             raise ValueError("Query must contain MATCH or RETURN")
 
         with self._lock:
-            res = self._conn.execute(cleaned)
+            res = self._conn.execute(cleaned, params or {})
             columns = list(res.get_column_names())
             rows: list[list[Any]] = []
             while res.has_next() and len(rows) < limit:
@@ -653,9 +658,10 @@ def explain_trace(
     if kuzu_store is not None and kuzu_store._conn is not None:
         try:
             q = kuzu_store.run_readonly_cypher(
-                f"MATCH (c:CaseNode)-[:EVALUATED]->(d:DecisionNode {{trace_id: '{trace_id}'}}) "
+                "MATCH (c:CaseNode)-[:EVALUATED]->(d:DecisionNode {trace_id: $tid}) "
                 "OPTIONAL MATCH (d)-[t:TRIGGERED_RULE]->(r:RuleNode) "
-                "RETURN c.id AS case_id, d.route AS route, count(r) AS linked_rules"
+                "RETURN c.id AS case_id, d.route AS route, count(r) AS linked_rules",
+                params={"tid": trace_id},
             )
             kuzu_info = {"persisted": bool(q["rows"]), "rows": q["rows"]}
         except Exception:
@@ -773,8 +779,9 @@ def explain_run(
     if kuzu_store is not None and kuzu_store._conn is not None:
         try:
             q = kuzu_store.run_readonly_cypher(
-                f"MATCH (r:RunNode {{run_id: '{run_id}'}})-[:HAS_STEP]->(s:StepNode) "
-                "RETURN r.run_id AS run_id, count(s) AS step_count"
+                "MATCH (r:RunNode {run_id: $rid})-[:HAS_STEP]->(s:StepNode) "
+                "RETURN r.run_id AS run_id, count(s) AS step_count",
+                params={"rid": run_id},
             )
             kuzu_info = {"persisted": bool(q["rows"]), "rows": q["rows"]}
         except Exception:

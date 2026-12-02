@@ -4,6 +4,10 @@ export class RemoteTrustBridge {
   private readonly baseUrl: string;
 
   constructor(engineUrl: string) {
+    const parsed = new URL(engineUrl);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      throw new Error(`Unsupported engineUrl protocol: ${parsed.protocol}`);
+    }
     this.baseUrl = engineUrl.replace(/\/+$/, "");
   }
 

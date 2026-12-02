@@ -270,6 +270,7 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 5 Dec 2026 | Phase 7 benchmark | `docs/benchmark.md` — filled with measured numbers (p50/p95, Recall@5=1.0, MRR=1.0) |
 | 5 Dec 2026 | Phase 8 fresh-clone | Fresh clone → `uv sync` → `seed.py` → `pytest -q` → **73 passed, 3 skipped** |
 | 5 Dec 2026 | `graphify update .` (Phase 7/8) | 1101 nodes, 1838 edges, 72 communities |
+| 3 Dec 2026 | V2 Agentic + MCP + TS SDK + Forge/UI Audit | Python `pytest -v`: **94 passed, 3 skipped**; TS `vitest`: **4 passed** (`tsc` + `tsup` ESM/CJS/DTS clean); `validate_seed.py` PASS; `compileall` + secret scan clean; fixed parameterized Cypher (`graph_store.py`), pack regex validation (`packs.py`), and `viewer.html` 44px touch targets + SVG edges + async states + URL sync (live Chrome visual check unverified: `DevToolsActivePort` not enabled). |
 
 ---
 

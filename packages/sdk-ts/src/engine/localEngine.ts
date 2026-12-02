@@ -387,7 +387,13 @@ export class LocalTrustEngine {
         if (g.override_tier1_field && obs.some((o) => o.field === g.override_tier1_field && o.trust_tier === 1 && Boolean(o.value))) {
           continue;
         }
-        if (new RegExp(g.pattern, "i").test(combinedText)) {
+        let regex: RegExp;
+        try {
+          regex = new RegExp(g.pattern, "i");
+        } catch (err) {
+          throw new Error(`Invalid citation_guard regex ${g.pattern}: ${String(err)}`);
+        }
+        if (regex.test(combinedText)) {
           gatePassed = false;
           gateResult = g.refusal_code ?? "REFUSED: POLICY_GUARD";
           refusalIds.push(g.rule_id);

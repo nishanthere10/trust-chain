@@ -410,3 +410,22 @@ $env:TRUSTCHAIN_HMAC_KEY="ab"*32; uv run uvicorn app.main:app --port 8000
 rm scripts/replay.py scripts/bench_scenarios.py scripts/eval_rag.py tests/test_trustchain.py
 git checkout demo.sh docs/benchmark.md 2>/dev/null || true
 ```
+
+---
+
+# Forge Plan — Phase 9: V2 Agentic Middleware, MCP Server, Hybrid TS SDK & UI Audit
+
+**Started:** 2 Dec 2026
+**Flow:** risky/full (`plan → build → test → check → verify → review → polish`)
+**Goal:** Evolve TrustChain AI into a model-agnostic, domain-agnostic agentic trust layer (`packs/`, `agent_trace.py`, `providers.py`, `app/mcp/`, `packages/sdk-ts/`, `#view-runs` UI) and pass all Forge + Web Interface Guidelines gates.
+
+## Stages
+
+- [x] **Orient** — read `current-update.md`, `GRAPH_REPORT.md`, `AGENTS.md`, `docs/frontend-design.md`, and `forge` / `frontend-ui-engineering` / `web-design-guidelines` skills.
+- [x] **Plan** — approved `implementation_plan.md` across 6 phases / 3 test-gated checkpoints.
+- [x] **Build** — built Domain Packs, `generic_eval.py`, `agent_trace.py`, `providers.py`, Kùzu multi-step lineage, MCP server (`stdio` + `/mcp`), `packages/sdk-ts` (`trustchain-ai`), and `#view-runs` UI.
+- [x] **Test** — Python `pytest -v` (**94 passed, 3 skipped**) + TS `vitest run` (**4 passed**, byte-for-byte Python↔TS HMAC parity).
+- [x] **Check** — `compileall` clean; `validate_seed.py` PASS (`79` cases); diff secret scan clean; `tsc --noEmit` + `tsup` ESM/CJS/DTS clean.
+- [x] **Verify (API/CLI/MCP)** — ran `examples/ts-coding-agent/demo.mjs` and live stdio `examples/mcp-client/demo_mcp_client.py`; **Browser visual check unverified** (Chrome DevTools remote debugging `DevToolsActivePort` not enabled on host).
+- [x] **Review & Polish** — fixed Cypher parameter binding in `graph_store.py`, regex validation in `packs.py`, `422` handling in `routes.py`, `engineUrl` scheme validation in `remoteBridge.ts`, and `viewer.html` 44px touch targets + SVG edges + async/error/empty states + URL sync.
+- [x] **Graph & Update** — `graphify update .` refreshed; `current-update.md §8` updated.

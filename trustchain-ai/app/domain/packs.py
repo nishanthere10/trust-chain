@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -154,15 +155,22 @@ def parse_pack(raw: dict[str, Any]) -> DomainPack:
         for m in (raw.get("mask_rules") or [])
     )
 
-    guards = tuple(
-        CitationGuardSpec(
-            rule_id=str(g["rule_id"]),
-            pattern=str(g["pattern"]),
-            override_tier1_field=g.get("override_tier1_field"),
-            refusal_code=str(g.get("refusal_code", "REFUSED: POLICY_GUARD")),
+    guards_list: list[CitationGuardSpec] = []
+    for g in (raw.get("citation_guards") or []):
+        pattern = str(g["pattern"])
+        try:
+            re.compile(pattern)
+        except re.error as exc:
+            raise ValueError(f"invalid citation_guard regex {pattern!r}: {exc}") from exc
+        guards_list.append(
+            CitationGuardSpec(
+                rule_id=str(g["rule_id"]),
+                pattern=pattern,
+                override_tier1_field=g.get("override_tier1_field"),
+                refusal_code=str(g.get("refusal_code", "REFUSED: POLICY_GUARD")),
+            )
         )
-        for g in (raw.get("citation_guards") or [])
-    )
+    guards = tuple(guards_list)
 
     rules = []
     for r in raw.get("rules") or []:

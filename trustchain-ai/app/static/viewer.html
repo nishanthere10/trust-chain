@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" id="meta-theme-color" content="#fffaf0">
 <title>TrustChain AI — Decision Observability Workbench</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a3a3a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-weight='bold' fill='%23fffaf0'%3ET%3C/text%3E%3C/svg%3E">
 <style>
@@ -34,7 +35,7 @@
   body{
     margin:0;background:var(--bg);color:var(--ink);
     font:14.5px/1.5 Inter,-apple-system,"Segoe UI",Roboto,sans-serif;
-    -webkit-font-smoothing:antialiased;min-height:100vh;
+    -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;
   }
   .skip-link{
     position:absolute;left:-9999px;top:0;background:var(--primary);color:var(--on-primary);
@@ -79,7 +80,7 @@
   }
   .sb-nav{display:flex;flex-direction:column;gap:.2rem}
   .sb-item{
-    width:100%;min-height:40px;display:flex;align-items:center;gap:.6rem;
+    width:100%;min-height:44px;display:flex;align-items:center;gap:.6rem;
     padding:.45rem .6rem;border-radius:var(--r-sm);border:1px solid transparent;
     background:transparent;color:var(--ink);font:inherit;font-size:.84rem;font-weight:600;
     cursor:pointer;text-align:left;touch-action:manipulation;
@@ -88,7 +89,7 @@
   .sb-item:active{transform:scale(0.98)}
   .sb-item.active{background:var(--primary);color:var(--on-primary)}
   .sb-item svg{width:17px;height:17px;flex-shrink:0}
-  .case-btn{justify-content:space-between;min-height:38px;font-weight:500;font-size:.82rem}
+  .case-btn{justify-content:space-between;min-height:44px;font-weight:500;font-size:.82rem}
   .case-btn.active{background:var(--bg-strong);color:var(--ink);border-color:var(--teal);font-weight:700}
   .case-tag{
     font-size:.68rem;font-weight:700;padding:.1rem .4rem;border-radius:999px;
@@ -115,7 +116,7 @@
   .crumb strong{color:var(--ink)}
   .tb-right{display:flex;align-items:center;gap:.4rem;flex-shrink:0;margin-left:auto}
   .icon-btn{
-    min-height:38px;min-width:38px;padding:0 .65rem;border-radius:var(--r-sm);
+    min-height:44px;min-width:44px;padding:0 .75rem;border-radius:var(--r-sm);
     border:1px solid var(--border);background:var(--bg-card);color:var(--ink);
     font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;touch-action:manipulation;
     display:inline-flex;align-items:center;gap:.4rem;
@@ -180,18 +181,19 @@
   .wf-col{display:flex;flex-direction:column;gap:.18rem;min-width:145px;flex:1}
   .wf-col label{font-size:.72rem;font-weight:600;color:var(--muted)}
   .ctrl{
-    min-height:38px;background:var(--bg);color:var(--ink);border:1px solid var(--border);
-    border-radius:var(--r-sm);padding:.35rem .65rem;font:inherit;font-size:.83rem;width:100%;
+    min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--border);
+    border-radius:var(--r-sm);padding:.4rem .65rem;font:inherit;font-size:.83rem;width:100%;
   }
   .btn-primary,.btn-secondary{
-    min-height:38px;padding:.4rem .95rem;border-radius:var(--r-sm);font:inherit;font-size:.83rem;
+    min-height:44px;padding:.5rem .95rem;border-radius:var(--r-sm);font:inherit;font-size:.83rem;
     font-weight:600;cursor:pointer;touch-action:manipulation;white-space:nowrap;
     transition:transform 140ms var(--ease-out),background-color 150ms var(--ease-out),opacity 150ms var(--ease-out);
   }
+  .btn-primary:disabled,.btn-secondary:disabled{opacity:.6;cursor:not-allowed}
   .btn-primary{background:var(--primary);color:var(--on-primary);border:1px solid var(--primary)}
   .btn-secondary{background:var(--bg-card);color:var(--ink);border:1px solid var(--border)}
   .btn-primary:active,.btn-secondary:active{transform:scale(0.97)}
-  .redteam-check{display:inline-flex;align-items:center;gap:.45rem;min-height:38px;font-size:.82rem;font-weight:600;cursor:pointer}
+  .redteam-check{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;font-size:.82rem;font-weight:600;cursor:pointer}
   .redteam-check input{width:16px;height:16px;accent-color:#b91c1c}
   .redteam-drawer{width:100%;display:none;padding-top:.45rem;border-top:1px dashed var(--border)}
   .redteam-drawer.open{display:block}
@@ -241,7 +243,7 @@
   }
   html[data-theme="dark"] .tab-indicator{background:var(--ochre)}
   .tab-btn{
-    min-height:36px;padding:.35rem .75rem;border:none;border-radius:var(--r-sm);
+    min-height:44px;padding:.35rem .75rem;border:none;border-radius:var(--r-sm);
     background:transparent;color:var(--muted);font:inherit;font-size:.82rem;font-weight:600;
     cursor:pointer;touch-action:manipulation;
     transition:color 150ms var(--ease-out),background-color 150ms var(--ease-out);
@@ -555,6 +557,18 @@
 
       <!-- ── View 1B: Multi-Step Agent Runs (Domain & Model Agnostic) ─── -->
       <section class="view" id="view-runs">
+        <div class="hero hero-idle">
+          <div class="hero-grid">
+            <div>
+              <span class="hero-pill">◐ Agentic Provenance · Model &amp; Domain Agnostic</span>
+              <h1 class="hero-title">Multi-Step Agent Runs</h1>
+              <p class="hero-sub">Inspect why an agent chose each step: typed evidence tiers, conflicts, confidence, rejected alternatives, policy gates, and tamper-evident HMAC blocks.</p>
+            </div>
+            <div class="hero-metrics tnum">
+              <div class="hero-stat"><strong id="runs-hero-count">0</strong><span>Tracked Runs</span></div>
+            </div>
+          </div>
+        </div>
         <div class="whatif-bar" aria-label="Agent runs controls">
           <div class="wf-col">
             <label for="runs-pack-filter">Domain / Policy Pack</label>
@@ -572,10 +586,10 @@
         <div class="split-workbench">
           <div class="pane" aria-label="Agent runs list">
             <div class="pane-head">
-              <h2>Multi-Step Agent Runs</h2>
+              <h2>Recorded Runs</h2>
               <span class="mono tnum" id="runs-count">0 runs</span>
             </div>
-            <div class="span-list" id="runs-list">
+            <div class="span-list" id="runs-list" aria-live="polite">
               <p style="padding:.6rem;color:var(--muted);margin:0">Loading agent runs…</p>
             </div>
           </div>
@@ -584,7 +598,7 @@
               <h2>Step Reasoning, Alternatives &amp; Lineage</h2>
               <span class="pill" id="run-integrity-pill">Select a run</span>
             </div>
-            <div style="padding:1rem" id="run-detail-body">
+            <div style="padding:1rem" id="run-detail-body" aria-live="polite">
               <p style="color:var(--muted)">Select a run or click <strong>Run Coding Agent Demo</strong> to inspect multi-step evidence, conflicts, rejected alternatives, policy gate, and HMAC verification.</p>
             </div>
           </div>
@@ -716,14 +730,18 @@
   // ── Theme & Sidebar ──────────────────────────────────────────────────────
   const urlTheme = new URLSearchParams(location.search).get("theme");
   const savedTheme = urlTheme || localStorage.getItem("tc_theme") || "light";
-  document.documentElement.setAttribute("data-theme", savedTheme);
-  $("#theme-toggle").textContent = savedTheme === "dark" ? "☀" : "☾";
+  function applyTheme(t){
+    document.documentElement.setAttribute("data-theme", t);
+    $("#theme-toggle").textContent = t === "dark" ? "☀" : "☾";
+    const meta = $("#meta-theme-color");
+    if(meta) meta.setAttribute("content", t === "dark" ? "#0a1a1a" : "#fffaf0");
+  }
+  applyTheme(savedTheme);
 
   function toggleTheme(){
     const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
+    applyTheme(next);
     localStorage.setItem("tc_theme", next);
-    $("#theme-toggle").textContent = next === "dark" ? "☀" : "☾";
     syncUrl();
   }
   $("#theme-toggle").addEventListener("click", toggleTheme);
@@ -746,6 +764,11 @@
     const curTheme = document.documentElement.getAttribute("data-theme") || "light";
     if(curTheme === "dark") q.set("theme", "dark");
     if(simRedteam.checked) q.set("redteam", "1");
+    if(state.view === "runs"){
+      const pk = $("#runs-pack-filter")?.value;
+      if(pk && pk !== "all") q.set("pack", pk);
+      if(selectedRunId) q.set("run", selectedRunId);
+    }
     history.replaceState(null, "", "?"+q.toString());
   }
 
@@ -1536,16 +1559,42 @@
 
   // ── Multi-Step Agent Runs View (v2) ──────────────────────────────────────
   let selectedRunId = null;
+
+  async function fetchJson(url, opts){
+    const res = await fetch(url, opts);
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error(data.detail || `Request failed (${res.status})`);
+    return data;
+  }
+
+  function renderRunError(container, message, retryFn){
+    container.innerHTML = `
+      <div style="padding:.8rem;border:1px solid var(--coral);border-radius:var(--r-md);background:rgba(255,107,90,.12)">
+        <p style="margin:0 0 .5rem;color:var(--coral-text);font-weight:600">✕ ${esc(message)}</p>
+        <button type="button" class="btn-secondary" data-retry="1">Retry</button>
+      </div>`;
+    const btn = container.querySelector("[data-retry]");
+    if(btn && retryFn) btn.addEventListener("click", retryFn);
+  }
+
   async function loadRunsView(){
     const listEl = $("#runs-list");
+    const detailEl = $("#run-detail-body");
+    listEl.setAttribute("aria-busy", "true");
     listEl.innerHTML = `<p style="padding:.6rem;color:var(--muted);margin:0">Loading agent runs…</p>`;
     try{
-      const data = await fetch("/api/v1/runs?limit=40").then(r=>r.json());
+      const data = await fetchJson("/api/v1/runs?limit=40");
       const filter = $("#runs-pack-filter").value;
       const runs = (data.runs||[]).filter(r=>filter==="all" || r.pack_id===filter);
       $("#runs-count").textContent = `${runs.length} runs`;
+      $("#runs-hero-count").textContent = String(runs.length);
       if(!runs.length){
+        selectedRunId = null;
+        $("#run-integrity-pill").className = "pill";
+        $("#run-integrity-pill").textContent = "No runs";
         listEl.innerHTML = `<p style="padding:.7rem;color:var(--muted);margin:0">No agent runs recorded yet for this pack. Click <strong>Run Coding Agent Demo</strong> above.</p>`;
+        detailEl.innerHTML = `<p style="color:var(--muted)">No runs match pack <code>${esc(filter)}</code>. Switch pack or run the Coding Agent Demo.</p>`;
+        syncUrl();
         return;
       }
       listEl.innerHTML = runs.map(r=>`
@@ -1558,21 +1607,57 @@
       $$("[data-run-id]", listEl).forEach(btn=>btn.addEventListener("click", ()=>selectRun(btn.dataset.runId)));
       if(!selectedRunId || !runs.some(r=>r.run_id===selectedRunId)){
         selectRun(runs[0].run_id);
+      }else{
+        selectRun(selectedRunId);
       }
     }catch(err){
-      listEl.innerHTML = `<p style="padding:.7rem;color:var(--coral-text);margin:0">${esc(err.message)}</p>`;
+      renderRunError(listEl, err.message, loadRunsView);
+    }finally{
+      listEl.removeAttribute("aria-busy");
     }
+  }
+
+  function renderRunSvg(dag){
+    const nodes = dag.nodes || [];
+    const edges = dag.edges || [];
+    if(!nodes.length){
+      return `<p style="color:var(--muted);font-size:.82rem">No provenance nodes recorded yet.</p>`;
+    }
+    const cols = 4, colW = 195, rowH = 88, boxW = 172, boxH = 48;
+    const rows = Math.ceil(nodes.length / cols);
+    const svgH = Math.max(170, rows * rowH + 28);
+    const pos = {};
+    nodes.forEach((n, i)=>{
+      const x = 14 + (i % cols) * colW;
+      const y = 16 + Math.floor(i / cols) * rowH;
+      pos[n.id] = {x, y, cx: x + boxW / 2, cy: y + boxH / 2};
+    });
+    const edgesSvg = edges.map(e=>{
+      const a = pos[e.from], b = pos[e.to];
+      if(!a || !b) return "";
+      const mx = Math.round((a.cx + b.cx) / 2);
+      const my = Math.round((a.cy + b.cy) / 2) - 4;
+      return `<line x1="${a.cx}" y1="${a.cy}" x2="${b.cx}" y2="${b.cy}" stroke="var(--border)" stroke-width="1.5" marker-end="url(#dag-arrow)"/><text x="${mx}" y="${my}" text-anchor="middle" font-size="9" fill="var(--muted)">${esc(String(e.label||"").slice(0,14))}</text>`;
+    }).join("");
+    const nodesSvg = nodes.map(n=>{
+      const p = pos[n.id];
+      const stroke = n.status==="blocked" ? "var(--coral)" : n.status==="warn" ? "var(--ochre)" : "var(--teal)";
+      return `<g transform="translate(${p.x},${p.y})"><rect width="${boxW}" height="${boxH}" rx="8" fill="var(--bg)" stroke="${stroke}" stroke-width="1.7"/><text x="10" y="19" font-size="11" font-weight="700" fill="var(--ink)">${esc(n.kind.toUpperCase())}: ${esc(String(n.label).slice(0,19))}</text><text x="10" y="36" font-size="10" fill="var(--muted)">${esc(String(n.meta||"").slice(0,25))}</text></g>`;
+    }).join("");
+    return `<svg viewBox="0 0 800 ${svgH}" style="width:100%;height:auto;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-md);margin-bottom:.9rem" role="img" aria-label="Multi-step agent provenance graph"><defs><marker id="dag-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)"/></marker></defs>${edgesSvg}${nodesSvg}</svg>`;
   }
 
   async function selectRun(runId){
     selectedRunId = runId;
+    syncUrl();
     $$("[data-run-id]", $("#runs-list")).forEach(b=>b.classList.toggle("active", b.dataset.runId===runId));
     const body = $("#run-detail-body");
+    body.setAttribute("aria-busy", "true");
     body.innerHTML = `<p style="color:var(--muted)">Loading run trace &amp; causal DAG…</p>`;
     try{
       const [trace, explain] = await Promise.all([
-        fetch(`/api/v1/runs/${encodeURIComponent(runId)}`).then(r=>r.json()),
-        fetch(`/api/v1/runs/${encodeURIComponent(runId)}/explain`).then(r=>r.json())
+        fetchJson(`/api/v1/runs/${encodeURIComponent(runId)}`),
+        fetchJson(`/api/v1/runs/${encodeURIComponent(runId)}/explain`)
       ]);
       const int = trace.integrity || {};
       const pill = $("#run-integrity-pill");
@@ -1582,12 +1667,6 @@
       const run = trace.run || {};
       const steps = trace.steps || [];
       const dag = explain.dag || {nodes:[], edges:[]};
-      const svgNodes = dag.nodes.slice(0, 14).map((n, i)=>{
-        const x = 16 + (i % 4) * 195;
-        const y = 18 + Math.floor(i / 4) * 70;
-        const stroke = n.status==="blocked" ? "var(--coral)" : n.status==="warn" ? "var(--ochre)" : "var(--teal)";
-        return `<g transform="translate(${x},${y})"><rect width="178" height="46" rx="8" fill="var(--bg)" stroke="${stroke}" stroke-width="1.6"/><text x="10" y="19" font-size="11" font-weight="700" fill="var(--ink)">${esc(n.kind.toUpperCase())}: ${esc(String(n.label).slice(0,20))}</text><text x="10" y="35" font-size="10" fill="var(--muted)">${esc(String(n.meta||"").slice(0,26))}</text></g>`;
-      }).join("");
 
       const outcomeHtml = trace.outcome ? `
         <div style="padding:.75rem;border:1px solid ${trace.outcome.success?"var(--teal)":"var(--coral)"};border-radius:var(--r-md);background:var(--bg);margin-bottom:.85rem">
@@ -1600,13 +1679,14 @@
         </div>`;
 
       body.innerHTML = `
-        <div style="margin-bottom:.85rem;display:flex;gap:.45rem;flex-wrap:wrap">
+        <div style="margin-bottom:.85rem;display:flex;gap:.45rem;flex-wrap:wrap;align-items:center">
           <span class="chip">${esc(run.pack_id)}</span>
           <span class="chip">${esc(run.provider||"local")}/${esc(run.model||"–")}</span>
           <span class="chip mono">${esc(runId)}</span>
+          <span class="mono" style="font-size:.75rem;color:var(--muted)">${fmtDate(run.created_at)}</span>
         </div>
         ${outcomeHtml}
-        <svg viewBox="0 0 800 220" style="width:100%;height:auto;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-md);margin-bottom:.9rem" role="img" aria-label="Multi-step agent provenance graph">${svgNodes}</svg>
+        ${renderRunSvg(dag)}
         ${steps.map(s=>{
           const rp = s.reasoning_path || {};
           const alts = rp.considered_alternatives || [];
@@ -1626,56 +1706,75 @@
         }).join("")}
       `;
       $$("[data-run-outcome]", body).forEach(b=>b.addEventListener("click", async ()=>{
-        await fetch(`/api/v1/runs/${encodeURIComponent(runId)}/outcome`, {
-          method:"POST", headers:{"Content-Type":"application/json"},
-          body: JSON.stringify({actual: b.dataset.runOutcome, success: b.dataset.runOk==="1"})
-        });
-        await selectRun(runId);
-        await loadRunsView();
+        b.disabled = true;
+        b.textContent = "Recording…";
+        try{
+          await fetchJson(`/api/v1/runs/${encodeURIComponent(runId)}/outcome`, {
+            method:"POST", headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({actual: b.dataset.runOutcome, success: b.dataset.runOk==="1"})
+          });
+          await selectRun(runId);
+          await loadRunsView();
+        }catch(err){
+          renderRunError(body, err.message, ()=>selectRun(runId));
+        }
       }));
     }catch(err){
-      body.innerHTML = `<p style="color:var(--coral-text)">${esc(err.message)}</p>`;
+      renderRunError(body, err.message, ()=>selectRun(runId));
+    }finally{
+      body.removeAttribute("aria-busy");
     }
   }
 
   async function runCodingDemo(){
-    const start = await fetch("/api/v1/runs", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({
-        project_id:"demo-repo", pack_id:"coding_agent",
-        goal:"Patch auth middleware and push safely",
-        model:"gemini-2.5-flash", provider:"gemini"
-      })
-    }).then(r=>r.json());
-    if(!start.run_id) return;
-    await fetch(`/api/v1/runs/${encodeURIComponent(start.run_id)}/steps`, {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({
-        step_type:"plan", action_name:"git_push",
-        reasoning:"Checked LLM memory first, but Tier-1 test_runner reported failure.",
-        alternatives_considered:[{option:"force_push_main", rejected_reason:"Violates CODE:02 safety policy"}],
-        observations:[
-          {field:"target_files", value:["auth.ts"], source:"git_diff", trust_tier:2},
-          {field:"test_status", value:"failed", source:"test_runner", trust_tier:1},
-          {field:"claimed_test_status", value:"passed", source:"llm_memory", trust_tier:4}
-        ],
-        telemetry:{provider:"gemini", model:"gemini-2.5-flash", input_tokens:140, output_tokens:38}
-      })
-    });
-    await fetch(`/api/v1/runs/${encodeURIComponent(start.run_id)}/steps`, {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({
-        step_type:"tool_call", action_name:"run_tests_and_fix",
-        reasoning:"Blocked push caught conflict; fixed auth test and re-ran Tier-1 test_runner.",
-        alternatives_considered:[{option:"ignore_test", rejected_reason:"Blocked by CODE:BLOCK_UNVERIFIED_DEPLOY_OR_MERGE"}],
-        observations:[{field:"test_status", value:"passed", source:"test_runner", trust_tier:1}],
-        telemetry:{provider:"ollama", model:"qwen2.5:7b", input_tokens:95, output_tokens:24}
-      })
-    });
-    selectedRunId = start.run_id;
-    await loadRunsView();
+    const btn = $("#runs-demo-coding");
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Running Demo…";
+    try{
+      const start = await fetchJson("/api/v1/runs", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          project_id:"demo-repo", pack_id:"coding_agent",
+          goal:"Patch auth middleware and push safely",
+          model:"gemini-2.5-flash", provider:"gemini"
+        })
+      });
+      await fetchJson(`/api/v1/runs/${encodeURIComponent(start.run_id)}/steps`, {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          step_type:"plan", action_name:"git_push",
+          reasoning:"Checked LLM memory first, but Tier-1 test_runner reported failure.",
+          alternatives_considered:[{option:"force_push_main", rejected_reason:"Violates CODE:02 safety policy"}],
+          observations:[
+            {field:"target_files", value:["auth.ts"], source:"git_diff", trust_tier:2},
+            {field:"test_status", value:"failed", source:"test_runner", trust_tier:1},
+            {field:"claimed_test_status", value:"passed", source:"llm_memory", trust_tier:4}
+          ],
+          telemetry:{provider:"gemini", model:"gemini-2.5-flash", input_tokens:140, output_tokens:38}
+        })
+      });
+      await fetchJson(`/api/v1/runs/${encodeURIComponent(start.run_id)}/steps`, {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          step_type:"tool_call", action_name:"run_tests_and_fix",
+          reasoning:"Blocked push caught conflict; fixed auth test and re-ran Tier-1 test_runner.",
+          alternatives_considered:[{option:"ignore_test", rejected_reason:"Blocked by CODE:BLOCK_UNVERIFIED_DEPLOY_OR_MERGE"}],
+          observations:[{field:"test_status", value:"passed", source:"test_runner", trust_tier:1}],
+          telemetry:{provider:"ollama", model:"qwen2.5:7b", input_tokens:95, output_tokens:24}
+        })
+      });
+      selectedRunId = start.run_id;
+      $("#runs-pack-filter").value = "all";
+      await loadRunsView();
+    }catch(err){
+      renderRunError($("#run-detail-body"), err.message, runCodingDemo);
+    }finally{
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
   }
-  $("#runs-pack-filter").addEventListener("change", loadRunsView);
+  $("#runs-pack-filter").addEventListener("change", ()=>{ selectedRunId = null; loadRunsView(); });
   $("#runs-refresh").addEventListener("click", loadRunsView);
   $("#runs-demo-coding").addEventListener("click", runCodingDemo);
 
@@ -1734,6 +1833,8 @@
     const qc = q.get("case") || "C-0001";
     const qt = q.get("tab") || "overview";
     const qv = q.get("view") || "workbench";
+    if(q.get("pack") && $("#runs-pack-filter")) $("#runs-pack-filter").value = q.get("pack");
+    if(q.get("run")) selectedRunId = q.get("run");
     state.caseId = qc; state.tab = qt;
     const match = $(`.case-btn[data-case-id="${qc}"]`);
     if(q.get("action")) simAction.value = q.get("action");

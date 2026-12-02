@@ -92,3 +92,18 @@ def test_pack_scoped_rag_retrieval(rag_index) -> None:
     assert "CODE:01" in res.reranked_top
     # Default RBI index remains untouched at 26 rules
     assert len(rag_index.rules) == 26
+
+
+def test_parse_pack_rejects_invalid_regex() -> None:
+    from app.domain.packs import parse_pack
+
+    try:
+        parse_pack(
+            {
+                "pack_id": "bad_regex_pack",
+                "citation_guards": [{"rule_id": "BAD:1", "pattern": "[unclosed"}],
+            }
+        )
+        raise AssertionError("Expected ValueError for invalid regex")
+    except ValueError as exc:
+        assert "invalid citation_guard regex" in str(exc)

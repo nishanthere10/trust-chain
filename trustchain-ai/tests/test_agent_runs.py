@@ -183,6 +183,25 @@ def test_viewer_exposes_agent_runs_workbench(tmp_path, monkeypatch, rag_index) -
         html = client.get("/").text
         assert 'id="view-runs"' in html
         assert "Agent Runs (v2)" in html
+        assert "dag-arrow" in html
+        assert "min-height:44px" in html
+        assert 'id="meta-theme-color"' in html
+        assert 'aria-live="polite"' in html
         packs = client.get("/api/v1/packs").json()
         assert packs["packs"]
+
+        # Parameterized Cypher + regex validation regression check
+        bad_pack = client.post(
+            "/api/v1/packs",
+            json={"pack_id": "bad_rx", "citation_guards": [{"rule_id": "R1", "pattern": "("}]},
+        )
+        assert bad_pack.status_code == 422
+
+        tricky = client.post(
+            "/api/v1/runs",
+            json={"run_id": "run_'quote'_test", "goal": "Test parameterized Cypher"},
+        )
+        assert tricky.status_code == 200
+        ex_tricky = client.get("/api/v1/runs/run_'quote'_test/explain")
+        assert ex_tricky.status_code == 200
 

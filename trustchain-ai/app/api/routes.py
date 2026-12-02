@@ -716,6 +716,8 @@ def create_run(body: RunStartRequest, request: Request, conn=Depends(get_db)):
         )
     except KeyError as exc:
         return problem(404, "PACK_NOT_FOUND", str(exc), request.url.path)
+    except ValueError as exc:
+        return problem(422, "VALIDATION_ERROR", str(exc), request.url.path)
     except sqlite3.IntegrityError:
         return problem(409, "RUN_EXISTS", f"Run already exists: {body.run_id}", request.url.path)
 
