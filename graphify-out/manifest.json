@@ -12,21 +12,21 @@
     "semantic_hash": ""
   },
   "current-update.md": {
-    "mtime": 1796198300.4870765,
-    "seen": 1796198330.1494765,
-    "ast_hash": "ec1d88a80fb025fe83e341165adc53b7",
+    "mtime": 1796198803.0757017,
+    "seen": 1796198863.4738123,
+    "ast_hash": "be966aecaa20e75649aeff7fedd75ab6",
     "semantic_hash": ""
   },
   "docs/README.md": {
-    "mtime": 1796197389.6942403,
-    "seen": 1796197938.3451438,
-    "ast_hash": "3ff185cbd2c096dc80e0a93c054d1639",
+    "mtime": 1796198803.0757017,
+    "seen": 1796198863.474414,
+    "ast_hash": "bfcb8bf1a41ebe01db290288b44f67e6",
     "semantic_hash": ""
   },
   "docs/api-design.md": {
-    "mtime": 1796165186.9642408,
-    "seen": 1796165283.4300385,
-    "ast_hash": "fa9490e145033869c7737b21ed436d76",
+    "mtime": 1796198825.3248808,
+    "seen": 1796198863.474421,
+    "ast_hash": "bfd5edea6b75595f671b08135196a1e2",
     "semantic_hash": ""
   },
   "docs/frontend-design.md": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "docs/rubric-coverage.md": {
-    "mtime": 1796197900.5936918,
-    "seen": 1796197938.3459501,
-    "ast_hash": "bacd22e766141f0ee847916cdea2cc07",
+    "mtime": 1796198825.3248808,
+    "seen": 1796198863.476174,
+    "ast_hash": "109382f520d6e10185ab8e832b8d72e5",
     "semantic_hash": ""
   },
   "docs/schema.md": {
