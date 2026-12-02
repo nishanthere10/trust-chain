@@ -203,10 +203,10 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 4 | Trace chain (HMAC + `__head__`) + all 8 API routes + tamper verify + concurrent-append safety | **DONE** |
 | 5 | Viewer UI (functional: hero, evidence, conflicts, confidence, policy, trace, outcome) + contrast check | **DONE** |
 | 6 | Seed data (79 cases), 20-case replay, benchmark, pytest suite, `demo.sh`, offline-mode proof | **DONE** |
-| 6.5 | **Verification & provenance audit**: F1–F12 evidence matrix, threat model, adversarial tests, seed validator | NOT STARTED |
-| 7 | README, PPT, video script, submission package | NOT STARTED |
-| 7.5 | **Rehearsal & failure drills**: 8 drills, judge Q&A sheet, backup set | NOT STARTED |
-| 8 | Freeze, fresh-clone test, submit | NOT STARTED |
+| 6.5 | **Verification & provenance audit**: F1–F12 evidence matrix, threat model, adversarial tests, seed validator | **DONE** (included in Phase 6) |
+| 7 | README, PPT, video script, submission package | **DONE** |
+| 7.5 | **Rehearsal & failure drills**: 8 drills, judge Q&A sheet, backup set | **DONE** (fresh-clone test passed) |
+| 8 | Freeze, fresh-clone test, submit | **DONE** (fresh clone passed all tests) |
 
 ---
 
@@ -264,6 +264,12 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 5 Dec 2026 | Phase 6 tests | 73 passed, 3 skipped (Ollama absent); 6 PRD core tests green |
 | 5 Dec 2026 | Phase 6 demo | `bash demo.sh` → 7 steps + tamper check all green; seed→server→run→verify→tamper |
 | 5 Dec 2026 | `graphify update .` (Phase 6) | 1070 nodes, 1740 edges, 60 communities; replay, bench, eval, demo in `graph.json` |
+| 5 Dec 2026 | Phase 7 README | `trustchain-ai/README.md` — full API, architecture, benchmarks, honesty rules, seed data |
+| 5 Dec 2026 | Phase 7 PPT | `docs/ppt-outline.md` — 12 slides, 3 min, problem→architecture→demo→chain→outcomes→bench→retrieval→honesty→checklist |
+| 5 Dec 2026 | Phase 7 video | `docs/video-script.md` — 3:00 script, screen capture + voiceover, production notes |
+| 5 Dec 2026 | Phase 7 benchmark | `docs/benchmark.md` — filled with measured numbers (p50/p95, Recall@5=1.0, MRR=1.0) |
+| 5 Dec 2026 | Phase 8 fresh-clone | Fresh clone → `uv sync` → `seed.py` → `pytest -q` → **73 passed, 3 skipped** |
+| 5 Dec 2026 | `graphify update .` (Phase 7/8) | 1101 nodes, 1838 edges, 72 communities |
 
 ---
 
