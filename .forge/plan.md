@@ -182,3 +182,50 @@ uv run pytest -q
 ## Rollback
 
 Delete `app/domain/{evidence,scorer,conflicts,confidence,mask,pipeline}.py`, remove the run route, revert the seed edits.
+
+---
+
+# Forge Plan — Phase 3: RAG + Citation Gate + Ollama Adapter
+
+**Started:** 3 Dec 2026
+**Flow:** normal (retrieval, gate, LLM adapter, pipeline stage 5–6)
+**Goal:** hybrid bm25s + FastEmbed + RRF top-5, deterministic citation gate, Ollama JSON mode with template fallback.
+
+## Stages
+
+- [x] **Orient** — read design.md §4 (D20), techstack §3–4, api-design §3/§11, the 26-rule corpus, agent-prompt Step 2.9.
+- [x] **Plan** — this section.
+- [x] **Build** — `app/ai/{rag,ollama_client,templates,full_pipeline}.py`, `app/domain/citation_gate.py`; corpus copied byte-identically; health probes Ollama; run route now stage 1–6.
+- [x] **Test** — `uv run pytest -q` → 39 passed, 2 skipped (Ollama absent).
+- [x] **Check** — no FlashRank/reranker imports; gate has no I/O; Ollama client uses stdlib urllib only.
+- [x] **Verify** — health `rag_mode=hybrid_rrf`, Ollama unreachable; C-0003 mask-blocked → retrieval/gate `not_run`, template; C-0001 hybrid top-5; C-0005 template path; C-0004 insurance retrieval + hard conflict; 3× determinism.
+- [x] **Review** — self-review: RRF k=60, top-5, tie-break by rule id; waiver regex; Tier-1 token bypass; gate timing < 2 ms.
+- [x] **Polish** — response now carries `policy`, `reasoning`, `telemetry`.
+- [x] **Graph** — run `graphify update .` from the repo root.
+- [x] **Update** — evidence rows in `current-update.md` §8.
+
+**Deviations (recorded):**
+1. **Ollama not installed.** The 30-minute install box was not attempted (system-level install, user has not authorised it). The engine runs the template path; `/health` reports `reachable=false`. The Ollama tests are present and skip cleanly.
+2. **C-0005 live gate is `not_run`, not `refused`.** api-design §4 says `citation_gate_passed` is true when no LLM was called. With the template path there is no draft to refuse. The refusal is proven by `test_pipeline_refuses_an_injected_waiver_draft`, which injects a waiver draft through the same gate and returns `human_review`.
+3. **Index warm-up** runs in `scripts/seed.py` `main()` (CLI) and at app startup, not inside `seed()` itself, so the test suite never downloads a model as a side effect.
+4. **Orchestration** lives in `app/ai/full_pipeline.py` to keep `app/domain` free of ai imports.
+
+## Acceptance checks
+
+- `uv run pytest tests/test_rag.py tests/test_gate.py -v` → all pass.
+- `GET /api/v1/health` → `rag_mode=hybrid_rrf`, `ollama.reachable=false`.
+- Meera: retrieval/gate `not_run`, template model, 62, mask block intact.
+- C-0001: `reranked_top` has 5 rule ids, all scored.
+- Gate: grounded draft passes; unknown rule id refused; waiver refused; waiver + Tier-1 token passes; mean < 2 ms.
+
+## Test command
+
+```bash
+cd trustchain-ai
+uv run python scripts/seed.py
+uv run pytest -q
+```
+
+## Rollback
+
+Delete `app/ai/{rag,ollama_client,templates,full_pipeline}.py` and `app/domain/citation_gate.py`; restore the Phase 2 run route.

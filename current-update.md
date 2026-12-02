@@ -142,6 +142,7 @@ The loop is: change → run the checks → record evidence → if any box fails,
 - `454Y(4)` confirmed as the 08:00–19:00 contact-hours rule for the 21:00 block.
 - Phase 1 skeleton built in `trustchain-ai/`: FastAPI app, `schema.sql` (6 tables), `db.py`, `main.py`, `seed.py` (79 cases), `validate_seed.py`, viewer shell (5 buttons), smoke tests. `uv sync` OK on Python 3.12.12; `/api/v1/health` returns `status=ok, db=ok, hmac_key_loaded=false, rag_mode=not_built`; `pytest -q` 2/2.
 - Phase 2 deterministic core: `app/domain/{evidence,scorer,conflicts,confidence,mask,pipeline}.py` and a temporary `POST /api/v1/decisions/run`. 26 tests pass. Meera returns 62 (prior 70, posterior 50), medium, `verify_and_nudge`, blocked by `454Y(4)`, scheduled next day 09:00, e2e ≈1.1 ms. C-0002 one soft `CONFLICTING` (tier_delta 3); C-0004 hard `BALANCE_MISMATCH` → `escalate_human`; naive `context_time` → 422.
+- Phase 3 retrieval + gate + LLM adapter: `app/ai/{rag,ollama_client,templates,full_pipeline}.py`, `app/domain/citation_gate.py`, corpus copied byte-identically to `data/rbi_guidelines.json`. 39 tests pass, 2 Ollama tests skip. `/health` reports `rag_mode=hybrid_rrf`, `ollama.reachable=false`. Meera skips retrieval/gate (`not_run`) and uses the template; C-0001 returns a scored top-5; the waiver refusal is proven by an injected-draft pipeline test.
 
 ### Not started
 
@@ -183,7 +184,7 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 - **GitHub repo exists but is PRIVATE** (`https://github.com/nishanthere10/trust-chain`). Decision D24: keep it private until the Phase 8 freeze, then flip to PUBLIC and prove a logged-out clone before submitting.
 - **Resolved:** RecoverIQ reuse question — fresh slate, no reuse (PRD decision log).
 - PPT Drive link does not exist yet.
-- Ollama is not installed; the LLM path is unavailable until the 30-minute install box is done.
+- Ollama is not installed; the LLM path is unavailable until the 30-minute install box is done. Phase 3 ships the client and template fallback; `/health` reports `ollama.reachable=false` and the gate refusal path is proven by an injected-draft test.
 
 ---
 
@@ -198,8 +199,8 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 0.8 | **Public repo hygiene** (repo is live): provenance fix, product root README, LICENSE/notices, `.gitattributes`, repo settings, support email | **DONE** (support email deferred) |
 | 1 | Repo skeleton: `pyproject.toml`, app layout, `schema.sql`, `/health`, seed 79, `validate_seed.py` | **DONE** |
 | 2 | Deterministic core: evidence, scorer, 4 conflicts, **confidence (prior+posterior+final)**, mask | **DONE** |
-| 3 | RAG (bm25s+FastEmbed+RRF) + citation gate + Ollama JSON mode | **NEXT** |
-| 4 | Trace chain (HMAC + `__head__`) + all 8 API routes + tamper verify + concurrent-append safety | NOT STARTED |
+| 3 | RAG (bm25s+FastEmbed+RRF) + citation gate + Ollama JSON mode | **DONE** |
+| 4 | Trace chain (HMAC + `__head__`) + all 8 API routes + tamper verify + concurrent-append safety | **NEXT** |
 | 5 | Viewer UI (functional: hero, evidence, conflicts, confidence, policy, trace, outcome) + contrast check | NOT STARTED |
 | 6 | Seed data (79 cases), 20-case replay, benchmark, pytest suite, `demo.sh`, offline-mode proof | NOT STARTED |
 | 6.5 | **Verification & provenance audit**: F1–F12 evidence matrix, threat model, adversarial tests, seed validator | NOT STARTED |
@@ -247,6 +248,11 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 3 Dec 2026 | Phase 2 fixture alignment | C-0003: T3 CRM note + T1 balance + dpd 65 so design.md §1.4 soft conflict and D19 final 62 emerge from formulas; C-0008 `ACTIVE_FOLLOWUP`; C-0006 `settlement_feed` tier 2 |
 | 3 Dec 2026 | Phase 2 self-review | fixed C-0006 tier mismatch (T1→T2) and DND consent lookup for channel-less actions; no LLM/RAG imports in `app/domain` |
 | 3 Dec 2026 | `graphify update .` (Phase 2) | 820 nodes, 1087 edges, 50 communities; six domain modules in `graph.json` |
+| 3 Dec 2026 | Phase 3 pytest | `39 passed, 2 skipped` (Ollama absent) in 7.88 s; `test_rag.py` 6, `test_gate.py` 7 |
+| 3 Dec 2026 | Phase 3 retrieval | `hybrid_rrf` over 26 rules; query "contact hours 9 PM call" → `454Y(4)` rank 1; waiver query → `454Z(8)` rank 1; corpus byte-identical |
+| 3 Dec 2026 | Phase 3 live checks | health `rag_mode=hybrid_rrf`, Ollama false; Meera 62 + `not_run` + template; C-0001 scored top-5; C-0004 insurance retrieval + hard conflict; 3× determinism; e2e ≈2.3 ms |
+| 3 Dec 2026 | Phase 3 deviations | Ollama not installed (template path only); live C-0005 gate is `not_run` per api-design §4, refusal proven by injected-draft test; index warms at startup + `seed.py` CLI, not inside `seed()` |
+| 3 Dec 2026 | `graphify update .` (Phase 3) | 914 nodes, 1372 edges, 54 communities; ai modules and gate in `graph.json` |
 
 ---
 

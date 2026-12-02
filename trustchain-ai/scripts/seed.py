@@ -340,10 +340,25 @@ def seed(db_path: Path = DB_PATH) -> dict[str, int]:
     return counts
 
 
+def warm_index() -> str:
+    """Build the retrieval index once so the demo never downloads mid-run."""
+    from app.ai.rag import RetrievalIndex
+
+    index = RetrievalIndex()
+    index.build()
+    return index.mode
+
+
 def main() -> int:
     counts = seed()
     print(f"seeded cases={counts['cases']} evidence={counts['evidence']} "
           f"consent={counts['consent']} -> {DB_PATH}")
+    try:
+        mode = warm_index()
+    except Exception as exc:  # index warming is best-effort; startup rebuilds
+        print(f"index warm-up skipped: {exc}")
+    else:
+        print(f"retrieval index warmed: mode={mode}")
     return 0
 
 

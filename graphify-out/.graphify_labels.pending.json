@@ -44,9 +44,13 @@
   "42": "tests/__init__.py",
   "43": "test_deterministic.py",
   "44": "confidence.py",
-  "45": "apply_mask",
+  "45": "run_deterministic_pipeline",
   "46": "conflicts.py",
   "47": "EvidenceGraph",
   "48": "evidence.py",
-  "49": "Row"
+  "49": "Row",
+  "50": "full_pipeline.py",
+  "51": "RetrievalIndex",
+  "52": "BaseModel",
+  "53": "datetime"
 }

@@ -1,17 +1,17 @@
 # Graph Report - trustchain-agent-context-pack  (2026-12-02)
 
 ## Corpus Check
-- 59 files · ~78,128 words
+- 68 files · ~83,327 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 6, .example 1, .lock 1)
 
 ## Summary
-- 820 nodes · 1087 edges · 50 communities (42 shown, 8 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 26 edges (avg confidence: 0.93)
+- 914 nodes · 1372 edges · 54 communities (44 shown, 10 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 60 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bc9f251c`
+- Built from commit: `ebabc7db`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,39 +56,41 @@
 - demo.sh
 - test_deterministic.py
 - confidence.py
-- apply_mask
+- run_deterministic_pipeline
 - conflicts.py
 - EvidenceGraph
 - evidence.py
+- full_pipeline.py
+- RetrievalIndex
 
 ## God Nodes (most connected - your core abstractions)
-1. `get_conn()` - 33 edges
-2. `EvidenceGraph` - 29 edges
-3. `apply_mask()` - 24 edges
-4. `detect_conflicts()` - 21 edges
-5. `parse_ist()` - 21 edges
-6. `_graph()` - 20 edges
-7. `calculate_confidence()` - 17 edges
-8. `TrustChain AI — Product Requirements Document (PRD)` - 17 edges
-9. `run_deterministic_pipeline()` - 15 edges
-10. `Phase 0.8 — Public Repo Hygiene & Provenance (do TODAY, before Phase 1)` - 15 edges
+1. `get_conn()` - 43 edges
+2. `RetrievalIndex` - 33 edges
+3. `EvidenceGraph` - 31 edges
+4. `apply_mask()` - 26 edges
+5. `parse_ist()` - 26 edges
+6. `run_full_pipeline()` - 23 edges
+7. `detect_conflicts()` - 21 edges
+8. `_graph()` - 20 edges
+9. `load_evidence_graph()` - 18 edges
+10. `calculate_confidence()` - 17 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `completeness()` --uses--> `EvidenceGraph`  [INFERRED]
-  trustchain-ai/app/domain/confidence.py → trustchain-ai/app/domain/evidence.py
-- `agreement()` --uses--> `EvidenceGraph`  [INFERRED]
-  trustchain-ai/app/domain/confidence.py → trustchain-ai/app/domain/evidence.py
-- `freshness()` --uses--> `EvidenceGraph`  [INFERRED]
-  trustchain-ai/app/domain/confidence.py → trustchain-ai/app/domain/evidence.py
-- `disagreement_penalty()` --uses--> `EvidenceGraph`  [INFERRED]
-  trustchain-ai/app/domain/confidence.py → trustchain-ai/app/domain/evidence.py
-- `PipelineResult` --uses--> `ConfidenceResult`  [INFERRED]
-  trustchain-ai/app/domain/pipeline.py → trustchain-ai/app/domain/confidence.py
+- `8. Evidence log` --references--> `seed()`  [INFERRED]
+  current-update.md → trustchain-ai/scripts/seed.py
+- `Stages` --references--> `seed()`  [INFERRED]
+  .forge/plan.md → trustchain-ai/scripts/seed.py
+- `Stages` --references--> `test_pipeline_refuses_an_injected_waiver_draft()`  [INFERRED]
+  .forge/plan.md → trustchain-ai/tests/test_gate.py
+- `_top_rules()` --uses--> `RetrievalIndex`  [INFERRED]
+  trustchain-ai/app/ai/full_pipeline.py → trustchain-ai/app/ai/rag.py
+- `run_full_pipeline()` --uses--> `RetrievalIndex`  [INFERRED]
+  trustchain-ai/app/ai/full_pipeline.py → trustchain-ai/app/ai/rag.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (50 total, 8 thin omitted)
+## Communities (54 total, 10 thin omitted)
 
 ### Community 0 - "TrustChain AI — API Design"
 Cohesion: 0.05
@@ -167,8 +169,8 @@ Cohesion: 0.33
 Nodes (5): One-line instruction to give the agent with this folder, Priority — if two files disagree, the earlier one wins, Start here — every phase, TrustChain AI — Agent Context Pack (read in this order), What is NOT in this pack (do not add these)
 
 ### Community 19 - "Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol"
-Cohesion: 0.10
-Nodes (20): Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol, Forge Plan — Phase 0.6: D2 conflict-routing lock, Forge Plan — Phase 0.7: hybrid retrieval stack lock (+12 more)
+Cohesion: 0.08
+Nodes (25): Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol, Forge Plan — Phase 0.6: D2 conflict-routing lock (+17 more)
 
 ### Community 20 - "SNH SpectoV 2026 — Problem Statements (checked live 1 Dec 2026)"
 Cohesion: 0.33
@@ -227,8 +229,8 @@ Cohesion: 0.15
 Nodes (11): Data, Honest scope, Provenance and Disclosure, Rules, Third-party components, What was built, and when, Data and rules, Fonts and visual assets (+3 more)
 
 ### Community 35 - "seed.py"
-Cohesion: 0.06
-Nodes (28): get_conn(), init_db(), DecisionRunRequest, health(), _ist_now_iso(), lifespan(), run_decision(), viewer() (+20 more)
+Cohesion: 0.10
+Nodes (21): init_db(), add_case(), add_consent(), add_evidence(), at(), ev_id(), ist(), main() (+13 more)
 
 ### Community 36 - "TrustChain AI"
 Cohesion: 0.50
@@ -236,47 +238,55 @@ Nodes (3): Layout, Run (three commands), TrustChain AI
 
 ### Community 43 - "test_deterministic.py"
 Cohesion: 0.15
-Nodes (29): detect_conflicts(), Case, EvidenceItem, parse_ist(), _case(), _graph(), _item(), _manual_graph() (+21 more)
+Nodes (29): get_conn(), parse_ist(), apply_mask(), _case(), _graph(), _item(), _manual_graph(), test_confidence_any_conflict_never_act() (+21 more)
 
 ### Community 44 - "confidence.py"
 Cohesion: 0.16
 Nodes (12): agreement(), _band(), calculate_confidence(), _clamp(), completeness(), ConfidenceResult, disagreement_penalty(), freshness() (+4 more)
 
-### Community 45 - "apply_mask"
-Cohesion: 0.17
-Nodes (9): active_consent(), apply_mask(), MaskResult, _next_day_nine(), PipelineResult, run_deterministic_pipeline(), ScorerResult, test_pipeline_is_deterministic() (+1 more)
+### Community 45 - "run_deterministic_pipeline"
+Cohesion: 0.50
+Nodes (3): run_deterministic_pipeline(), test_pipeline_is_deterministic(), test_pipeline_meera_e2e_under_200ms()
 
 ### Community 46 - "conflicts.py"
 Cohesion: 0.24
-Nodes (8): _balance_delta(), Conflict, _distress(), _is_hard(), _make(), _pending_settlement(), _resolution(), _source_authority()
+Nodes (9): _balance_delta(), Conflict, detect_conflicts(), _distress(), _is_hard(), _make(), _pending_settlement(), _resolution() (+1 more)
 
 ### Community 47 - "EvidenceGraph"
-Cohesion: 0.25
-Nodes (6): EvidenceGraph, _band(), score_case(), _score_insurance(), _score_loan(), test_scorer_meera_reasons()
+Cohesion: 0.19
+Nodes (10): build_query_text(), EvidenceGraph, MaskResult, PipelineResult, _band(), score_case(), _score_insurance(), _score_loan() (+2 more)
 
 ### Community 48 - "evidence.py"
-Cohesion: 0.24
-Nodes (4): ConsentRecord, DomainConfig, _load_case(), load_evidence_graph()
+Cohesion: 0.15
+Nodes (7): active_consent(), Case, ConsentRecord, DomainConfig, _load_case(), load_evidence_graph(), _next_day_nine()
+
+### Community 50 - "full_pipeline.py"
+Cohesion: 0.08
+Nodes (32): _case_summary(), _default_draft(), FullPipelineResult, run_full_pipeline(), _template_response(), _top_rules(), build_prompt(), draft_with_ollama() (+24 more)
+
+### Community 51 - "RetrievalIndex"
+Cohesion: 0.07
+Nodes (14): RetrievalIndex, _tokens(), DecisionRunRequest, health(), _ist_now_iso(), lifespan(), run_decision(), viewer() (+6 more)
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `trustchain-ai`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 594 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 623 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `get_conn()` connect `seed.py` to `test_deterministic.py`, `apply_mask`, `EvidenceGraph`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
-- **Are the 15 inferred relationships involving `EvidenceGraph` (e.g. with `agreement()` and `completeness()`) actually correct?**
-  _`EvidenceGraph` has 15 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `get_conn()` connect `test_deterministic.py` to `seed.py`, `run_deterministic_pipeline`, `EvidenceGraph`, `full_pipeline.py`, `RetrievalIndex`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+- **Are the 14 inferred relationships involving `RetrievalIndex` (e.g. with `run_full_pipeline()` and `_top_rules()`) actually correct?**
+  _`RetrievalIndex` has 14 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `trustchain-ai` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `TrustChain AI — API Design` be split into smaller, more focused modules?**
   _Cohesion score 0.05405405405405406 - nodes in this community are weakly interconnected._
-- **Why does `EvidenceGraph` connect `EvidenceGraph` to `test_deterministic.py`, `confidence.py`, `apply_mask`, `conflicts.py`, `evidence.py`?**
-  _High betweenness centrality (0.006) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `apply_mask()` (e.g. with `Case` and `EvidenceGraph`) actually correct?**
-  _`apply_mask()` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `seed()` connect `seed.py` to `test_deterministic.py`, `Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol`, `TrustChain AI — Current Update`, `RetrievalIndex`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+- **Are the 15 inferred relationships involving `EvidenceGraph` (e.g. with `agreement()` and `completeness()`) actually correct?**
+  _`EvidenceGraph` has 15 INFERRED edges - model-reasoned connections that need verification._
 - **Should `DESIGN.md` be split into smaller, more focused modules?**
   _Cohesion score 0.05555555555555555 - nodes in this community are weakly interconnected._
