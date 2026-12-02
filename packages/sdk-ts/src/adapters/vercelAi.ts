@@ -30,6 +30,10 @@ export function trustchainVercelMiddleware(
       const started = performance.now();
       const result = await doGenerate();
       const e2eMs = Number((performance.now() - started).toFixed(3));
+      const postCheck = await run.guard(action, {
+        reasoning: "Post-generation TrustChain citation guard",
+        draftText: result.text ?? "",
+      });
       await run.commitStep({
         stepType: "reason",
         actionName: action,
@@ -44,6 +48,9 @@ export function trustchainVercelMiddleware(
           e2eMs,
         },
       });
+      if (options.enforceGate !== false && !postCheck.allowed) {
+        throw new Error(`TrustChain blocked action ${action}: ${postCheck.policy_check.gate_result}`);
+      }
       return result;
     },
   };

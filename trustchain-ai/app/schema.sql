@@ -112,6 +112,7 @@ CREATE INDEX IF NOT EXISTS idx_outcomes_case ON outcomes (case_id, recorded_at);
 CREATE TABLE IF NOT EXISTS calibration_buckets (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     persona     TEXT NOT NULL,
+    pack_id     TEXT,
     action      TEXT NOT NULL,
     alpha       REAL NOT NULL DEFAULT 2.0 CHECK (alpha > 0),
     beta        REAL NOT NULL DEFAULT 2.0 CHECK (beta > 0),
@@ -147,6 +148,7 @@ CREATE TABLE IF NOT EXISTS agent_steps (
     step_id        TEXT PRIMARY KEY,
     run_id         TEXT REFERENCES agent_runs (run_id) ON DELETE CASCADE,
     seq            INTEGER NOT NULL UNIQUE,
+    run_seq        INTEGER,
     step_index     INTEGER NOT NULL DEFAULT 0,
     parent_step_id TEXT,
     step_type      TEXT NOT NULL DEFAULT 'tool_call',
@@ -154,6 +156,7 @@ CREATE TABLE IF NOT EXISTS agent_steps (
     schema_version TEXT NOT NULL DEFAULT 'trustchain.agent.v2',
     payload_json   TEXT NOT NULL,
     prev_hash      TEXT NOT NULL,
+    run_prev_hash  TEXT,
     hmac_sha256    TEXT NOT NULL,
     created_at     TEXT NOT NULL,
     e2e_ms         REAL NOT NULL DEFAULT 0
@@ -191,3 +194,53 @@ CREATE TABLE IF NOT EXISTS run_outcomes (
     recorded_at        TEXT NOT NULL,
     notes              TEXT
 );
+
+-- ------------------------------------------------------ source_stats (v3)
+CREATE TABLE IF NOT EXISTS source_stats (
+    pack_id    TEXT NOT NULL,
+    source     TEXT NOT NULL,
+    alpha      REAL NOT NULL DEFAULT 2.0 CHECK (alpha > 0),
+    beta       REAL NOT NULL DEFAULT 2.0 CHECK (beta > 0),
+    successes  INTEGER NOT NULL DEFAULT 0 CHECK (successes >= 0),
+    misses     INTEGER NOT NULL DEFAULT 0 CHECK (misses >= 0),
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (pack_id, source)
+);
+
+-- --------------------------------------------------- failure_lessons (v3)
+CREATE TABLE IF NOT EXISTS failure_lessons (
+    lesson_id     TEXT PRIMARY KEY,
+    pack_id       TEXT NOT NULL,
+    signature     TEXT NOT NULL,
+    action_name   TEXT NOT NULL,
+    reason_type   TEXT NOT NULL,
+    bad_source    TEXT,
+    lesson_text   TEXT NOT NULL,
+    caution_delta INTEGER NOT NULL DEFAULT 5 CHECK (caution_delta >= 0 AND caution_delta <= 15),
+    hit_count     INTEGER NOT NULL DEFAULT 1 CHECK (hit_count >= 1),
+    status        TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'dismissed')),
+    sample_run_id TEXT,
+    created_at    TEXT NOT NULL,
+    updated_at    TEXT NOT NULL,
+    UNIQUE (pack_id, signature)
+);
+
+CREATE INDEX IF NOT EXISTS idx_lessons_pack_action ON failure_lessons (pack_id, action_name);
+
+-- ---------------------------------------------------- promoted_evals (v3)
+CREATE TABLE IF NOT EXISTS promoted_evals (
+    eval_id                   TEXT PRIMARY KEY,
+    pack_id                   TEXT NOT NULL,
+    source_run_id             TEXT NOT NULL UNIQUE,
+    case_name                 TEXT NOT NULL,
+    proposed_action           TEXT NOT NULL,
+    observations_json         TEXT NOT NULL,
+    expected_allowed          INTEGER CHECK (expected_allowed IN (0, 1) OR expected_allowed IS NULL),
+    expected_route            TEXT,
+    must_flag_conflict        INTEGER NOT NULL DEFAULT 0 CHECK (must_flag_conflict IN (0, 1)),
+    expected_block_rules_json TEXT NOT NULL DEFAULT '[]',
+    evaluated_at              TEXT,
+    created_at                TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_promoted_evals_pack ON promoted_evals (pack_id, created_at);

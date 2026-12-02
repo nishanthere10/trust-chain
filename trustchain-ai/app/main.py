@@ -15,6 +15,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.ai.ollama_client import MODEL as OLLAMA_MODEL
 from app.ai.ollama_client import cloud_model_name, is_cloud_configured, is_ollama_reachable
@@ -37,18 +38,18 @@ MAX_BODY_BYTES = 65_536
 def _load_dotenv_if_not_testing() -> None:
     if "PYTEST_CURRENT_TEST" in os.environ:
         return
-    env_path = Path(__file__).resolve().parents[1] / ".env"
-    if not env_path.is_file():
-        return
-    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#") or "=" not in line:
+    for env_path in (Path.cwd() / ".env", Path(__file__).resolve().parents[1] / ".env"):
+        if not env_path.is_file():
             continue
-        key, value = line.split("=", 1)
-        key = key.strip()
-        value = value.strip().strip('"').strip("'")
-        if key and value and key not in os.environ:
-            os.environ[key] = value
+        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            if key and value and key not in os.environ:
+                os.environ[key] = value
 
 
 @asynccontextmanager
@@ -85,6 +86,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="TrustChain AI", version="0.2.0", lifespan=lifespan)
 app.include_router(router)
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 async def _mcp_asgi_mount(scope, receive, send):

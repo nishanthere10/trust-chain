@@ -18,7 +18,13 @@ from app.domain.generic_eval import (
     check_pack_citation_guards,
     evaluate_observations,
 )
+from app.domain.guards import check_run_circuit_breaker, scan_and_redact_payload
 from app.domain.packs import get_pack
+from app.domain.trace_learning import (
+    extract_and_store_lesson,
+    update_source_stats,
+    upsert_promoted_eval,
+)
 from app.domain.trace import (
     GENESIS,
     anchor_value,
@@ -182,13 +188,16 @@ def evaluate_step_action(
     *,
     reasoning: str = "",
     draft_text: str = "",
+    input_data: Any = None,
     cited_rules: list[str] | None = None,
     extra_observations: list[dict[str, Any]] | None = None,
     index=None,
     context_time: datetime | None = None,
 ) -> dict[str, Any]:
-    """Evaluate conflicts, confidence, policy mask, and RAG grounding before acting."""
+    """Evaluate conflicts, confidence, policy mask, guards, circuit breaker, and RAG grounding."""
     run = _load_run_row(conn, run_id)
+    run_meta = json.loads(run["meta_json"] or "{}")
+    is_shadow = run_meta.get("mode") == "shadow"
     now = context_time or datetime.now(IST)
     obs = _load_run_observations(conn, run_id)
     if extra_observations:
@@ -219,24 +228,59 @@ def evaluate_step_action(
         list(cited_rules or []),
         retrieved_ids,
         ev.observations,
+        require_citations=ev.pack.require_citations,
     )
 
-    allowed = ev.allowed and gate_passed
-    final_action = ev.final_action if gate_passed else "human_review"
-    verdict = (
+    # Secret/PII/destructive argument scan & loop/budget circuit breaker
+    _, arg_findings = scan_and_redact_payload({"input": input_data, "draft": draft_text, "reasoning": reasoning})
+    has_override_approval = any(
+        o.field == "approved_override_token" and o.trust_tier == 1 and bool(o.value)
+        for o in ev.observations
+    )
+    if has_override_approval:
+        arg_findings = [f for f in arg_findings if f["category"] != "destructive"]
+
+    cb_blocked, cb_rule, cb_detail = (False, None, None)
+    if not proposed_action.startswith("human_"):
+        cb_blocked, cb_rule, cb_detail = check_run_circuit_breaker(
+            conn,
+            run_id=run_id,
+            action_name=proposed_action,
+            input_data=input_data,
+            anchor_id=AGENT_ANCHOR_ID,
+            max_steps=int(run_meta.get("max_steps_per_run", 25)),
+            max_repeats=int(run_meta.get("max_consecutive_identical_calls", 3)),
+            max_tokens=int(run_meta.get("max_tokens_per_run", 100_000)),
+        )
+
+    guard_rules = list(ev.mask.rule_ids)
+    if arg_findings:
+        guard_rules.extend(f"GUARD:{f['kind'].upper()}" for f in arg_findings)
+    if cb_blocked and cb_rule:
+        guard_rules.append(cb_rule)
+
+    hard_blocked = ev.mask.blocked or not gate_passed or bool(arg_findings) or cb_blocked
+    would_block = not (ev.allowed and gate_passed and not arg_findings and not cb_blocked)
+    final_action = "human_review" if (arg_findings or cb_blocked or not gate_passed) else ev.final_action
+    raw_verdict = (
         "BLOCK"
-        if ev.mask.blocked or not gate_passed
+        if hard_blocked
         else "ESCALATE"
         if ev.confidence.route == "escalate_human"
         else "VERIFY"
         if ev.confidence.route == "verify_and_nudge"
         else "ALLOW"
     )
+    allowed = True if is_shadow else not would_block
+    verdict = f"SHADOW_{raw_verdict}" if (is_shadow and would_block) else raw_verdict
+
     return {
         "run_id": run_id,
         "pack_id": ev.pack.pack_id,
         "verdict": verdict,
         "allowed": allowed,
+        "would_block": would_block,
+        "shadow_mode": is_shadow,
         "proposed_action": proposed_action,
         "final_action": final_action,
         "confidence": {
@@ -252,16 +296,22 @@ def evaluate_step_action(
         },
         "conflicts": [asdict(c) for c in ev.conflicts],
         "policy_check": {
-            "blocked": ev.mask.blocked,
-            "rule_ids": ev.mask.rule_ids,
+            "blocked": hard_blocked,
+            "rule_ids": guard_rules,
             "gate_passed": gate_passed,
-            "gate_result": gate_result,
+            "gate_result": cb_detail or ("REFUSED: ARGUMENT_GUARD" if arg_findings else gate_result),
             "refusal_rule_ids": refusal_ids,
+            "guard_findings": arg_findings,
         },
         "retrieval": {
             "mode": retrieval_mode,
             "rule_ids": retrieved_ids,
             "scores": retrieval_scores,
+        },
+        "learning": {
+            "act_threshold": ev.act_threshold,
+            "matched_lessons": ev.matched_lessons,
+            "source_weights": ev.source_weights,
         },
     }
 
@@ -334,31 +384,40 @@ def commit_agent_step(
     ts_now = now or datetime.now(IST)
 
     if observations:
-        record_step_evidence(conn, run_id, observations, now=ts_now)
+        clean_obs, _ = scan_and_redact_payload(observations)
+        record_step_evidence(conn, run_id, clean_obs, now=ts_now)
 
-    draft_text = output_data if isinstance(output_data, str) else json.dumps(output_data or "")
+    raw_draft = output_data if isinstance(output_data, str) else json.dumps(output_data or "")
     evaluation = evaluate_step_action(
         conn,
         run_id,
         action_name,
         reasoning=reasoning,
-        draft_text=draft_text,
+        draft_text=raw_draft,
+        input_data=input_data,
         cited_rules=cited_rules,
         index=index,
         context_time=ts_now,
     )
+    clean_input, _ = scan_and_redact_payload(input_data)
+    clean_output, _ = scan_and_redact_payload(output_data)
+    clean_reasoning, _ = scan_and_redact_payload(reasoning)
 
     step_count_row = conn.execute(
         "SELECT COALESCE(MAX(step_index), 0) FROM agent_steps WHERE run_id = ?",
         (run_id,),
     ).fetchone()
     step_index = int(step_count_row[0]) + 1
-    if parent_step_id is None and step_index > 1:
+    run_prev_hash = GENESIS
+    if step_index > 1:
         prev_row = conn.execute(
-            "SELECT step_id FROM agent_steps WHERE run_id = ? AND step_index = ?",
+            "SELECT step_id, hmac_sha256 FROM agent_steps WHERE run_id = ? AND step_index = ?",
             (run_id, step_index - 1),
         ).fetchone()
-        parent_step_id = prev_row["step_id"] if prev_row else None
+        if prev_row is not None:
+            if parent_step_id is None:
+                parent_step_id = prev_row["step_id"]
+            run_prev_hash = prev_row["hmac_sha256"]
 
     step_id = f"st_{run_id}_{step_index:03d}_{uuid.uuid4().hex[:6]}"
     all_obs = _load_run_observations(conn, run_id)
@@ -376,6 +435,8 @@ def commit_agent_step(
         "action_name": action_name,
         "verdict": evaluation["verdict"],
         "allowed": evaluation["allowed"],
+        "would_block": evaluation["would_block"],
+        "shadow_mode": evaluation["shadow_mode"],
         "evidence": all_obs,
         "conflicts": evaluation["conflicts"],
         "confidence": evaluation["confidence"],
@@ -385,14 +446,15 @@ def commit_agent_step(
             **evaluation["policy_check"],
         },
         "reasoning_path": {
-            "rationale": reasoning,
+            "rationale": clean_reasoning,
             "considered_alternatives": list(alternatives_considered or []),
             "cited_rules": list(cited_rules or []),
             "retrieval": evaluation["retrieval"],
         },
+        "learning": evaluation["learning"],
         "io": {
-            "input": input_data,
-            "output": output_data,
+            "input": clean_input,
+            "output": clean_output,
         },
         "telemetry": {
             "provider": (telemetry or {}).get("provider") or run["provider"] or "unknown",
@@ -416,14 +478,15 @@ def commit_agent_step(
             conn.execute(
                 """
                 INSERT INTO agent_steps
-                    (step_id, run_id, seq, step_index, parent_step_id, step_type, action_name,
-                     schema_version, payload_json, prev_hash, hmac_sha256, created_at, e2e_ms)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    (step_id, run_id, seq, run_seq, step_index, parent_step_id, step_type, action_name,
+                     schema_version, payload_json, prev_hash, run_prev_hash, hmac_sha256, created_at, e2e_ms)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     step_id,
                     run_id,
                     seq,
+                    step_index,
                     step_index,
                     parent_step_id,
                     step_type,
@@ -431,6 +494,7 @@ def commit_agent_step(
                     AGENT_SCHEMA_VERSION,
                     payload_text,
                     prev_hash,
+                    run_prev_hash,
                     block_hmac,
                     _now_iso(ts_now),
                     e2e_ms,
@@ -446,9 +510,12 @@ def commit_agent_step(
                 "parent_step_id": parent_step_id,
                 "verdict": evaluation["verdict"],
                 "allowed": evaluation["allowed"],
+                "would_block": evaluation["would_block"],
+                "shadow_mode": evaluation["shadow_mode"],
                 "confidence": evaluation["confidence"],
                 "conflicts": evaluation["conflicts"],
                 "policy_check": payload["policy_check"],
+                "learning": evaluation["learning"],
                 "integrity": {
                     "prev_hash": prev_hash,
                     "hmac_sha256": block_hmac,
@@ -469,26 +536,54 @@ def commit_agent_step(
 def verify_agent_chain(
     conn: sqlite3.Connection, run_id: str | None = None
 ) -> dict[str, Any]:
-    """Walk the agent_steps HMAC chain and verify the keyed __agent_head__ anchor."""
+    """Walk agent_steps HMAC chain globally or per run_id via run_seq/run_prev_hash."""
     key = get_hmac_key()
-    rows = conn.execute(
-        "SELECT step_id, run_id, seq, payload_json, prev_hash, hmac_sha256 "
-        "FROM agent_steps WHERE step_id != ? ORDER BY seq ASC",
-        (AGENT_ANCHOR_ID,),
-    ).fetchall()
     anchor = conn.execute(
         "SELECT hmac_sha256 FROM agent_steps WHERE step_id = ?",
         (AGENT_ANCHOR_ID,),
     ).fetchone()
 
+    if run_id is not None:
+        rows = conn.execute(
+            "SELECT step_id, run_id, seq, run_seq, step_index, payload_json, prev_hash, run_prev_hash, hmac_sha256 "
+            "FROM agent_steps WHERE run_id = ? AND step_id != ? ORDER BY step_index ASC",
+            (run_id, AGENT_ANCHOR_ID),
+        ).fetchall()
+        expected_run_prev = GENESIS
+        for idx, row in enumerate(rows, start=1):
+            seq = int(row["seq"])
+            if row["run_seq"] is not None and int(row["run_seq"]) != idx:
+                return {"verified": False, "blocks_checked": idx - 1, "broken_at": row["step_id"], "reason": "run_seq_gap"}
+            if row["run_prev_hash"] is not None and row["run_prev_hash"] != expected_run_prev:
+                return {"verified": False, "blocks_checked": idx - 1, "broken_at": row["step_id"], "reason": "run_prev_hash_mismatch"}
+            if seq == 1 and row["prev_hash"] != GENESIS:
+                return {"verified": False, "blocks_checked": idx - 1, "broken_at": row["step_id"], "reason": "prev_hash_mismatch"}
+            if seq > 1:
+                prev_global = conn.execute("SELECT hmac_sha256 FROM agent_steps WHERE seq = ?", (seq - 1,)).fetchone()
+                if prev_global is None or prev_global["hmac_sha256"] != row["prev_hash"]:
+                    return {"verified": False, "blocks_checked": idx - 1, "broken_at": row["step_id"], "reason": "prev_hash_mismatch"}
+            expected_hmac = sign_block(key, row["prev_hash"], row["payload_json"].encode("utf-8"))
+            if not hmac.compare_digest(row["hmac_sha256"], expected_hmac):
+                return {"verified": False, "blocks_checked": idx - 1, "broken_at": row["step_id"], "reason": "hmac_mismatch"}
+            expected_run_prev = row["hmac_sha256"]
+        max_seq = _agent_head_seq(conn)
+        if rows and int(rows[-1]["seq"]) == max_seq and (
+            anchor is None or not hmac.compare_digest(anchor["hmac_sha256"], anchor_value(key, rows[-1]["hmac_sha256"]))
+        ):
+            return {"verified": False, "blocks_checked": len(rows), "broken_at": AGENT_ANCHOR_ID, "reason": "head_truncated"}
+        return {"verified": True, "blocks_checked": len(rows), "broken_at": None, "reason": "ok" if rows else "run_has_no_steps"}
+
+    rows = conn.execute(
+        "SELECT step_id, run_id, seq, payload_json, prev_hash, hmac_sha256 "
+        "FROM agent_steps WHERE step_id != ? ORDER BY seq ASC",
+        (AGENT_ANCHOR_ID,),
+    ).fetchall()
+
     expected_prev = GENESIS
     expected_seq = 1
     head_hash = GENESIS
-    target_found = run_id is None
 
     for row in rows:
-        if row["run_id"] == run_id:
-            target_found = True
         seq = int(row["seq"])
         if seq != expected_seq:
             return {
@@ -531,7 +626,7 @@ def verify_agent_chain(
         "verified": True,
         "blocks_checked": len(rows),
         "broken_at": None,
-        "reason": "ok" if target_found else "run_has_no_steps",
+        "reason": "ok",
     }
 
 
@@ -715,6 +810,16 @@ def record_run_outcome(
     else:
         attr_step, attr_node, attr_reason = None, None, None
 
+    all_obs = run_trace.get("evidence") or []
+    ev_source_by_id = {ev["id"]: ev.get("source") for ev in all_obs if ev.get("id")}
+    blamed_source = ev_source_by_id.get(attr_node) if attr_node else None
+    blamed_step_obj = next((s for s in steps if s["step_id"] == attr_step), last_step)
+    blamed_action = blamed_step_obj["action_name"] if blamed_step_obj else action_key
+
+    lesson: dict[str, Any] | None = None
+    promoted_eval: dict[str, Any] | None = None
+    updated_weights: dict[str, float] = {}
+
     recorded_at = _now_iso(now)
     begin_immediate(conn)
     try:
@@ -729,10 +834,11 @@ def record_run_outcome(
             conn.execute(
                 """
                 INSERT INTO calibration_buckets
-                    (persona, action, alpha, beta, successes, failures, brier_sum, brier_n, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+                    (persona, pack_id, action, alpha, beta, successes, failures, brier_sum, brier_n, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
                 """,
                 (
+                    run["pack_id"],
                     run["pack_id"],
                     action_key,
                     2.0 + success_int,
@@ -747,13 +853,15 @@ def record_run_outcome(
             conn.execute(
                 """
                 UPDATE calibration_buckets
-                   SET alpha = alpha + ?, beta = beta + ?,
+                   SET pack_id = COALESCE(pack_id, ?),
+                       alpha = alpha + ?, beta = beta + ?,
                        successes = successes + ?, failures = failures + ?,
                        brier_sum = brier_sum + ?, brier_n = brier_n + 1,
                        updated_at = ?
                  WHERE id = ?
                 """,
                 (
+                    run["pack_id"],
                     success_int,
                     1 - success_int,
                     success_int,
@@ -762,6 +870,43 @@ def record_run_outcome(
                     recorded_at,
                     bucket["id"],
                 ),
+            )
+
+        updated_weights = update_source_stats(
+            conn,
+            pack_id=run["pack_id"],
+            sources=[str(ev.get("source", "")) for ev in all_obs],
+            blamed_source=blamed_source,
+            success=success_int,
+            now=now,
+        )
+        if success_int == 0:
+            lesson = extract_and_store_lesson(
+                conn,
+                pack_id=run["pack_id"],
+                run_id=run_id,
+                action_name=blamed_action,
+                reason_type=attr_reason or "ablation",
+                bad_source=blamed_source,
+                actual=actual,
+                now=now,
+            )
+            step_obs = (blamed_step_obj.get("evidence") if blamed_step_obj else None) or all_obs
+            step_rules = (blamed_step_obj.get("policy_check") or {}).get("rule_ids", []) if blamed_step_obj else []
+            step_eval_at = blamed_step_obj.get("created_at") if blamed_step_obj else None
+            promoted_eval = upsert_promoted_eval(
+                conn,
+                pack_id=run["pack_id"],
+                run_id=run_id,
+                case_name=f"{run['goal'][:48]} ({actual})",
+                proposed_action=blamed_action,
+                observations=step_obs,
+                expected_allowed=False if step_rules else None,
+                expected_route="escalate_human" if step_rules else "verify_and_nudge",
+                must_flag_conflict=(attr_reason == "conflict"),
+                expected_block_rules=list(step_rules),
+                evaluated_at=step_eval_at,
+                now=now,
             )
 
         conn.execute(
@@ -811,4 +956,59 @@ def record_run_outcome(
             "beta": beta,
             "posterior": round(alpha / (alpha + beta), 4),
         },
+        "learned": {
+            "blamed_source": blamed_source,
+            "source_weights": updated_weights,
+            "lesson": lesson,
+            "promoted_eval": promoted_eval,
+        },
+    }
+
+
+def approve_run(
+    conn: sqlite3.Connection,
+    run_id: str,
+    *,
+    decision: str,
+    reviewer: str = "operator",
+    notes: str = "",
+) -> dict[str, Any]:
+    """Issue a signed Tier-1 human approval or rejection so blocked runs can resume cleanly."""
+    clean_decision = decision.strip().lower()
+    if clean_decision not in ("approve", "reject"):
+        raise ValueError("decision must be 'approve' or 'reject'")
+    _load_run_row(conn, run_id)
+    approval_id = f"apr_{uuid.uuid4().hex[:10]}"
+    obs = (
+        [
+            {"field": "approved_override_token", "value": approval_id, "source": "human_reviewer", "trust_tier": 1, "is_verified": True},
+            {"field": "approved_test_waiver", "value": approval_id, "source": "human_reviewer", "trust_tier": 1, "is_verified": True},
+            {"field": "approved_destructive_token", "value": approval_id, "source": "human_reviewer", "trust_tier": 1, "is_verified": True},
+            {"field": "human_decision", "value": "approved", "source": "human_reviewer", "trust_tier": 1, "is_verified": True},
+        ]
+        if clean_decision == "approve"
+        else [
+            {"field": "human_decision", "value": "rejected", "source": "human_reviewer", "trust_tier": 1, "is_verified": True},
+        ]
+    )
+    step = commit_agent_step(
+        conn,
+        run_id=run_id,
+        step_type="observe",
+        action_name=f"human_{clean_decision}",
+        input_data={"approval_id": approval_id, "reviewer": reviewer, "notes": notes},
+        output_data={"decision": clean_decision, "approval_id": approval_id},
+        reasoning=notes or f"Human reviewer '{reviewer}' issued decision={clean_decision} ({approval_id}).",
+        observations=obs,
+    )
+    new_status = "running" if clean_decision == "approve" else "failed"
+    conn.execute("UPDATE agent_runs SET status = ? WHERE run_id = ?", (new_status, run_id))
+    conn.commit()
+    return {
+        "run_id": run_id,
+        "approval_id": approval_id,
+        "decision": clean_decision,
+        "reviewer": reviewer,
+        "status": new_status,
+        "step_id": step["step_id"],
     }

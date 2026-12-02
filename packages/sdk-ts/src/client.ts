@@ -10,41 +10,58 @@ import type {
   TrustChainConfig,
 } from "./types.js";
 
+function isTransportError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  if (err.message.startsWith("TrustChain Engine HTTP ")) return false;
+  return err instanceof TypeError || /ECONNREFUSED|ENOTFOUND|ETIMEDOUT|ECONNRESET|fetch failed/i.test(err.message);
+}
+
 export class TrustRunHandle {
+  private writeQueue: Promise<unknown> = Promise.resolve();
+
   constructor(
     public readonly runId: string,
     private readonly pack: DomainPack,
     private readonly local: LocalTrustEngine,
     private readonly remote: RemoteTrustBridge | null,
-    private readonly mode: "local" | "remote" | "hybrid",
+    private readonly mode: "local" | "remote" | "hybrid" | "shadow",
     private readonly defaultProvider?: string,
     private readonly defaultModel?: string,
   ) {}
 
-  private async dispatch<T>(
+  private enqueue<T>(fn: () => Promise<T>): Promise<T> {
+    const next = this.writeQueue.then(fn, fn);
+    this.writeQueue = next.catch(() => undefined);
+    return next;
+  }
+
+  private dispatch<T>(
     localFn: () => T,
     remoteFn: (bridge: RemoteTrustBridge) => Promise<T>,
     mirrorToLocal = false,
   ): Promise<T> {
-    if (this.mode === "local" || !this.remote) {
-      return localFn();
-    }
-    if (this.mode === "remote") {
-      return remoteFn(this.remote);
-    }
-    try {
-      const res = await remoteFn(this.remote);
-      if (mirrorToLocal) {
-        try {
-          localFn();
-        } catch {
-          // Keep remote authoritative when local store has no HMAC key
-        }
+    return this.enqueue(async () => {
+      if (this.mode === "local" || this.mode === "shadow" || !this.remote) {
+        return localFn();
       }
-      return res;
-    } catch {
-      return localFn();
-    }
+      if (this.mode === "remote") {
+        return remoteFn(this.remote);
+      }
+      try {
+        const res = await remoteFn(this.remote);
+        if (mirrorToLocal) {
+          try {
+            localFn();
+          } catch {
+            // Keep remote authoritative when local store has no HMAC key
+          }
+        }
+        return res;
+      } catch (err) {
+        if (!isTransportError(err)) throw err;
+        return localFn();
+      }
+    });
   }
 
   observe(observations: ObservationInput[]) {
@@ -60,12 +77,13 @@ export class TrustRunHandle {
     options: {
       reasoning?: string;
       draftText?: string;
+      inputData?: unknown;
       citedRules?: string[];
       extraObservations?: ObservationInput[];
     } = {},
   ): Promise<EvaluationResult> {
     return this.dispatch(
-      () => this.local.evaluateAction(this.runId, proposedAction, this.pack, options),
+      () => this.local.evaluateAction(this.runId, proposedAction, this.pack, { ...options, shadowMode: this.mode === "shadow" }),
       (b) => b.evaluateAction(this.runId, proposedAction, options) as Promise<EvaluationResult>,
     );
   }
@@ -82,7 +100,7 @@ export class TrustRunHandle {
       },
     };
     return this.dispatch(
-      () => this.local.commitStep(this.runId, withDefaults, this.pack),
+      () => this.local.commitStep(this.runId, withDefaults, this.pack, this.mode === "shadow"),
       (b) => b.commitStep(this.runId, withDefaults),
       true,
     );
@@ -116,7 +134,7 @@ export class TrustChainClient {
   private readonly pack: DomainPack;
   private readonly local: LocalTrustEngine;
   private readonly remote: RemoteTrustBridge | null;
-  private readonly mode: "local" | "remote" | "hybrid";
+  private readonly mode: "local" | "remote" | "hybrid" | "shadow";
   private readonly defaultProvider?: string;
   private readonly defaultModel?: string;
 
@@ -139,17 +157,9 @@ export class TrustChainClient {
   }): Promise<TrustRunHandle> {
     const model = options.model ?? this.defaultModel;
     const provider = options.provider ?? this.defaultProvider;
-    const localRun = this.local.startRun({
-      goal: options.goal,
-      projectId: this.projectId,
-      pack: this.pack,
-      model,
-      provider,
-      runId: options.runId,
-    });
-    let runId = localRun.run_id;
+    let runId = options.runId;
 
-    if (this.remote && this.mode !== "local") {
+    if (this.remote && this.mode !== "local" && this.mode !== "shadow") {
       try {
         const remoteRun = await this.remote.startRun({
           goal: options.goal,
@@ -161,11 +171,20 @@ export class TrustChainClient {
         });
         if (typeof remoteRun.run_id === "string") runId = remoteRun.run_id;
       } catch (err) {
-        if (this.mode === "remote") throw err;
+        if (this.mode === "remote" || !isTransportError(err)) throw err;
       }
     }
 
-    return new TrustRunHandle(runId, this.pack, this.local, this.remote, this.mode, provider, model);
+    const localRun = this.local.startRun({
+      goal: options.goal,
+      projectId: this.projectId,
+      pack: this.pack,
+      model,
+      provider,
+      runId,
+    });
+
+    return new TrustRunHandle(localRun.run_id, this.pack, this.local, this.remote, this.mode, provider, model);
   }
 
   verifyAll(): ChainVerification {

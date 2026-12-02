@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 import sqlite3
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from app.domain.confidence import (
@@ -28,6 +28,11 @@ from app.domain.conflicts import PENALTY, Conflict, _is_hard
 from app.domain.evidence import IST, parse_ist
 from app.domain.mask import MaskResult
 from app.domain.packs import DomainPack, get_pack
+from app.domain.trace_learning import (
+    adaptive_act_threshold,
+    get_pack_source_weights,
+    match_lessons_for_step,
+)
 
 
 @dataclass(frozen=True)
@@ -55,6 +60,9 @@ class GenericEvaluation:
     completeness_score: float
     agreement_score: float
     freshness_score: float
+    act_threshold: int = 75
+    matched_lessons: list[dict[str, Any]] = field(default_factory=list)
+    source_weights: dict[str, float] = field(default_factory=dict)
 
 
 def coerce_observations(
@@ -165,10 +173,13 @@ def _make_conflict(
 
 
 def detect_pack_conflicts(
-    observations: list[Observation], pack: DomainPack
+    observations: list[Observation],
+    pack: DomainPack,
+    context_time: datetime | None = None,
 ) -> list[Conflict]:
-    """Run generic cross-source, numeric-delta, and override-keyword checks."""
+    """Run generic cross-source, settlement-lag, numeric-delta, and override-keyword checks."""
     found: list[tuple[str, str, list[str], int, int]] = []
+    now = context_time or datetime.now(IST)
 
     # 1. Semantic groups declared on the pack + every individual field with >=2 sources.
     groups: list[tuple[str, ...]] = list(pack.conflict_groups)
@@ -199,6 +210,33 @@ def detect_pack_conflicts(
         found.append(
             (type_, "CONFLICTING", sorted(obs.id for obs in items), tier_delta, highest)
         )
+
+    # 1b. Pending settlement lag (Tier 3/4 paid claim <= 4h after Tier 1/2 non-paid status).
+    paid_claims = [
+        obs for obs in observations
+        if obs.field == "payment_claim"
+        and obs.trust_tier >= 3
+        and str(obs.value).strip().lower() in ("paid", "true", "yes")
+    ]
+    unpaid_statuses = [
+        obs for obs in observations
+        if obs.field == "payment_status"
+        and obs.trust_tier <= 2
+        and str(obs.value).strip().lower() != "paid"
+    ]
+    if paid_claims and unpaid_statuses:
+        claim_obs = max(paid_claims, key=lambda o: o.ts)
+        stat_obs = max(unpaid_statuses, key=lambda o: o.ts)
+        if timedelta(0) <= (claim_obs.ts - stat_obs.ts) <= timedelta(hours=4) and (now - claim_obs.ts) <= timedelta(hours=4):
+            found.append(
+                (
+                    "settlement_lag",
+                    "PENDING_SETTLEMENT",
+                    sorted([claim_obs.id, stat_obs.id]),
+                    abs(claim_obs.trust_tier - stat_obs.trust_tier),
+                    max(claim_obs.trust_tier, stat_obs.trust_tier),
+                )
+            )
 
     # 2. Numeric delta tolerance rules.
     for delta_rule in pack.numeric_delta_rules:
@@ -269,11 +307,13 @@ def apply_pack_mask(
     proposed_action: str,
     observations: list[Observation],
     conflicts: list[Conflict],
+    context_time: datetime | None = None,
 ) -> MaskResult:
     """Evaluate declarative ``pack.mask_rules`` against current observations."""
     triggered: list[str] = []
     blocked = False
     final_action = proposed_action
+    now = context_time or datetime.now(IST)
 
     def hit(rule_id: str, fallback: str) -> None:
         nonlocal blocked, final_action
@@ -282,6 +322,16 @@ def apply_pack_mask(
             blocked = True
             final_action = fallback
 
+    def _has_consent(consent_field: str | None) -> bool:
+        if not consent_field:
+            return False
+        return any(
+            obs.field == consent_field
+            and obs.trust_tier <= 2
+            and str(obs.value).strip().lower() in ("true", "1", "yes", "granted")
+            for obs in observations
+        )
+
     has_override = any(c.flag == "DISTRESS_OVERRIDE" for c in conflicts)
 
     for rule in pack.mask_rules:
@@ -289,6 +339,34 @@ def apply_pack_mask(
             continue
         if rule.block_if_override_signal and has_override:
             hit(rule.rule_id, rule.fallback_action)
+        if rule.time_window_ist is not None:
+            start_h = int(rule.time_window_ist.get("start_hour", 8))
+            end_h = int(rule.time_window_ist.get("end_hour", 19))
+            consent_f = rule.time_window_ist.get("consent_field")
+            ist_hour = now.astimezone(IST).hour
+            if (ist_hour < start_h or ist_hour >= end_h) and not _has_consent(consent_f):
+                hit(rule.rule_id, rule.fallback_action)
+        if rule.block_if_field_true is not None:
+            fld = str(rule.block_if_field_true.get("field", ""))
+            consent_f = rule.block_if_field_true.get("consent_field")
+            is_true = any(
+                obs.field == fld and str(obs.value).strip().lower() in ("true", "1", "yes")
+                for obs in observations
+            )
+            if is_true and not _has_consent(consent_f):
+                hit(rule.rule_id, rule.fallback_action)
+        if rule.block_if_field_equals is not None:
+            fld = str(rule.block_if_field_equals.get("field", ""))
+            bad_val = str(rule.block_if_field_equals.get("value", "")).strip().lower()
+            if any(obs.field == fld and str(obs.value).strip().lower() == bad_val for obs in observations):
+                hit(rule.rule_id, rule.fallback_action)
+        if rule.max_contacts_7d is not None:
+            cutoff = now - timedelta(days=7)
+            recent_contacts = sum(
+                1 for obs in observations if obs.field == "contact_event" and obs.ts >= cutoff
+            )
+            if recent_contacts >= rule.max_contacts_7d:
+                hit(rule.rule_id, rule.fallback_action)
         if rule.require_min_tier is not None:
             if not any(obs.trust_tier <= rule.require_min_tier for obs in observations):
                 hit(rule.rule_id, rule.fallback_action)
@@ -327,13 +405,24 @@ def evaluate_observations(
     raw_observations: list[dict[str, Any]],
     context_time: datetime | None = None,
     conn: sqlite3.Connection | None = None,
+    *,
+    source_weights: dict[str, float] | None = None,
+    learning_enabled: bool = True,
 ) -> GenericEvaluation:
     """Run conflict, confidence, and policy-mask evaluation for any DomainPack."""
     pack = get_pack(pack_id)
     now = context_time or datetime.now(IST)
     observations = coerce_observations(raw_observations, pack, now)
-    conflicts = detect_pack_conflicts(observations, pack)
-    mask = apply_pack_mask(pack, proposed_action, observations, conflicts)
+    conflicts = detect_pack_conflicts(observations, pack, context_time=now)
+    mask = apply_pack_mask(pack, proposed_action, observations, conflicts, context_time=now)
+
+    active_weights: dict[str, float] = {}
+    if learning_enabled:
+        active_weights = (
+            dict(source_weights)
+            if source_weights is not None
+            else get_pack_source_weights(conn, pack.pack_id)
+        )
 
     # Completeness
     if pack.required_fields:
@@ -347,16 +436,19 @@ def evaluate_observations(
         missing = []
         comp = 1.0 if observations else 0.0
 
-    # Tier-weighted agreement
+    # Tier-weighted agreement (modulated by learned source reliability)
     by_field: dict[str, list[tuple[float, float]]] = {}
     signals_by_field: dict[str, list[float]] = {}
     for obs in observations:
         norm = normalize_for_pack(pack, obs.field, obs.value)
         if norm is None:
             continue
-        weight = 1.0 / obs.trust_tier
+        mult = active_weights.get(obs.source, 1.0)
+        raw_weight = 1.0 / obs.trust_tier
+        weight = raw_weight * mult
         by_field.setdefault(obs.field, []).append((norm, weight))
-        signals_by_field.setdefault(obs.field, []).append(norm * weight)
+        # Unweighted by learned mult so Trace Learning can never suppress a Tier-1 strong_signal.
+        signals_by_field.setdefault(obs.field, []).append(norm * raw_weight)
 
     agr_scores: list[float] = []
     for pairs in by_field.values():
@@ -388,11 +480,30 @@ def evaluate_observations(
         penalty += 20
 
     prior = max(0, min(100, round(100 * (0.35 * comp + 0.40 * agr + 0.25 * fresh) - penalty)))
-    posterior = _pack_posterior(conn, pack.pack_id, mask.final_action)
+    posterior = _pack_posterior(conn if learning_enabled else None, pack.pack_id, mask.final_action)
     final = final_confidence(prior, posterior)
     route = _route(final, conflicts, strong_signal)
     if mask.blocked and route == "act":
         route = "verify_and_nudge" if final >= 50 else "escalate_human"
+
+    matched_lessons: list[dict[str, Any]] = []
+    act_floor = 75
+    if learning_enabled:
+        matched_lessons, caution_delta = match_lessons_for_step(
+            conn,
+            pack_id=pack.pack_id,
+            action_name=proposed_action,
+            sources=[obs.source for obs in observations],
+        )
+        act_floor = adaptive_act_threshold(
+            conn,
+            pack_id=pack.pack_id,
+            action_name=proposed_action,
+            caution_delta=caution_delta,
+        )
+        # Monotonic tightening only: never downgrade escalate_human or relax a block.
+        if route == "act" and final < act_floor:
+            route = "verify_and_nudge"
 
     final_action = (
         "no_action"
@@ -422,6 +533,9 @@ def evaluate_observations(
         completeness_score=round(comp, 4),
         agreement_score=round(agr, 4),
         freshness_score=round(fresh, 4),
+        act_threshold=act_floor,
+        matched_lessons=matched_lessons,
+        source_weights=active_weights,
     )
 
 
@@ -431,9 +545,13 @@ def check_pack_citation_guards(
     cited_rule_ids: list[str],
     retrieved_rule_ids: list[str],
     observations: list[Observation],
+    *,
+    require_citations: bool = False,
 ) -> tuple[bool, str, list[str]]:
     """Run subset citation check + pack regex guards."""
-    if cited_rule_ids and retrieved_rule_ids:
+    if require_citations and not cited_rule_ids:
+        return False, "REFUSED: MISSING_CITATIONS", []
+    if cited_rule_ids:
         allowed_set = set(retrieved_rule_ids)
         if any(rid not in allowed_set for rid in cited_rule_ids):
             return False, "REFUSED: UNGROUNDED_RULE_ID", []

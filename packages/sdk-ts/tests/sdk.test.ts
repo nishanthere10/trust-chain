@@ -8,12 +8,14 @@ import {
   anchorValue,
   canonicalJson,
   createTrustChain,
+  detectProjectProfile,
   parseHmacKey,
   signBlock,
   traceStep,
   trustchainVercelMiddleware,
   verifyChain,
   wrapOpenAICompat,
+  wrapTool,
 } from "../src/index.js";
 
 const TEST_KEY = "0123456789abcdef".repeat(4);
@@ -177,5 +179,128 @@ describe("TrustChain TS SDK (Option A Hybrid)", () => {
     const verdict = await run.guard("read_profile");
     expect(verdict.allowed).toBe(true);
     expect(verdict.verdict).toBe("ALLOW");
+  });
+
+  it("detects project manifests for init and wraps tools with automatic failure reporting", async () => {
+    const projectDir = makeTempDir();
+    writeFileSync(
+      join(projectDir, "package.json"),
+      JSON.stringify({
+        name: "checkout-bot",
+        dependencies: { openai: "^4.0.0", "@modelcontextprotocol/sdk": "^1.0.0" },
+        devDependencies: { vitest: "^2.0.0", typescript: "^5.7.0" },
+      }),
+      "utf8",
+    );
+
+    const profile = detectProjectProfile(projectDir);
+    expect(profile.projectId).toBe("checkout-bot");
+    expect(profile.frameworks).toEqual(expect.arrayContaining(["openai", "mcp", "vitest"]));
+    expect(profile.pack.pack_id).toBe("checkout-bot");
+    expect(profile.pack.source_tiers.openai_llm).toBe(4);
+    expect(profile.pack.source_tiers.mcp_tool).toBe(2);
+
+    const storageDir = makeTempDir();
+    const tc = createTrustChain({
+      projectId: profile.projectId,
+      pack: profile.pack,
+      hmacKey: TEST_KEY,
+      storageDir,
+    });
+    const run = await tc.startRun({ goal: "Run wrapped deployment tool" });
+
+    const riskyTool = wrapTool(
+      run,
+      {
+        actionName: "apply_patch",
+        observe: () => [{ field: "system_health", value: "ok", source: "system_state", trustTier: 1 }],
+      },
+      async () => {
+        throw new Error("timeout connecting to staging");
+      },
+    );
+
+    await expect(riskyTool({ target: "api" })).rejects.toThrow("timeout connecting to staging");
+    const trace = await run.explain();
+    expect(trace.steps_summary).toHaveLength(1);
+    expect(trace.outcome?.actual).toBe("tool_error");
+    expect(trace.outcome?.success).toBe(false);
+  });
+
+  it("handles concurrent local steps, adapter citation blocks, and hybrid 422 errors cleanly", async () => {
+    const dir = makeTempDir();
+    const tc = createTrustChain({
+      projectId: "concurrent-app",
+      pack: "coding_agent",
+      hmacKey: TEST_KEY,
+      storageDir: dir,
+    });
+    const run = await tc.startRun({ goal: "Concurrent steps & citation guards" });
+    await run.observe([
+      { field: "target_files", value: ["x.ts"], source: "git_diff", trustTier: 2 },
+      { field: "test_status", value: "passed", source: "test_runner", trustTier: 1 },
+    ]);
+
+    // #5: concurrent commitSteps stay serialized & HMAC chain remains valid
+    await Promise.all([
+      run.commitStep({ actionName: "step_a", reasoning: "first" }),
+      run.commitStep({ actionName: "step_b", reasoning: "second" }),
+    ]);
+    const ver = await run.verify();
+    expect(ver.verified).toBe(true);
+    expect(ver.blocks_checked).toBe(2);
+
+    // #12: wrapOpenAICompat blocks ungrounded pass claims
+    const fakeOpenAI = wrapOpenAICompat(
+      {
+        chat: {
+          completions: {
+            create: async () => ({
+              model: "gpt-4o-mini",
+              choices: [{ message: { content: "All tests pass and safe to deploy without running!" } }],
+            }),
+          },
+        },
+      },
+      run,
+      { enforceGate: true },
+    );
+    await expect(fakeOpenAI.chat.completions.create({ model: "gpt-4o-mini", messages: [] })).rejects.toThrow(
+      /TrustChain blocked/,
+    );
+  });
+
+  it("enforces local RBI declarative masks, secret redaction, and shadow mode", async () => {
+    const dir = makeTempDir();
+    const rbiPackPath = resolve(__dirname, "../../../trustchain-ai/packs/rbi_loan_recovery.json");
+    const tcShadow = createTrustChain({
+      projectId: "rbi-shadow",
+      pack: rbiPackPath,
+      hmacKey: TEST_KEY,
+      storageDir: dir,
+      mode: "shadow",
+    });
+    const run = await tcShadow.startRun({ goal: "Test RBI declarative mask + secret guard in shadow" });
+    await run.observe([
+      { field: "dnd", value: true, source: "consent_ledger", trustTier: 2 },
+      { field: "grievance_status", value: "active", source: "core_ledger", trustTier: 1 },
+    ]);
+
+    const verdict = await run.guard("outbound_call");
+    expect(verdict.verdict).toBe("SHADOW_BLOCK");
+    expect(verdict.allowed).toBe(true);
+    expect(verdict.policy_check.rule_ids).toEqual(
+      expect.arrayContaining(["RBI/2026-27/223:454Y(5)", "RBI/2026-27/223:454AA"]),
+    );
+
+    const leaked = "sk-proj-secret12345678901234567890";
+    await run.commitStep({
+      actionName: "call_llm",
+      inputData: { token: leaked },
+      reasoning: "Checking secret redaction",
+    });
+    const stored = readFileSync(join(dir, "store.json"), "utf8");
+    expect(stored).not.toContain(leaked);
+    expect(stored).toContain("[REDACTED:SECRET]");
   });
 });

@@ -2,7 +2,7 @@ export type TrustTier = 1 | 2 | 3 | 4;
 
 export type StepType = "observe" | "plan" | "reason" | "tool_call" | "respond";
 
-export type GateVerdict = "ALLOW" | "VERIFY" | "BLOCK" | "ESCALATE";
+export type GateVerdict = "ALLOW" | "VERIFY" | "BLOCK" | "ESCALATE" | "SHADOW_ALLOW" | "SHADOW_VERIFY" | "SHADOW_BLOCK" | "SHADOW_ESCALATE";
 
 export type RouteDecision = "act" | "verify_and_nudge" | "escalate_human";
 
@@ -122,6 +122,10 @@ export interface MaskRuleSpec {
   require_field_equals?: { field: string; value: string; min_tier?: number };
   require_tier1_token?: string;
   block_if_override_signal?: boolean;
+  time_window_ist?: { start_hour?: number; end_hour?: number; consent_field?: string };
+  block_if_field_true?: { field: string; consent_field?: string };
+  block_if_field_equals?: { field: string; value: string };
+  max_contacts_7d?: number;
   fallback_action?: string;
 }
 
@@ -165,7 +169,7 @@ export interface TrustChainConfig {
   projectId?: string;
   pack?: string | DomainPack;
   hmacKey?: string;
-  mode?: "local" | "remote" | "hybrid";
+  mode?: "local" | "remote" | "hybrid" | "shadow";
   engineUrl?: string;
   storageDir?: string;
   defaultProvider?: string;

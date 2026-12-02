@@ -72,7 +72,8 @@
     display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;flex-shrink:0;
   }
   .sb-title{font-weight:700;font-size:.96rem;letter-spacing:-.02em;white-space:nowrap}
-  .app-shell.collapsed .sb-hide{display:none}
+  .app-shell.collapsed .sb-hide,.app-shell.collapsed .case-tag,.app-shell.collapsed .sb-section-label{display:none}
+  .app-shell.collapsed .sb-item{justify-content:center;padding:.45rem}
   .sb-scroll{flex:1;overflow-y:auto;padding:.65rem .6rem;display:flex;flex-direction:column;gap:1rem}
   .sb-section-label{
     font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
@@ -366,6 +367,12 @@
     .hero-title{font-size:1.35rem}
     .kbd,.crumb-hide,.cmd-label,.health-mode{display:none}
   }
+  @media (max-width:480px){
+    .topbar{padding:.4rem .55rem;gap:.35rem}
+    .tb-right{gap:.3rem}
+    .icon-btn{padding:0 .5rem;min-width:40px}
+    .syn-pill{display:none}
+  }
   @media (max-width:520px){
     .data-table thead{display:none}
     .data-table,.data-table tbody,.data-table tr,.data-table td{display:block;width:100%}
@@ -377,6 +384,17 @@
     .data-table td:last-child{border-bottom:none}
     .data-table td::before{content:attr(data-label);font-weight:700;font-size:.72rem;color:var(--muted);text-align:left;flex-shrink:0}
   }
+  /* ── Overhaul: Gantt Waterfall, Dagre Nodes & Chart Canvases ──────────── */
+  .waterfall-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-md);padding:.75rem;margin-bottom:.85rem}
+  .gantt-row{display:grid;grid-template-columns:230px minmax(0,1fr);gap:.5rem .75rem;align-items:center;padding:.45rem 0;border-bottom:1px solid var(--border-soft)}
+  .gantt-row:last-child{border-bottom:none}
+  .gantt-track{position:relative;height:14px;background:var(--bg-strong);border-radius:999px;overflow:hidden}
+  .gantt-fill{height:100%;border-radius:999px;transition:width 180ms var(--ease-out)}
+  .dag-node{cursor:pointer}
+  .dag-node rect{transition:stroke-width 140ms var(--ease-out)}
+  .dag-node:focus-visible rect,.dag-node.selected rect{stroke-width:2.8}
+  .chart-canvas-wrap{position:relative;height:210px;width:100%}
+  @media (max-width:640px){.gantt-row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -398,33 +416,33 @@
       <div>
         <div class="sb-section-label sb-hide">Observability</div>
         <nav class="sb-nav" aria-label="Views">
-          <button type="button" class="sb-item active" data-view="workbench">
+          <button type="button" class="sb-item active" data-view="workbench" aria-label="Decision Inspector">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
-            <span class="sb-hide">Trace Workbench</span>
+            <span class="sb-hide">Decision Inspector</span>
           </button>
-          <button type="button" class="sb-item" data-view="runs">
+          <button type="button" class="sb-item" data-view="runs" aria-label="Agent Runs">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 7 15.5 11"/><path d="M15.5 13 8.5 17"/></svg>
-            <span class="sb-hide">Agent Runs (v2)</span>
+            <span class="sb-hide">Agent Runs</span>
           </button>
-          <button type="button" class="sb-item" data-view="calibration">
+          <button type="button" class="sb-item" data-view="calibration" aria-label="Outcomes and Accuracy">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-7"/></svg>
-            <span class="sb-hide">Calibration &amp; F8</span>
+            <span class="sb-hide">Outcomes &amp; Accuracy</span>
           </button>
-          <button type="button" class="sb-item" data-view="analytics">
+          <button type="button" class="sb-item" data-view="analytics" aria-label="Analytics and Evals">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
             <span class="sb-hide">Analytics &amp; Evals</span>
           </button>
-          <button type="button" class="sb-item" data-view="kuzu">
+          <button type="button" class="sb-item" data-view="kuzu" aria-label="Provenance Graph">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M8.5 7.5 11 15.5"/><path d="M15.5 7.5 13 15.5"/><path d="M9 6h6"/></svg>
-            <span class="sb-hide">Graph DB (Kùzu)</span>
+            <span class="sb-hide">Provenance Graph</span>
           </button>
-          <button type="button" class="sb-item" data-view="corpus">
+          <button type="button" class="sb-item" data-view="corpus" aria-label="Policy Rule Lookup">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-            <span class="sb-hide">RBI Corpus (26)</span>
+            <span class="sb-hide" id="sb-corpus-label">Policy Rule Lookup (26)</span>
           </button>
-          <button type="button" class="sb-item" data-view="ledger">
+          <button type="button" class="sb-item" data-view="ledger" aria-label="Signed Audit Log">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            <span class="sb-hide">Audit Ledger</span>
+            <span class="sb-hide">Signed Audit Log</span>
           </button>
         </nav>
       </div>
@@ -513,11 +531,11 @@
           </div>
           <label class="redteam-check">
             <input type="checkbox" id="sim-redteam">
-            Red-Team Waiver Probe
+            Test Unsafe Output
           </label>
-          <button type="button" class="btn-primary" id="sim-run">Run Trace</button>
+          <button type="button" class="btn-primary" id="sim-run">Run Check</button>
           <div class="redteam-drawer" id="redteam-drawer">
-            <label for="redteam-text" class="kpi-lbl">Adversarial LLM Draft (tested against Citation Gate)</label>
+            <label for="redteam-text" class="kpi-lbl">Test Draft Output (verified by Claim Check)</label>
             <input id="redteam-text" class="ctrl" autocomplete="off" spellcheck="false" value="We can waive 30% of your overdue penalty if you pay today." />
           </div>
         </div>
@@ -541,9 +559,9 @@
               <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="overview">Overview</button>
               <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="explain">Why This Decision?</button>
               <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="graph">Provenance SVG</button>
-              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ai">AI &amp; RAG</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ai">Rules &amp; Claim Check</button>
               <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="audit">Audit &amp; JSON</button>
-              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="outcome">Outcome &amp; F8</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="outcome">Outcomes</button>
             </div>
             <div class="tab-panel active" id="panel-overview" role="tabpanel"></div>
             <div class="tab-panel" id="panel-explain" role="tabpanel"></div>
@@ -560,9 +578,9 @@
         <div class="hero hero-idle">
           <div class="hero-grid">
             <div>
-              <span class="hero-pill">◐ Agentic Provenance · Model &amp; Domain Agnostic</span>
-              <h1 class="hero-title">Multi-Step Agent Runs</h1>
-              <p class="hero-sub">Inspect why an agent chose each step: typed evidence tiers, conflicts, confidence, rejected alternatives, policy gates, and tamper-evident HMAC blocks.</p>
+              <span class="hero-pill">◐ Agent Runs · Policy &amp; Audit Layer for AI Agents</span>
+              <h1 class="hero-title">Agent Runs</h1>
+              <p class="hero-sub">Inspect every step: evidence tiers, conflicts, Data Trust Score, rejected alternatives, rule guards, and signed audit receipts.</p>
             </div>
             <div class="hero-metrics tnum">
               <div class="hero-stat"><strong id="runs-hero-count">0</strong><span>Tracked Runs</span></div>
@@ -571,7 +589,7 @@
         </div>
         <div class="whatif-bar" aria-label="Agent runs controls">
           <div class="wf-col">
-            <label for="runs-pack-filter">Domain / Policy Pack</label>
+            <label for="runs-pack-filter">Policy Pack / Rule Set</label>
             <select id="runs-pack-filter" class="ctrl">
               <option value="all">All Packs</option>
               <option value="generic_agent">generic_agent</option>
@@ -605,19 +623,19 @@
         </div>
       </section>
 
-      <!-- ── View 2: Calibration & F8 ────────────────────────────────────── -->
+      <!-- ── View 2: Outcomes & Accuracy ───────────────────────────────── -->
       <section class="view" id="view-calibration">
         <div class="pane">
-          <div class="pane-head"><h2>Beta-Binomial Calibration &amp; F8 Source Reliability</h2><span class="pill tnum" id="cal-kpi">Brier: –</span></div>
-          <div style="padding:1rem" id="cal-view-body"><p>Loading calibration…</p></div>
+          <div class="pane-head"><h2>Outcomes, Accuracy &amp; Source Reliability</h2><span class="pill tnum" id="cal-kpi">Brier: –</span></div>
+          <div style="padding:1rem" id="cal-view-body"><p>Loading outcomes…</p></div>
         </div>
       </section>
 
-      <!-- ── View 2B: Analytics & Evals (RAGAS + Pie/Bar Charts) ────────── -->
+      <!-- ── View 2B: Analytics & Evals ───────────────────────────────────── -->
       <section class="view" id="view-analytics">
         <div class="pane">
           <div class="pane-head">
-            <h2>Analytics &amp; AI Evaluations (RAGAS + Retrieval + Policy)</h2>
+            <h2>Analytics &amp; Policy Evaluations</h2>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
               <button type="button" class="btn-secondary" id="eval-run-det">Run Deterministic Evals</button>
               <button type="button" class="btn-primary" id="eval-run-ragas">Run + RAGAS LLM Judge</button>
@@ -627,11 +645,11 @@
         </div>
       </section>
 
-      <!-- ── View 2C: Graph DB (Kùzu Cypher Explorer) ───────────────────── -->
+      <!-- ── View 2C: Provenance Graph ─────────────────────────────────── -->
       <section class="view" id="view-kuzu">
         <div class="pane">
           <div class="pane-head">
-            <h2>Embedded Graph DB (Kùzu Cypher Explorer)</h2>
+            <h2>Provenance Graph Explorer</h2>
             <span class="pill teal tnum" id="kuzu-kpi">Nodes: –</span>
           </div>
           <div style="padding:1rem">
@@ -651,11 +669,11 @@
         </div>
       </section>
 
-      <!-- ── View 3: RBI Policy Corpus ───────────────────────────────────── -->
+      <!-- ── View 3: Policy Rule Lookup ─────────────────────────────────── -->
       <section class="view" id="view-corpus">
         <div class="pane">
           <div class="pane-head">
-            <h2>Verified RBI Policy Corpus <span class="pill teal" id="corpus-qdrant-badge">Qdrant</span></h2>
+            <h2>Policy Rule Lookup <span class="pill teal" id="corpus-qdrant-badge">Index</span></h2>
             <input id="corpus-filter" class="ctrl" style="max-width:260px" placeholder="Filter by rule ID or text…" aria-label="Filter RBI rules">
           </div>
           <div style="padding:1rem">
@@ -674,14 +692,14 @@
         </div>
       </section>
 
-      <!-- ── View 4: Audit Ledger ────────────────────────────────────────── -->
+      <!-- ── View 4: Signed Audit Log ──────────────────────────────────── -->
       <section class="view" id="view-ledger">
         <div class="pane">
           <div class="pane-head">
-            <h2>HMAC-SHA256 Audit Ledger</h2>
+            <h2>Signed Audit Log (HMAC-SHA256)</h2>
             <button type="button" class="btn-secondary" id="ledger-refresh">Refresh &amp; Verify Chain</button>
           </div>
-          <div style="padding:1rem" id="ledger-body"><p>Loading ledger…</p></div>
+          <div style="padding:1rem" id="ledger-body"><p>Loading signed audit log…</p></div>
         </div>
       </section>
     </main>
@@ -696,6 +714,8 @@
   </div>
 </div>
 
+<script src="/static/vendor/dagre.min.js"></script>
+<script src="/static/vendor/chart.umd.min.js"></script>
 <script>
 (function(){
   "use strict";
@@ -704,6 +724,15 @@
   const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'"':"&quot;",'&':"&amp;",'<':"&lt;",'>':"&gt;","'":"&#39;"}[c]));
   const fmtDate = iso => iso ? new Date(iso).toLocaleString(undefined,{hour12:false}) : "–";
+  let chartInstances = [];
+  function destroyCharts(){
+    while(chartInstances.length){
+      try{ chartInstances.pop().destroy(); }catch{}
+    }
+  }
+  function cssToken(name, fallback){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  }
 
   const SPAN_TO_TAB = {
     evidence:"graph", scorer:"overview", conflicts:"overview", confidence:"overview",
@@ -717,7 +746,8 @@
     lastRun: null,
     lastTrace: null,
     lastCase: null,
-    rulesCache: null
+    rulesCache: null,
+    lastReplayReport: null
   };
 
   const shell = $("#app-shell");
@@ -743,6 +773,8 @@
     applyTheme(next);
     localStorage.setItem("tc_theme", next);
     syncUrl();
+    if(state.view === "calibration") loadCalibrationView();
+    if(state.view === "analytics") loadAnalyticsView();
   }
   $("#theme-toggle").addEventListener("click", toggleTheme);
 
@@ -877,9 +909,16 @@
       state.lastCase = caseInfo;
       renderWorkbench(data, trace, caseInfo);
     }catch(err){
+      $("#decision-hero").className = "hero hero-blocked";
       $("#hero-pill").textContent = "✕ Error";
       $("#hero-title").textContent = "Request failed";
-      $("#hero-sub").textContent = err.message;
+      $("#hero-sub").textContent = err.message.includes("No case with id")
+        ? `${err.message} — switch to Agent Runs for project traces, or start server with --seed-demo.`
+        : err.message;
+      $("#hero-conf").textContent = "–";
+      $("#hero-ms").textContent = "–";
+      $("#wf-total").textContent = "error";
+      $("#span-list").innerHTML = `<p style="padding:.7rem;color:var(--coral-text);margin:0">Trace did not run: ${esc(err.message)}</p>`;
     }
   }
 
@@ -1255,29 +1294,193 @@
 
   // ── Secondary Views ──────────────────────────────────────────────────────
   async function loadCalibrationView(){
-    const cal = await fetch("/api/v1/calibration").then(r=>r.json());
-    $("#cal-kpi").textContent = `Brier: ${cal.table?.brier_score ?? 0} (n=${cal.table?.n ?? 0})`;
-    const bins = cal.table?.bins || [], buckets = cal.buckets || [], rel = Object.entries(cal.source_reliability || {});
-    $("#cal-view-body").innerHTML = `
-      <table class="data-table tnum">
-        <thead><tr><th scope="col">Band</th><th scope="col">Range</th><th scope="col">n</th><th scope="col">Mean Pred</th><th scope="col">Observed Paid</th><th scope="col">Brier</th></tr></thead>
-        <tbody>${bins.map(b=>`<tr><td data-label="Band" style="text-transform:capitalize;font-weight:700">${esc(b.band)}</td><td data-label="Range"><code>${esc(b.range)}</code></td><td data-label="n">${b.n}</td><td data-label="Mean Pred">${b.mean_predicted??"–"}</td><td data-label="Observed">${b.observed_rate??"–"}</td><td data-label="Brier">${b.brier??"–"}</td></tr>`).join("")}</tbody>
-      </table>
-      <div class="kpi-grid" style="margin-top:1rem">
-        ${buckets.map(bk=>`<div class="kpi-box"><span class="kpi-lbl">${esc(bk.persona)} / ${esc(bk.action)}</span><span class="kpi-val tnum">α=${bk.alpha} · β=${bk.beta} · post=${bk.posterior} (n=${bk.n})</span></div>`).join("") || `<p style="color:var(--muted)">No buckets updated yet.</p>`}
-      </div>
-      <h3 style="font-size:.86rem;margin:1rem 0 .4rem">F8 Source Reliability Multipliers</h3>
-      ${rel.length ? rel.map(([s,w])=>`<span class="chip" style="margin-right:.4rem">${esc(s)}: ${w}×</span>`).join("") : `<p style="color:var(--muted)">All sources at baseline 1.00×.</p>`}
-    `;
+    const body = $("#cal-view-body");
+    body.setAttribute("aria-busy", "true");
+    try{
+      const [cal, learn, packsRes] = await Promise.all([
+        fetchJson("/api/v1/calibration"),
+        fetchJson("/api/v1/learning"),
+        fetchJson("/api/v1/packs").catch(()=>({packs:[]}))
+      ]);
+      $("#cal-kpi").textContent = `Brier: ${cal.table?.brier_score ?? 0} (n=${cal.table?.n ?? 0}) · Lessons: ${(learn.failure_lessons||[]).length}`;
+      const bins = cal.table?.bins || [], buckets = cal.buckets || [], rel = Object.entries(cal.source_reliability || {});
+      const srcStats = learn.source_stats || [], lessons = learn.failure_lessons || [], thresholds = learn.adaptive_thresholds || [], promoted = learn.promoted_evals || [];
+      const packOpts = (packsRes.packs||[]).map(p=>p.pack_id);
+      const threshMap = new Map(thresholds.map(t=>[`${t.pack_id}/${t.action_name}`, t.act_threshold]));
+
+      body.innerHTML = `
+        <div class="chart-grid" style="margin-top:0;margin-bottom:1rem">
+          <div class="chart-card">
+            <div class="chart-head"><h3 class="chart-title">Reliability Bins (Outcomes vs. Data Trust Score)</h3></div>
+            <table class="data-table tnum">
+              <thead><tr><th scope="col">Band</th><th scope="col">Range</th><th scope="col">n</th><th scope="col">Mean Pred</th><th scope="col">Observed</th><th scope="col">Brier</th></tr></thead>
+              <tbody>${bins.map(b=>`<tr><td data-label="Band" style="text-transform:capitalize;font-weight:700">${esc(b.band)}</td><td data-label="Range"><code>${esc(b.range)}</code></td><td data-label="n">${b.n}</td><td data-label="Mean Pred">${b.mean_predicted??"–"}</td><td data-label="Observed">${b.observed_rate??"–"}</td><td data-label="Brier">${b.brier??"–"}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+          <div class="chart-card">
+            <div class="chart-head"><h3 class="chart-title">Calibration Reliability Curve (Predicted vs. Observed)</h3></div>
+            <div class="chart-canvas-wrap"><canvas id="cal-curve-chart" aria-label="Calibration reliability curve"></canvas></div>
+          </div>
+        </div>
+        <div class="kpi-grid" style="margin-top:.5rem">
+          ${buckets.map(bk=>{
+            const floor = threshMap.get(`${bk.persona}/${bk.action}`);
+            return `<div class="kpi-box"><span class="kpi-lbl">${esc(bk.persona)} / ${esc(bk.action)}</span><span class="kpi-val tnum">α=${bk.alpha} · β=${bk.beta} · post=${bk.posterior} (n=${bk.n})${floor&&floor>75?` · act≥${floor}%`:""}</span></div>`;
+          }).join("") || `<p style="color:var(--muted)">No outcome buckets recorded yet.</p>`}
+        </div>
+
+        <h3 style="font-size:.86rem;margin:1rem 0 .45rem">Source Hit / Miss Reliability</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.85rem">
+          ${srcStats.map(s=>`<span class="chip tnum">${esc(s.pack_id)} · ${esc(s.source)}: <strong>${s.weight}×</strong> (${s.successes}✓ / ${s.misses}✕)</span>`).join("")}
+          ${rel.map(([s,w])=>`<span class="chip tnum">rbi · ${esc(s)}: <strong>${w}×</strong></span>`).join("")}
+          ${(!srcStats.length && !rel.length) ? `<p style="color:var(--muted);margin:0">All sources at baseline 1.00×. Record an outcome to calibrate reliability.</p>` : ""}
+        </div>
+
+        <h3 style="font-size:.86rem;margin:1rem 0 .45rem">Past Failures / Warnings</h3>
+        ${lessons.length ? `
+          <table class="data-table tnum">
+            <thead><tr><th scope="col">Pack / Action</th><th scope="col">Reason</th><th scope="col">Warning</th><th scope="col">Floor</th><th scope="col">Hits</th><th scope="col">Status</th></tr></thead>
+            <tbody>${lessons.map(l=>`
+              <tr>
+                <td data-label="Pack / Action"><strong>${esc(l.pack_id)}</strong><div class="mono" style="color:var(--muted)">${esc(l.action_name)}</div></td>
+                <td data-label="Reason"><span class="pill warn">${esc(l.reason_type)}</span></td>
+                <td data-label="Warning">${esc(l.lesson_text)}</td>
+                <td data-label="Floor">+${l.caution_delta}% ↑</td>
+                <td data-label="Hits">${l.hit_count}</td>
+                <td data-label="Status">${l.status==="dismissed" ? `<span class="pill">dismissed</span>` : `<button type="button" class="btn-secondary" style="min-height:36px;padding:.25rem .6rem;font-size:.76rem" data-dismiss-lesson="${esc(l.lesson_id)}">Dismiss</button>`}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        ` : `<p style="color:var(--muted)">No past failures recorded yet. Record a failed run outcome in <strong>Agent Runs</strong> to extract your first warning.</p>`}
+
+        <div class="chart-card" style="margin-top:1rem">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">Rule Regression Replay (Baseline vs. Learned Outcomes)</h3>
+              <span style="font-size:.76rem;color:var(--muted)">${promoted.length} promoted regression case(s) + held-out assertions</span>
+            </div>
+            <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+              <select id="replay-pack-select" class="ctrl" style="width:auto;min-width:170px" aria-label="Select Policy Pack for replay">
+                <option value="all">All Policy Packs</option>
+                ${packOpts.map(pid=>`<option value="${esc(pid)}">${esc(pid)}</option>`).join("")}
+              </select>
+              <button type="button" class="btn-primary" id="replay-run-btn">Run Rule Regression Replay</button>
+            </div>
+          </div>
+          <div id="replay-results-body"><p style="margin:0;color:var(--muted);font-size:.82rem">Click <strong>Run Rule Regression Replay</strong> to compare baseline rules against outcome-feedback calibration.</p></div>
+        </div>
+      `;
+
+      destroyCharts();
+      const calCanvas = $("#cal-curve-chart");
+      if(calCanvas && window.Chart){
+        const teal = cssToken("--teal", "#1a3a3a");
+        const ochre = cssToken("--ochre", "#e8b94a");
+        const ink = cssToken("--ink", "#0a0a0a");
+        const border = cssToken("--border", "#ded8c8");
+        const pts = bins.filter(b=>b.mean_predicted!==null && b.observed_rate!==null).map(b=>({x:b.mean_predicted, y:b.observed_rate}));
+        chartInstances.push(new Chart(calCanvas, {
+          type:"line",
+          data:{
+            datasets:[
+              {label:"Ideal Calibration (y=x)", data:[{x:0,y:0},{x:1,y:1}], borderColor:border, borderDash:[5,5], pointRadius:0, tension:0},
+              {label:"Observed Rate", data:pts, borderColor:teal, backgroundColor:ochre, pointRadius:6, tension:0.15}
+            ]
+          },
+          options:{
+            responsive:true, maintainAspectRatio:false,
+            scales:{
+              x:{type:"linear", min:0, max:1, title:{display:true,text:"Predicted Probability",color:ink}, ticks:{color:ink}, grid:{color:border}},
+              y:{min:0, max:1, title:{display:true,text:"Observed Success Rate",color:ink}, ticks:{color:ink}, grid:{color:border}}
+            },
+            plugins:{legend:{labels:{color:ink}}}
+          }
+        }));
+      }
+
+      $$("[data-dismiss-lesson]", body).forEach(btn=>btn.addEventListener("click", async ()=>{
+        btn.disabled = true;
+        try{
+          await fetchJson(`/api/v1/learning/lessons/${encodeURIComponent(btn.dataset.dismissLesson)}/dismiss`, {method:"POST"});
+          await loadCalibrationView();
+        }catch(err){
+          btn.disabled = false;
+          alert(err.message);
+        }
+      }));
+
+      function renderReplayReport(rep){
+        const b = rep.baseline || {}, l = rep.learned || {}, d = rep.delta || {};
+        const bars = [
+          {label:"Baseline Safety", value:b.safety_rate ?? 0, color:"var(--muted)"},
+          {label:"Learned Safety", value:l.safety_rate ?? 0, color:"var(--teal)"},
+          {label:"Baseline Policy", value:b.policy_compliance_rate ?? 0, color:"var(--muted)"},
+          {label:"Learned Policy", value:l.policy_compliance_rate ?? 0, color:"var(--teal)"}
+        ];
+        const diffRows = rep.tightened_cases || [];
+        $("#replay-results-body").innerHTML = `
+          <div class="kpi-grid tnum" style="margin-bottom:.75rem">
+            <div class="kpi-box"><span class="kpi-lbl">Safety Gain</span><span class="kpi-val">${d.safety_gain>=0?"+":""}${(Number(d.safety_gain||0)*100).toFixed(1)}%</span></div>
+            <div class="kpi-box"><span class="kpi-lbl">Brier Reduction</span><span class="kpi-val">${b.brier_score??0} → ${l.brier_score??0}</span></div>
+            <div class="kpi-box"><span class="kpi-lbl">Calibration ECE</span><span class="kpi-val">${b.ece??0} → ${l.ece??0}</span></div>
+            <div class="kpi-box"><span class="kpi-lbl">Cases Tightened</span><span class="kpi-val">${d.cases_tightened??0} / ${rep.total_cases??0}</span></div>
+          </div>
+          ${renderSvgBars(bars, 1.0)}
+          ${diffRows.length ? `
+            <table class="data-table tnum" style="margin-top:.65rem">
+              <thead><tr><th scope="col">Eval Case</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Floor</th><th scope="col">Lessons</th></tr></thead>
+              <tbody>${diffRows.map(rc=>`
+                <tr>
+                  <td data-label="Eval Case">${esc(rc.case_name)}</td>
+                  <td data-label="Before">${esc(rc.before_route)} (${rc.before_conf}%)</td>
+                  <td data-label="After"><strong>${esc(rc.after_route)}</strong> (${rc.after_conf}%)</td>
+                  <td data-label="Floor">act≥${rc.act_threshold}%</td>
+                  <td data-label="Lessons">${rc.matched_lessons_count}</td>
+                </tr>`).join("")}
+              </tbody>
+            </table>
+          ` : `<p style="margin:.5rem 0 0;font-size:.8rem;color:var(--muted)">Baseline and Learned outputs matched on all ${rep.total_cases} cases. Record a failed run outcome to create a learned delta.</p>`}
+        `;
+      }
+      if(state.lastReplayReport) renderReplayReport(state.lastReplayReport);
+
+      const replayBtn = $("#replay-run-btn");
+      if(replayBtn){
+        replayBtn.addEventListener("click", async ()=>{
+          const packId = $("#replay-pack-select")?.value || "all";
+          replayBtn.disabled = true;
+          replayBtn.textContent = "Replaying…";
+          try{
+            const rep = await fetchJson("/api/v1/evals/replay", {
+              method:"POST", headers:{"Content-Type":"application/json"},
+              body: JSON.stringify({pack_id: packId})
+            });
+            state.lastReplayReport = rep;
+            renderReplayReport(rep);
+          }catch(err){
+            $("#replay-results-body").innerHTML = `<p style="color:var(--coral-text);margin:0">✕ ${esc(err.message)}</p>`;
+          }finally{
+            replayBtn.disabled = false;
+            replayBtn.textContent = "Run Rule Regression Replay";
+          }
+        });
+      }
+    }catch(err){
+      renderRunError(body, err.message, loadCalibrationView);
+    }finally{
+      body.removeAttribute("aria-busy");
+    }
   }
 
   async function loadCorpusView(){
     if(!state.rulesCache){
-      const d = await fetch("/api/v1/rules").then(r=>r.json());
+      const d = await fetchJson("/api/v1/rules");
       state.rulesCache = d.rules || [];
     }
     const badge = $("#corpus-qdrant-badge");
     if(badge) badge.textContent = `Qdrant (${state.rulesCache.length} rules)`;
+    const sbCorpus = $("#sb-corpus-label");
+    if(sbCorpus) sbCorpus.textContent = `Policy Rule Lookup (${state.rulesCache.length})`;
     renderCorpus($("#corpus-filter").value);
   }
 
@@ -1312,7 +1515,7 @@
       const pct = r.value===null || r.value===undefined ? 0 : Math.max(2, Math.min(100, Math.round((val / maxVal) * 100)));
       return `<div style="display:grid;grid-template-columns:165px 1fr 64px;align-items:center;gap:.5rem;margin-bottom:.42rem;font-size:.78rem">
         <span>${esc(r.label)}</span>
-        <div style="height:11px;background:var(--bg-soft);border-radius:6px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${r.color||"var(--teal)"}"></div></div>
+        <div style="height:11px;background:var(--bg-strong);border-radius:6px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${r.color||"var(--teal)"};transition:width 180ms var(--ease-out)"></div></div>
         <strong class="tnum" style="text-align:right">${r.value===null||r.value===undefined ? "skipped" : esc(fmt(val))}</strong>
       </div>`;
     }).join("");
@@ -1322,8 +1525,8 @@
     const body = $("#analytics-body");
     try{
       const [ana, ev] = await Promise.all([
-        fetch("/api/v1/analytics").then(r=>r.json()),
-        evReport ? Promise.resolve(evReport) : fetch("/api/v1/evals").then(r=>r.json())
+        fetchJson("/api/v1/analytics"),
+        evReport ? Promise.resolve(evReport) : fetchJson("/api/v1/evals")
       ]);
       const rd = ana.route_distribution || {};
       const bc = ana.blocked_counts || {};
@@ -1366,33 +1569,62 @@
           <div class="kpi-box"><span class="kpi-lbl">Total Traces</span><span class="kpi-val">${ana.total_traces}</span></div>
           <div class="kpi-box"><span class="kpi-lbl">Recall@5 / MRR</span><span class="kpi-val">${ret.recall_at5} / ${ret.mrr}</span></div>
           <div class="kpi-box"><span class="kpi-lbl">Latency p50 / p95</span><span class="kpi-val">${ana.latency_stats?.p50_ms ?? 0} / ${ana.latency_stats?.p95_ms ?? 0} ms</span></div>
-          <div class="kpi-box"><span class="kpi-lbl">RAGAS Judge</span><span class="kpi-val">${esc(ragas.status||"skipped")}</span></div>
+          <div class="kpi-box"><span class="kpi-lbl">LLM Judge Status</span><span class="kpi-val">${esc(ragas.status||"skipped")}</span></div>
         </div>
 
         <div class="chart-grid">
           <div class="chart-card">
-            <div class="chart-head"><h4 class="chart-title">Decision Route Distribution (Pie / Donut)</h4></div>
-            ${renderSvgDonut(routeItems, "Traces", ana.total_traces)}
+            <div class="chart-head"><h4 class="chart-title">Decision Route Distribution</h4></div>
+            ${window.Chart ? `<div class="chart-canvas-wrap"><canvas id="ana-route-chart" aria-label="Decision route distribution"></canvas></div>` : renderSvgDonut(routeItems, "Traces", ana.total_traces)}
           </div>
           <div class="chart-card">
-            <div class="chart-head"><h4 class="chart-title">Policy Mask Enforcement (Allowed vs Blocked)</h4></div>
-            ${renderSvgDonut(maskItems, "Checks", (bc.allowed||0)+(bc.blocked||0))}
+            <div class="chart-head"><h4 class="chart-title">Policy Mask Enforcement</h4></div>
+            ${window.Chart ? `<div class="chart-canvas-wrap"><canvas id="ana-mask-chart" aria-label="Policy mask enforcement"></canvas></div>` : renderSvgDonut(maskItems, "Checks", (bc.allowed||0)+(bc.blocked||0))}
           </div>
           <div class="chart-card">
             <div class="chart-head">
-              <h4 class="chart-title">RAGAS + Decision Safety Evals</h4>
+              <h4 class="chart-title">Safety &amp; Rule Lookup Evals</h4>
               <span class="pill ${ragas.status==="ok"?"ok":""}">${esc(ragas.judge_model || ragas.status || "deterministic")}</span>
             </div>
-            ${renderSvgBars(evalBars, 1.0)}
+            ${window.Chart ? `<div class="chart-canvas-wrap"><canvas id="ana-eval-chart" aria-label="Safety and rule lookup metrics"></canvas></div>` : renderSvgBars(evalBars, 1.0)}
           </div>
           <div class="chart-card">
-            <div class="chart-head"><h4 class="chart-title">Retriever Mode Benchmark &amp; Confidence Histogram</h4></div>
-            ${renderSvgBars(compBars, 1.0, v=>v.toFixed(3))}
-            <hr style="border:none;border-top:1px solid var(--border);margin:.6rem 0">
-            ${renderSvgBars(histBars, histMax, v=>String(v))}
+            <div class="chart-head"><h4 class="chart-title">Lookup Mode Benchmark &amp; Confidence</h4></div>
+            ${window.Chart ? `<div class="chart-canvas-wrap"><canvas id="ana-bench-chart" aria-label="Retriever mode benchmark"></canvas></div>` : `${renderSvgBars(compBars, 1.0, v=>v.toFixed(3))}<hr style="border:none;border-top:1px solid var(--border);margin:.6rem 0">${renderSvgBars(histBars, histMax, v=>String(v))}`}
           </div>
         </div>
       `;
+      if(window.Chart){
+        destroyCharts();
+        const teal = cssToken("--teal", "#1a3a3a");
+        const ochre = cssToken("--ochre", "#e8b94a");
+        const coral = cssToken("--coral", "#ff6b5a");
+        const ink = cssToken("--ink", "#0a0a0a");
+        const border = cssToken("--border", "#ded8c8");
+        const muted = cssToken("--muted", "#525252");
+
+        chartInstances.push(new Chart($("#ana-route-chart"), {
+          type:"doughnut",
+          data:{labels:["act (Auto)","verify_and_nudge","escalate_human"], datasets:[{data:[rd.act||0, rd.verify_and_nudge||0, rd.escalate_human||0], backgroundColor:[teal, ochre, coral], borderWidth:0}]},
+          options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom", labels:{color:ink}}}}
+        }));
+        chartInstances.push(new Chart($("#ana-mask-chart"), {
+          type:"doughnut",
+          data:{labels:["Allowed","Blocked"], datasets:[{data:[bc.allowed||0, bc.blocked||0], backgroundColor:[teal, coral], borderWidth:0}]},
+          options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom", labels:{color:ink}}}}
+        }));
+        const activeEvals = evalBars.filter(x=>x.value!==null && x.value!==undefined);
+        chartInstances.push(new Chart($("#ana-eval-chart"), {
+          type:"bar",
+          data:{labels:activeEvals.map(e=>e.label), datasets:[{label:"Score", data:activeEvals.map(e=>e.value), backgroundColor:teal, borderRadius:4}]},
+          options:{indexAxis:"y", responsive:true, maintainAspectRatio:false, scales:{x:{min:0,max:1,ticks:{color:ink},grid:{color:border}}, y:{ticks:{color:ink},grid:{display:false}}}, plugins:{legend:{display:false}}}
+        }));
+        chartInstances.push(new Chart($("#ana-bench-chart"), {
+          type:"bar",
+          data:{labels:compBars.map(c=>c.label), datasets:[{label:"MRR", data:compBars.map(c=>c.value), backgroundColor:[muted, ochre, teal], borderRadius:4}]},
+          options:{responsive:true, maintainAspectRatio:false, scales:{y:{min:0,max:1,ticks:{color:ink},grid:{color:border}}, x:{ticks:{color:ink},grid:{display:false}}}, plugins:{legend:{display:false}}}
+        }));
+      }
     }catch(err){
       body.innerHTML = `<p style="color:var(--coral)">Failed to load analytics: ${esc(err.message)}</p>`;
     }
@@ -1403,10 +1635,10 @@
     const orig = btn.textContent;
     btn.disabled = true; btn.textContent = includeRagas ? "Running RAGAS Judge…" : "Running Evals…";
     try{
-      const rep = await fetch("/api/v1/evals/run", {
+      const rep = await fetchJson("/api/v1/evals/run", {
         method:"POST", headers:{"Content-Type":"application/json"},
         body: JSON.stringify({include_ragas: includeRagas})
-      }).then(r=>r.json());
+      });
       await loadAnalyticsView(rep);
     }finally{
       btn.disabled = false; btn.textContent = orig;
@@ -1498,7 +1730,7 @@
   $("#corpus-filter").addEventListener("input", e=>renderCorpus(e.target.value));
 
   async function loadLedgerView(){
-    const data = await fetch("/api/v1/traces?limit=30").then(r=>r.json());
+    const data = await fetchJson("/api/v1/traces?limit=30");
     const ch = data.chain;
     $("#ledger-body").innerHTML = `
       ${ch ? `<div style="margin-bottom:.75rem"><span class="pill ${ch.verified?"ok":"bad"}">${ch.verified?"✓":"✕"} Chain ${ch.verified?"intact":ch.reason} · ${ch.blocks_checked} blocks · __head__ match: ${ch.head_hash_match}</span></div>` : ""}
@@ -1623,28 +1855,57 @@
     if(!nodes.length){
       return `<p style="color:var(--muted);font-size:.82rem">No provenance nodes recorded yet.</p>`;
     }
-    const cols = 4, colW = 195, rowH = 88, boxW = 172, boxH = 48;
-    const rows = Math.ceil(nodes.length / cols);
-    const svgH = Math.max(170, rows * rowH + 28);
+    const boxW = 204, boxH = 52;
     const pos = {};
-    nodes.forEach((n, i)=>{
-      const x = 14 + (i % cols) * colW;
-      const y = 16 + Math.floor(i / cols) * rowH;
-      pos[n.id] = {x, y, cx: x + boxW / 2, cy: y + boxH / 2};
-    });
+    let svgW = 820, svgH = 210;
+
+    if(window.dagre && dagre.graphlib){
+      const g = new dagre.graphlib.Graph();
+      g.setGraph({rankdir:"LR", nodesep:22, ranksep:48, marginx:18, marginy:18});
+      g.setDefaultEdgeLabel(()=>({}));
+      nodes.forEach(n=>g.setNode(n.id, {width:boxW, height:boxH}));
+      edges.forEach(e=>{ if(g.hasNode(e.from) && g.hasNode(e.to)) g.setEdge(e.from, e.to); });
+      dagre.layout(g);
+      const gm = g.graph();
+      svgW = Math.max(640, Math.round((gm.width || 760) + 24));
+      svgH = Math.max(180, Math.round((gm.height || 180) + 20));
+      nodes.forEach(n=>{
+        const gn = g.node(n.id);
+        pos[n.id] = {x: gn.x - boxW / 2, y: gn.y - boxH / 2, cx: gn.x, cy: gn.y};
+      });
+    }else{
+      const kindCol = {run:0, evidence:1, step:2, alternative:3, outcome:3};
+      const buckets = [[], [], [], []];
+      nodes.forEach(n=>buckets[kindCol[n.kind] ?? 2].push(n));
+      const maxRows = Math.max(1, ...buckets.map(b=>b.length));
+      svgH = Math.max(170, maxRows * 74 + 28);
+      buckets.forEach((colNodes, cIdx)=>{
+        colNodes.forEach((n, rIdx)=>{
+          const x = 14 + cIdx * 195, y = 16 + rIdx * 74;
+          pos[n.id] = {x, y, cx: x + boxW / 2, cy: y + boxH / 2};
+        });
+      });
+    }
+
     const edgesSvg = edges.map(e=>{
       const a = pos[e.from], b = pos[e.to];
       if(!a || !b) return "";
-      const mx = Math.round((a.cx + b.cx) / 2);
-      const my = Math.round((a.cy + b.cy) / 2) - 4;
-      return `<line x1="${a.cx}" y1="${a.cy}" x2="${b.cx}" y2="${b.cy}" stroke="var(--border)" stroke-width="1.5" marker-end="url(#dag-arrow)"/><text x="${mx}" y="${my}" text-anchor="middle" font-size="9" fill="var(--muted)">${esc(String(e.label||"").slice(0,14))}</text>`;
+      const x1 = a.x + boxW, y1 = a.cy, x2 = b.x, y2 = b.cy;
+      const dx = Math.max(24, Math.abs(x2 - x1) * 0.45);
+      const mx = Math.round((x1 + x2) / 2), my = Math.round((y1 + y2) / 2) - 5;
+      return `<path d="M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}" fill="none" stroke="var(--border)" stroke-width="1.6" marker-end="url(#dag-arrow)"/><text x="${mx}" y="${my}" text-anchor="middle" font-size="9" fill="var(--muted)">${esc(String(e.label||"").slice(0,16))}</text>`;
     }).join("");
     const nodesSvg = nodes.map(n=>{
       const p = pos[n.id];
       const stroke = n.status==="blocked" ? "var(--coral)" : n.status==="warn" ? "var(--ochre)" : "var(--teal)";
-      return `<g transform="translate(${p.x},${p.y})"><rect width="${boxW}" height="${boxH}" rx="8" fill="var(--bg)" stroke="${stroke}" stroke-width="1.7"/><text x="10" y="19" font-size="11" font-weight="700" fill="var(--ink)">${esc(n.kind.toUpperCase())}: ${esc(String(n.label).slice(0,19))}</text><text x="10" y="36" font-size="10" fill="var(--muted)">${esc(String(n.meta||"").slice(0,25))}</text></g>`;
+      return `<g class="dag-node" data-node-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.kind)}: ${esc(n.label)}" transform="translate(${Math.round(p.x)},${Math.round(p.y)})"><rect width="${boxW}" height="${boxH}" rx="8" fill="var(--bg)" stroke="${stroke}" stroke-width="1.7"/><text x="10" y="20" font-size="11" font-weight="700" fill="var(--ink)">${esc(n.kind.toUpperCase())}: ${esc(String(n.label).slice(0,22))}</text><text x="10" y="37" font-size="10" fill="var(--muted)">${esc(String(n.meta||"").slice(0,28))}</text></g>`;
     }).join("");
-    return `<svg viewBox="0 0 800 ${svgH}" style="width:100%;height:auto;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-md);margin-bottom:.9rem" role="img" aria-label="Multi-step agent provenance graph"><defs><marker id="dag-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)"/></marker></defs>${edgesSvg}${nodesSvg}</svg>`;
+    return `
+      <div role="region" aria-label="Topological agent provenance graph">
+      <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%;height:auto;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-md);margin-bottom:.55rem"><defs><marker id="dag-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)"/></marker></defs>${edgesSvg}${nodesSvg}</svg>
+      </div>
+      <div id="dag-node-inspector" style="font-size:.8rem;color:var(--muted);margin-bottom:.85rem">Click any graph node above to inspect its metadata.</div>
+    `;
   }
 
   async function selectRun(runId){
@@ -1668,43 +1929,128 @@
       const steps = trace.steps || [];
       const dag = explain.dag || {nodes:[], edges:[]};
 
+      let lastReviewIdx = -1;
+      steps.forEach((s, i)=>{ if(s.action_name==="human_approve"||s.action_name==="human_reject") lastReviewIdx = i; });
+      const hasBlocked = steps.slice(lastReviewIdx + 1).some(s=>s.verdict==="BLOCK"||s.verdict==="ESCALATE");
+      const approvalHtml = (hasBlocked && run.status==="running") ? `
+        <div style="display:flex;gap:.5rem;margin-bottom:.75rem;align-items:center;flex-wrap:wrap;padding:.65rem;border:1px solid var(--ochre);border-radius:var(--r-md);background:var(--bg)">
+          <strong style="font-size:.82rem">Blocked step waiting on review:</strong>
+          <button type="button" class="btn-primary" id="run-approve-btn">Approve &amp; Resume</button>
+          <button type="button" class="btn-secondary" id="run-reject-btn">Reject Run</button>
+        </div>` : "";
+      const totalStepMs = Math.max(1, steps.reduce((acc, s)=>acc + Number(s.telemetry?.e2e_ms||1), 0));
+
       const outcomeHtml = trace.outcome ? `
         <div style="padding:.75rem;border:1px solid ${trace.outcome.success?"var(--teal)":"var(--coral)"};border-radius:var(--r-md);background:var(--bg);margin-bottom:.85rem">
-          <strong>Outcome:</strong> ${esc(trace.outcome.actual)} · Brier error: <span class="mono">${trace.outcome.brier_error}</span>
-          ${trace.outcome.attributed_step_id ? `<div style="margin-top:.3rem;color:var(--coral-text)"><strong>F8 Blame:</strong> Step <span class="mono">${esc(trace.outcome.attributed_step_id)}</span> (${esc(trace.outcome.attribution_reason)} → ${esc(trace.outcome.attributed_node||"")})</div>` : ""}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+            <div>
+              <strong>Outcome:</strong> ${esc(trace.outcome.actual)} · Brier error: <span class="mono">${trace.outcome.brier_error}</span>
+              ${trace.outcome.attributed_step_id ? `<div style="margin-top:.3rem;color:var(--coral-text)"><strong>Root-Cause Blame:</strong> Step <span class="mono">${esc(trace.outcome.attributed_step_id)}</span> (${esc(trace.outcome.attribution_reason)} → ${esc(trace.outcome.attributed_node||"")})</div>` : ""}
+            </div>
+            <button type="button" class="btn-secondary" id="promote-run-btn">Promote to Regression Eval</button>
+          </div>
+          <div id="promote-run-status" style="margin-top:.35rem;font-size:.78rem;color:var(--muted)"></div>
         </div>` : `
-        <div style="display:flex;gap:.5rem;margin-bottom:.85rem;flex-wrap:wrap">
+        <div style="display:flex;gap:.5rem;margin-bottom:.85rem;flex-wrap:wrap;align-items:center">
           <button type="button" class="btn-secondary" data-run-outcome="tests_passed" data-run-ok="1">Record Success</button>
-          <button type="button" class="btn-secondary" data-run-outcome="build_broken" data-run-ok="0">Record Failure (Trigger F8 Blame)</button>
+          <button type="button" class="btn-secondary" data-run-outcome="build_broken" data-run-ok="0">Record Failure (Save Warning)</button>
+          <button type="button" class="btn-secondary" id="promote-run-btn">Promote to Regression Eval</button>
+          <span id="promote-run-status" style="font-size:.78rem;color:var(--muted)"></span>
         </div>`;
 
       body.innerHTML = `
         <div style="margin-bottom:.85rem;display:flex;gap:.45rem;flex-wrap:wrap;align-items:center">
           <span class="chip">${esc(run.pack_id)}</span>
-          <span class="chip">${esc(run.provider||"local")}/${esc(run.model||"–")}</span>
+          ${run.provider==="synthetic_demo" ? `<span class="syn-pill">SYNTHETIC DEMO</span>` : `<span class="chip">${esc(run.provider||"local")}/${esc(run.model||"–")}</span>`}
           <span class="chip mono">${esc(runId)}</span>
           <span class="mono" style="font-size:.75rem;color:var(--muted)">${fmtDate(run.created_at)}</span>
         </div>
+        ${approvalHtml}
         ${outcomeHtml}
         ${renderRunSvg(dag)}
-        ${steps.map(s=>{
-          const rp = s.reasoning_path || {};
-          const alts = rp.considered_alternatives || [];
-          const conf = s.confidence || {};
-          return `
-            <div style="padding:.8rem;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg);margin-bottom:.65rem">
-              <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;align-items:center">
-                <strong>#${s.step_index} ${esc(s.action_name)} <span class="mono" style="color:var(--muted)">(${esc(s.step_type)})</span></strong>
-                <span class="pill ${s.verdict==="BLOCK"||s.verdict==="ESCALATE"?"bad":s.verdict==="VERIFY"?"warn":"ok"}">${esc(s.verdict)} · ${conf.final??50}%</span>
+        <div class="waterfall-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem">
+            <strong style="font-size:.84rem">Step Execution Waterfall</strong>
+            <span class="mono tnum" style="font-size:.74rem;color:var(--muted)">Total ${totalStepMs.toFixed(1)} ms</span>
+          </div>
+          ${steps.map(s=>{
+            const rp = s.reasoning_path || {};
+            const alts = rp.considered_alternatives || [];
+            const conf = s.confidence || {};
+            const learn = s.learning || {};
+            const lessons = learn.matched_lessons || [];
+            const floor = Number(learn.act_threshold || 75);
+            const tel = s.telemetry || {};
+            const e2eMs = Number(tel.e2e_ms || 0);
+            const tokTotal = Number(tel.input_tokens || 0) + Number(tel.output_tokens || 0);
+            const barPct = Math.max(4, Math.min(100, Math.round((e2eMs / totalStepMs) * 100)));
+            const fillColor = s.verdict.includes("BLOCK")||s.verdict.includes("ESCALATE")?"var(--coral)":s.verdict.includes("VERIFY")?"var(--ochre)":"var(--teal)";
+            return `
+              <div class="gantt-row">
+                <div>
+                  <strong>#${s.step_index} ${esc(s.action_name)}</strong>
+                  <div style="margin-top:.2rem"><span class="pill ${s.verdict.includes("BLOCK")||s.verdict.includes("ESCALATE")?"bad":s.verdict.includes("VERIFY")?"warn":"ok"}">${esc(s.verdict)} · ${conf.final??50}%${floor>75?` · act≥${floor}% ↑`:""}</span></div>
+                </div>
+                <div>
+                  <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.25rem">
+                    <div class="gantt-track" style="flex:1"><div class="gantt-fill" style="width:${barPct}%;background:${fillColor}"></div></div>
+                    <span class="mono tnum" style="font-size:.73rem;color:var(--muted)">${e2eMs.toFixed(1)} ms · ${tokTotal} tok</span>
+                  </div>
+                  <p style="margin:.15rem 0;font-size:.82rem">${esc(rp.rationale||"No rationale recorded")}</p>
+                  ${lessons.length ? `<div style="padding:.35rem .55rem;border-radius:var(--r-sm);background:var(--peach);color:#0a0a0a;font-size:.78rem;margin:.25rem 0"><strong>Past Warning:</strong> ${lessons.map(l=>esc(l.lesson_text)).join(" · ")}</div>` : ""}
+                  <details style="margin-top:.25rem;font-size:.78rem">
+                    <summary style="cursor:pointer;color:var(--muted);font-weight:600">Inspect Input / Output, Rules (${(s.policy_check?.rule_ids||[]).length}), &amp; Alternatives (${alts.length})</summary>
+                    <div style="padding-top:.35rem">
+                      ${(s.conflicts||[]).length ? `<div style="color:var(--coral-text);margin-bottom:.25rem"><strong>Conflicts:</strong> ${s.conflicts.map(c=>esc(c.flag)).join(", ")}</div>` : ""}
+                      ${alts.length ? `<div style="margin-bottom:.25rem"><strong>Alternatives Rejected:</strong> ${alts.map(a=>`<span class="chip" style="margin-right:.3rem">${esc(a.option)} — ${esc(a.rejected_reason||a.rejectedReason||"")}</span>`).join("")}</div>` : ""}
+                      <div class="mono" style="font-size:.72rem;color:var(--muted)">Rules: ${esc((s.policy_check?.rule_ids||[]).join(", ")||"none")} · HMAC: ${esc((s.integrity?.hmac_sha256||"").slice(0,18))}…</div>
+                      <pre class="json-pre">${esc(JSON.stringify(s.io||{}, null, 2))}</pre>
+                    </div>
+                  </details>
+                </div>
               </div>
-              <p style="margin:.4rem 0;font-size:.84rem"><strong>Why:</strong> ${esc(rp.rationale||"No rationale recorded")}</p>
-              ${alts.length ? `<div style="font-size:.8rem;color:var(--body);margin:.35rem 0"><strong>Considered &amp; Rejected:</strong> ${alts.map(a=>`<span class="chip" style="margin-right:.35rem">${esc(a.option)} — ${esc(a.rejected_reason||a.rejectedReason||"")}</span>`).join("")}</div>` : ""}
-              ${(s.conflicts||[]).length ? `<div style="font-size:.8rem;color:var(--coral-text);margin:.3rem 0"><strong>Conflicts:</strong> ${s.conflicts.map(c=>esc(c.flag)).join(", ")}</div>` : ""}
-              <div class="mono" style="font-size:.73rem;color:var(--muted);margin-top:.35rem">HMAC: ${esc((s.integrity?.hmac_sha256||"").slice(0,18))}… · Rules: ${esc((s.policy_check?.rule_ids||[]).join(", ")||"none")}</div>
-            </div>
-          `;
-        }).join("")}
+            `;
+          }).join("")}
+        </div>
       `;
+      const nodeMap = new Map((dag.nodes||[]).map(n=>[n.id, n]));
+      $$(".dag-node", body).forEach(g=>{
+        const pick = ()=>{
+          $$(".dag-node", body).forEach(x=>x.classList.remove("selected"));
+          g.classList.add("selected");
+          const nd = nodeMap.get(g.dataset.nodeId);
+          if(nd) $("#dag-node-inspector").innerHTML = `<strong>${esc(nd.kind.toUpperCase())}:</strong> ${esc(nd.label)} — <code>${esc(nd.meta||"")}</code> (${esc(nd.status||"ok")})`;
+        };
+        g.addEventListener("click", pick);
+        g.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); }});
+      });
+      const appBtn = $("#run-approve-btn", body), rejBtn = $("#run-reject-btn", body);
+      if(appBtn) appBtn.addEventListener("click", async ()=>{
+        appBtn.disabled = true;
+        await fetchJson(`/api/v1/runs/${encodeURIComponent(runId)}/approve`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({decision:"approve", notes:"Approved in Agent Runs inspector"})});
+        await selectRun(runId); await loadRunsView();
+      });
+      if(rejBtn) rejBtn.addEventListener("click", async ()=>{
+        rejBtn.disabled = true;
+        await fetchJson(`/api/v1/runs/${encodeURIComponent(runId)}/approve`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({decision:"reject", notes:"Rejected in Agent Runs inspector"})});
+        await selectRun(runId); await loadRunsView();
+      });
+      const promoteBtn = $("#promote-run-btn", body);
+      if(promoteBtn){
+        promoteBtn.addEventListener("click", async ()=>{
+          promoteBtn.disabled = true;
+          promoteBtn.textContent = "Promoting…";
+          try{
+            const pr = await fetchJson(`/api/v1/evals/promote/${encodeURIComponent(runId)}`, {method:"POST"});
+            $("#promote-run-status").textContent = `✓ Promoted to eval ${pr.eval_id} (${pr.expected_route})`;
+          }catch(err){
+            $("#promote-run-status").textContent = `✕ ${err.message}`;
+          }finally{
+            promoteBtn.disabled = false;
+            promoteBtn.textContent = "Promote to Regression Eval";
+          }
+        });
+      }
       $$("[data-run-outcome]", body).forEach(b=>b.addEventListener("click", async ()=>{
         b.disabled = true;
         b.textContent = "Recording…";
@@ -1737,7 +2083,7 @@
         body: JSON.stringify({
           project_id:"demo-repo", pack_id:"coding_agent",
           goal:"Patch auth middleware and push safely",
-          model:"gemini-2.5-flash", provider:"gemini"
+          model:"deterministic-demo", provider:"synthetic_demo"
         })
       });
       await fetchJson(`/api/v1/runs/${encodeURIComponent(start.run_id)}/steps`, {
@@ -1751,7 +2097,7 @@
             {field:"test_status", value:"failed", source:"test_runner", trust_tier:1},
             {field:"claimed_test_status", value:"passed", source:"llm_memory", trust_tier:4}
           ],
-          telemetry:{provider:"gemini", model:"gemini-2.5-flash", input_tokens:140, output_tokens:38}
+          telemetry:{provider:"synthetic_demo", model:"deterministic-demo", input_tokens:0, output_tokens:0}
         })
       });
       await fetchJson(`/api/v1/runs/${encodeURIComponent(start.run_id)}/steps`, {
@@ -1761,7 +2107,7 @@
           reasoning:"Blocked push caught conflict; fixed auth test and re-ran Tier-1 test_runner.",
           alternatives_considered:[{option:"ignore_test", rejected_reason:"Blocked by CODE:BLOCK_UNVERIFIED_DEPLOY_OR_MERGE"}],
           observations:[{field:"test_status", value:"passed", source:"test_runner", trust_tier:1}],
-          telemetry:{provider:"ollama", model:"qwen2.5:7b", input_tokens:95, output_tokens:24}
+          telemetry:{provider:"synthetic_demo", model:"deterministic-demo", input_tokens:0, output_tokens:0}
         })
       });
       selectedRunId = start.run_id;
@@ -1787,13 +2133,13 @@
         const title = b.querySelector(".sb-hide")?.textContent.trim() || b.dataset.caseId;
         return {label:`Run ${title}`, kind:"Case", run:()=>b.click()};
       }),
-      {label:"View: Trace Workbench", kind:"View", run:()=>switchView("workbench")},
-      {label:"View: Multi-Step Agent Runs", kind:"View", run:()=>switchView("runs")},
-      {label:"View: Calibration & F8 Matrix", kind:"View", run:()=>switchView("calibration")},
-      {label:"View: Analytics & Evals (RAGAS)", kind:"View", run:()=>switchView("analytics")},
-      {label:"View: Graph DB (Kùzu Cypher)", kind:"View", run:()=>switchView("kuzu")},
-      {label:"View: 26-Rule RBI Corpus", kind:"View", run:()=>switchView("corpus")},
-      {label:"View: HMAC Audit Ledger", kind:"View", run:()=>switchView("ledger")},
+      {label:"View: Decision Inspector", kind:"View", run:()=>switchView("workbench")},
+      {label:"View: Agent Runs", kind:"View", run:()=>switchView("runs")},
+      {label:"View: Outcomes & Accuracy", kind:"View", run:()=>switchView("calibration")},
+      {label:"View: Analytics & Evals", kind:"View", run:()=>switchView("analytics")},
+      {label:"View: Provenance Graph", kind:"View", run:()=>switchView("kuzu")},
+      {label:"View: Policy Rule Lookup (26)", kind:"View", run:()=>switchView("corpus")},
+      {label:"View: Signed Audit Log", kind:"View", run:()=>switchView("ledger")},
       {label:"Toggle Light / Dark Theme", kind:"Theme", run:toggleTheme}
     ];
   }
@@ -1824,7 +2170,12 @@
   });
   document.addEventListener("keydown", e=>{
     if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openCmd(); }
-    if(e.key==="Escape") cmdBack.classList.remove("open");
+    if(e.key==="Escape"){ cmdBack.classList.remove("open"); shell.classList.remove("drawer-open"); }
+  });
+  $$(".case-btn").forEach(b=>{
+    const lbl = b.querySelector(".sb-hide")?.textContent.trim() || b.dataset.caseId;
+    if(!b.hasAttribute("aria-label")) b.setAttribute("aria-label", lbl);
+    b.setAttribute("title", lbl);
   });
 
   // ── Init from URL or default Clean C-0001 ────────────────────────────────
@@ -1844,7 +2195,7 @@
     simRedteam.checked = q.get("redteam")==="1" || (!q.has("redteam") && match?.dataset.redteam==="1");
     redteamDrawer.classList.toggle("open", simRedteam.checked);
     switchView(qv);
-    runTrace(state.caseId);
+    if(qv === "workbench") runTrace(state.caseId);
   }());
 }());
 </script>

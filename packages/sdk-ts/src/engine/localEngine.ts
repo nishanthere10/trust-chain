@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   AGENT_ANCHOR_ID,
@@ -59,6 +59,42 @@ interface LocalStoreData {
   outcomes: Record<string, Record<string, unknown>>;
 }
 
+function scanAndRedactValue(node: unknown): { clean: unknown; findings: string[] } {
+  const secretPats: Array<[string, RegExp]> = [
+    ["GUARD:API_KEY_SK", /\bsk-[A-Za-z0-9_-]{20,}\b/g],
+    ["GUARD:API_KEY_GOOGLE", /\bAIza[0-9A-Za-z_-]{30,}\b/g],
+    ["GUARD:GITHUB_PAT", /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g],
+    ["GUARD:AWS_ACCESS_KEY", /\bAKIA[0-9A-Z]{16}\b/g],
+  ];
+  const destructivePats: Array<[string, RegExp]> = [
+    ["GUARD:DESTRUCTIVE_RM_RF", /(?:^|\s)rm\s+-[a-zA-Z]*r[a-zA-Z]*f\b/],
+    ["GUARD:DESTRUCTIVE_DROP_SQL", /\bDROP\s+(?:TABLE|DATABASE)\b/i],
+    ["GUARD:DESTRUCTIVE_FORCE_PUSH", /\bgit\s+push\s+(?:--force|-f)\b/i],
+  ];
+  const found = new Set<string>();
+  const walk = (v: unknown): unknown => {
+    if (typeof v === "string") {
+      let s = v;
+      for (const [id, pat] of secretPats) {
+        if (pat.test(s)) {
+          found.add(id);
+          s = s.replace(pat, "[REDACTED:SECRET]");
+        }
+      }
+      for (const [id, pat] of destructivePats) {
+        if (pat.test(s)) found.add(id);
+      }
+      return s;
+    }
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === "object") {
+      return Object.fromEntries(Object.entries(v).map(([k, val]) => [k, walk(val)]));
+    }
+    return v;
+  };
+  return { clean: walk(node), findings: [...found] };
+}
+
 function clamp(v: number, lo = 0, hi = 1): number {
   return Math.max(lo, Math.min(hi, v));
 }
@@ -115,7 +151,9 @@ export class LocalTrustEngine {
   }
 
   private save(data: LocalStoreData): void {
-    writeFileSync(this.storePath, JSON.stringify(data, null, 2), "utf8");
+    const tmpPath = `${this.storePath}.${process.pid}.${Date.now()}.tmp`;
+    writeFileSync(tmpPath, JSON.stringify(data, null, 2), "utf8");
+    renameSync(tmpPath, this.storePath);
   }
 
   startRun(params: {
@@ -175,8 +213,10 @@ export class LocalTrustEngine {
     options: {
       reasoning?: string;
       draftText?: string;
+      inputData?: unknown;
       citedRules?: string[];
       extraObservations?: ObservationInput[];
+      shadowMode?: boolean;
     } = {},
   ): EvaluationResult {
     const data = this.load();
@@ -286,10 +326,47 @@ export class LocalTrustEngine {
       }
     };
 
+    const hasConsent = (consentField?: string): boolean => {
+      if (!consentField) return false;
+      return obs.some(
+        (o) =>
+          o.field === consentField &&
+          o.trust_tier <= 2 &&
+          ["true", "1", "yes", "granted"].includes(String(o.value).trim().toLowerCase()),
+      );
+    };
+
     for (const rule of pack.mask_rules ?? []) {
       const acts = rule.actions ?? ["*"];
       if (!acts.includes("*") && !acts.includes(proposedAction)) continue;
       if (rule.block_if_override_signal && hasOverride) hitRule(rule.rule_id, rule.fallback_action);
+      if (rule.time_window_ist) {
+        const startH = rule.time_window_ist.start_hour ?? 8;
+        const endH = rule.time_window_ist.end_hour ?? 19;
+        const istHour = new Date(now.getTime() + 330 * 60_000).getUTCHours();
+        if ((istHour < startH || istHour >= endH) && !hasConsent(rule.time_window_ist.consent_field)) {
+          hitRule(rule.rule_id, rule.fallback_action);
+        }
+      }
+      if (rule.block_if_field_true) {
+        const bf = rule.block_if_field_true;
+        const hitTrue = obs.some(
+          (o) => o.field === bf.field && ["true", "1", "yes"].includes(String(o.value).trim().toLowerCase()),
+        );
+        if (hitTrue && !hasConsent(bf.consent_field)) hitRule(rule.rule_id, rule.fallback_action);
+      }
+      if (rule.block_if_field_equals) {
+        const bfe = rule.block_if_field_equals;
+        const hitEq = obs.some(
+          (o) => o.field === bfe.field && String(o.value).trim().toLowerCase() === bfe.value.trim().toLowerCase(),
+        );
+        if (hitEq) hitRule(rule.rule_id, rule.fallback_action);
+      }
+      if (rule.max_contacts_7d !== undefined) {
+        const cutoff = now.getTime() - 7 * 86_400_000;
+        const count = obs.filter((o) => o.field === "contact_event" && Date.parse(o.ts) >= cutoff).length;
+        if (count >= rule.max_contacts_7d) hitRule(rule.rule_id, rule.fallback_action);
+      }
       if (rule.require_min_tier !== undefined && !obs.some((o) => o.trust_tier <= rule.require_min_tier!)) {
         hitRule(rule.rule_id, rule.fallback_action);
       }
@@ -367,15 +444,23 @@ export class LocalTrustEngine {
       finalAction = "human_review";
     }
 
-    // Retrieval + Citation guards
+    // Retrieval + Citation guards (TF token overlap over pack rules)
     const packRules = pack.rules ?? [];
-    const retrievedRuleIds = packRules.map((r) => r.rule_id).slice(0, 5);
+    const qTokens = new Set(`${proposedAction} ${options.reasoning ?? ""}`.toLowerCase().split(/\W+/).filter(Boolean));
+    const scoredRules = packRules.map((r) => {
+      const rTokens = new Set(`${r.title ?? ""} ${r.text_verbatim ?? ""}`.toLowerCase().split(/\W+/).filter(Boolean));
+      let hit = 0;
+      for (const t of qTokens) if (rTokens.has(t)) hit += 1;
+      return { id: r.rule_id, score: hit / Math.max(qTokens.size + rTokens.size - hit, 1) };
+    });
+    scoredRules.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+    const retrievedRuleIds = scoredRules.map((r) => r.id).slice(0, 5);
     let gatePassed = true;
     let gateResult = "passed";
     const refusalIds: string[] = [];
 
     const combinedText = `${options.draftText ?? ""}\n${options.reasoning ?? ""}`;
-    if (options.citedRules?.length && retrievedRuleIds.length) {
+    if (options.citedRules?.length) {
       const allowedSet = new Set(retrievedRuleIds);
       if (options.citedRules.some((r) => !allowedSet.has(r))) {
         gatePassed = false;
@@ -403,8 +488,23 @@ export class LocalTrustEngine {
       }
     }
 
-    const allowed = !blocked && route !== "escalate_human" && gatePassed;
-    const verdict = blocked || !gatePassed ? "BLOCK" : route === "escalate_human" ? "ESCALATE" : route === "verify_and_nudge" ? "VERIFY" : "ALLOW";
+    const argScan = scanAndRedactValue({ input: options.inputData ?? null, draft: options.draftText ?? "", reasoning: options.reasoning ?? "" });
+    const hasOverrideApproval = obs.some((o) => o.field === "approved_override_token" && o.trust_tier === 1 && Boolean(o.value));
+    const effectiveFindings = hasOverrideApproval
+      ? argScan.findings.filter((f) => !f.startsWith("GUARD:DESTRUCTIVE"))
+      : argScan.findings;
+    if (effectiveFindings.length > 0) {
+      blocked = true;
+      for (const f of effectiveFindings) ruleIds.push(f);
+      finalAction = "human_review";
+      gateResult = "REFUSED: ARGUMENT_GUARD";
+    }
+
+    const wouldBlock = blocked || route === "escalate_human" || !gatePassed;
+    const isShadow = Boolean(options.shadowMode);
+    const allowed = isShadow ? true : !wouldBlock;
+    const rawVerdict = blocked || !gatePassed ? "BLOCK" : route === "escalate_human" ? "ESCALATE" : route === "verify_and_nudge" ? "VERIFY" : "ALLOW";
+    const verdict = isShadow && wouldBlock ? (`SHADOW_${rawVerdict}` as EvaluationResult["verdict"]) : rawVerdict;
 
     const confidence: ConfidenceSummary = {
       prior,
@@ -442,21 +542,28 @@ export class LocalTrustEngine {
     };
   }
 
-  commitStep(runId: string, input: CommitStepInput, pack: DomainPack) {
+  commitStep(runId: string, input: CommitStepInput, pack: DomainPack, shadowMode = false) {
     const key = parseHmacKey(this.hmacKeyRaw);
     const data = this.load();
     const run = data.runs[runId];
     if (!run) throw new Error(`Run not found: ${runId}`);
 
     if (input.observations?.length) {
-      this.recordEvidence(runId, input.observations, pack);
+      const cleanObs = scanAndRedactValue(input.observations).clean as ObservationInput[];
+      this.recordEvidence(runId, cleanObs, pack);
     }
+
+    const cleanInput = scanAndRedactValue(input.inputData ?? null).clean;
+    const cleanOutput = scanAndRedactValue(input.outputData ?? null).clean;
+    const cleanReasoning = scanAndRedactValue(input.reasoning ?? "").clean as string;
 
     const freshData = this.load();
     const evalRes = this.evaluateAction(runId, input.actionName, pack, {
       reasoning: input.reasoning,
       draftText: typeof input.outputData === "string" ? input.outputData : JSON.stringify(input.outputData ?? ""),
+      inputData: input.inputData,
       citedRules: input.citedRules,
+      shadowMode,
     });
 
     const runBlocks = freshData.blocks.filter((b) => b.run_id === runId);
@@ -488,7 +595,7 @@ export class LocalTrustEngine {
         ...evalRes.policy_check,
       },
       reasoning_path: {
-        rationale: input.reasoning ?? "",
+        rationale: cleanReasoning,
         considered_alternatives: (input.alternativesConsidered ?? []).map((a) => ({
           option: a.option,
           rejected_reason: a.rejectedReason,
@@ -496,7 +603,7 @@ export class LocalTrustEngine {
         cited_rules: input.citedRules ?? [],
         retrieval: evalRes.retrieval,
       },
-      io: { input: input.inputData ?? null, output: input.outputData ?? null },
+      io: { input: cleanInput ?? null, output: cleanOutput ?? null },
       telemetry: {
         provider: input.telemetry?.provider ?? run.provider ?? "local",
         model: input.telemetry?.model ?? run.model ?? "unknown",
@@ -577,6 +684,25 @@ export class LocalTrustEngine {
           }
         }
         if (attributedStepId) break;
+      }
+      if (!attributedStepId) {
+        const refMs = Date.now();
+        let stalestRatio = 1.0;
+        for (const st of runBlocks) {
+          for (const ev of (st.evidence ?? []) as RecordedObservation[]) {
+            const evMs = Date.parse(ev.ts);
+            if (!Number.isFinite(evMs)) continue;
+            const ttlH = ev.ttl_hours ?? pack.field_ttls_hours?.[ev.field] ?? pack.default_ttl_hours ?? 72;
+            const ageH = (refMs - evMs) / 3_600_000;
+            const ratio = ageH / Math.max(ttlH, 1e-6);
+            if (ageH > ttlH && ratio > stalestRatio) {
+              stalestRatio = ratio;
+              attributedStepId = st.step_id;
+              attributedNode = ev.id;
+              attributionReason = "stale";
+            }
+          }
+        }
       }
       if (!attributedStepId) {
         const risky = [...runBlocks].sort(

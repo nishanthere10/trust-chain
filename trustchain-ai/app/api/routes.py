@@ -1,9 +1,11 @@
 """All API routes except health and the viewer (api-design.md §3–§9)."""
 from __future__ import annotations
 
+import hmac
 import http
 import json
 import logging
+import os
 import sqlite3
 import statistics
 import time
@@ -17,6 +19,7 @@ from app.ai.full_pipeline import run_full_pipeline
 from app.ai.ollama_client import DraftOutput, DraftResponse
 from app.db import get_conn
 from app.domain.agent_trace import (
+    approve_run,
     commit_agent_step,
     evaluate_step_action,
     get_run_trace,
@@ -29,6 +32,7 @@ from app.domain.agent_trace import (
 from app.domain.confidence import final_confidence
 from app.domain.graph_store import explain_run, explain_trace
 from app.domain.packs import PACK_REGISTRY
+from app.domain.trace_learning import dismiss_lesson, list_learning_state
 from app.domain.outcomes import (
     AlreadyRecorded,
     NoPrediction,
@@ -42,11 +46,27 @@ from app.domain.trace import (
     get_trace,
     verify_chain,
 )
+from app.evals.pack_evals import promote_run_to_eval, replay_before_after
 from app.evals.suite import load_latest_eval_report, run_eval_suite
 
 LOGGER = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1")
+
+
+def _check_admin_token(request: Request) -> JSONResponse | None:
+    expected = os.environ.get("TRUSTCHAIN_API_TOKEN", "").strip()
+    host_hdr = (request.headers.get("host") or "").split(":")[0].strip().lower()
+    is_loopback = host_hdr in ("", "127.0.0.1", "localhost", "::1", "testserver")
+    if not expected:
+        if not is_loopback:
+            return problem(401, "UNAUTHORIZED", "TRUSTCHAIN_API_TOKEN required for non-loopback host", request.url.path)
+        return None
+    auth = request.headers.get("authorization", "")
+    token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+    if not token or not hmac.compare_digest(token, expected):
+        return problem(401, "UNAUTHORIZED", "Valid Bearer TRUSTCHAIN_API_TOKEN required", request.url.path)
+    return None
 
 
 def problem(status: int, code: str, detail: str, instance: str) -> JSONResponse:
@@ -345,11 +365,15 @@ def list_traces(
             }
         )
 
-    chain = None
+    chain: dict[str, object]
     try:
         chain = verify_chain(conn)
-    except Exception:
-        chain = None
+    except Exception as exc:
+        chain = {
+            "verified": False,
+            "blocks_checked": 0,
+            "reason": "hmac_key_missing" if "HMAC" in str(exc) or isinstance(exc, Exception) else str(exc),
+        }
     return {"traces": items, "count": len(items), "chain": chain}
 
 
@@ -579,6 +603,9 @@ def trigger_evals(body: EvalRunRequest, request: Request, conn=Depends(get_db)):
 
 @router.post("/graph/query")
 def query_graph(body: GraphQueryRequest, request: Request):
+    denied = _check_admin_token(request)
+    if denied is not None:
+        return denied
     graph_store = getattr(request.app.state, "graph", None)
     if graph_store is None:
         return problem(503, "INTERNAL_ERROR", "Kuzu graph store not ready", request.url.path)
@@ -592,6 +619,9 @@ def query_graph(body: GraphQueryRequest, request: Request):
 
 @router.post("/rules/ingest")
 def ingest_rule(body: RuleIngestRequest, request: Request):
+    denied = _check_admin_token(request)
+    if denied is not None:
+        return denied
     index = getattr(request.app.state, "index", None)
     if index is None:
         return problem(503, "INTERNAL_ERROR", "retrieval index not ready", request.url.path)
@@ -642,6 +672,7 @@ class RunEvaluateRequest(BaseModel):
     proposed_action: str = Field(min_length=1, max_length=120)
     reasoning: str = Field(default="", max_length=2000)
     draft_text: str = Field(default="", max_length=4000)
+    input_data: object = None
     cited_rules: list[str] = Field(default_factory=list, max_length=20)
     observations: list[ObservationIn] = Field(default_factory=list, max_length=50)
 
@@ -685,6 +716,9 @@ def get_packs():
 
 @router.post("/packs")
 def register_pack_route(body: PackRegisterRequest, request: Request):
+    denied = _check_admin_token(request)
+    if denied is not None:
+        return denied
     try:
         pack = PACK_REGISTRY.register(body.model_dump())
     except ValueError as exc:
@@ -748,6 +782,7 @@ def evaluate_run_step(run_id: str, body: RunEvaluateRequest, request: Request, c
             body.proposed_action,
             reasoning=body.reasoning,
             draft_text=body.draft_text,
+            input_data=body.input_data,
             cited_rules=body.cited_rules,
             extra_observations=[o.model_dump(exclude_none=True) for o in body.observations],
             index=index,
@@ -846,3 +881,65 @@ def create_run_outcome(run_id: str, body: RunOutcomeRequest, request: Request, c
         if "OUTCOME_ALREADY_RECORDED" in str(exc):
             return problem(409, "OUTCOME_ALREADY_RECORDED", str(exc), request.url.path)
         raise
+
+
+class RunApproveRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    decision: Literal["approve", "reject"]
+    reviewer: str = Field(default="operator", min_length=1, max_length=120)
+    notes: str = Field(default="", max_length=500)
+
+
+@router.post("/runs/{run_id}/approve")
+def approve_run_route(run_id: str, body: RunApproveRequest, request: Request, conn=Depends(get_db)):
+    get_hmac_key()
+    try:
+        return approve_run(
+            conn,
+            run_id,
+            decision=body.decision,
+            reviewer=body.reviewer,
+            notes=body.notes,
+        )
+    except KeyError:
+        return problem(404, "RUN_NOT_FOUND", f"No run with id {run_id}", request.url.path)
+    except ValueError as exc:
+        return problem(422, "VALIDATION_ERROR", str(exc), request.url.path)
+
+
+class EvalReplayRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    pack_id: str = Field(default="all", min_length=1, max_length=120)
+
+
+@router.get("/learning")
+def get_learning_state(
+    pack_id: str = Query(default="all", min_length=1, max_length=120),
+    conn=Depends(get_db),
+):
+    """Return learned per-source weights, failure lessons, adaptive thresholds, and promoted evals."""
+    return list_learning_state(conn, pack_id=pack_id)
+
+
+@router.post("/learning/lessons/{lesson_id}/dismiss")
+def dismiss_lesson_route(lesson_id: str, request: Request, conn=Depends(get_db)):
+    try:
+        return dismiss_lesson(conn, lesson_id, status="dismissed")
+    except KeyError:
+        return problem(404, "LESSON_NOT_FOUND", f"No lesson with id {lesson_id}", request.url.path)
+
+
+@router.post("/evals/promote/{run_id}")
+def promote_run_eval_route(run_id: str, request: Request, conn=Depends(get_db)):
+    try:
+        return promote_run_to_eval(conn, run_id)
+    except KeyError:
+        return problem(404, "RUN_NOT_FOUND", f"No run with id {run_id}", request.url.path)
+
+
+@router.post("/evals/replay")
+def replay_learning_evals(body: EvalReplayRequest, request: Request, conn=Depends(get_db)):
+    try:
+        return replay_before_after(conn, pack_id=body.pack_id)
+    except KeyError as exc:
+        return problem(404, "PACK_NOT_FOUND", str(exc), request.url.path)

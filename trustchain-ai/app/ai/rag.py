@@ -118,6 +118,8 @@ class RetrievalIndex:
         self._ranker = None
         self._qdrant = None
         self._pack_corpora: dict[str, list[dict]] = {}
+        self._pack_vectors: dict[str, np.ndarray] = {}
+        self._pack_bm25: dict[str, object] = {}
         self.mode = "not_built"
 
     def close(self) -> None:
@@ -260,23 +262,24 @@ class RetrievalIndex:
             return False
 
     @staticmethod
-    def _policy_bonus(query: str, rule: dict) -> float:
+    def _policy_bonus(query: str, rule: dict, *, is_rbi: bool = True) -> float:
         q_lower = query.lower()
         bonus = 0.0
         para = str(rule.get("para", "")).lower()
         rule_id = str(rule.get("rule_id", "")).lower()
         if (para and para in q_lower) or (rule_id and rule_id in q_lower):
             bonus += 1.0
-        family_match = CLAUSE_FAMILY_RE.search(para)
-        if family_match and family_match.group(0).lower() in q_lower:
-            bonus += 0.5
+        if is_rbi:
+            family_match = CLAUSE_FAMILY_RE.search(para)
+            if family_match and family_match.group(0).lower() in q_lower:
+                bonus += 0.5
         title_tokens = set(_tokens(rule.get("title", "")))
         query_tokens = set(_tokens(query))
         if title_tokens & query_tokens:
             bonus += 0.25
         if MODAL_RE.search(rule.get("text_verbatim", "")):
             bonus += 0.1
-        if rule.get("para") in GENERIC_PARAS and not (title_tokens & query_tokens):
+        if is_rbi and rule.get("para") in GENERIC_PARAS and not (title_tokens & query_tokens):
             bonus -= 0.2
         return bonus
 
@@ -441,6 +444,31 @@ class RetrievalIndex:
                 )
         return clean
 
+    def _cache_pack_vectors(self, pack_id: str) -> None:
+        rules = self._pack_corpora.get(pack_id) or []
+        if not rules:
+            self._pack_vectors.pop(pack_id, None)
+            self._pack_bm25.pop(pack_id, None)
+            return
+        texts = [f"{r.get('title', '')} {r.get('text_verbatim', r.get('text', ''))}" for r in rules]
+        try:
+            import bm25s
+
+            tokens = bm25s.tokenize(texts, lower=True, stopwords="english", show_progress=False)
+            retriever = bm25s.BM25()
+            retriever.index(tokens)
+            self._pack_bm25[pack_id] = retriever
+        except Exception as exc:  # pragma: no cover - defensive
+            LOGGER.debug("pack bm25s skipped: %s", exc)
+            self._pack_bm25.pop(pack_id, None)
+
+        if self._embedder is None:
+            self._pack_vectors.pop(pack_id, None)
+            return
+        vecs = np.array(list(self._embedder.embed(texts)), dtype=np.float32)
+        norms = np.maximum(np.linalg.norm(vecs, axis=1, keepdims=True), 1e-12)
+        self._pack_vectors[pack_id] = vecs / norms
+
     def _load_pack_corpora(self) -> None:
         try:
             from app.domain.packs import PACK_REGISTRY
@@ -448,6 +476,7 @@ class RetrievalIndex:
             for pack in PACK_REGISTRY.list_packs():
                 if pack.rules:
                     self._pack_corpora[pack.pack_id] = [dict(r) for r in pack.rules]
+                    self._cache_pack_vectors(pack.pack_id)
         except Exception as exc:  # pragma: no cover - defensive
             LOGGER.warning("pack corpus load skipped: %s", exc)
 
@@ -456,6 +485,7 @@ class RetrievalIndex:
         self._pack_corpora[pack_id] = [
             {**dict(rule), "pack_id": pack_id} for rule in rules
         ]
+        self._cache_pack_vectors(pack_id)
 
     def get_rules(self, pack_id: str | None = None) -> list[dict]:
         if not pack_id or pack_id in ("rbi_loan_recovery", "loan_recovery", "insurance_claim"):
@@ -468,24 +498,36 @@ class RetrievalIndex:
             return RetrievalResult(mode="pack_empty")
         texts = [f"{r.get('title', '')} {r.get('text_verbatim', r.get('text', ''))}" for r in rules]
         rule_ids = [str(r["rule_id"]) for r in rules]
-        q_tokens = set(_tokens(query))
+        sparse_top: list[str] = []
+        pack_bm25 = self._pack_bm25.get(pack_id)
+        if pack_bm25 is not None:
+            import bm25s
 
-        sparse_ranked: list[tuple[float, str]] = []
-        for rid, text in zip(rule_ids, texts):
-            t_tokens = set(_tokens(text))
-            overlap = len(q_tokens & t_tokens) / max(len(q_tokens | t_tokens), 1)
-            sparse_ranked.append((overlap, rid))
-        sparse_ranked.sort(key=lambda pair: (-pair[0], pair[1]))
-        sparse_top = [rid for _, rid in sparse_ranked[:SPARSE_TOP]]
+            q_tok = bm25s.tokenize([query], lower=True, stopwords="english", show_progress=False)
+            if len(q_tok.ids[0]) > 0:
+                indices, _scores = pack_bm25.retrieve(q_tok, k=min(SPARSE_TOP, len(rules)))
+                sparse_top = [rule_ids[int(i)] for i in indices[0]]
+        if not sparse_top:
+            q_tokens = set(_tokens(query))
+            sparse_ranked: list[tuple[float, str]] = []
+            for rid, rule, text in zip(rule_ids, rules, texts):
+                t_tokens = set(_tokens(text))
+                overlap = len(q_tokens & t_tokens) / max(len(q_tokens | t_tokens), 1)
+                overlap += 0.1 * self._policy_bonus(query, rule, is_rbi=False)
+                sparse_ranked.append((overlap, rid))
+            sparse_ranked.sort(key=lambda pair: (-pair[0], pair[1]))
+            sparse_top = [rid for _, rid in sparse_ranked[:SPARSE_TOP]]
 
         dense_top: list[str] = []
         if self._embedder is not None:
-            doc_vecs = np.array(list(self._embedder.embed(texts)), dtype=np.float32)
-            doc_vecs = doc_vecs / np.maximum(np.linalg.norm(doc_vecs, axis=1, keepdims=True), 1e-12)
-            q_vec = np.array(next(iter(self._embedder.query_embed(query))), dtype=np.float32)
-            q_vec = q_vec / max(float(np.linalg.norm(q_vec)), 1e-12)
-            order = np.argsort(-(doc_vecs @ q_vec), kind="stable")
-            dense_top = [rule_ids[int(i)] for i in order[:DENSE_TOP]]
+            if pack_id not in self._pack_vectors:
+                self._cache_pack_vectors(pack_id)
+            doc_vecs = self._pack_vectors.get(pack_id)
+            if doc_vecs is not None:
+                q_vec = np.array(next(iter(self._embedder.query_embed(query))), dtype=np.float32)
+                q_vec = q_vec / max(float(np.linalg.norm(q_vec)), 1e-12)
+                order = np.argsort(-(doc_vecs @ q_vec), kind="stable")
+                dense_top = [rule_ids[int(i)] for i in order[:DENSE_TOP]]
 
         rrf: dict[str, float] = {}
         for ranked in (sparse_top, dense_top):

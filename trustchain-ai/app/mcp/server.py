@@ -72,6 +72,21 @@ def _get_graph() -> KuzuGraphStore | None:
 
 
 def _ensure_db():
+    import json
+    from pathlib import Path
+
+    from app.cli import ensure_dev_hmac_key
+
+    trust_dir = Path.cwd() / ".trustchain"
+    ensure_dev_hmac_key(trust_dir)
+    pack_file = trust_dir / "pack.json"
+    if pack_file.is_file():
+        try:
+            raw = json.loads(pack_file.read_text(encoding="utf-8"))
+            if isinstance(raw, dict) and raw.get("pack_id"):
+                PACK_REGISTRY.register(raw, allow_builtin_overwrite=False)
+        except Exception as exc:  # pragma: no cover - defensive
+            LOGGER.debug("mcp local pack skipped: %s", exc)
     init_db()
     return get_conn()
 

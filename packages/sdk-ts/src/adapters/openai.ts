@@ -18,7 +18,7 @@ export interface OpenAICompatClientLike {
 export function wrapOpenAICompat<T extends OpenAICompatClientLike>(
   client: T,
   run: TrustRunHandle,
-  options: { provider?: string; actionName?: string; reasoning?: string } = {},
+  options: { provider?: string; actionName?: string; reasoning?: string; enforceGate?: boolean } = {},
 ): T {
   const originalCreate = client.chat.completions.create.bind(client.chat.completions);
   const wrapped = {
@@ -28,13 +28,18 @@ export function wrapOpenAICompat<T extends OpenAICompatClientLike>(
       completions: {
         ...client.chat.completions,
         create: async (params: Record<string, unknown>) => {
+          const action = options.actionName ?? "llm_chat_completion";
           const started = performance.now();
           const res = await originalCreate(params);
           const e2eMs = Number((performance.now() - started).toFixed(3));
           const content = res.choices?.[0]?.message?.content ?? "";
+          const check = await run.guard(action, {
+            reasoning: options.reasoning ?? "Model completion captured via OpenAI-compatible adapter.",
+            draftText: content,
+          });
           await run.commitStep({
             stepType: "reason",
-            actionName: options.actionName ?? "llm_chat_completion",
+            actionName: action,
             inputData: { model: params.model, messages: params.messages },
             outputData: content,
             reasoning: options.reasoning ?? "Model completion captured via OpenAI-compatible adapter.",
@@ -46,6 +51,9 @@ export function wrapOpenAICompat<T extends OpenAICompatClientLike>(
               e2eMs,
             },
           });
+          if (options.enforceGate !== false && !check.allowed) {
+            throw new Error(`TrustChain blocked '${action}': ${check.policy_check.gate_result}`);
+          }
           return res;
         },
       },

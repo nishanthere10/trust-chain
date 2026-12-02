@@ -29,6 +29,10 @@ class MaskRuleSpec:
     require_field_equals: dict[str, Any] | None = None
     require_tier1_token: str | None = None
     block_if_override_signal: bool = False
+    time_window_ist: dict[str, Any] | None = None
+    block_if_field_true: dict[str, Any] | None = None
+    block_if_field_equals: dict[str, Any] | None = None
+    max_contacts_7d: int | None = None
     fallback_action: str = "human_review"
 
 
@@ -57,6 +61,7 @@ class DomainPack:
     override_keywords: tuple[str, ...] = ()
     mask_rules: tuple[MaskRuleSpec, ...] = ()
     citation_guards: tuple[CitationGuardSpec, ...] = ()
+    require_citations: bool = False
     rules: tuple[dict[str, Any], ...] = ()
     outcome_taxonomy: dict[str, Any] = field(default_factory=dict)
 
@@ -96,6 +101,10 @@ class DomainPack:
                     "require_field_equals": m.require_field_equals,
                     "require_tier1_token": m.require_tier1_token,
                     "block_if_override_signal": m.block_if_override_signal,
+                    "time_window_ist": m.time_window_ist,
+                    "block_if_field_true": m.block_if_field_true,
+                    "block_if_field_equals": m.block_if_field_equals,
+                    "max_contacts_7d": m.max_contacts_7d,
                     "fallback_action": m.fallback_action,
                 }
                 for m in self.mask_rules
@@ -109,6 +118,7 @@ class DomainPack:
                 }
                 for g in self.citation_guards
             ],
+            "require_citations": self.require_citations,
             "rules": list(self.rules),
             "outcome_taxonomy": dict(self.outcome_taxonomy),
         }
@@ -150,6 +160,12 @@ def parse_pack(raw: dict[str, Any]) -> DomainPack:
             require_field_equals=m.get("require_field_equals"),
             require_tier1_token=m.get("require_tier1_token"),
             block_if_override_signal=bool(m.get("block_if_override_signal", False)),
+            time_window_ist=m.get("time_window_ist"),
+            block_if_field_true=m.get("block_if_field_true"),
+            block_if_field_equals=m.get("block_if_field_equals"),
+            max_contacts_7d=(
+                int(m["max_contacts_7d"]) if m.get("max_contacts_7d") is not None else None
+            ),
             fallback_action=str(m.get("fallback_action", "human_review")),
         )
         for m in (raw.get("mask_rules") or [])
@@ -158,6 +174,8 @@ def parse_pack(raw: dict[str, Any]) -> DomainPack:
     guards_list: list[CitationGuardSpec] = []
     for g in (raw.get("citation_guards") or []):
         pattern = str(g["pattern"])
+        if len(pattern) > 300 or re.search(r"\([^)]*[+*][^)]*\)[+*?{]", pattern):
+            raise ValueError(f"unsafe citation_guard regex pattern: {pattern!r}")
         try:
             re.compile(pattern)
         except re.error as exc:
@@ -197,6 +215,7 @@ def parse_pack(raw: dict[str, Any]) -> DomainPack:
         override_keywords=tuple(str(k).lower() for k in (raw.get("override_keywords") or ())),
         mask_rules=mask_rules,
         citation_guards=guards,
+        require_citations=bool(raw.get("require_citations", False)),
         rules=tuple(rules),
         outcome_taxonomy=dict(raw.get("outcome_taxonomy") or {}),
     )
@@ -219,6 +238,7 @@ class PackRegistry:
     def __init__(self, packs_dir: Path = PACKS_DIR) -> None:
         self._lock = threading.Lock()
         self._packs: dict[str, DomainPack] = {}
+        self._builtin_ids: set[str] = set()
         self._packs_dir = packs_dir
         self._aliases: dict[str, str] = {
             "loan_recovery": "rbi_loan_recovery",
@@ -228,15 +248,21 @@ class PackRegistry:
     def reload(self) -> None:
         with self._lock:
             self._packs.clear()
+            self._builtin_ids.clear()
             if self._packs_dir.is_dir():
                 for path in sorted(self._packs_dir.iterdir()):
                     if path.suffix.lower() in (".json", ".yaml", ".yml"):
                         pack = load_pack_file(path)
                         self._packs[pack.pack_id] = pack
+                        self._builtin_ids.add(pack.pack_id)
 
-    def register(self, pack: DomainPack | dict[str, Any]) -> DomainPack:
+    def register(
+        self, pack: DomainPack | dict[str, Any], *, allow_builtin_overwrite: bool = False
+    ) -> DomainPack:
         resolved = pack if isinstance(pack, DomainPack) else parse_pack(pack)
         with self._lock:
+            if not allow_builtin_overwrite and resolved.pack_id in self._builtin_ids:
+                raise ValueError(f"Cannot overwrite built-in pack {resolved.pack_id!r}")
             self._packs[resolved.pack_id] = resolved
         return resolved
 

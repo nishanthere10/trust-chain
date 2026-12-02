@@ -386,4 +386,4 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 
 ---
 
-*Status: **READY FOR SUBMISSION** — All phases 1–8 complete, fresh clone verified, all tests green.*
+*Status: **IN PROGRESS (Dev Freeze 6 Dec 2026)** — Core engine, V2 agent runs/MCP/SDK, and V3 trace learning/eval fixes verified; live Chrome walkthrough, 2–3 scenario token/latency benchmarks, PPT, and demo video remain.*

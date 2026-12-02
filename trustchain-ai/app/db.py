@@ -43,6 +43,17 @@ def init_db(db_path: Path | None = None) -> None:
     conn = get_conn(path)
     try:
         conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+        migrations = (
+            ("promoted_evals", "evaluated_at", "TEXT"),
+            ("calibration_buckets", "pack_id", "TEXT"),
+            ("agent_steps", "run_seq", "INTEGER"),
+            ("agent_steps", "run_prev_hash", "TEXT"),
+            ("failure_lessons", "status", "TEXT NOT NULL DEFAULT 'active'"),
+        )
+        for table, col, col_def in migrations:
+            cols = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+            if cols and col not in cols:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {col_def}")
         conn.commit()
     finally:
         conn.close()

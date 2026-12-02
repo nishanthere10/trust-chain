@@ -81,6 +81,8 @@ class KuzuGraphStore:
 
             self._db = kuzu.Database(target)
             self._conn = kuzu.Connection(self._db)
+            if hasattr(self._conn, "set_query_timeout"):
+                self._conn.set_query_timeout(5000)
             self._ensure_schema()
             return True
         except Exception as exc:  # pragma: no cover - defensive
@@ -400,6 +402,8 @@ class KuzuGraphStore:
         upper = cleaned.upper()
         if "MATCH" not in upper and "RETURN" not in upper:
             raise ValueError("Query must contain MATCH or RETURN")
+        if "LIMIT" not in upper:
+            cleaned = f"{cleaned.rstrip(';')} LIMIT {int(limit)}"
 
         with self._lock:
             res = self._conn.execute(cleaned, params or {})

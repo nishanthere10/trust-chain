@@ -182,7 +182,7 @@ def test_viewer_exposes_agent_runs_workbench(tmp_path, monkeypatch, rag_index) -
     with TestClient(app_main.app, raise_server_exceptions=True) as client:
         html = client.get("/").text
         assert 'id="view-runs"' in html
-        assert "Agent Runs (v2)" in html
+        assert "Agent Runs" in html
         assert "dag-arrow" in html
         assert "min-height:44px" in html
         assert 'id="meta-theme-color"' in html

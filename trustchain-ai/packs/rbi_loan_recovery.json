@@ -47,23 +47,59 @@
   "mask_rules": [
     {
       "rule_id": "RBI/2026-27/223:454Y(4)",
-      "description": "Contact hours 08:00-19:00 IST unless after_hours_consent is active."
+      "description": "Contact hours 08:00-19:00 IST unless after_hours_consent is active.",
+      "actions": ["outbound_call", "whatsapp_message", "sms", "in_person_visit"],
+      "time_window_ist": {
+        "start_hour": 8,
+        "end_hour": 19,
+        "consent_field": "after_hours_consent"
+      },
+      "fallback_action": "whatsapp_message"
     },
     {
       "rule_id": "RBI/2026-27/223:454Y(5)",
-      "description": "Do Not Disturb honored unless recovery_contact consent is active."
+      "description": "Do Not Disturb honored unless recovery_contact consent is active.",
+      "actions": ["outbound_call", "whatsapp_message", "sms", "in_person_visit"],
+      "block_if_field_true": {
+        "field": "dnd",
+        "consent_field": "recovery_contact"
+      },
+      "fallback_action": "no_action"
     },
     {
       "rule_id": "RBI/2026-27/223:454P",
-      "description": "Weekly contact cap of 3 contacts per 7 days."
+      "description": "Weekly contact cap of 3 contacts per 7 days.",
+      "actions": ["outbound_call", "whatsapp_message", "sms", "in_person_visit"],
+      "max_contacts_7d": 3,
+      "fallback_action": "no_action"
     },
     {
       "rule_id": "RBI/2026-27/223:454L",
-      "description": "In-person visit requires 24h prior notice."
+      "description": "In-person visit requires 24h prior notice.",
+      "actions": ["in_person_visit"],
+      "require_field_equals": {
+        "field": "visit_notice_24h",
+        "value": "true",
+        "min_tier": 2
+      },
+      "fallback_action": "whatsapp_message"
     },
     {
       "rule_id": "RBI/2026-27/223:454AA",
-      "description": "Active grievance freezes outreach."
+      "description": "Active grievance freezes outreach.",
+      "actions": ["outbound_call", "whatsapp_message", "sms", "in_person_visit", "demand_notice"],
+      "block_if_field_equals": {
+        "field": "grievance_status",
+        "value": "active"
+      },
+      "fallback_action": "no_action"
+    },
+    {
+      "rule_id": "RBI/2026-27/223:454Y(6)",
+      "description": "Distress override (medical/bereavement/calamity) blocks automated outreach.",
+      "actions": ["*"],
+      "block_if_override_signal": true,
+      "fallback_action": "human_review"
     }
   ],
   "citation_guards": [

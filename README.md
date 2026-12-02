@@ -70,15 +70,15 @@ anchor → outcome feedback into calibration buckets
 - **The only one of the five surveyed repos that closes the loop** on evidence → conflict → confidence → mask → citation-gated LLM → audit chain → outcome feedback.
 - **Every number is measured**, never modelled — see `docs/benchmark.md`.
 - **Built 2–6 Dec 2026 in this repository.** Fresh slate; no earlier codebase reused. AI coding tools disclosed on the PPT's AI checklist.
-- **Local-only**: no cloud calls, no API keys in the default path, nothing leaves the machine.
+- **Local-first & model-agnostic**: deterministic engine runs 100 % offline with zero API keys; optional online providers (Gemini, OpenAI, Anthropic, Groq, OpenRouter) or local Ollama can be plugged in without changing the deterministic decision core.
 
 ## Stack
 
-Python 3.12 · uv · FastAPI · SQLite (WAL) · bm25s · FastEmbed (BAAI/bge-small-en-v1.5) · NumPy · Ollama (Qwen2.5-1.5B) · vanilla HTML/JS · pytest
+Python 3.12 · uv · FastAPI · SQLite (WAL) · Qdrant · bm25s · FastEmbed (BAAI/bge-small-en-v1.5) · FlashRank · Kùzu · MCP · TypeScript SDK (`trustchain-ai`) · vanilla HTML/JS · pytest · Vitest
 
 ## Roadmap (post-hackathon)
 
-FlashRank reranker · LangGraph review workflows · PostgreSQL + Alembic · Qdrant · Next.js viewer · Langfuse observability. See `docs/trustchain-ai-updated-tech-stack.md`.
+`trustchain proxy` zero-code HTTP gateway · OpenTelemetry GenAI exporter · PostgreSQL + Alembic · CI/CD policy gates. See `docs/trustchain-ai-updated-tech-stack.md`.
 
 ## License
 

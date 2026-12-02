@@ -19,6 +19,7 @@ dependencies = [
 ]
 
 [project.scripts]
+trustchain = "app.cli:main"
 trustchain-mcp = "app.mcp.cli:main"
 
 [dependency-groups]

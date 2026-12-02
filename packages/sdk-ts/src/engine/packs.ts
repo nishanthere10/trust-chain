@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import type { DomainPack } from "../types.js";
 
 export const GENERIC_AGENT_PACK: DomainPack = {
@@ -144,6 +144,10 @@ export function resolvePack(pack?: string | DomainPack): DomainPack {
   if (!pack || pack === "generic_agent") return GENERIC_AGENT_PACK;
   if (pack === "coding_agent") return CODING_AGENT_PACK;
   if (typeof pack === "string") {
+    if (!existsSync(pack) && existsSync(".trustchain/pack.json")) {
+      const localPack = JSON.parse(readFileSync(".trustchain/pack.json", "utf8")) as DomainPack;
+      if (localPack.pack_id === pack) return localPack;
+    }
     const raw = JSON.parse(readFileSync(pack, "utf8")) as DomainPack;
     if (!raw.pack_id) throw new Error(`Invalid pack file ${pack}: missing pack_id`);
     return raw;

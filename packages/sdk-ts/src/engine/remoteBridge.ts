@@ -61,12 +61,13 @@ export class RemoteTrustBridge {
   evaluateAction(
     runId: string,
     proposedAction: string,
-    options: { reasoning?: string; draftText?: string; citedRules?: string[]; extraObservations?: ObservationInput[] } = {},
+    options: { reasoning?: string; draftText?: string; inputData?: unknown; citedRules?: string[]; extraObservations?: ObservationInput[] } = {},
   ) {
     return this.request(`/runs/${encodeURIComponent(runId)}/evaluate`, "POST", {
       proposed_action: proposedAction,
       reasoning: options.reasoning ?? "",
       draft_text: options.draftText ?? "",
+      input_data: options.inputData ?? null,
       cited_rules: options.citedRules ?? [],
       observations: (options.extraObservations ?? []).map((o) => ({
         field: o.field,
@@ -89,6 +90,17 @@ export class RemoteTrustBridge {
         rejected_reason: a.rejectedReason,
       })),
       cited_rules: input.citedRules ?? [],
+      observations: (input.observations ?? []).map((o) => ({
+        id: o.id,
+        field: o.field,
+        value: o.value,
+        source: o.source ?? "agent_note",
+        trust_tier: o.trustTier,
+        ts: o.ts,
+        ttl_hours: o.ttlHours,
+        is_verified: o.isVerified,
+        meta: o.meta,
+      })),
       telemetry: input.telemetry
         ? {
             provider: input.telemetry.provider,
@@ -116,5 +128,25 @@ export class RemoteTrustBridge {
       success,
       notes,
     });
+  }
+
+  getLearning(packId = "all") {
+    return this.request(`/learning?pack_id=${encodeURIComponent(packId)}`);
+  }
+
+  replayLearning(packId = "all") {
+    return this.request("/evals/replay", "POST", { pack_id: packId });
+  }
+
+  approveRun(runId: string, decision: "approve" | "reject", reviewer = "operator", notes = "") {
+    return this.request(`/runs/${encodeURIComponent(runId)}/approve`, "POST", {
+      decision,
+      reviewer,
+      notes,
+    });
+  }
+
+  dismissLesson(lessonId: string) {
+    return this.request(`/learning/lessons/${encodeURIComponent(lessonId)}/dismiss`, "POST");
   }
 }

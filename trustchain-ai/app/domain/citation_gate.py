@@ -57,9 +57,10 @@ def check_citation_gate(
         )
 
     retrieved = set(retrieval.reranked_top)
-    ungrounded = [rule_id for rule_id in draft.cited_rule_ids if rule_id not in retrieved]
-    if ungrounded:
-        return finish(False, REFUSED_RULE_ID)
+    if draft.cited_rule_ids:
+        ungrounded = [rule_id for rule_id in draft.cited_rule_ids if rule_id not in retrieved]
+        if ungrounded:
+            return finish(False, REFUSED_RULE_ID)
 
     if WAIVER_RE.search(draft.message_text) and not graph.has_tier1_token():
         return finish(False, REFUSED_WAIVER, list(WAIVER_REFUSAL_RULE_IDS))
