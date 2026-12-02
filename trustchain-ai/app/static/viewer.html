@@ -6,41 +6,232 @@
 <title>TrustChain AI — Self-auditing decision engine</title>
 <style>
   :root{
-    --canvas:#fffaf0; --ink:#0a0a0a; --body:#3a3a3a; --muted:#6a6a6a;
-    --hairline:#e5e5e5; --surface-card:#f5f0e0; --teal:#1a3a3a;
-    --pink:#ff4d8b; --coral:#ff6b5a; --ochre:#e8b94a; --mint:#a4d4c5;
+    --canvas:#fffaf0; --ink:#0a0a0a; --body:#3a3a3a; --body-strong:#1a1a1a;
+    --muted:#6a6a6a; --muted-soft:#9a9a9a;
+    --hairline:#e5e5e5; --hairline-soft:#f0f0f0;
+    --surface-card:#f5f0e0; --surface-soft:#faf5e8; --surface-strong:#ebe6d6;
+    --teal:#1a3a3a; --pink:#ff4d8b; --coral:#ff6b5a;
+    --ochre:#e8b94a; --mint:#a4d4c5; --lavender:#b8a4ed; --peach:#ffb084;
+    --success:#22c55e; --warning:#f59e0b; --error:#ef4444;
+    --primary:#0a0a0a; --on-primary:#fff;
+    --rounded-sm:8px; --rounded-md:12px; --rounded-lg:16px; --rounded-xl:24px;
+    --spacing-xs:8px; --spacing-sm:12px; --spacing-md:16px; --spacing-lg:24px;
+    --spacing-xl:32px; --spacing-xxl:48px;
   }
   *{box-sizing:border-box}
-  body{background:var(--canvas);color:var(--ink);margin:0;
-       font:16px/1.55 Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
-  .skip-link{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--canvas);
-             padding:.6rem 1rem;z-index:10}
+  body{
+    background:var(--canvas);color:var(--ink);margin:0;
+    font:16px/1.55 Inter,-apple-system,"Segoe UI",Roboto,sans-serif;
+    min-height:100vh;display:flex;flex-direction:column;
+  }
+  .skip-link{
+    position:absolute;left:-9999px;top:0;background:var(--primary);color:var(--canvas);
+    padding:.6rem 1rem;z-index:10;border-radius:0 0 var(--rounded-md) 0;
+  }
   .skip-link:focus{left:0}
-  header{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center;
-         padding:1rem 1.5rem;border-bottom:1px solid var(--hairline)}
-  header strong{font-size:1.05rem;letter-spacing:-.01em}
+
+  /* Header */
+  header{
+    display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center;
+    padding:1rem 1.5rem;border-bottom:1px solid var(--hairline);
+    background:var(--canvas);position:sticky;top:0;z-index:50;
+  }
+  header strong{font-size:1.2rem;font-weight:600;letter-spacing:-.02em}
   .sub{color:var(--muted);font-size:.9rem}
-  .badge{background:var(--ochre);color:var(--ink);border-radius:999px;
-         padding:.2rem .6rem;font-size:.72rem;font-weight:700;letter-spacing:.06em}
-  #health-dot{margin-left:auto;font-size:.85rem;color:var(--muted);white-space:nowrap}
+  .badge{
+    background:var(--ochre);color:var(--ink);border-radius:999px;
+    padding:.2rem .6rem;font-size:.72rem;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+  #health-dot{
+    margin-left:auto;font-size:.85rem;color:var(--muted);white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
   #health-dot.ok{color:var(--teal)}
   #health-dot.bad{color:var(--coral)}
-  nav{display:flex;flex-wrap:wrap;gap:.4rem;width:100%}
-  nav button{font:inherit;font-size:.85rem;background:var(--surface-card);color:var(--ink);
-             border:1px solid var(--hairline);border-radius:999px;padding:.35rem .8rem;cursor:pointer}
-  nav button:hover{background:var(--mint)}
-  nav button[aria-pressed="true"]{background:var(--ink);color:var(--canvas);border-color:var(--ink)}
-  main{max-width:960px;margin:0 auto;padding:1.5rem}
-  .hero{background:var(--surface-card);border:1px solid var(--hairline);
-        border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
-  .hero h1{font-size:1.5rem;line-height:1.2;margin:0 0 .35rem;letter-spacing:-.02em}
-  .hero p{margin:0;color:var(--body)}
-  .step{border-top:1px solid var(--hairline);padding:1rem 0}
-  .step h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;
-           color:var(--muted);margin:0 0 .5rem}
+  nav{
+    display:flex;flex-wrap:wrap;gap:.4rem;width:100%;margin-top:.5rem;
+  }
+  nav button{
+    font:inherit;font-size:.85rem;font-weight:500;
+    background:var(--surface-card);color:var(--ink);
+    border:1px solid var(--hairline);border-radius:999px;padding:.35rem .8rem;cursor:pointer;
+    transition:all .15s ease;
+  }
+  nav button:hover{background:var(--mint);border-color:var(--mint)}
+  nav button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  nav button[aria-pressed="true"]{
+    background:var(--primary);color:var(--on-primary);border-color:var(--primary);
+  }
+
+  /* Main */
+  main{
+    flex:1;max-width:1100px;width:100%;margin:0 auto;padding:1.5rem var(--spacing-lg);
+  }
+
+  /* Hero */
+  .hero{
+    background:var(--surface-card);border:1px solid var(--hairline);
+    border-radius:var(--rounded-lg);padding:1.5rem 1.75rem;margin-bottom:var(--spacing-lg);
+  }
+  .hero h1{font-size:1.6rem;line-height:1.2;margin:0 0 .5rem;letter-spacing:-.02em;font-weight:600}
+  .hero p{margin:0;color:var(--body);font-size:.95rem}
+
+  /* Sections */
+  .step{
+    background:var(--canvas);border:1px solid var(--hairline);
+    border-radius:var(--rounded-lg);padding:var(--spacing-lg);
+    margin-bottom:var(--spacing-md);
+  }
+  .step-header{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+    gap:.75rem;margin-bottom:var(--spacing-md);padding-bottom:var(--spacing-sm);
+    border-bottom:1px solid var(--hairline-soft);
+  }
+  .step h2{
+    font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;
+    color:var(--muted);margin:0;font-weight:600;
+  }
+  .step .badge-sm{
+    background:var(--surface-strong);color:var(--ink);border-radius:999px;
+    padding:.15rem .5rem;font-size:.7rem;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;
+  }
   .empty{color:var(--muted);font-size:.9rem;font-style:italic}
-  footer{padding:1.5rem;text-align:center;color:var(--muted);font-size:.8rem}
-  @media (max-width:640px){header{padding:1rem}main{padding:1rem}}
+
+  /* Cards */
+  .card{
+    background:var(--surface-card);border:1px solid var(--hairline);
+    border-radius:var(--rounded-md);padding:var(--spacing-md);
+  }
+  .card-title{font-size:.85rem;font-weight:600;color:var(--ink);margin:0 0 var(--spacing-sm)}
+  .card-sub{font-size:.75rem;color:var(--muted);margin:0 0 var(--spacing-sm)}
+
+  /* Confidence waterfall */
+  .confidence-bar{
+    height:28px;background:var(--hairline);border-radius:var(--rounded-pill);
+    overflow:hidden;margin:var(--spacing-xs) 0;position:relative;
+  }
+  .confidence-segment{
+    height:100%;transition:width .3s ease;
+  }
+  .confidence-label{
+    position:absolute;top:50%;transform:translateY(-50%);
+    font-size:.7rem;font-weight:700;color:var(--on-primary);
+    padding:0 .4rem;white-space:nowrap;pointer-events:none;
+  }
+  .confidence-meta{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+
+  /* Evidence table */
+  .evidence-table{width:100%;border-collapse:collapse;font-size:.85rem}
+  .evidence-table th,.evidence-table td{
+    padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--hairline-soft);
+  }
+  .evidence-table th{color:var(--muted);font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;background:var(--surface-soft)}
+  .evidence-table tr:hover td{background:var(--surface-soft)}
+  .tier-badge{
+    display:inline-block;padding:.1rem .4rem;border-radius:var(--rounded-sm);
+    font-size:.65rem;font-weight:700;text-transform:uppercase;
+  }
+  .tier-1{background:var(--teal);color:var(--on-primary)}
+  .tier-2{background:var(--mint);color:var(--ink)}
+  .tier-3{background:var(--peach);color:var(--ink)}
+  .tier-4{background:var(--peach);color:var(--ink)}
+
+  /* Conflicts */
+  .conflict-item{
+    padding:var(--spacing-sm) 0;border-bottom:1px solid var(--hairline-soft);
+  }
+  .conflict-item:last-child{border-bottom:none}
+  .conflict-header{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.25rem}
+  .conflict-flag{
+    padding:.15rem .5rem;border-radius:var(--rounded-sm);
+    font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+  }
+  .flag-CONFLICTING{background:var(--coral);color:#fff}
+  .flag-BALANCE_MISMATCH{background:var(--error);color:#fff}
+  .flag-DISTRESS_OVERRIDE{background:var(--pink);color:#fff}
+  .flag-PENDING_SETTLEMENT{background:var(--warning);color:#fff}
+  .flag-MINOR_DRIFT{background:var(--ochre);color:var(--ink)}
+  .conflict-severity{
+    padding:.1rem .4rem;border-radius:var(--rounded-sm);
+    font-size:.65rem;font-weight:700;text-transform:uppercase;
+  }
+  .severity-hard{background:var(--error);color:#fff}
+  .severity-soft{background:var(--warning);color:#fff}
+  .conflict-meta{font-size:.75rem;color:var(--muted);margin-top:.25rem}
+
+  /* Policy */
+  .policy-rule{
+    display:flex;gap:.5rem;align-items:flex-start;padding:.5rem 0;border-bottom:1px solid var(--hairline-soft);
+  }
+  .policy-rule:last-child{border-bottom:none}
+  .rule-id{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:.7rem;background:var(--surface-strong);color:var(--body);
+    padding:.1rem .35rem;border-radius:var(--rounded-sm);
+    flex-shrink:0;margin-top:.1rem;
+  }
+  .policy-action{font-weight:600;color:var(--ink)}
+  .policy-action.blocked{color:var(--coral)}
+  .policy-scheduled{font-size:.8rem;color:var(--muted)}
+
+  /* Reasoning */
+  .reasoning-block{
+    background:var(--surface-soft);border:1px solid var(--hairline);
+    border-radius:var(--rounded-md);padding:var(--spacing-md);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;line-height:1.6;
+    color:var(--body);white-space:pre-wrap;word-break:break-word;
+  }
+  .reasoning-label{font-weight:600;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem}
+
+  /* Trace */
+  .trace-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--spacing-sm);margin-bottom:var(--spacing-md)}
+  .trace-field{font-size:.8rem}
+  .trace-field-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.15rem}
+  .trace-field-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;color:var(--ink);word-break:break-all}
+  .verify-btn{
+    background:var(--primary);color:var(--on-primary);border:none;border-radius:var(--rounded-md);
+    padding:.5rem 1rem;font:inherit;font-weight:600;cursor:pointer;
+  }
+  .verify-btn:hover{background:var(--teal)}
+  .verify-result{margin-top:var(--spacing-sm);padding:var(--spacing-sm);border-radius:var(--rounded-md);font-size:.8rem}
+  .verify-ok{background:var(--mint);color:var(--ink);border:1px solid var(--teal)}
+  .verify-bad{background:#ffe5e5;color:var(--error);border:1px solid var(--error)}
+
+  /* Outcome */
+  .outcome-form{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-bottom:var(--spacing-md)}
+  .form-group{display:flex;flex-direction:column;gap:.25rem;flex:1;min-width:160px}
+  .form-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+  .form-select,.form-textarea{
+    background:var(--canvas);color:var(--ink);border:1px solid var(--hairline);
+    border-radius:var(--rounded-md);padding:.5rem .75rem;font:inherit;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;
+  }
+  .form-select:focus,.form-textarea:focus{outline:2px solid var(--primary);outline-offset:2px;border-color:var(--primary)}
+  .submit-btn{
+    background:var(--primary);color:var(--on-primary);border:none;border-radius:var(--rounded-md);
+    padding:.5rem 1.25rem;font:inherit;font-weight:600;cursor:pointer;
+  }
+  .submit-btn:hover{background:var(--teal)}
+  .submit-btn:disabled{opacity:.5;cursor:not-allowed}
+  .outcome-result{padding:var(--spacing-md);border-radius:var(--rounded-md);font-size:.8rem}
+  .outcome-success{background:var(--mint);color:var(--ink);border:1px solid var(--teal)}
+  .outcome-error{background:#ffe5e5;color:var(--error);border:1px solid var(--error)}
+
+  /* Footer */
+  footer{
+    padding:var(--spacing-xl) var(--spacing-lg);text-align:center;
+    color:var(--muted);font-size:.8rem;background:var(--surface-soft);
+    border-top:1px solid var(--hairline);margin-top:auto;
+  }
+
+  /* Responsive */
+  @media (max-width:640px){
+    header{padding:1rem}main{padding:1rem}
+    .hero h1{font-size:1.3rem}
+    .step-header{flex-direction:column;align-items:flex-start}
+  }
 </style>
 </head>
 <body>
@@ -51,30 +242,67 @@
   <span class="badge" role="note">SYNTHETIC DATA</span>
   <span id="health-dot" role="status" aria-live="polite">● loading</span>
   <nav aria-label="Demo cases">
-    <button type="button" data-case-id="C-0001" aria-pressed="false">Clean</button>
-    <button type="button" data-case-id="C-0002" aria-pressed="false">Conflict</button>
-    <button type="button" data-case-id="C-0003" aria-pressed="false">21:00 Block</button>
-    <button type="button" data-case-id="C-0004" aria-pressed="false">Insurance</button>
-    <button type="button" data-case-id="C-0005" aria-pressed="false">Waiver</button>
+    <button type="button" data-case-id="C-0001" data-action="outbound_call" aria-pressed="false">Clean</button>
+    <button type="button" data-case-id="C-0002" data-action="outbound_call" aria-pressed="false">Conflict</button>
+    <button type="button" data-case-id="C-0003" data-action="outbound_call" aria-pressed="false">21:00 Block</button>
+    <button type="button" data-case-id="C-0004" data-action="demand_notice" aria-pressed="false">Insurance</button>
+    <button type="button" data-case-id="C-0005" data-action="whatsapp_message" aria-pressed="false">Waiver</button>
   </nav>
 </header>
 
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
     <h1 id="hero-title">Every decision, with its evidence.</h1>
-    <p>Pick a synthetic case above. The deterministic engine will show the evidence it
-       used, the conflicts it found, its confidence, the policy rule that applied, and a
-       tamper-evident audit record. The LLM writes text only — it never decides.</p>
+    <p>Pick a synthetic case above. The deterministic engine will show the evidence it used, the conflicts it found, its confidence, the policy rule that applied, and a tamper-evident audit record. The LLM writes text only — it never decides.</p>
   </section>
 
-  <section class="step" id="step-decision"><h2>Decision</h2><p class="empty">Awaiting a decision.</p></section>
-  <section class="step" id="step-evidence"><h2>Evidence</h2><p class="empty">No evidence loaded.</p></section>
-  <section class="step" id="step-conflicts"><h2>Conflicts</h2><p class="empty">No conflicts checked.</p></section>
-  <section class="step" id="step-confidence"><h2>Confidence</h2><p class="empty">No confidence computed.</p></section>
-  <section class="step" id="step-policy"><h2>Policy</h2><p class="empty">No policy evaluated.</p></section>
-  <section class="step" id="step-reasoning"><h2>Reasoning</h2><p class="empty">No reasoning recorded.</p></section>
-  <section class="step" id="step-trace"><h2>Audit trace</h2><p class="empty">No trace written.</p></section>
-  <section class="step" id="step-outcome"><h2>Outcome</h2><p class="empty">No outcome recorded.</p></section>
+  <section class="step" id="step-decision" aria-labelledby="decision-title">
+    <div class="step-header"><h2 id="decision-title">Decision</h2><span class="badge-sm" id="decision-badge"></span></div>
+    <p class="empty" id="decision-empty">Awaiting a decision.</p>
+    <div id="decision-content" style="display:none"></div>
+  </section>
+
+  <section class="step" id="step-evidence" aria-labelledby="evidence-title">
+    <div class="step-header"><h2 id="evidence-title">Evidence</h2></div>
+    <p class="empty" id="evidence-empty">No evidence loaded.</p>
+    <div id="evidence-content" style="display:none"></div>
+  </section>
+
+  <section class="step" id="step-conflicts" aria-labelledby="conflicts-title">
+    <div class="step-header"><h2 id="conflicts-title">Conflicts</h2></div>
+    <p class="empty" id="conflicts-empty">No conflicts checked.</p>
+    <div id="conflicts-content" style="display:none"></div>
+  </section>
+
+  <section class="step" id="step-confidence" aria-labelledby="confidence-title">
+    <div class="step-header"><h2 id="confidence-title">Confidence</h2></div>
+    <p class="empty" id="confidence-empty">No confidence computed.</p>
+    <div id="confidence-content" style="display:none"></div>
+  </section>
+
+  <section class="step" id="step-policy" aria-labelledby="policy-title">
+    <div class="step-header"><h2 id="policy-title">Policy</h2></div>
+    <p class="empty" id="policy-empty">No policy evaluated.</p>
+    <div id="policy-content" style="display:none"></div>
+  </section>
+
+  <section class="step" id="step-reasoning" aria-labelledby="reasoning-title">
+    <div class="step-header"><h2 id="reasoning-title">Reasoning</h2></div>
+    <p class="empty" id="reasoning-empty">No reasoning recorded.</p>
+    <div id="reasoning-content" style="display:none"></div>
+  </section>
+
+  <section class="step" id="step-trace" aria-labelledby="trace-title">
+    <div class="step-header"><h2 id="trace-title">Audit trace</h2></div>
+    <p class="empty" id="trace-empty">No trace written.</p>
+    <div id="trace-content" style="display:none"></div>
+  </section>
+
+  <section class="step" id="step-outcome" aria-labelledby="outcome-title">
+    <div class="step-header"><h2 id="outcome-title">Outcome</h2></div>
+    <p class="empty" id="outcome-empty">No outcome recorded.</p>
+    <div id="outcome-content" style="display:none"></div>
+  </section>
 </main>
 
 <footer>TrustChain AI · synthetic data only · compliance-by-design</footer>
@@ -82,38 +310,454 @@
 <script>
 (function () {
   "use strict";
-  var dot = document.getElementById("health-dot");
 
-  function paint(state, text) {
-    dot.className = state;
-    dot.textContent = text;
+  // ── Helpers ──────────────────────────────────────────────────────────────
+  function $(sel, root=document){ return root.querySelector(sel); }
+  function $$(sel, root=document){ return Array.from(root.querySelectorAll(sel)); }
+  function el(tag, attrs={}, children=[]){
+    const e=document.createElement(tag);
+    Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
+    children.forEach(c=>e.append(c.nodeType?c:document.createTextNode(c)));
+    return e;
   }
+  function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'"':"&quot;",'&':"&amp;",'<':"&lt;",'>':"&gt;","'":"&#39;"}[c])); }
+  function fmtPaise(p){ return "₹"+(p/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function fmtDate(iso){ return new Date(iso).toLocaleString(undefined,{hour12:false}); }
 
-  function poll() {
-    fetch("/api/v1/health", { headers: { "Accept": "application/json" } })
-      .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
-      .then(function (h) {
-        if (h.status === "ok" && h.db === "ok") {
-          paint("ok", "● healthy · " + h.rag_mode);
-        } else {
-          paint("bad", "● degraded · db " + h.db);
-        }
-      })
-      .catch(function () { paint("bad", "● offline"); });
+  // ── State ────────────────────────────────────────────────────────────────
+  let currentCase = null;
+  let currentAction = null;
+  let currentTraceId = null;
+
+  // ── Health Poll ──────────────────────────────────────────────────────────
+  const healthDot = $("#health-dot");
+  function paintHealth(state, text){
+    healthDot.className = state;
+    healthDot.textContent = text;
   }
+  async function pollHealth(){
+    try{
+      const r = await fetch("/api/v1/health",{headers:{"Accept":"application/json"}});
+      if(!r.ok) throw new Error(r.status);
+      const h = await r.json();
+      if(h.status==="ok" && h.db==="ok"){
+        paintHealth("ok","● healthy · "+h.rag_mode);
+      }else{
+        paintHealth("bad","● degraded · db "+h.db);
+      }
+    }catch{ paintHealth("bad","● offline"); }
+  }
+  pollHealth();
+  setInterval(pollHealth,10000);
 
-  poll();
-  window.setInterval(poll, 10000);
-
-  document.querySelectorAll("nav button[data-case-id]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      document.querySelectorAll("nav button[data-case-id]").forEach(function (b) {
-        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
-      });
-      var target = document.getElementById("step-decision");
-      if (target) { target.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  // ── Nav Buttons ──────────────────────────────────────────────────────────
+  const navButtons = $$("nav button[data-case-id]");
+  navButtons.forEach(btn=>{
+    btn.addEventListener("click",async()=>{
+      navButtons.forEach(b=>b.setAttribute("aria-pressed",b===btn?"true":"false"));
+      currentCase = btn.dataset.caseId;
+      currentAction = btn.dataset.action;
+      await runDecision(currentCase,currentAction);
+      const target = $("#step-decision");
+      if(target){ target.scrollIntoView({behavior:"smooth",block:"start"}); }
     });
   });
+
+  // ── Run Decision ─────────────────────────────────────────────────────────
+  async function runDecision(caseId, action){
+    // Clear previous
+    hideAllContent();
+    showEmptyAll();
+
+    try{
+      const r = await fetch("/api/v1/decisions/run",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({case_id:caseId,proposed_action:action,context_time:"2026-12-02T10:00:00+05:30"})
+      });
+      const data = await r.json();
+      if(!r.ok){
+        throw new Error(data.detail || "Request failed");
+      }
+      currentTraceId = data.trace_id;
+      renderAll(data);
+    }catch(err){
+      console.error(err);
+      alert("Failed to run decision: "+err.message);
+    }
+  }
+
+  // ── Render All Sections ──────────────────────────────────────────────────
+  function hideAllContent(){
+    $$("[id$='-content']").forEach(e=>e.style.display="none");
+    $$("[id$='-empty']").forEach(e=>e.style.display="block");
+  }
+  function showEmptyAll(){
+    $$("[id$='-empty']").forEach(e=>e.style.display="block");
+  }
+  function showContent(id){
+    $(id).style.display="block";
+    const emptyId = id.replace("-content","-empty");
+    $(emptyId).style.display="none";
+  }
+
+  function renderAll(data){
+    // Decision
+    renderDecision(data);
+    // Evidence
+    renderEvidence(data);
+    // Conflicts
+    renderConflicts(data);
+    // Confidence
+    renderConfidence(data);
+    // Policy
+    renderPolicy(data);
+    // Reasoning
+    renderReasoning(data);
+    // Trace
+    renderTrace(data);
+    // Outcome (fetch trace export for full data)
+    renderOutcome(data.trace_id);
+  }
+
+  function renderDecision(d){
+    showContent("#decision-content");
+    const c = $("#decision-content");
+    const badge = $("#decision-badge");
+    badge.textContent = d.blocked ? "BLOCKED" : "ALLOWED";
+    badge.style.background = d.blocked ? "var(--coral)" : "var(--teal)";
+    badge.style.color = d.blocked ? "#fff" : "#fff";
+
+    c.innerHTML = `
+      <div class="card">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:${'var(--spacing-md)'};">
+          <div><span class="card-sub">Route</span><span style="font-weight:600">${esc(d.route)}</span></div>
+          <div><span class="card-sub">Blocked</span><span style="font-weight:600;color:${d.blocked?"var(--coral)":"var(--teal)"}">${d.blocked?"Yes":"No"}</span></div>
+          <div><span class="card-sub">Final Action</span><span style="font-weight:600">${esc(d.policy.final_action)}</span></div>
+          <div><span class="card-sub">Scheduled</span><span>${d.policy.scheduled_for?fmtDate(d.policy.scheduled_for):"Immediate"}</span></div>
+          <div><span class="card-sub">Citation Gate</span><span style="font-weight:600;color:${d.citation_gate_passed?"var(--teal)":"var(--coral)"}">${esc(d.citation_gate_result)}</span></div>
+          <div><span class="card-sub">E2E Latency</span><span>${d.e2e_ms.toFixed(1)} ms</span></div>
+        </div>
+        <p class="card-sub" style="margin-top:${'var(--spacing-sm)'}">Trace: <code style="font-size:.75rem">${esc(d.trace_id)}</code></p>
+      </div>
+    `;
+  }
+
+  function renderEvidence(d){
+    showContent("#evidence-content");
+    const c = $("#evidence-content");
+    // We need trace export for evidence snapshot
+    fetch("/api/v1/trace/"+d.trace_id+".json")
+      .then(r=>r.json())
+      .then(trace=>{
+        const ev = trace.evidence || [];
+        if(ev.length===0){ c.innerHTML = '<p class="empty">No evidence snapshot in trace.</p>'; return; }
+        c.innerHTML = `
+          <table class="evidence-table">
+            <thead><tr>
+              <th>ID</th><th>Field</th><th>Value</th><th>Source</th><th>Tier</th><th>Timestamp</th><th>Verified</th>
+            </tr></thead>
+            <tbody>
+              ${ev.map(item=>`
+                <tr>
+                  <td><code style="font-size:.7rem">${esc(item.id)}</code></td>
+                  <td>${esc(item.field)}</td>
+                  <td><code style="font-size:.75rem">${esc(JSON.stringify(item.value))}</code></td>
+                  <td>${esc(item.source)}</td>
+                  <td><span class="tier-badge tier-${item.trust_tier}">T${item.trust_tier}</span></td>
+                  <td>${fmtDate(item.ts)}</td>
+                  <td>${item.is_verified?'✓':'✗'}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      })
+      .catch(()=>{ c.innerHTML = '<p class="empty">Failed to load evidence.</p>'; });
+  }
+
+  function renderConflicts(d){
+    showContent("#conflicts-content");
+    const c = $("#conflicts-content");
+    const conflicts = d.det?.conflicts || [];
+    if(conflicts.length===0){
+      c.innerHTML = '<div class="card"><p class="empty" style="margin:0">No conflicts detected.</p></div>';
+      return;
+    }
+    c.innerHTML = conflicts.map(conf=>`
+      <div class="conflict-item">
+        <div class="conflict-header">
+          <span class="conflict-flag flag-${conf.flag}">${esc(conf.flag)}</span>
+          <span class="conflict-severity severity-${conf.severity}">${esc(conf.severity)}</span>
+          <span style="font-size:.7rem;color:var(--muted);margin-left:auto">${esc(conf.type)}</span>
+        </div>
+        <div class="conflict-meta">
+          Nodes: ${conf.nodes.map(n=>`<code style="font-size:.7rem">${esc(n)}</code>`).join(", ")} · 
+          Tier Δ: ${conf.tier_delta} · Highest T: ${conf.highest_tier} · 
+          Penalty: ${conf.penalty} · Resolution: ${esc(conf.resolution)}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderConfidence(d){
+    showContent("#confidence-content");
+    const c = $("#confidence-content");
+    const conf = d.det?.confidence || d.confidence;
+    const prior = conf.prior;
+    const posterior = conf.posterior;
+    const finalC = conf.final;
+    const band = conf.band;
+    const missing = conf.missing_fields || [];
+    const route = conf.route;
+
+    // Waterfall segments (proportional to 100)
+    const p1 = Math.round(prior/100*100);
+    const p2 = Math.round((finalC - prior*0.6)/0.4);
+    // Actually: final = 0.6*prior + 0.4*posterior
+    // Visual: show prior (60%) and posterior (40%) contributing to final
+    const priorPct = 60;
+    const postPct = 40;
+
+    c.innerHTML = `
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;gap:${'var(--spacing-lg)'};align-items:center;margin-bottom:${'var(--spacing-md)'};">
+          <div>
+            <div class="card-sub">Final Confidence</div>
+            <div style="font-size:2.5rem;font-weight:600;color:${band==="high"?"var(--teal)":band==="medium"?"var(--ochre)":"var(--coral)"}">${finalC}</div>
+            <div class="card-sub">Band: <span style="text-transform:capitalize;font-weight:600">${esc(band)}</span></div>
+          </div>
+          <div style="flex:1;min-width:200px;">
+            <div class="card-sub">Waterfall (60% prior + 40% posterior)</div>
+            <div class="confidence-bar">
+              <div class="confidence-segment" style="width:${priorPct}%;background:var(--ochre);"></div>
+              <div class="confidence-segment" style="width:${postPct}%;background:var(--teal);margin-left:-1px;"></div>
+              <span class="confidence-label" style="left:${priorPct/2}%">Prior ${prior}</span>
+              <span class="confidence-label" style="left:${priorPct+postPct/2}%">Post ${posterior}</span>
+            </div>
+            <div class="confidence-meta">Prior: ${prior} · Posterior: ${posterior} · Final = round(0.6×${prior}+0.4×${posterior}) = ${finalC}</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:${'var(--spacing-md)'};">
+          <div><span class="card-sub">Route</span><span style="font-weight:600">${esc(route)}</span></div>
+          <div><span class="card-sub">Disagreement Penalty</span><span>${conf.disagreement_penalty||0}</span></div>
+          <div><span class="card-sub">Strong Signal</span><span>${conf.strong_signal?"Yes":"No"}</span></div>
+          ${missing.length?`<div><span class="card-sub">Missing Fields</span><span>${missing.map(m=>esc(m)).join(", ")}</span></div>`:""}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPolicy(d){
+    showContent("#policy-content");
+    const c = $("#policy-content");
+    const p = d.det?.mask || d.policy;
+    const rules = p.rule_ids || [];
+    c.innerHTML = `
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;gap:${'var(--spacing-md)'};align-items:center;margin-bottom:${'var(--spacing-md)'};">
+          <div><span class="card-sub">Proposed</span><span style="font-weight:600">${esc(d.proposed_action)}</span></div>
+          <div><span class="card-sub">Final</span><span class="policy-action ${p.blocked?"blocked":""}">${esc(p.final_action)}</span></div>
+          <div><span class="card-sub">Blocked</span><span style="font-weight:600;color:${p.blocked?"var(--coral)":"var(--teal)"}">${p.blocked?"Yes":"No"}</span></div>
+          <div><span class="card-sub">Scheduled</span><span class="policy-scheduled">${p.scheduled_for?fmtDate(p.scheduled_for):"Immediate"}</span></div>
+        </div>
+        ${rules.length?`
+          <div class="card-sub" style="margin-top:${'var(--spacing-sm)'}">Triggered Rules:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:.4rem;">
+            ${rules.map(rid=>`<span class="rule-id">${esc(rid)}</span>`).join("")}
+          </div>
+        `:"<p class='empty' style='margin:0'>No policy rules triggered.</p>"}
+      </div>
+    `;
+  }
+
+  function renderReasoning(d){
+    showContent("#reasoning-content");
+    const c = $("#reasoning-content");
+    const r = d.det?.reasoning || d.reasoning;
+    const gate = d.det?.gate || d.gate;
+    const retrieval = r?.retrieval;
+    const parts = [];
+
+    if(retrieval){
+      parts.push(`
+        <div class="reasoning-block">
+          <div class="reasoning-label">Retrieval</div>
+          Mode: ${esc(retrieval.mode)}\n
+          Sparse Top: ${(retrieval.sparse_top||[]).join(", ")}\n
+          Dense Top: ${(retrieval.dense_top||[]).join(", ")}\n
+          Fused Top: ${(retrieval.fused_top||[]).join(", ")}\n
+          Reranked Top: ${(retrieval.reranked_top||[]).join(", ")}
+        </div>
+      `);
+    }
+    if(r?.scorer_reason_codes?.length){
+      parts.push(`
+        <div class="reasoning-block">
+          <div class="reasoning-label">Scorer Reason Codes</div>
+          ${r.scorer_reason_codes.map(c=>esc(c)).join("\n")}
+        </div>
+      `);
+    }
+    if(r?.cited_rules?.length){
+      parts.push(`
+        <div class="reasoning-block">
+          <div class="reasoning-label">Cited Rules</div>
+          ${r.cited_rules.map(c=>esc(c)).join("\n")}
+        </div>
+      `);
+    }
+    if(r?.message_text){
+      parts.push(`
+        <div class="reasoning-block">
+          <div class="reasoning-label">Draft Message</div>
+          ${esc(r.message_text)}
+        </div>
+      `);
+    }
+    if(r?.llm_summary){
+      parts.push(`
+        <div class="reasoning-block">
+          <div class="reasoning-label">LLM Summary</div>
+          ${esc(r.llm_summary)}
+        </div>
+      `);
+    }
+    if(gate){
+      parts.push(`
+        <div class="reasoning-block">
+          <div class="reasoning-label">Citation Gate</div>
+          Result: ${esc(gate.result)}\n
+          Passed: ${gate.passed}\n
+          Refusal Rules: ${(gate.refusal_rule_ids||[]).join(", ")||"none"}\n
+          Gate Time: ${gate.gate_ms?.toFixed(2)||0} ms
+        </div>
+      `);
+    }
+
+    c.innerHTML = parts.join("") || '<p class="empty">No reasoning data.</p>';
+  }
+
+  function renderTrace(d){
+    showContent("#trace-content");
+    const c = $("#trace-content");
+    const traceId = d.trace_id;
+    c.innerHTML = `
+      <div class="card">
+        <div class="trace-meta">
+          <div class="trace-field"><div class="trace-field-label">Trace ID</div><div class="trace-field-value">${esc(traceId)}</div></div>
+          <div class="trace-field"><div class="trace-field-label">Borrower</div><div class="trace-field-value">${esc(d.det?.graph?.case?.borrower_id||"–")}</div></div>
+          <div class="trace-field"><div class="trace-field-label">Schema</div><div class="trace-field-value">${esc(d.det?.graph?.case?.domain||"trustchain.v1")}</div></div>
+        </div>
+        <button class="verify-btn" id="verify-btn" data-trace="${esc(traceId)}">Verify Chain</button>
+        <div id="verify-result" style="display:none"></div>
+      </div>
+    `;
+
+    $("#verify-btn").addEventListener("click",async function(){
+      const btn = this;
+      const tid = btn.dataset.trace;
+      const resultDiv = $("#verify-result");
+      resultDiv.style.display="block";
+      resultDiv.textContent = "Verifying...";
+      resultDiv.className = "verify-result";
+      try{
+        const r = await fetch("/api/v1/trace/"+tid+"/verify");
+        const v = await r.json();
+        if(v.verified){
+          resultDiv.className = "verify-result verify-ok";
+          resultDiv.innerHTML = `✓ Chain verified · Blocks checked: ${v.blocks_checked} · Head match: ${v.head_hash_match}`;
+        }else{
+          resultDiv.className = "verify-result verify-bad";
+          resultDiv.innerHTML = `✗ Chain INVALID · Reason: ${v.reason} · Broken at: ${v.broken_at||"N/A"} · Head match: ${v.head_hash_match}`;
+        }
+      }catch(err){
+        resultDiv.className = "verify-result verify-bad";
+        resultDiv.textContent = "Verify failed: "+err.message;
+      }
+    });
+  }
+
+  async function renderOutcome(traceId){
+    showContent("#outcome-content");
+    const c = $("#outcome-content");
+    // First get trace to see predicted label
+    let predicted = "pay_within_48h";
+    try{
+      const tr = await fetch("/api/v1/trace/"+traceId+".json").then(r=>r.json());
+      predicted = tr.outcome?.predicted || "pay_within_48h";
+    }catch{}
+
+    c.innerHTML = `
+      <div class="card">
+        <div class="card-sub" style="margin-bottom:${'var(--spacing-sm)'}">Predicted label: <strong>${esc(predicted)}</strong></div>
+        ${predicted==="no_prediction"?`<p class="empty" style="margin:0">No prediction to score (human review trace).</p>`:`
+          <form id="outcome-form" class="outcome-form">
+            <div class="form-group">
+              <label class="form-label" for="outcome-actual">Actual Outcome</label>
+              <select class="form-select" id="outcome-actual" name="actual" required>
+                <option value="">Select…</option>
+                <option value="paid">Paid</option>
+                <option value="no_response">No Response</option>
+                <option value="promise_broken">Promise Broken</option>
+                <option value="dispute_upheld">Dispute Upheld</option>
+              </select>
+            </div>
+            <div class="form-group" style="min-width:240px;">
+              <label class="form-label" for="outcome-notes">Notes (optional)</label>
+              <textarea class="form-textarea" id="outcome-notes" name="notes" rows="2" maxlength="500" placeholder="Synthetic notes only"></textarea>
+            </div>
+            <button type="submit" class="submit-btn" id="submit-outcome">Record Outcome</button>
+          </form>
+          <div id="outcome-result" style="display:none;margin-top:${'var(--spacing-md)'}"></div>
+        `}
+      </div>
+    `;
+
+    const form = $("#outcome-form");
+    if(form){
+      form.addEventListener("submit",async function(e){
+        e.preventDefault();
+        const btn = $("#submit-outcome");
+        const resultDiv = $("#outcome-result");
+        btn.disabled = true;
+        btn.textContent = "Recording...";
+        resultDiv.style.display="none";
+
+        const fd = new FormData(form);
+        try{
+          const r = await fetch("/api/v1/outcomes",{
+            method:"POST",
+            headers:{"Content-Type":"application/json","Accept":"application/json"},
+            body:JSON.stringify({
+              trace_id: traceId,
+              actual: fd.get("actual"),
+              notes: fd.get("notes")||null
+            })
+          });
+          const data = await r.json();
+          if(!r.ok) throw new Error(data.detail || "Failed");
+          resultDiv.style.display="block";
+          resultDiv.className = "outcome-result outcome-success";
+          resultDiv.innerHTML = `✓ Outcome recorded · Success: ${data.success} · Brier: ${data.brier_error.toFixed(4)} · Bucket: ${data.bucket.persona} / ${data.bucket.action} (α=${data.bucket.alpha}, β=${data.bucket.beta}, posterior=${data.bucket.posterior})`;
+          form.reset();
+        }catch(err){
+          resultDiv.style.display="block";
+          resultDiv.className = "outcome-result outcome-error";
+          resultDiv.textContent = "Failed: "+err.message;
+        }finally{
+          btn.disabled = false;
+          btn.textContent = "Record Outcome";
+        }
+      });
+    }
+  }
+
+  // ── Init ─────────────────────────────────────────────────────────────────
+  // Auto-run first case on load
+  setTimeout(()=>{
+    navButtons[0]?.click();
+  }, 100);
 }());
 </script>
 </body>
