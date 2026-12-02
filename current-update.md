@@ -168,6 +168,7 @@ The loop is: change → run the checks → record evidence → if any box fails,
 | **D21** | Public repo hygiene + provenance | Repo is live and public. Fresh-slate originality is the single truth in every doc (no reuse claim). Product root README, LICENSE, third-party notices, LF-pinned shell scripts. See Phase 0.8. | **LOCKED** |
 | **D22** | Three added phases | 0.8 repo hygiene (before Phase 1), 6.5 verification/provenance audit (before packaging), 7.5 rehearsal/failure drills (before freeze). | **LOCKED** |
 | **D23** | `docs/DESIGN.md` in the public repo | **Keep (option A)** — it is a design reference, not copied code; `frontend-design.md` already records that only colour/spacing tokens were adapted. Not used in the PPT. Reversible with one `git rm --cached` if preferred. | **LOCKED** |
+| **D24** | Repo visibility timing | Repo stays **private** through the build; flips to **public once** in Phase 8 after the freeze tag, followed by a logged-out clone of the tag. Deferring is safe: a 2 Dec scan of all history found no `.env`, key, credential or DB. The flip is a hard submission gate, not a note. | **LOCKED** |
 
 ### Seed-count change (recorded 2 Dec 2026)
 
@@ -178,7 +179,7 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 - Project ID source/format unknown; single placeholder is the registration ID `SNH-YLVDNAQT`. Email `support@spectov.in` (Phase 0.8 Task 0.8.7).
 - Exact 6 Dec cut-off time/timezone unknown; plan to submit by noon IST.
 - Video host not chosen; YouTube unlisted is the fallback.
-- **Resolved:** public GitHub repo exists — `https://github.com/nishanthere10/trust-chain` (confirm `visibility: PUBLIC`).
+- **GitHub repo exists but is PRIVATE** (`https://github.com/nishanthere10/trust-chain`). Decision D24: keep it private until the Phase 8 freeze, then flip to PUBLIC and prove a logged-out clone before submitting.
 - **Resolved:** RecoverIQ reuse question — fresh slate, no reuse (PRD decision log).
 - PPT Drive link does not exist yet.
 - Ollama is not installed; the LLM path is unavailable until the 30-minute install box is done.
@@ -232,6 +233,7 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 2 Dec 2026 | Phase-set gap review (2nd pass) | 3 new phases added (0.8 public-repo hygiene, 6.5 verification audit, 7.5 rehearsal drills); 12 findings fixed: RecoverIQ reuse claim removed from public docs (rules §08 risk), root README made product-facing, LICENSE/notices/gitattributes added, Project ID fallback unified, video beat order aligned to PRD §9, test-count wording unified, rubric F11 73→79, D9/D19 marked LOCKED, rival table links+survey date, concurrency safety in Phase 4, contrast checker in Phase 5, seed validator in Phase 1 |
 | 2 Dec 2026 | Public repo initial push | `main` = a8ee92c then 7f68ad2; remote `github.com/nishanthere10/trust-chain`; git protocol written into AGENTS.md §6 |
 | 2 Dec 2026 | Public-repo legal hygiene | `LICENSE` (MIT), `THIRD_PARTY_NOTICES.md` (models + packages + rules + data), `docs/provenance.md`; `docs/DESIGN.md` kept as a reference (D23); root README links resolve |
+| 2 Dec 2026 | Repo history secret scan | `git log --all -p` for key/token/private-key patterns and `git log --all --diff-filter=A --name-only` for `.env`/`.pem`/`.key`/`id_rsa`/DB: **no matches**. Repo can be made public later with no retroactive exposure (D24). |
 | 2 Dec 2026 | `graphify update .` (phase plans) | 538 nodes, 506 edges, 32 communities; report newer than all edits |
 | — | Build tests | **not run — no code exists** |
 

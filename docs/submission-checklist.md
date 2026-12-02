@@ -19,7 +19,7 @@
 | 7 | Proposed Solution | 3–5 sentences: evidence graph → conflicts → confidence → RBI mask → citation-gated draft → HMAC trace → outcome loop. Mention the insurance second domain. | DRAFT NEEDED |
 | 8 | Technologies Used | Python 3.12, FastAPI, SQLite, HMAC-SHA256, FastEmbed/BGE-small, NumPy, Ollama/Qwen2.5-1.5B, vanilla HTML/JS, pytest | READY |
 | 9 | PPT | Google Drive link to a **PDF/PPT**, “anyone with the link can view” | **NOT READY** |
-| 10 | GitHub repo | `https://github.com/nishanthere10/trust-chain` — **must be public**; verified with `gh repo view nishanthere10/trust-chain --json visibility` | **REPO EXISTS — confirm PUBLIC** |
+| 10 | GitHub repo | `https://github.com/nishanthere10/trust-chain` — **PRIVATE during the build; flips to PUBLIC in Phase 8 (Task 8.2b) before submitting**. Verify with a logged-out clone, not just the owner's browser. | **PRIVATE — flip at freeze** |
 | 11 | Demo video | Link, **max 5 min**; YouTube unlisted or Drive | **NOT READY** |
 
 ---

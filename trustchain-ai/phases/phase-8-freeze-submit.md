@@ -62,6 +62,24 @@ kill %1
 ```
 All green → the tag is submission-grade.
 
+### Task 8.2b — Make the repo public (hard gate, do not skip)
+
+Decision D24: the repo stays **private** during the build and flips to **public** here, once, after the freeze tag. The submission form only stores a URL, so a still-private repo is a 404 for every judge and the rules put working-link responsibility on us.
+
+```bash
+gh repo edit nishanthere10/trust-chain --visibility public --accept-visibility-change-consequences
+gh repo view nishanthere10/trust-chain --json visibility      # must print PUBLIC
+```
+
+Then prove it the way a judge sees it:
+
+```bash
+cd "$TEMP" && rm -rf judge-check && git clone --depth 1 https://github.com/nishanthere10/trust-chain judge-check
+cd judge-check/trustchain-ai && uv sync --frozen && bash demo.sh && uv run pytest -q
+```
+
+Run this from a **logged-out** context (incognito browser for the repo page; a machine/user with no GitHub credentials for the clone). History was scanned on 2 Dec: no `.env`, key, or DB was ever committed, so the flip exposes nothing sensitive. Once public, treat it as permanent.
+
 ### Task 8.3 — Submit (by noon IST)
 Fill the portal with the 11 fields from `../docs/submission-checklist.md` (assumptions already flagged there: Project ID = `SNH-YLVDNAQT` unless the portal specifies; cut-off assumed noon IST — submit early regardless):
 1. Project name: **TrustChain AI**
@@ -93,6 +111,7 @@ Flip `current-update.md §7` Phase 8 → **DONE**.
 ## 3. Acceptance Criteria
 
 - Fresh clone: `uv sync --frozen && bash demo.sh && uv run pytest -q` all exit 0
+- Repo visibility is **PUBLIC** and an unauthenticated `git clone` succeeds
 - `git log --all --full-history -- .env` empty; `data_label` distinct = `{SYNTHETIC}`
 - Submission form: 11/11 fields, all links pass incognito, confirmation captured
 

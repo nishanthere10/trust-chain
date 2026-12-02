@@ -152,7 +152,7 @@ gh repo edit nishanthere10/trust-chain \
   --description "Self-auditing AI decision engine: evidence → conflict → calibrated confidence → RBI policy mask → citation-gated LLM → HMAC audit chain → outcome feedback (SNH-AI-05)" \
   --add-topic hackathon --add-topic ai --add-topic fastapi --add-topic audit-trail --add-topic rag --add-topic sqlite
 ```
-**Visibility must be PUBLIC** — the submission form requires a link judges can open. Confirm `"visibility":"PUBLIC"` in the output.
+**Visibility decision (D24):** the repo stays **PRIVATE** until Phase 8, then flips to public once, after the freeze tag. Do **not** flip it here. The submission form only stores a URL, so the flip is a hard gate in Phase 8 (`phase-8-freeze-submit.md`, Task 8.2b) with a logged-out clone test. History was scanned on 2 Dec — no `.env`, key, or DB was ever committed — so deferring exposes nothing retroactively. Set description and topics now; confirm `"visibility":"private"` in the output.
 
 ### Task 0.8.7 — Resolve the two human blockers (15 min)
 
@@ -195,8 +195,8 @@ grep -q "SNH-YLVDNAQT" docs/submission-checklist.md
 # P7: line endings pinned
 grep -q '\*.sh text eol=lf' .gitattributes
 
-# repo is public
-gh repo view nishanthere10/trust-chain --json visibility -q .visibility | grep -q PUBLIC
+# repo intentionally PRIVATE until Phase 8 (decision D24); description + topics set
+gh repo view nishanthere10/trust-chain --json visibility -q .visibility | grep -q PRIVATE
 ```
 
 ---
