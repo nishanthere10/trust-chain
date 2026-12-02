@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustChain AI — Self-auditing decision engine</title>
+<style>
+  :root{
+    --canvas:#fffaf0; --ink:#0a0a0a; --body:#3a3a3a; --muted:#6a6a6a;
+    --hairline:#e5e5e5; --surface-card:#f5f0e0; --teal:#1a3a3a;
+    --pink:#ff4d8b; --coral:#ff6b5a; --ochre:#e8b94a; --mint:#a4d4c5;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--canvas);color:var(--ink);margin:0;
+       font:16px/1.55 Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .skip-link{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--canvas);
+             padding:.6rem 1rem;z-index:10}
+  .skip-link:focus{left:0}
+  header{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center;
+         padding:1rem 1.5rem;border-bottom:1px solid var(--hairline)}
+  header strong{font-size:1.05rem;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:.9rem}
+  .badge{background:var(--ochre);color:var(--ink);border-radius:999px;
+         padding:.2rem .6rem;font-size:.72rem;font-weight:700;letter-spacing:.06em}
+  #health-dot{margin-left:auto;font-size:.85rem;color:var(--muted);white-space:nowrap}
+  #health-dot.ok{color:var(--teal)}
+  #health-dot.bad{color:var(--coral)}
+  nav{display:flex;flex-wrap:wrap;gap:.4rem;width:100%}
+  nav button{font:inherit;font-size:.85rem;background:var(--surface-card);color:var(--ink);
+             border:1px solid var(--hairline);border-radius:999px;padding:.35rem .8rem;cursor:pointer}
+  nav button:hover{background:var(--mint)}
+  nav button[aria-pressed="true"]{background:var(--ink);color:var(--canvas);border-color:var(--ink)}
+  main{max-width:960px;margin:0 auto;padding:1.5rem}
+  .hero{background:var(--surface-card);border:1px solid var(--hairline);
+        border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+  .hero h1{font-size:1.5rem;line-height:1.2;margin:0 0 .35rem;letter-spacing:-.02em}
+  .hero p{margin:0;color:var(--body)}
+  .step{border-top:1px solid var(--hairline);padding:1rem 0}
+  .step h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;
+           color:var(--muted);margin:0 0 .5rem}
+  .empty{color:var(--muted);font-size:.9rem;font-style:italic}
+  footer{padding:1.5rem;text-align:center;color:var(--muted);font-size:.8rem}
+  @media (max-width:640px){header{padding:1rem}main{padding:1rem}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header>
+  <strong>TrustChain AI</strong>
+  <span class="sub">Self-auditing decision engine</span>
+  <span class="badge" role="note">SYNTHETIC DATA</span>
+  <span id="health-dot" role="status" aria-live="polite">● loading</span>
+  <nav aria-label="Demo cases">
+    <button type="button" data-case-id="C-0001" aria-pressed="false">Clean</button>
+    <button type="button" data-case-id="C-0002" aria-pressed="false">Conflict</button>
+    <button type="button" data-case-id="C-0003" aria-pressed="false">21:00 Block</button>
+    <button type="button" data-case-id="C-0004" aria-pressed="false">Insurance</button>
+    <button type="button" data-case-id="C-0005" aria-pressed="false">Waiver</button>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title">Every decision, with its evidence.</h1>
+    <p>Pick a synthetic case above. The deterministic engine will show the evidence it
+       used, the conflicts it found, its confidence, the policy rule that applied, and a
+       tamper-evident audit record. The LLM writes text only — it never decides.</p>
+  </section>
+
+  <section class="step" id="step-decision"><h2>Decision</h2><p class="empty">Awaiting a decision.</p></section>
+  <section class="step" id="step-evidence"><h2>Evidence</h2><p class="empty">No evidence loaded.</p></section>
+  <section class="step" id="step-conflicts"><h2>Conflicts</h2><p class="empty">No conflicts checked.</p></section>
+  <section class="step" id="step-confidence"><h2>Confidence</h2><p class="empty">No confidence computed.</p></section>
+  <section class="step" id="step-policy"><h2>Policy</h2><p class="empty">No policy evaluated.</p></section>
+  <section class="step" id="step-reasoning"><h2>Reasoning</h2><p class="empty">No reasoning recorded.</p></section>
+  <section class="step" id="step-trace"><h2>Audit trace</h2><p class="empty">No trace written.</p></section>
+  <section class="step" id="step-outcome"><h2>Outcome</h2><p class="empty">No outcome recorded.</p></section>
+</main>
+
+<footer>TrustChain AI · synthetic data only · compliance-by-design</footer>
+
+<script>
+(function () {
+  "use strict";
+  var dot = document.getElementById("health-dot");
+
+  function paint(state, text) {
+    dot.className = state;
+    dot.textContent = text;
+  }
+
+  function poll() {
+    fetch("/api/v1/health", { headers: { "Accept": "application/json" } })
+      .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+      .then(function (h) {
+        if (h.status === "ok" && h.db === "ok") {
+          paint("ok", "● healthy · " + h.rag_mode);
+        } else {
+          paint("bad", "● degraded · db " + h.db);
+        }
+      })
+      .catch(function () { paint("bad", "● offline"); });
+  }
+
+  poll();
+  window.setInterval(poll, 10000);
+
+  document.querySelectorAll("nav button[data-case-id]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("nav button[data-case-id]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      var target = document.getElementById("step-decision");
+      if (target) { target.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    });
+  });
+}());
+</script>
+</body>
+</html>

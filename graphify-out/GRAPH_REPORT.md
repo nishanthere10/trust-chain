@@ -1,17 +1,17 @@
 # Graph Report - trustchain-agent-context-pack  (2026-12-02)
 
 ## Corpus Check
-- 39 files · ~69,482 words
+- 51 files · ~73,151 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 4 file(s) not represented in the graph (top: (none) 4)
+- Unclassified: 8 file(s) not represented in the graph (top: (none) 6, .example 1, .lock 1)
 
 ## Summary
-- 615 nodes · 580 edges · 35 communities (34 shown, 1 thin omitted)
+- 688 nodes · 715 edges · 43 communities (36 shown, 7 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e7757707`
+- Built from commit: `45ad200f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -51,6 +51,9 @@
 - Phase 0.8 — Public Repo Hygiene & Provenance (do TODAY, before Phase 1)
 - Phase 7.5 — Rehearsal & Failure Drills (judge-readiness)
 - Provenance and Disclosure
+- seed.py
+- TrustChain AI
+- demo.sh
 
 ## God Nodes (most connected - your core abstractions)
 1. `TrustChain AI — Product Requirements Document (PRD)` - 17 edges
@@ -62,15 +65,24 @@
 7. `Phase 3 — RAG (bm25s + FastEmbed + RRF) + Citation Gate + Ollama JSON Mode` - 13 edges
 8. `Phase 4 — Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify` - 13 edges
 9. `6. Functional requirements (12 features)` - 13 edges
-10. `Phase 6.5 — Verification & Provenance Audit (before packaging)` - 12 edges
+10. `get_conn()` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
-- None detected - all connections are within the same source files.
+- `health()` --calls--> `get_conn()`  [EXTRACTED]
+  trustchain-ai/app/main.py → trustchain-ai/app/db.py
+- `seed()` --calls--> `get_conn()`  [EXTRACTED]
+  trustchain-ai/scripts/seed.py → trustchain-ai/app/db.py
+- `test_db_init_creates_six_tables()` --calls--> `get_conn()`  [EXTRACTED]
+  trustchain-ai/tests/test_smoke.py → trustchain-ai/app/db.py
+- `lifespan()` --calls--> `init_db()`  [EXTRACTED]
+  trustchain-ai/app/main.py → trustchain-ai/app/db.py
+- `seed()` --calls--> `init_db()`  [EXTRACTED]
+  trustchain-ai/scripts/seed.py → trustchain-ai/app/db.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (35 total, 1 thin omitted)
+## Communities (43 total, 7 thin omitted)
 
 ### Community 0 - "TrustChain AI — API Design"
 Cohesion: 0.05
@@ -208,10 +220,18 @@ Nodes (16): 0. Startup Ritual, 1. Drill matrix — each drill has a pass conditi
 Cohesion: 0.15
 Nodes (11): Data, Honest scope, Provenance and Disclosure, Rules, Third-party components, What was built, and when, Data and rules, Fonts and visual assets (+3 more)
 
+### Community 35 - "seed.py"
+Cohesion: 0.08
+Nodes (25): get_conn(), init_db(), health(), _ist_now_iso(), lifespan(), viewer(), add_case(), add_consent() (+17 more)
+
+### Community 36 - "TrustChain AI"
+Cohesion: 0.50
+Nodes (3): Layout, Run (three commands), TrustChain AI
+
 ## Knowledge Gaps
 - **1 isolated node(s):** `trustchain-ai`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 520 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 551 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

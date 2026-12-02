@@ -140,10 +140,10 @@ The loop is: change → run the checks → record evidence → if any box fails,
 - `docs/DESIGN.md` identified as a visual reference only; contrast ratios measured.
 - Graphify initialized: `graphify-out/graph.json`, `GRAPH_REPORT.md`, `graph.html`.
 - `454Y(4)` confirmed as the 08:00–19:00 contact-hours rule for the 21:00 block.
+- Phase 1 skeleton built in `trustchain-ai/`: FastAPI app, `schema.sql` (6 tables), `db.py`, `main.py`, `seed.py` (79 cases), `validate_seed.py`, viewer shell (5 buttons), smoke tests. `uv sync` OK on Python 3.12.12; `/api/v1/health` returns `status=ok, db=ok, hmac_key_loaded=false, rag_mode=not_built`; `pytest -q` 2/2.
 
 ### Not started
 
-- `trustchain-ai/` repo, `pyproject.toml`, `schema.sql`, `seed.py`, tests, `viewer.html`, `demo.sh`.
 - Ollama install and `qwen2.5:1.5b` pull.
 - `docs/verification.md`, `docs/threat-model.md`, `docs/qa.md`, `docs/provenance.md` (Phases 0.8/6.5/7.5); `docs/ppt-outline.md`, `docs/video-script.md` (Phase 7); measured numbers in `docs/benchmark.md`.
 - Real measured token/latency/RAM numbers.
@@ -194,9 +194,9 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 0.5 | Phase protocol, Graphify, Forge/UI gates | **DONE** |
 | 0.6 | D2 conflict-routing lock in `requirements/design.md` + docs | **DONE** |
 | 0.7 | Phase A scope lock: D19 confidence, D20 retrieval (RRF only), F8 cut, Brier/3-bin V2 | **DONE** |
-| 0.8 | **Public repo hygiene** (repo is live): provenance fix, product root README, LICENSE/notices, `.gitattributes`, repo settings, support email | **NEXT — do before Phase 1** |
-| 1 | Repo skeleton: `pyproject.toml`, app layout, `schema.sql`, `/health`, seed 79, `validate_seed.py` | NOT STARTED |
-| 2 | Deterministic core: evidence, scorer, 4 conflicts, **confidence (prior+posterior+final)**, mask | NOT STARTED |
+| 0.8 | **Public repo hygiene** (repo is live): provenance fix, product root README, LICENSE/notices, `.gitattributes`, repo settings, support email | **DONE** (support email deferred) |
+| 1 | Repo skeleton: `pyproject.toml`, app layout, `schema.sql`, `/health`, seed 79, `validate_seed.py` | **DONE** |
+| 2 | Deterministic core: evidence, scorer, 4 conflicts, **confidence (prior+posterior+final)**, mask | **NEXT** |
 | 3 | RAG (bm25s+FastEmbed+RRF) + citation gate + Ollama JSON mode | NOT STARTED |
 | 4 | Trace chain (HMAC + `__head__`) + all 8 API routes + tamper verify + concurrent-append safety | NOT STARTED |
 | 5 | Viewer UI (functional: hero, evidence, conflicts, confidence, policy, trace, outcome) + contrast check | NOT STARTED |
@@ -235,7 +235,12 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 2 Dec 2026 | Public-repo legal hygiene | `LICENSE` (MIT), `THIRD_PARTY_NOTICES.md` (models + packages + rules + data), `docs/provenance.md`; `docs/DESIGN.md` kept as a reference (D23); root README links resolve |
 | 2 Dec 2026 | Repo history secret scan | `git log --all -p` for key/token/private-key patterns and `git log --all --diff-filter=A --name-only` for `.env`/`.pem`/`.key`/`id_rsa`/DB: **no matches**. Repo can be made public later with no retroactive exposure (D24). |
 | 2 Dec 2026 | `graphify update .` (phase plans) | 538 nodes, 506 edges, 32 communities; report newer than all edits |
-| — | Build tests | **not run — no code exists** |
+| 2 Dec 2026 | Phase 1 `uv sync` | 116 packages resolved; Python 3.12.12; `uv.lock` written |
+| 2 Dec 2026 | Phase 1 seed + validator | `seeded cases=79 evidence=245 consent=81`; `validate_seed.py` exit 0 (6 tables, IST timestamps, tiers, C-0002/4/5/6/7/8/9 fixtures) |
+| 2 Dec 2026 | Phase 1 pytest | `2 passed in 0.26s` (schema idempotency, seed counts + contract) |
+| 2 Dec 2026 | Phase 1 live verify | `/api/v1/health` → `status=ok, db=ok, hmac_key_loaded=false, rag_mode=not_built`; `/` → 200, 5,793 bytes, badge + 5 buttons + 8 step sections |
+| 2 Dec 2026 | Phase 1 self-review | 2 defects fixed: validator expected a non-existent `policy_rules` table; C-0002 claim lookup picked the 15:00 note instead of the 14:10 claim |
+| 2 Dec 2026 | `graphify update .` (Phase 1) | 688 nodes, 715 edges, 43 communities; code nodes for `app/`, `scripts/`, `tests/` in `graph.json` |
 
 ---
 

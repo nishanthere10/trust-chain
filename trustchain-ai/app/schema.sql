@@ -1,6 +1,6 @@
 -- TrustChain AI — SQLite Schema (Phase A)
 -- Applied on every startup via app/db.py
--- PRAGMA user_version = 1
+PRAGMA user_version = 1;
 
 -- ---------------------------------------------------------------- cases
 CREATE TABLE IF NOT EXISTS cases (

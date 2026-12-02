@@ -33,5 +33,13 @@
   "31": "trustchain-ai",
   "32": "Phase 0.8 — Public Repo Hygiene & Provenance (do TODAY, before Phase 1)",
   "33": "Phase 7.5 — Rehearsal & Failure Drills (judge-readiness)",
-  "34": "Provenance and Disclosure"
+  "34": "Provenance and Disclosure",
+  "35": "seed.py",
+  "36": "TrustChain AI",
+  "37": "ai/__init__.py",
+  "38": "api/__init__.py",
+  "39": "domain/__init__.py",
+  "40": "app/__init__.py",
+  "41": "demo.sh",
+  "42": "tests/__init__.py"
 }

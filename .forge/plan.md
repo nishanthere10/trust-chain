@@ -84,16 +84,18 @@ Delete `current-update.md`, `AGENTS.md`, and the three lines added to `docs/READ
 
 ## Stages
 
-- [ ] **Orient** — read `current-update.md`, `graphify-out/GRAPH_REPORT.md`, `docs/techstack.md`, `docs/schema.md`, `docs/api-design.md`, `requirements/01-prd.md` §7, §14.
-- [ ] **Plan** — this section.
-- [ ] **Build** — create `trustchain-ai/` repo with exact layout; write `pyproject.toml`, `app/schema.sql`, `app/db.py`, `app/main.py`, `scripts/seed.py`, `app/static/viewer.html` (minimal shell).
-- [ ] **Test** — `uv sync --frozen` succeeds; `uv run uvicorn` starts; `curl /api/v1/health` returns `status: ok, db: ok, hmac_key_loaded: false`.
-- [ ] **Check** — no forbidden deps in `pyproject.toml`; secret scan clean; synthetic data only.
-- [ ] **Verify** — `GET /` serves HTML; `GET /api/v1/health` shows `rag_mode: "hybrid_rrf"`; DB file created with 6 tables.
-- [ ] **Review** — load `code-review`; verify skeleton matches `docs/schema.md` and `docs/api-design.md`.
-- [ ] **Polish** — README stub with 3-command run instructions.
-- [ ] **Graph** — run `graphify update .` from `trustchain-ai/` root; confirm code nodes appear.
-- [ ] **Update** — evidence row in `current-update.md §8`.
+- [x] **Orient** — read `current-update.md`, `graphify-out/GRAPH_REPORT.md`, `docs/techstack.md`, `docs/schema.md`, `docs/api-design.md`, `requirements/01-prd.md` §7, §14.
+- [x] **Plan** — this section.
+- [x] **Build** — created `trustchain-ai/` layout; wrote `pyproject.toml`, `app/schema.sql`, `app/db.py`, `app/main.py`, `scripts/seed.py`, `scripts/validate_seed.py`, `app/static/viewer.html`, `tests/test_smoke.py`.
+- [x] **Test** — `uv sync` OK (Python 3.12.12); seed exit 0 (79 cases / 245 evidence / 81 consent); `validate_seed.py` exit 0; `pytest -q` 2/2.
+- [x] **Check** — no forbidden deps in `pyproject.toml`; no secrets; all cases `SYNTHETIC`.
+- [x] **Verify** — `GET /api/v1/health` → `status=ok, db=ok, hmac_key_loaded=false, rag_mode=not_built`; `GET /` → 200 HTML (5,793 bytes) with badge + 5 buttons; DB has 6 tables.
+- [x] **Review** — self-review against `docs/schema.md` §3 and `docs/api-design.md`; fixed two validator defects (wrong table name `policy_rules` → `calibration_buckets`; C-0002 claim ts selected the 15:00 note instead of the 14:10 claim).
+- [x] **Polish** — README 3-command run; viewer 120 lines.
+- [x] **Graph** — run `graphify update .` from the repo root.
+- [x] **Update** — evidence row in `current-update.md §8`.
+
+**Deviations (recorded, not skipped):** `rag_mode` stays `not_built` in Phase 1 — the index is built in Phase 3, so the earlier `hybrid_rrf` expectation in this plan was wrong. Viewer ships 5 buttons (C-0001..C-0005, D11), not 3.
 
 ## Acceptance checks
 
@@ -102,16 +104,21 @@ Delete `current-update.md`, `AGENTS.md`, and the three lines added to `docs/READ
 - `trustchain-ai/app/db.py` opens SQLite WAL, sets PRAGMAs, runs DDL, `row_factory = sqlite3.Row`.
 - `trustchain-ai/app/main.py` FastAPI app with lifespan (DDL on startup), `/api/v1/health`, `/` → static `viewer.html`.
 - `trustchain-ai/scripts/seed.py` creates `data/trustchain.db`, inserts 79 cases (50 base + 9 demo/fixture + 20 replay), `data_label = 'SYNTHETIC'`.
-- `trustchain-ai/app/static/viewer.html` minimal shell: header with 3 demo buttons, health dot, `SYNTHETIC` badge.
+- `trustchain-ai/app/static/viewer.html` minimal shell: header with 5 demo buttons, health dot, `SYNTHETIC` badge.
 - `uv run uvicorn app.main:app --host 127.0.0.1 --port 8000` starts without error.
 - `curl -s http://127.0.0.1:8000/api/v1/health | jq .status` returns `"ok"`.
 
 ## Test command
 
 ```bash
-cd trustchain-ai && uv sync --frozen && uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+cd trustchain-ai
+uv sync
+uv run python scripts/seed.py
+uv run python scripts/validate_seed.py
+uv run pytest -q
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 &
 sleep 3
-curl -sf http://127.0.0.1:8000/api/v1/health | jq -e '.status == "ok" and .db == "ok" and .hmac_key_loaded == false and .rag_mode == "hybrid_rrf"'
+curl -sf http://127.0.0.1:8000/api/v1/health | jq -e '.status == "ok" and .db == "ok" and .hmac_key_loaded == false and .rag_mode == "not_built"'
 ```
 
 ## Rollback

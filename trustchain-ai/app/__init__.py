@@ -1,0 +1,1 @@
+﻿"""TrustChain AI application package."""
