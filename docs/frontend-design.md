@@ -2,7 +2,7 @@
 
 **Status:** normative for the trace viewer's visual/interaction layer.
 **Visual source of truth:** `DESIGN.md` (Clay.com design analysis — cream canvas, saturated cards, rounded display type).
-**Behaviour source:** `../requirements/feats.md` / `../requirements/design.md`. **HTTP:** `api-design.md`. **Stack:** `techstack.md`.
+**Behaviour source:** `../requirements/design.md` (D2/D9/D19/D20 locked; `feats.md` retired). **HTTP:** `api-design.md`. **Stack:** `techstack.md`.
 **Rule:** we borrow the *system*, not Clay's brand. No Clay name, logo, mascots, or commissioned 3D claymation assets. No flat-vector imitation of them.
 
 ---

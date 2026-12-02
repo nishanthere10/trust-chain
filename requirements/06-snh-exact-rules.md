@@ -23,10 +23,12 @@ Nishant: AI track, Registration ID SNH-YLVDNAQT, individual entry.
 - **GitHub: YES, required, link.** **No repo rules at all** — nothing on public vs private, repo creation date, commit frequency, or work-log proof. There is NO "commit every hour" rule. (Committing regularly during 1–6 Dec is still good practice as visible proof of fresh work, but it is not a stated rule.)
 - **Live demo link: NO field for it on the form.** Rules list "live demo, where applicable" as something a submission "may require", but there is nowhere to paste it. So no hosted link is required — if you have one, put it in the PPT and mention it in the video.
 
-## Originality — the RecoverIQ question (IMPORTANT)
+## Originality — resolved 2 Dec 2026 (fresh slate)
+
 - Rules §08: "All submissions must be the participant's original work." Disqualification grounds include "submitting previously developed work **without meaningful modification or disclosure**".
 - No rule says "all code must be written 1–6 Dec". But the PPT asks "what was built during the hackathon", and SpectoV "may conduct technical, code, documentation, or other verification checks".
-- **Safe way to reuse RecoverIQ:** build genuinely new TrustChain pieces during 1–6 Dec (evidence graph, conflict detector, confidence mechanism, outcome-feedback loop, error attribution, decision-trace viewer) AND disclose in the PPT that it builds on his earlier RecoverIQ engine. Reusing it unchanged and undisclosed is a listed disqualification ground.
+- **Resolved:** the build is a **fresh slate** — no earlier codebase is reused (PRD decision log, 2 Dec: "RecoverIQ dropped; fresh slate"). Therefore no reuse disclosure is required. Originality rests on the code in this repository and its commit history, which starts 2 Dec 2026.
+- **Rule for every artifact:** never claim reuse that did not happen, and never claim "100 % new" if reuse ever does happen. Keep the two consistent.
 
 ## AI tools
 Allowed: public APIs, SDKs, open-source libraries, frameworks, cloud services, AI/ML models, generative AI tools, developer tools. Must **disclose significant third-party tech/APIs/models/datasets/services** used. "Use of AI-assisted development does not exempt participants from understanding and being able to explain their implementation." No tool is banned by name.
@@ -41,5 +43,5 @@ Technical Implementation 25% · Innovation & Originality 20% · Problem Solving 
 "Participant is solely responsible for: completing their submission correctly; uploading the required materials; providing working links; ensuring repositories and demonstrations are accessible; meeting all deadlines; maintaining backups." SpectoV is not responsible for submissions lost to bad links or your side's tech issues. Keep backups; test every link before submitting. IP stays yours; SpectoV may use publicly shared project info for publicity. Do not submit confidential info you don't want public.
 
 ## Unresolved — needs SpectoV's answer (not stated anywhere)
-1. Exact cut-off time on 6 Dec + timezone. 2. Where Project ID comes from / its format (fallback used in planning: TRUSTCHAIN-AI05 — do not treat as official). 3. Whether a live demo link is expected and where to put it. 4. Video hosting/format. 5. Whether RecoverIQ reuse with disclosure + modification is acceptable in practice.
+1. Exact cut-off time on 6 Dec + timezone. 2. Where Project ID comes from / its format (fallback used in planning: the registration ID `SNH-YLVDNAQT` — do not treat as official). 3. Whether a live demo link is expected and where to put it. 4. Video hosting/format. 5. ~~Whether RecoverIQ reuse is acceptable~~ — moot: fresh slate, no reuse.
 Contact: support@spectov.in · 70428 60263. Also: check inbox AND spam regularly for SNH mail.

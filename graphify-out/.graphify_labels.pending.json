@@ -12,7 +12,7 @@
   "10": "The prompt",
   "11": "SNH SpectoV 2026 — Exact Rules (read live 1 Dec 2026)",
   "12": "TrustChain AI — Rubric Coverage & Gap Audit",
-  "13": "TrustChain AI — Documentation Index",
+  "13": "TrustChain AI",
   "14": "TrustChain AI — Submission Checklist",
   "15": "TrustChain AI — Agent Operating Rules",
   "16": "3. D19 — Confidence Components (Locked)",
@@ -21,7 +21,7 @@
   "19": "Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol",
   "20": "SNH SpectoV 2026 — Problem Statements (checked live 1 Dec 2026)",
   "21": "TrustChain AI — Benchmark Template",
-  "22": "TrustChain AI — Documentation Index",
+  "22": "Phase 6.5 — Verification & Provenance Audit (before packaging)",
   "23": "Phase 1 — Repo Skeleton + Health Endpoint",
   "24": "Phase 2 — Deterministic Core (Evidence, Scorer, Conflicts, Confidence, Mask)",
   "25": "Phase 3 — RAG + Citation Gate + Ollama JSON Mode",
@@ -30,5 +30,7 @@
   "28": "Phase 7 — README, PPT Outline, Video Script, Submission Package",
   "29": "Phase 8 — Freeze, Fresh-Clone Final Test, Submit (No Code)",
   "30": "TrustChain AI — Phase Execution Guides",
-  "31": "trustchain-ai"
+  "31": "trustchain-ai",
+  "32": "Phase 0.8 — Public Repo Hygiene & Provenance (do TODAY, before Phase 1)",
+  "33": "Phase 7.5 — Rehearsal & Failure Drills (judge-readiness)"
 }

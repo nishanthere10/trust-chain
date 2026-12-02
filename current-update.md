@@ -25,7 +25,7 @@ It must be updated, not duplicated, at the end of every phase.
 ## 2. Normative read order
 
 1. `requirements/01-prd.md` — the PRD. **Authoritative.** If anything disagrees, this wins.
-2. `requirements/feats.md` — feature behaviour. **Still to be supplied by the user.**
+2. `requirements/design.md` — behaviour (D2 routing, D9 insurance, D19 confidence, D20 retrieval). `feats.md` is retired; the feature acceptance matrix is `docs/verification.md`.
 3. `requirements/design.md` (lowercase) — pipeline, scoring, mask thresholds. **Partial: D2 and retrieval are locked; D19 and the remaining constants are still to be supplied by the user.**
 4. `docs/techstack.md` — runtime, dependencies, AI config, env, budgets.
 5. `docs/schema.md` — six-table SQLite schema, hash-chain contract, seed data.
@@ -145,9 +145,9 @@ The loop is: change → run the checks → record evidence → if any box fails,
 
 - `trustchain-ai/` repo, `pyproject.toml`, `schema.sql`, `seed.py`, tests, `viewer.html`, `demo.sh`.
 - Ollama install and `qwen2.5:1.5b` pull.
-- `requirements/feats.md`; the remaining `requirements/design.md` sections (D2 and retrieval are locked, D19 is not); `docs/ppt-outline.md`, `docs/video-script.md`; measured numbers in `docs/benchmark.md`.
+- `docs/verification.md`, `docs/threat-model.md`, `docs/qa.md`, `docs/provenance.md` (Phases 0.8/6.5/7.5); `docs/ppt-outline.md`, `docs/video-script.md` (Phase 7); measured numbers in `docs/benchmark.md`.
 - Real measured token/latency/RAM numbers.
-- Public GitHub repo, PPT Drive link, demo video.
+- Public GitHub repo (exists: `nishanthere10/trust-chain`), PPT Drive link, demo video.
 
 ### Decisions — locked vs open (Phase A Scope)
 
@@ -164,18 +164,22 @@ The loop is: change → run the checks → record evidence → if any box fails,
 | **D18** | Balance-delta operator | `MINOR_DRIFT` only when both `< ₹10` and `< 1%`; otherwise `BALANCE_MISMATCH` | **SIGN-OFF** |
 | **D9** | Insurance domain mapping | **LOCKED** in `requirements/design.md §0`: source mapping table (`policy_document`→ledger role, `claims_adjuster_note`→note role, `claimant_statement`→self-report role), mask no-op, seed case C-0004 expects one hard `BALANCE_MISMATCH` | **LOCKED** |
 | **F8** | Error attribution | **Cut for Phase A** (PRD cut order); V2 in `trustchain-ai-updated-tech-stack.md` | **CUT** |
-| **F4** | Brier score + 3-bin calibration table | **V2** (Phase A: prior + posterior + final only) | **CUT** |
+| **F4** | Brier score + 3-bin calibration table | **V2** (Phase A: prior + posterior + final only; per-outcome `brier_error` still stored because the schema requires it) | **CUT** |
+| **D21** | Public repo hygiene + provenance | Repo is live and public. Fresh-slate originality is the single truth in every doc (no reuse claim). Product root README, LICENSE, third-party notices, LF-pinned shell scripts. See Phase 0.8. | **LOCKED** |
+| **D22** | Three added phases | 0.8 repo hygiene (before Phase 1), 6.5 verification/provenance audit (before packaging), 7.5 rehearsal/failure drills (before freeze). | **LOCKED** |
 
 ### Seed-count change (recorded 2 Dec 2026)
 
-Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006` (₹5 drift → `MINOR_DRIFT` only), `C-0007` (settlement lag → `PENDING_SETTLEMENT`), `C-0008` (distress override), `C-0009` (after-hours consent granted bypass) — plus the D9 insurance case `C-0004` and the waiver-trigger case `C-0005` (Phase 3 gate + Beat 2). Seed totals become **79 cases** (50 base + 9 demo/fixture + 20 replay). `docs/schema.md §7` and every phase acceptance assert use 79. `requirements/feats.md` remains unwritten; `requirements/design.md` (D2/D9/D19/D20 locked) now covers the behaviour it would have carried.
+Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006` (₹5 drift → `MINOR_DRIFT` only), `C-0007` (settlement lag → `PENDING_SETTLEMENT`), `C-0008` (distress override), `C-0009` (after-hours consent granted bypass) — plus the D9 insurance case `C-0004` and the waiver-trigger case `C-0005` (Phase 3 gate + Beat 2). Seed totals become **79 cases** (50 base + 9 demo/fixture + 20 replay). `docs/schema.md §7` and every phase acceptance assert use 79. `requirements/feats.md` is retired (behaviour lives in `requirements/design.md`; acceptance lives in `docs/verification.md`).
 
 ### Submission blockers
 
-- Project ID source/format unknown; do not present the fallback as official.
+- Project ID source/format unknown; single placeholder is the registration ID `SNH-YLVDNAQT`. Email `support@spectov.in` (Phase 0.8 Task 0.8.7).
 - Exact 6 Dec cut-off time/timezone unknown; plan to submit by noon IST.
 - Video host not chosen; YouTube unlisted is the fallback.
-- PPT Drive link and public GitHub repo do not exist yet.
+- **Resolved:** public GitHub repo exists — `https://github.com/nishanthere10/trust-chain` (confirm `visibility: PUBLIC`).
+- **Resolved:** RecoverIQ reuse question — fresh slate, no reuse (PRD decision log).
+- PPT Drive link does not exist yet.
 - Ollama is not installed; the LLM path is unavailable until the 30-minute install box is done.
 
 ---
@@ -188,13 +192,16 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 0.5 | Phase protocol, Graphify, Forge/UI gates | **DONE** |
 | 0.6 | D2 conflict-routing lock in `requirements/design.md` + docs | **DONE** |
 | 0.7 | Phase A scope lock: D19 confidence, D20 retrieval (RRF only), F8 cut, Brier/3-bin V2 | **DONE** |
-| 1 | Repo skeleton: `pyproject.toml`, app layout, `schema.sql`, `/health` | NOT STARTED |
+| 0.8 | **Public repo hygiene** (repo is live): provenance fix, product root README, LICENSE/notices, `.gitattributes`, repo settings, support email | **NEXT — do before Phase 1** |
+| 1 | Repo skeleton: `pyproject.toml`, app layout, `schema.sql`, `/health`, seed 79, `validate_seed.py` | NOT STARTED |
 | 2 | Deterministic core: evidence, scorer, 4 conflicts, **confidence (prior+posterior+final)**, mask | NOT STARTED |
 | 3 | RAG (bm25s+FastEmbed+RRF) + citation gate + Ollama JSON mode | NOT STARTED |
-| 4 | Trace chain (HMAC + `__head__`) + all 8 API routes + tamper verify | NOT STARTED |
-| 5 | Viewer UI (functional: hero, evidence, conflicts, confidence, policy, trace, outcome) | NOT STARTED |
-| 6 | Seed data (73 cases), 20-case replay, benchmark, pytest 6/6 | NOT STARTED |
+| 4 | Trace chain (HMAC + `__head__`) + all 8 API routes + tamper verify + concurrent-append safety | NOT STARTED |
+| 5 | Viewer UI (functional: hero, evidence, conflicts, confidence, policy, trace, outcome) + contrast check | NOT STARTED |
+| 6 | Seed data (79 cases), 20-case replay, benchmark, pytest suite, `demo.sh`, offline-mode proof | NOT STARTED |
+| 6.5 | **Verification & provenance audit**: F1–F12 evidence matrix, threat model, adversarial tests, seed validator | NOT STARTED |
 | 7 | README, PPT, video script, submission package | NOT STARTED |
+| 7.5 | **Rehearsal & failure drills**: 8 drills, judge Q&A sheet, backup set | NOT STARTED |
 | 8 | Freeze, fresh-clone test, submit | NOT STARTED |
 
 ---
@@ -221,6 +228,8 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 2 Dec 2026 | D19 + D9 deepening | `design.md` §3.2 per-field normalization table + weighted-median Agreement + TTL table; §0 D9 insurance mapping locked (source table, mask no-op, seed C-0004) |
 | 2 Dec 2026 | Phase-plan gap review | 15 gaps found (waiver trigger, D15 mapping, context_time parsing, golden 20 queries, 11 UI checks, Brier NOT NULL, etc.) — all fixed by rewriting phases 1–8 with startup rituals, time estimates, code contracts, edge cases, given/when/then tests |
 | 2 Dec 2026 | Phase-plan assertion check | 123/123 PASS (9 mandatory sections × 8 phases + decision/fixture/golden-set cross-checks + no invented rule clauses) |
+| 2 Dec 2026 | Phase-set gap review (2nd pass) | 3 new phases added (0.8 public-repo hygiene, 6.5 verification audit, 7.5 rehearsal drills); 12 findings fixed: RecoverIQ reuse claim removed from public docs (rules §08 risk), root README made product-facing, LICENSE/notices/gitattributes added, Project ID fallback unified, video beat order aligned to PRD §9, test-count wording unified, rubric F11 73→79, D9/D19 marked LOCKED, rival table links+survey date, concurrency safety in Phase 4, contrast checker in Phase 5, seed validator in Phase 1 |
+| 2 Dec 2026 | Public repo initial push | `main` = a8ee92c then 7f68ad2; remote `github.com/nishanthere10/trust-chain`; git protocol written into AGENTS.md §6 |
 | 2 Dec 2026 | `graphify update .` (phase plans) | 538 nodes, 506 edges, 32 communities; report newer than all edits |
 | — | Build tests | **not run — no code exists** |
 

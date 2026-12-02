@@ -1,7 +1,7 @@
 # TrustChain AI — Behaviour Design (partial)
 
 **Status:** partial. **D2, D19, D20 locked** on 2 Dec 2026. **D9 locked** 2 Dec 2026 (below). No other behaviour constants are pending — the build may start.
-**Authority:** subordinate to `01-prd.md` and `feats.md`; this file is the source for pipeline, scoring, mask, and retrieval behaviour. If it disagrees with `docs/*`, this file wins and the docs are updated in the same change.
+**Authority:** subordinate to `01-prd.md`; this file is the source for pipeline, scoring, mask, and retrieval behaviour. (`feats.md` is retired — the feature acceptance matrix is `../docs/verification.md`.) If this file disagrees with `docs/*`, this file wins and the docs are updated in the same change.
 **PRD note:** §6.4 says “any conflict → escalate”. D2 keeps that for hard conflicts and makes soft conflicts human-visible at `verify_and_nudge`, because the same PRD requires the Meera conflict case at ~62 % to nudge. This is an explicit, signed-off interpretation, not a silent override.
 
 ---

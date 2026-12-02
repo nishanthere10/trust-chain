@@ -4,7 +4,7 @@
 
 **Authority:** Implements `../requirements/01-prd.md` §7 and `../requirements/02-agent-prompt.md` "Stack". PRD wins on conflict.
 
-**Companions:** `schema.md` (storage) · `api-design.md` (HTTP) · `frontend-design.md` (viewer) · `DESIGN.md` (visual language) · `../requirements/feats.md` (features) · `../requirements/design.md` (behaviour; partial, D2/D19/D20 locked).
+**Companions:** `schema.md` (storage) · `api-design.md` (HTTP) · `frontend-design.md` (viewer) · `DESIGN.md` (visual language) · `../requirements/design.md` (behaviour; D2/D9/D19/D20 locked).
 
 ---
 

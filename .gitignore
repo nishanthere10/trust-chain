@@ -1,6 +1,12 @@
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 
 # Project specific
 graphify-out/cache/
@@ -10,5 +16,8 @@ trustchain-ai/data/*.db-shm
 trustchain-ai/data/benchmark.json
 trustchain-ai/data/rag_eval.json
 trustchain-ai/.cache/
+.cache/
+backup/
 *.log
 .env
+.env.local

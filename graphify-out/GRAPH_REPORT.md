@@ -1,13 +1,19 @@
 # Graph Report - trustchain-agent-context-pack  (2026-12-02)
 
 ## Corpus Check
-- 34 files · ~62,187 words
+- 37 files · ~68,374 words
 - Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 3 file(s) not represented in the graph (top: (none) 3)
 
 ## Summary
-- 538 nodes · 506 edges · 32 communities (31 shown, 1 thin omitted)
+- 601 nodes · 567 edges · 34 communities (33 shown, 1 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
+
+## Graph Freshness
+- Built from commit: `7f68ad2e`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - TrustChain AI — API Design
@@ -23,7 +29,7 @@
 - The prompt
 - SNH SpectoV 2026 — Exact Rules (read live 1 Dec 2026)
 - TrustChain AI — Rubric Coverage & Gap Audit
-- TrustChain AI — Documentation Index
+- TrustChain AI
 - TrustChain AI — Submission Checklist
 - TrustChain AI — Agent Operating Rules
 - 3. D19 — Confidence Components (Locked)
@@ -32,7 +38,7 @@
 - Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol
 - SNH SpectoV 2026 — Problem Statements (checked live 1 Dec 2026)
 - TrustChain AI — Benchmark Template
-- TrustChain AI — Documentation Index
+- Phase 6.5 — Verification & Provenance Audit (before packaging)
 - Phase 1 — Repo Skeleton + Health Endpoint
 - Phase 2 — Deterministic Core (Evidence, Scorer, Conflicts, Confidence, Mask)
 - Phase 3 — RAG + Citation Gate + Ollama JSON Mode
@@ -42,18 +48,20 @@
 - Phase 8 — Freeze, Fresh-Clone Final Test, Submit (No Code)
 - TrustChain AI — Phase Execution Guides
 - trustchain-ai
+- Phase 0.8 — Public Repo Hygiene & Provenance (do TODAY, before Phase 1)
+- Phase 7.5 — Rehearsal & Failure Drills (judge-readiness)
 
 ## God Nodes (most connected - your core abstractions)
 1. `TrustChain AI — Product Requirements Document (PRD)` - 17 edges
-2. `TrustChain AI — API Design` - 14 edges
+2. `Phase 0.8 — Public Repo Hygiene & Provenance (do TODAY, before Phase 1)` - 15 edges
 3. `Phase 5 — Viewer UI (Functional Timeline; Run the 11-Check UI Loop to Green)` - 14 edges
-4. `Phase 1 — Repo Skeleton + Health Endpoint` - 13 edges
-5. `Phase 2 — Deterministic Core (Evidence, Scorer, Conflicts, Confidence, Mask)` - 13 edges
-6. `Phase 3 — RAG (bm25s + FastEmbed + RRF) + Citation Gate + Ollama JSON Mode` - 13 edges
-7. `Phase 4 — Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify` - 13 edges
-8. `6. Functional requirements (12 features)` - 13 edges
-9. `Phase 6 — Seed Replay (20 Outcomes), Benchmarks, Golden Retrieval Eval, 6/6 Tests, Full demo.sh` - 12 edges
-10. `Phase 7 — README, PPT Outline, Video Script, Submission Package` - 12 edges
+4. `TrustChain AI — API Design` - 14 edges
+5. `Phase 1 — Repo Skeleton + Health Endpoint` - 13 edges
+6. `Phase 4 — Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify` - 13 edges
+7. `Phase 2 — Deterministic Core (Evidence, Scorer, Conflicts, Confidence, Mask)` - 13 edges
+8. `Phase 3 — RAG (bm25s + FastEmbed + RRF) + Citation Gate + Ollama JSON Mode` - 13 edges
+9. `6. Functional requirements (12 features)` - 13 edges
+10. `TrustChain AI — Phase Execution Guides` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -61,7 +69,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (32 total, 1 thin omitted)
+## Communities (34 total, 1 thin omitted)
 
 ### Community 0 - "TrustChain AI — API Design"
 Cohesion: 0.05
@@ -100,8 +108,8 @@ Cohesion: 0.14
 Nodes (13): 10. Honest risks (fresh slate), 1. The approach in one paragraph, 2. What changes vs. the research file (read this first), 3. What stays from the research (the parts that win), 4. Tech stack (exact, fresh slate — no substitutions without asking), 5. Exact features (12 — same list, fresh build), 6. The 7-key trace (exact contract — note the corrected rule ID), 7. Differentiation — why this wins #1 (+5 more)
 
 ### Community 9 - "Phase 5 — Viewer UI (Functional Timeline; Run the 11-Check UI Loop to Green)"
-Cohesion: 0.09
-Nodes (22): 0. Startup Ritual, 10. Graph Update, 11. Update `../current-update.md` §8, 12. Next Phase, 1. Orient, 2. Plan — Build Order with Time Estimates, 3. The 11 UI Checks (inlined from `current-update.md §5`) — exit gate, 4. Acceptance Criteria (checkable) (+14 more)
+Cohesion: 0.08
+Nodes (23): 0. Startup Ritual, 10. Graph Update, 11. Update `../current-update.md` §8, 12. Next Phase, 1. Orient, 2. Plan — Build Order with Time Estimates, 3. The 11 UI Checks (inlined from `current-update.md §5`) — exit gate, 4. Acceptance Criteria (checkable) (+15 more)
 
 ### Community 10 - "The prompt"
 Cohesion: 0.15
@@ -109,23 +117,23 @@ Nodes (12): Agent Prompt — Build TrustChain AI from a Fresh Slate (SUPERSEDES 
 
 ### Community 11 - "SNH SpectoV 2026 — Exact Rules (read live 1 Dec 2026)"
 Cohesion: 0.17
-Nodes (11): AI tools, Deadline, Judging, Originality — the RecoverIQ question (IMPORTANT), PPT format (5 sections, in order + AI checklist), SNH SpectoV 2026 — Exact Rules (read live 1 Dec 2026), Team / eligibility, Unresolved — needs SpectoV's answer (not stated anywhere) (+3 more)
+Nodes (11): AI tools, Deadline, Judging, Originality — resolved 2 Dec 2026 (fresh slate), PPT format (5 sections, in order + AI checklist), SNH SpectoV 2026 — Exact Rules (read live 1 Dec 2026), Team / eligibility, Unresolved — needs SpectoV's answer (not stated anywhere) (+3 more)
 
 ### Community 12 - "TrustChain AI — Rubric Coverage & Gap Audit"
 Cohesion: 0.17
 Nodes (11): 1. Official rubric, 2. Feature matrix (PRD F1–F12), 3. Problem statement — 11 requirements, 4. AI checklist (PPT section 04 + checklist), 5. Rival differentiation table (Innovation 20 %), 6.1 Behaviour constants and locked routing rules, 6. Architecture decisions — re-verified, 7. Rubric risk register (+3 more)
 
-### Community 13 - "TrustChain AI — Documentation Index"
-Cohesion: 0.22
-Nodes (8): 1.1 Operational docs (not normative), 1. Source-of-truth hierarchy, 2. Files in this folder, 3. The one-paragraph architecture, 4. Decisions and locked defaults, 5. What is not here yet, 6. Before any code, TrustChain AI — Documentation Index
+### Community 13 - "TrustChain AI"
+Cohesion: 0.10
+Nodes (18): 1.1 Operational docs (not normative), 1. Source-of-truth hierarchy, 2. Files in this folder, 3. The one-paragraph architecture, 4. Decisions and locked defaults, 5. What is not here yet, 6. Before any code, TrustChain AI — Documentation Index (+10 more)
 
 ### Community 14 - "TrustChain AI — Submission Checklist"
 Cohesion: 0.25
-Nodes (7): 1. The 11 form fields, 2. PPT (5 sections, in order + checklist), 3. Video (max 5 min, 3 beats), 4. Pre-submit verification (do all of these), 5. Submission-day order (6 Dec), 6. Blockers to resolve before 6 Dec, TrustChain AI — Submission Checklist
+Nodes (7): 1. The 11 form fields, 2. PPT (5 sections, in order + checklist), 3. Video (max 5 min, 3 beats + proof — order fixed by PRD §9), 4. Pre-submit verification (do all of these), 5. Submission-day order (6 Dec), 6. Blockers to resolve before 6 Dec, TrustChain AI — Submission Checklist
 
 ### Community 15 - "TrustChain AI — Agent Operating Rules"
-Cohesion: 0.29
-Nodes (6): 1. Read before every phase, 2. Run Forge end to end, 3. Keep Graphify current, 4. UI loop, 5. Non-negotiables, TrustChain AI — Agent Operating Rules
+Cohesion: 0.25
+Nodes (7): 1. Read before every phase, 2. Run Forge end to end, 3. Keep Graphify current, 4. UI loop, 5. Non-negotiables, 6. Git protocol (mandatory), TrustChain AI — Agent Operating Rules
 
 ### Community 16 - "3. D19 — Confidence Components (Locked)"
 Cohesion: 0.09
@@ -145,19 +153,19 @@ Nodes (15): Acceptance checks, Acceptance checks, Acceptance checks, Acceptance 
 
 ### Community 20 - "SNH SpectoV 2026 — Problem Statements (checked live 1 Dec 2026)"
 Cohesion: 0.33
-Nodes (5): AI track (his track) — all 5, in plain words, Other tracks (for reference only — not his track), SNH SpectoV 2026 — Problem Statements (checked live 1 Dec 2026), Submission (due Sun 6 Dec 2026, no time stated — aim morning/afternoon), Why AI-05 is the pick (to win)
+Nodes (5): AI track (his track) — all 5, in plain words, Other tracks (for reference only — not his track), SNH SpectoV 2026 — Problem Statements (checked live 1 Dec 2026), Submission (due Sun 6 Dec 2026, no time stated — aim morning/afternoon), Why AI-05 is the pick
 
 ### Community 21 - "TrustChain AI — Benchmark Template"
 Cohesion: 0.33
 Nodes (5): 1. Runtime scenarios (PRD F12), 2. Retrieval quality (golden set) — Phase A: RRF only, 3. RAGAS metrics (dev-only), 4. Honesty rules, TrustChain AI — Benchmark Template (Phase A)
 
-### Community 22 - "TrustChain AI — Documentation Index"
-Cohesion: 0.22
-Nodes (8): 1.1 Operational docs (not normative), 1. Source-of-truth hierarchy, 2. Files in this folder, 3. The one-paragraph architecture, 4. Decisions and locked defaults, 5. What is not here yet, 6. Before any code, TrustChain AI — Documentation Index
+### Community 22 - "Phase 6.5 — Verification & Provenance Audit (before packaging)"
+Cohesion: 0.10
+Nodes (19): 0. Startup Ritual, 10. Next Phase, 1. Orient, 2. Tasks, 3. Test Requirements — Acceptance Criteria, 4. Constraints, 5. Review Checklist, 6. Verification Steps (+11 more)
 
 ### Community 23 - "Phase 1 — Repo Skeleton + Health Endpoint"
 Cohesion: 0.08
-Nodes (23): 0. Startup Ritual (run before touching anything), 10. Update `../current-update.md` §8, 11. Next Phase, 1. Orient (Read These First — in this order), 2. Plan — Task Breakdown (with time estimates), 3. Acceptance Criteria (all must exit 0), 4. Constraints & Non-Negotiables, 5. Test Requirements (this phase) (+15 more)
+Nodes (24): 0. Startup Ritual (run before touching anything), 10. Update `../current-update.md` §8, 11. Next Phase, 1. Orient (Read These First — in this order), 2. Plan — Task Breakdown (with time estimates), 3. Acceptance Criteria (all must exit 0), 4. Constraints & Non-Negotiables, 5. Test Requirements (this phase) (+16 more)
 
 ### Community 24 - "Phase 2 — Deterministic Core (Evidence, Scorer, Conflicts, Confidence, Mask)"
 Cohesion: 0.10
@@ -169,15 +177,15 @@ Nodes (18): 0. Startup Ritual, 10. Update `../current-update.md` §8, 11. Next P
 
 ### Community 26 - "Phase 4 — Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify"
 Cohesion: 0.11
-Nodes (17): 0. Startup Ritual, 10. Update `../current-update.md` §8, 11. Next Phase, 1. Orient, 2. Plan — Module Specs with Code Contracts, 3. Acceptance Criteria (all must exit 0), 4. Test Requirements — `tests/test_trace_api.py`, 5. Constraints (+9 more)
+Nodes (18): 0. Startup Ritual, 10. Update `../current-update.md` §8, 11. Next Phase, 1. Orient, 2. Plan — Module Specs with Code Contracts, 3. Acceptance Criteria (all must exit 0), 4. Test Requirements — `tests/test_trace_api.py`, 5. Constraints (+10 more)
 
 ### Community 27 - "Phase 6 — Seed Replay (20 Outcomes), Benchmarks, Golden Retrieval Eval, 6/6 Tests, Full demo.sh"
 Cohesion: 0.11
 Nodes (18): 0. Startup Ritual, 10. Next Phase, 1. Orient, 2. Plan — Deliverables with Code Contracts, 3. Acceptance Criteria (all must exit 0), 4. Constraints, 5. Verification Steps, 6. Review Checklist (+10 more)
 
 ### Community 28 - "Phase 7 — README, PPT Outline, Video Script, Submission Package"
-Cohesion: 0.12
-Nodes (16): 0. Startup Ritual, 10. Next Phase, 1. Orient, 2. Plan — Deliverables with Time Estimates, 3. Acceptance Criteria, 4. Constraints (honesty guardrails — rubric §9), 5. Verification Steps, 6. Review Checklist (+8 more)
+Cohesion: 0.11
+Nodes (17): 0. Startup Ritual, 10. Next Phase, 1. Orient, 2. Plan — Deliverables with Time Estimates, 3. Acceptance Criteria, 4. Constraints (honesty guardrails — rubric §9), 5. Verification Steps, 6. Review Checklist (+9 more)
 
 ### Community 29 - "Phase 8 — Freeze, Fresh-Clone Final Test, Submit (No Code)"
 Cohesion: 0.12
@@ -187,9 +195,17 @@ Nodes (15): 0. Startup Ritual, 1. Orient, 2. Plan — Final Steps, 3. Acceptance
 Cohesion: 0.15
 Nodes (12): Behaviour decisions already locked (the agent must not re-derive them), Current Status (2 Dec 2026), Emergency Cut Order (If Behind), Forge Flow (Every Phase), Graphify Protocol, Key Documents (Read Order), Non-Negotiables (All Phases), Phase Dependencies (+4 more)
 
+### Community 32 - "Phase 0.8 — Public Repo Hygiene & Provenance (do TODAY, before Phase 1)"
+Cohesion: 0.11
+Nodes (18): 0. Startup Ritual, 10. Next Phase, 1. The problem, stated precisely, 2. Tasks, 3. Test Requirements — Acceptance Criteria (all must exit 0), 4. Constraints, 5. Review Checklist, 6. Verification (+10 more)
+
+### Community 33 - "Phase 7.5 — Rehearsal & Failure Drills (judge-readiness)"
+Cohesion: 0.12
+Nodes (16): 0. Startup Ritual, 1. Drill matrix — each drill has a pass condition, 2. Tasks, 3. Test Requirements — Acceptance Criteria, 4. Constraints, 5. Review Checklist, 6. Rollback, 7. Graph update (+8 more)
+
 ## Knowledge Gaps
 - **1 isolated node(s):** `trustchain-ai`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 455 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 510 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions

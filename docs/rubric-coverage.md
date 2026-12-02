@@ -38,7 +38,7 @@ Commands assume `uv run` and a seeded DB. `$B` = `http://127.0.0.1:8000`.
 | F8 | Error attribution | **V2 (deferred per PRD cut order)** | **Cut for hackathon** — `attribution.py` not in Phase A | schema §4.5 | **CUT** |
 | F9 | Citation gate | 30 % waiver → `REFUSED: UNGROUNDED_WAIVER_CLAIM`, < 2 ms gate, human | `pytest -k waiver`; response `policy.final_action == "human_review"`, `citation_gate_passed == false`, `citation_gate_result == "REFUSED: UNGROUNDED_WAIVER_CLAIM"`, `reasoning_path.refusal_rule_ids` contains `RBI/2026-27/223:454Y(8)` and `RBI/2026-27/223:454Z(8)` | api §4 | BUILD PENDING |
 | F10 | Trace viewer | Judge follows Meera on one screen, no explanation | `frontend-design.md` §8 nine-point checklist, manual | frontend-design §8 | BUILD PENDING |
-| F11 | Demo data | 73 cases (50 + 3 + 20); calibration non-empty | `uv run python scripts/seed.py`; `sqlite3` counts; `GET /calibration` non-empty | schema §7 | BUILD PENDING |
+| F11 | Demo data | **79 cases** (50 base + 9 demo/fixture + 20 replay); calibration non-empty after replay | `uv run python scripts/seed.py`; `uv run python scripts/validate_seed.py`; `GET /calibration` non-empty | schema §7 | BUILD PENDING |
 | F12 | Bench, delivery, tests | Real measured numbers; `demo.sh` end-to-end; `pytest` green | `bash demo.sh`; `uv run pytest`; `python scripts/bench_scenarios.py` | techstack §8 | BUILD PENDING |
 
 ---
@@ -69,7 +69,7 @@ All 11 are mapped. No requirement is orphaned.
 |---|---|---|
 | Models used | `Qwen2.5-1.5B-Instruct` (Ollama tag `qwen2.5:1.5b`); `BAAI/bge-small-en-v1.5` embeddings | techstack §3 |
 | Model / provider | Ollama, **local**, CPU-only | techstack §3 |
-| Dataset(s) | 73 synthetic, labelled cases; 26 verbatim RBI rules | schema §7 |
+| Dataset(s) | 79 synthetic, labelled cases; 26 verbatim RBI rules | schema §7 |
 | Fine-tuning details | **None** | PRD §12 |
 | Training time | **None** | PRD §12 |
 | Token usage (2–3 scenarios) | Scenario 1: `0 / 0`; Scenario 2: measured; Scenario 3: measured | techstack §3; fill after Friday bench |
@@ -85,14 +85,16 @@ All 11 are mapped. No requirement is orphaned.
 
 ## 5. Rival differentiation table (Innovation 20 %)
 
-| Repo | Hash chain | Conflict detection | Confidence calibration | Error attribution | Pre-decision mask | Outcome loop |
-|---|---|---|---|---|---|---|
-| finserv-agent-audit | ✓ | ✗ | ✗ | ✗ | partial | ✗ |
-| ECR-Engine | partial | ✗ (SHAP only) | ✗ | ✗ | ✗ | ✗ |
-| CredLens AI | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| LoanGuard AI | ✗ | ✗ | ✗ | ✗ | rules only | ✗ |
-| SealVera | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| **TrustChain AI (Phase A)** | **✓** | **✓** | **✓ Beta-Binomial (prior+posterior)** | **V2** | **✓ RBI mask** | **✓ (alpha/beta update)** |
+**Survey date: 1 Dec 2026.** Links and per-repo findings: `../requirements/04-deep-research.md` §rival survey (lines ~165–169). Reproduce the table only from that source — do not add a repo that was not read.
+
+| Repo | Link | Hash chain | Conflict detection | Confidence calibration | Error attribution | Pre-decision mask | Outcome loop |
+|---|---|---|---|---|---|---|---|
+| finserv-agent-audit | github.com/linus10x/finserv-agent-audit | ✓ | ✗ | ✗ | ✗ | partial | ✗ |
+| ECR-Engine | github.com/AayushBeura/ECR-Engine | partial | ✗ (SHAP only) | ✗ | ✗ | ✗ | ✗ |
+| CredLens AI | github.com/mehakgoel20/credlens-ai | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| LoanGuard AI | github.com/himanshu-jadhav108/LoanGuard-AI | ✗ | ✗ | ✗ | ✗ | rules only | ✗ |
+| SealVera | github.com/SealVera/sealvera-go | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| **TrustChain AI (Phase A)** | **this repo** | **✓** | **✓** | **✓ Beta-Binomial (prior+posterior)** | **V2** | **✓ RBI mask** | **✓ (alpha/beta update)** |
 
 **Claim (Phase A):** “the only one of the five surveyed that closes the loop on evidence→conflict→confidence→mask→citation-gated LLM→audit chain→outcome feedback.” Attribution and calibration table are V2. Never “world’s first”, never “guaranteed compliant”.
 
@@ -110,7 +112,7 @@ All 11 are mapped. No requirement is orphaned.
 | D6 | Integer paise, ISO IST timestamps | Avoids float drift in the ₹10/1 % checks. `schema §1`. | **LOCKED** |
 | D7 | `sqlite3` stdlib, no ORM, no migrations | PRD §7. `techstack §1`. | **LOCKED** |
 | D8 | Ollama JSON mode first; templates last | PRD §7/§3; 30-min box. Ollama API confirms `format: "json"`, `prompt_eval_count`, `eval_count`. | **LOCKED** |
-| D9 | Insurance case via `domain = 'insurance_claim'`, mask no-op | PRD wants one second-domain case; the 4 checks are loan-specific. Needs a small domain mapping for `policy_document` / `claims_adjuster_note` / `claimant_statement`. | **GAP** |
+| D9 | Insurance case via `domain = 'insurance_claim'`, mask no-op | PRD wants one second-domain case; the 4 checks are loan-specific. **Locked 2 Dec** in `design.md §0`: source-role mapping (`policy_document`→ledger, `claims_adjuster_note`→note, `claimant_statement`→self-report), mask no-op, seed case C-0004. | **LOCKED** |
 | D10 | Add `GET /api/v1/calibration` | F7/Beat 3 need the table; the PRD endpoint list omits it. `api-design §8` (route 8). | **SIGN-OFF** |
 | D11 | Viewer hardcodes 3 demo case IDs | No `GET /cases` list in the PRD; adding one is a 9th route. `api-design G1`. | **SIGN-OFF** |
 | D12 | Borrow `DESIGN.md` tokens, not Clay assets | `DESIGN.md` is a third-party analysis; Plain Black and 3D assets are licensed/commissioned. `frontend-design §1`. | **LOCKED** |
@@ -120,7 +122,7 @@ All 11 are mapped. No requirement is orphaned.
 | D16 | Conflict penalty table | Only the example value 18 is given. Interim: 18 / 0 / 5 / 20 / 25 by flag. `api-design G12`. | **SIGN-OFF** |
 | D17 | Freshness TTLs + weekly cap | Named, not valued. Interim: 24 h balance, 30 d consent, 7 d contact, cap 3 / 7 days. `api-design G13`. | **SIGN-OFF** |
 | D18 | Balance-delta operator | PRD says “< ₹10 or < 1 %” and “≥ ₹10 or > 1 %”, which overlap. Read as minor only when both are below; mismatch when either is at/above. `api-design G14`. | **SIGN-OFF** |
-| D19 | Confidence components | `Completeness`, `Agreement`, `Freshness`, and the 0.85-vs-0.15 rule are undefined in the PRD. `../requirements/design.md` must define them; schema stores only the result. `api-design G15`. | **GAP** |
+| D19 | Confidence components | `Completeness`, `Agreement`, `Freshness`, and the 0.85-vs-0.15 rule are undefined in the PRD. **Locked 2 Dec** in `../requirements/design.md §3`: per-field normalization table, weighted-median Agreement, TTL table, strong-signal +20. Schema stores only the result. | **LOCKED** |
 | D20 | Hybrid retrieval + RRF (Phase A) + FlashRank/policy reranker (V2) | Dense-only RAG is too weak. **Phase A locked:** `bm25s` + FastEmbed + RRF (k=60) top-5; **V2 adds** FlashRank + deterministic policy reranker after benchmark. RAGAS dev-only. `../requirements/design.md` §4, `techstack` T12–T13. | **LOCKED** |
 
 ### 6.1 Behaviour constants and locked routing rules
@@ -184,20 +186,23 @@ If `../requirements/design.md` disagrees with any row, it wins and this table is
 
 ## 8. What is still missing from the doc set
 
-| Artifact | Why it matters | Owner |
+| Artifact | Why it matters | Owner / phase |
 |---|---|---|
-| `../requirements/feats.md` | Feature behaviour source of truth | you |
-| `../requirements/design.md` (behaviour) | **D2, D19, D20 locked**. D9 (insurance mapping) remains. | you |
-| `docs/ppt-outline.md` | 5-section SNH format + AI checklist slide | **not written** |
-| `docs/video-script.md` | 3-beat, < 5 min, exact clicks | **not written** |
-| `docs/benchmark.md` | Real measured tokens/latency/RAM after Friday | template written; **numbers blank until measured** |
-| `docs/submission-checklist.md` | 11 form fields, Drive/GitHub/video links, incognito check | **written** |
-| `docs/threat-model.md` | Tamper scenarios (edit, delete head, reorder, wrong key) | partially in `schema §5` |
-| Repo `README.md` | Run in 3 commands, honest claims, “100 % built 2–6 Dec 2026” | build artifact |
-| `data/rbi_guidelines.json` | Copy the 26-rule corpus into the repo | build artifact |
-| `pyproject.toml`, `schema.sql`, tests | The build itself | build artifact |
+| `../requirements/design.md` | **D2, D9, D19, D20 all locked.** | DONE |
+| `requirements/feats.md` | **Retired** — behaviour lives in `design.md`; the F1–F12 acceptance matrix is `../docs/verification.md` (Phase 6.5). | retired |
+| `docs/verification.md` | F1–F12 with pasted output — the judge-facing proof | Phase 6.5 |
+| `docs/threat-model.md` | 8 tamper/abuse scenarios, tested or documented | Phase 6.5 |
+| `docs/qa.md` | 10 judge questions with proof pointers | Phase 7.5 |
+| `docs/provenance.md` | Fresh-slate statement + AI disclosure | Phase 0.8 / 7 |
+| `THIRD_PARTY_NOTICES.md`, `LICENSE` | Public-repo legal hygiene | Phase 0.8 |
+| `docs/ppt-outline.md` | 5-section SNH format + AI checklist slide | Phase 7 |
+| `docs/video-script.md` | 3 beats + proof, < 5 min, exact clicks | Phase 7 |
+| `docs/benchmark.md` | Measured tokens/latency/RAM | template written; numbers blank until measured |
+| Repo `README.md` | Product front door, run in 3 commands | Phase 0.8 (root) / 7 (`trustchain-ai/`) |
+| `data/rbi_guidelines.json` | The 26-rule corpus inside the app | Phase 3 |
+| `pyproject.toml`, `schema.sql`, tests | The build itself | Phases 1–6 |
 
-**Doc-set verdict:** stack/schema/API/UI are now internally consistent and rubric-mapped for **Phase A scope**. D2, D19, D20 are locked. D9 (insurance mapping) is the only remaining behaviour gap. The remaining gaps are **build artifacts**, and **three submission artifacts** (PPT outline, video script, measured benchmark numbers). The submission checklist is written; `benchmark.md` is a template with blank measured cells. None of the three original docs is missing a section.
+**Doc-set verdict:** stack/schema/API/UI are internally consistent and rubric-mapped for **Phase A scope**. D2, D9, D19, D20 are locked. The remaining work items are **build artifacts**, **three submission artifacts** (PPT outline, video script, measured benchmark numbers), and the **audit artifacts** introduced in Phases 0.8/6.5/7.5.
 
 ---
 

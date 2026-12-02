@@ -101,7 +101,7 @@ Delete `current-update.md`, `AGENTS.md`, and the three lines added to `docs/READ
 - `trustchain-ai/app/schema.sql` creates 6 tables with exact DDL from `docs/schema.md` §3.
 - `trustchain-ai/app/db.py` opens SQLite WAL, sets PRAGMAs, runs DDL, `row_factory = sqlite3.Row`.
 - `trustchain-ai/app/main.py` FastAPI app with lifespan (DDL on startup), `/api/v1/health`, `/` → static `viewer.html`.
-- `trustchain-ai/scripts/seed.py` creates `data/trustchain.db`, inserts 73 cases (50 base + 3 demo + 20 replay), `data_label = 'SYNTHETIC'`.
+- `trustchain-ai/scripts/seed.py` creates `data/trustchain.db`, inserts 79 cases (50 base + 9 demo/fixture + 20 replay), `data_label = 'SYNTHETIC'`.
 - `trustchain-ai/app/static/viewer.html` minimal shell: header with 3 demo buttons, health dot, `SYNTHETIC` badge.
 - `uv run uvicorn app.main:app --host 127.0.0.1 --port 8000` starts without error.
 - `curl -s http://127.0.0.1:8000/api/v1/health | jq .status` returns `"ok"`.

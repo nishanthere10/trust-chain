@@ -9,15 +9,14 @@
 ## 1. Source-of-truth hierarchy
 
 1. **`../requirements/01-prd.md`** — the PRD. If anything here disagrees, the PRD wins.
-2. **`../requirements/feats.md`** (to be added) — feature behaviour.
-3. **`../requirements/design.md`** (to be added) — pipeline, scoring, mask thresholds.
-4. **`techstack.md`** — stack, dependencies, model config, env, budgets.
-5. **`schema.md`** — tables, DDL, hash-chain contract.
-6. **`api-design.md`** — HTTP contract, enums, errors, endpoint map.
-7. **`frontend-design.md`** — viewer adaptation of the visual system.
-8. **`DESIGN.md`** — visual language (Clay analysis). **Not** a behaviour spec.
+2. **`../requirements/design.md`** — behaviour: D2 routing, D9 insurance mapping, D19 confidence, D20 retrieval. (`feats.md` is retired; acceptance lives in `verification.md`.)
+3. **`techstack.md`** — stack, dependencies, model config, env, budgets.
+4. **`schema.md`** — tables, DDL, hash-chain contract.
+5. **`api-design.md`** — HTTP contract, enums, errors, endpoint map.
+6. **`frontend-design.md`** — viewer adaptation of the visual system.
+7. **`DESIGN.md`** — visual language (Clay analysis). **Not** a behaviour spec.
 
-> **Naming gotcha:** `DESIGN.md` (uppercase) is the **visual** design system. `../requirements/design.md` (lowercase, **D2, D19, D20 locked**; D9 open) is **behaviour**. Do not treat them as the same file.
+> **Naming gotcha:** `DESIGN.md` (uppercase) is the **visual** design system. `../requirements/design.md` (lowercase, **D2, D9, D19, D20 locked**) is **behaviour**. Do not treat them as the same file.
 
 ### 1.1 Operational docs (not normative)
 
@@ -62,7 +61,7 @@ Deterministic-first: evidence graph → 4 conflict checks → confidence (rule p
 | G5 / D2 | Soft conflict routing | **Locked:** hard = `BALANCE_MISMATCH`, `DISTRESS_OVERRIDE`, or `CONFLICTING` at the same tier within Tier 1–2 (1/1 or 2/2); soft = all else; any conflict blocks `act`; soft caps at `verify_and_nudge` |
 | G8 / D10 | Calibration endpoint | Add `GET /api/v1/calibration` as route 8 (empty until outcomes) |
 | G1 / D11 | Case discovery | Viewer hardcodes the 3 demo IDs; no list route |
-| D9 | Insurance domain | `domain = 'insurance_claim'`, mask no-op, mapped conflict fields |
+| D9 | Insurance domain | **Locked** in `../requirements/design.md §0`: source-role mapping, mask no-op, seed C-0004 |
 | T9 | Clay design usage | Tokens only; no brand/assets/mascots |
 | G11 / D15 | Predicted label | `pay_within_48h` for automated contact; `no_prediction` for human review |
 | G12 / D16 | Conflict penalties | 18 / 0 / 5 / 20 / 25 by flag (proposed) |
@@ -76,7 +75,7 @@ Deterministic-first: evidence graph → 4 conflict checks → confidence (rule p
 
 ## 5. What is not here yet
 
-`../requirements/feats.md`; `../requirements/design.md` (D2, D19, D20 locked; D9 insurance mapping remains); measured numbers in `benchmark.md`; `ppt-outline.md`; `video-script.md`. See `rubric-coverage.md` §8. The submission form itself is covered by `submission-checklist.md`.
+Measured numbers in `benchmark.md`; `ppt-outline.md`; `video-script.md`; `verification.md`; `threat-model.md`; `qa.md`; `provenance.md`. See `rubric-coverage.md` §8 for the owner of each. The submission form itself is covered by `submission-checklist.md`.
 
 ---
 
