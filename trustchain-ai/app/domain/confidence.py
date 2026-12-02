@@ -170,12 +170,16 @@ def _posterior(conn: sqlite3.Connection, persona: str, action: str) -> int:
 
     alpha = float(row["alpha"])
     beta = float(row["beta"])
-    successes = int(row["successes"])
-    failures = int(row["failures"])
-    denominator = alpha + beta + successes + failures
+    denominator = alpha + beta
     if denominator <= 0:
         return 50
-    return round(100 * (alpha + successes) / denominator)
+    # alpha already carries alpha0 + successes; beta carries beta0 + failures.
+    return round(100 * alpha / denominator)
+
+
+def final_confidence(prior: int, posterior: int) -> int:
+    """The locked blend: ``round(0.60 * prior + 0.40 * posterior)``."""
+    return round(0.60 * prior + 0.40 * posterior)
 
 
 @dataclass
@@ -239,7 +243,7 @@ def calculate_confidence(graph, conflicts, conn, proposed_action_mask_result) ->
         graph.case.persona,
         proposed_action_mask_result.final_action,
     )
-    final = round(0.60 * prior + 0.40 * posterior)
+    final = final_confidence(prior, posterior)
     band = _band(final)
 
     return ConfidenceResult(

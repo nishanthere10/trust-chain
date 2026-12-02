@@ -129,6 +129,7 @@ async def run_full_pipeline(
             if gate.result == REFUSED_WAIVER:
                 final_action = "human_review"
                 route = "escalate_human"
+                det.final_action = "human_review"
             response = DraftResponse(
                 draft=DraftOutput(
                     message_text=template_for(final_action),
@@ -139,6 +140,9 @@ async def run_full_pipeline(
                 completion_tokens=response.completion_tokens,
                 model=response.model,
             )
+
+    # Keep the signed route and the effective route identical.
+    det.confidence.route = route
 
     e2e_ms = (time.perf_counter() - started) * 1000
     return FullPipelineResult(

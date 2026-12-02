@@ -14,6 +14,7 @@ from app.domain.scorer import ScorerResult, score_case
 @dataclass
 class PipelineResult:
     graph: EvidenceGraph
+    proposed_action: str
     scorer: ScorerResult
     conflicts: list[Conflict]
     confidence: ConfidenceResult
@@ -54,6 +55,7 @@ def run_deterministic_pipeline(
     e2e_ms = (time.perf_counter() - started) * 1000
     return PipelineResult(
         graph=graph,
+        proposed_action=proposed_action,
         scorer=scorer,
         conflicts=conflicts,
         confidence=confidence,

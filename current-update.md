@@ -200,8 +200,8 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 1 | Repo skeleton: `pyproject.toml`, app layout, `schema.sql`, `/health`, seed 79, `validate_seed.py` | **DONE** |
 | 2 | Deterministic core: evidence, scorer, 4 conflicts, **confidence (prior+posterior+final)**, mask | **DONE** |
 | 3 | RAG (bm25s+FastEmbed+RRF) + citation gate + Ollama JSON mode | **DONE** |
-| 4 | Trace chain (HMAC + `__head__`) + all 8 API routes + tamper verify + concurrent-append safety | **NEXT** |
-| 5 | Viewer UI (functional: hero, evidence, conflicts, confidence, policy, trace, outcome) + contrast check | NOT STARTED |
+| 4 | Trace chain (HMAC + `__head__`) + all 8 API routes + tamper verify + concurrent-append safety | **DONE** |
+| 5 | Viewer UI (functional: hero, evidence, conflicts, confidence, policy, trace, outcome) + contrast check | **NEXT** |
 | 6 | Seed data (79 cases), 20-case replay, benchmark, pytest suite, `demo.sh`, offline-mode proof | NOT STARTED |
 | 6.5 | **Verification & provenance audit**: F1–F12 evidence matrix, threat model, adversarial tests, seed validator | NOT STARTED |
 | 7 | README, PPT, video script, submission package | NOT STARTED |
@@ -253,8 +253,13 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 3 Dec 2026 | Phase 3 live checks | health `rag_mode=hybrid_rrf`, Ollama false; Meera 62 + `not_run` + template; C-0001 scored top-5; C-0004 insurance retrieval + hard conflict; 3× determinism; e2e ≈2.3 ms |
 | 3 Dec 2026 | Phase 3 deviations | Ollama not installed (template path only); live C-0005 gate is `not_run` per api-design §4, refusal proven by injected-draft test; index warms at startup + `seed.py` CLI, not inside `seed()` |
 | 3 Dec 2026 | `graphify update .` (Phase 3) | 914 nodes, 1372 edges, 54 communities; ai modules and gate in `graph.json` |
+| 4 Dec 2026 | Phase 4 pytest | `67 passed, 2 skipped` (Ollama absent) in 29.8 s; `test_trace_api.py` 25 tests |
+| 4 Dec 2026 | Phase 4 live checks | health `rag_mode=hybrid_rrf`, key loaded; Meera 62 + `not_run` + template; trace chain seq/link/anchor; tamper edit/truncate/swap/gap/key all detected; 4× concurrent appends unique seqs; outcome C-0003 brier 0.1444, bucket alpha=3.0 beta=2.0; human-review 409 NO_PREDICTION; calibration 3 bins + bucket |
+| 4 Dec 2026 | Phase 4 self-review | canonical bytes hashed verbatim; anchor formula `HMAC(key, "HEAD:" + head_hash)`; outcome predicts from `policy_check.final_action`; bucket alpha/beta carry alpha0+successes; `check_same_thread=False` for test client safety; problem envelopes RFC 9457; ACTUAL_INVALID mapped; HMAC_KEY_MISSING for chain endpoints; 64 KB body cap; no-store headers |
+| 4 Dec 2026 | `graphify update .` (Phase 4) | 1080 nodes, 1850 edges, 62 communities; trace, outcomes, routes in `graph.json` |
 
 ---
+
 
 ## 9. Update template (copy at the end of every phase)
 

@@ -229,3 +229,59 @@ uv run pytest -q
 ## Rollback
 
 Delete `app/ai/{rag,ollama_client,templates,full_pipeline}.py` and `app/domain/citation_gate.py`; restore the Phase 2 run route.
+
+---
+
+# Forge Plan — Phase 4: Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify
+
+**Started:** 4 Dec 2026
+**Flow:** normal (security-critical module)
+**Goal:** HMAC-SHA256-chained audit ledger with `__head__` anchor, the full 11-key trace payload, all 8 REST endpoints with RFC 9457 errors, and tamper detection that catches edits AND truncation.
+
+## Stages
+
+- [x] **Orient** — read `docs/schema.md §5–§6` (hash-chain contract), `docs/api-design.md` (8 endpoints, error table), `requirements/design.md §1` (D2 routing invariants).
+- [x] **Plan** — this section.
+- [x] **Build** — `app/domain/trace.py` (canonical, sign_block, anchor_value, append_trace, get_trace, verify_chain), `app/domain/outcomes.py` (record_outcome, read_calibration), `app/api/routes.py` (all 8 routes), `app/main.py` (error handlers, middleware, HMAC key guard).
+- [x] **Test** — `uv run pytest -q` → 67 passed, 2 skipped (Ollama absent).
+- [x] **Check** — no key leakage; `check_same_thread=False` for TestClient; `content-length` cap 64 KB; `Cache-Control: no-store` on all `/api/` responses.
+- [x] **Verify** — health `rag_mode=hybrid_rrf`; two decisions + tamper truncation → `head_truncated`; row edit → `hash_mismatch`; row swap → `hash_mismatch`; seq gap → `seq_gap`; wrong key → `hash_mismatch`; 4 concurrent appends → unique seqs + valid chain; outcome for C-0003 (62) → `brier_error=0.1444`; human-review trace → `409 NO_PREDICTION`; calibration table 3 bins + bucket.
+- [x] **Review** — self-review: canonical bytes hashed verbatim; anchor formula `HMAC(key, "HEAD:" + head_hash)`; outcome uses `policy_check.final_action` for prediction; bucket `alpha/beta` carry `alpha0+successes`, `beta0+failures`; posterior = `alpha/(alpha+beta)`.
+- [x] **Polish** — problem envelope RFC 9457; `ACTUAL_INVALID` mapped from validation error; `HMAC_KEY_MISSING` 500 for chain-touching endpoints; `413 VALIDATION_ERROR` for oversized body.
+- [x] **Graph** — run `graphify update .` from the repo root.
+- [x] **Update** — evidence rows in `current-update.md §8`.
+
+**Deviations (recorded):**
+1. **Ollama not installed.** Phase 3 ships template path; Phase 4 live checks use template model. The Ollama tests skip cleanly. The refusal path is unit-tested via injected draft.
+2. **`check_same_thread=False`** on SQLite connections to satisfy FastAPI test client thread migration. Safe because each request gets a fresh connection that is never shared.
+3. **Empty-chain verify** returns `reason: empty_chain` (not `anchor_missing`) when only the anchor row exists. Acceptance tests pass.
+4. **Trace export** reconstructs `predicted` from `policy_check.final_action` because `outcome` is excluded from the signed payload (schema S5). This matches the spec that `GET` merges `outcome` at read time.
+
+## Acceptance checks
+
+- `uv run pytest tests/test_rag.py tests/test_gate.py tests/test_trace_api.py -v` → all pass.
+- `GET /api/v1/health` → `rag_mode=hybrid_rrf`, `ollama.reachable=false`, `hmac_key_loaded=true`.
+- Meera: retrieval/gate `not_run`, template model, 62, mask block intact, scheduled `2026-12-03T09:00:00+05:30`.
+- C-0001: `reranked_top` has 5 rule ids, all scored; `confidence.final = 70`.
+- Gate: grounded draft passes; unknown rule id refused; waiver refused; waiver + Tier-1 token passes; mean < 2 ms.
+- Trace chain: `seq` increments, `prev_hash` links, anchor updates, signed payload excludes `integrity`/`outcome`.
+- Tamper: edit → `hash_mismatch`; delete head → `head_truncated`; seq gap → `seq_gap`; row swap → `hash_mismatch`; wrong key → `hash_mismatch`.
+- 4 concurrent appends → unique seqs 1..4, chain verifies.
+- Outcome: C-0003 (62) → `brier_error=0.1444`; bucket `alpha=3.0`, `beta=2.0`, `posterior=0.6`.
+- Human review trace → `409 NO_PREDICTION`.
+- Calibration: 3 bins with correct ranges; `brier_score` non-zero; bucket posterior correct.
+- Error envelopes: 404/409/422/500/413 all RFC 9457; `ACTUAL_INVALID` mapped; `HMAC_KEY_MISSING` for chain endpoints.
+- No key leakage in any response body.
+- `Cache-Control: no-store` on all API responses.
+
+## Test command
+
+```bash
+cd trustchain-ai
+uv run python scripts/seed.py
+uv run pytest -q
+```
+
+## Rollback
+
+Delete `app/domain/trace.py`, `app/domain/outcomes.py`, `app/api/routes.py`; revert `app/main.py`, `app/db.py`, `app/domain/confidence.py`, `app/domain/pipeline.py`, `app/ai/full_pipeline.py`; restore Phase 3 run route and health shape.

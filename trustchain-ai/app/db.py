@@ -16,27 +16,31 @@ PRAGMAS = [
 ]
 
 
-def get_conn(db_path: Path = DB_PATH) -> sqlite3.Connection:
+def get_conn(db_path: Path | None = None) -> sqlite3.Connection:
     """Open a connection with row_factory + PRAGMAs.
 
-    One connection per request. Callers own closing it (Phase 4 wires this
-    into a FastAPI dependency).
+    ``DB_PATH`` is read at call time so tests can monkeypatch it. One
+    connection per request; callers own closing it.
     """
-    conn = sqlite3.connect(db_path, timeout=5.0)
+    path = DB_PATH if db_path is None else Path(db_path)
+    # FastAPI may create the dependency in a worker thread and run an async
+    # route on the event-loop thread. One connection per request, never shared
+    # across requests, so disabling the same-thread guard is safe here.
+    conn = sqlite3.connect(path, timeout=5.0, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     for pragma in PRAGMAS:
         conn.execute(pragma)
     return conn
 
 
-def init_db(db_path: Path = DB_PATH) -> None:
+def init_db(db_path: Path | None = None) -> None:
     """Create the parent dir and apply schema.sql idempotently.
 
     Safe to call on every startup: every statement is CREATE ... IF NOT EXISTS.
     """
-    db_path = Path(db_path)
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = get_conn(db_path)
+    path = DB_PATH if db_path is None else Path(db_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = get_conn(path)
     try:
         conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
         conn.commit()
