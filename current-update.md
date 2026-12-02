@@ -167,6 +167,7 @@ The loop is: change → run the checks → record evidence → if any box fails,
 | **F4** | Brier score + 3-bin calibration table | **V2** (Phase A: prior + posterior + final only; per-outcome `brier_error` still stored because the schema requires it) | **CUT** |
 | **D21** | Public repo hygiene + provenance | Repo is live and public. Fresh-slate originality is the single truth in every doc (no reuse claim). Product root README, LICENSE, third-party notices, LF-pinned shell scripts. See Phase 0.8. | **LOCKED** |
 | **D22** | Three added phases | 0.8 repo hygiene (before Phase 1), 6.5 verification/provenance audit (before packaging), 7.5 rehearsal/failure drills (before freeze). | **LOCKED** |
+| **D23** | `docs/DESIGN.md` in the public repo | **Keep (option A)** — it is a design reference, not copied code; `frontend-design.md` already records that only colour/spacing tokens were adapted. Not used in the PPT. Reversible with one `git rm --cached` if preferred. | **LOCKED** |
 
 ### Seed-count change (recorded 2 Dec 2026)
 
@@ -230,6 +231,7 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 2 Dec 2026 | Phase-plan assertion check | 123/123 PASS (9 mandatory sections × 8 phases + decision/fixture/golden-set cross-checks + no invented rule clauses) |
 | 2 Dec 2026 | Phase-set gap review (2nd pass) | 3 new phases added (0.8 public-repo hygiene, 6.5 verification audit, 7.5 rehearsal drills); 12 findings fixed: RecoverIQ reuse claim removed from public docs (rules §08 risk), root README made product-facing, LICENSE/notices/gitattributes added, Project ID fallback unified, video beat order aligned to PRD §9, test-count wording unified, rubric F11 73→79, D9/D19 marked LOCKED, rival table links+survey date, concurrency safety in Phase 4, contrast checker in Phase 5, seed validator in Phase 1 |
 | 2 Dec 2026 | Public repo initial push | `main` = a8ee92c then 7f68ad2; remote `github.com/nishanthere10/trust-chain`; git protocol written into AGENTS.md §6 |
+| 2 Dec 2026 | Public-repo legal hygiene | `LICENSE` (MIT), `THIRD_PARTY_NOTICES.md` (models + packages + rules + data), `docs/provenance.md`; `docs/DESIGN.md` kept as a reference (D23); root README links resolve |
 | 2 Dec 2026 | `graphify update .` (phase plans) | 538 nodes, 506 edges, 32 communities; report newer than all edits |
 | — | Build tests | **not run — no code exists** |
 
