@@ -599,6 +599,7 @@
             </select>
           </div>
           <button type="button" class="btn-secondary" id="runs-refresh">Refresh Runs</button>
+          <button type="button" class="btn-secondary" id="runs-live-toggle" aria-pressed="false">Live (3s): Off</button>
           <button type="button" class="btn-primary" id="runs-demo-coding">Run Coding Agent Demo</button>
         </div>
         <div class="split-workbench">
@@ -855,6 +856,7 @@
     $("#crumb-view").textContent = view.charAt(0).toUpperCase()+view.slice(1);
     shell.classList.remove("drawer-open");
     syncUrl();
+    if(view!=="runs" && typeof setRunsLive === "function") setRunsLive(false);
     if(view==="runs") loadRunsView();
     if(view==="calibration") loadCalibrationView();
     if(view==="analytics") loadAnalyticsView();
@@ -2249,6 +2251,25 @@
   }
   $("#runs-pack-filter").addEventListener("change", ()=>{ selectedRunId = null; loadRunsView(); });
   $("#runs-refresh").addEventListener("click", loadRunsView);
+  let runsLiveTimer = null;
+  function setRunsLive(on){
+    const btn = $("#runs-live-toggle");
+    if(on){
+      if(runsLiveTimer) return;
+      runsLiveTimer = setInterval(()=>{
+        if($("#view-runs").classList.contains("active")) loadRunsView();
+      }, 3000);
+      btn.textContent = "Live (3s): On";
+      btn.classList.remove("btn-secondary"); btn.classList.add("btn-primary");
+      btn.setAttribute("aria-pressed", "true");
+    }else{
+      if(runsLiveTimer){ clearInterval(runsLiveTimer); runsLiveTimer = null; }
+      btn.textContent = "Live (3s): Off";
+      btn.classList.remove("btn-primary"); btn.classList.add("btn-secondary");
+      btn.setAttribute("aria-pressed", "false");
+    }
+  }
+  $("#runs-live-toggle").addEventListener("click", ()=>setRunsLive(!runsLiveTimer));
   $("#runs-demo-coding").addEventListener("click", runCodingDemo);
 
   // ── Ctrl+K Command Palette ───────────────────────────────────────────────

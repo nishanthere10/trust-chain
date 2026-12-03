@@ -1,8 +1,8 @@
 {
   ".forge/plan.md": {
-    "mtime": 1796289133.9133606,
-    "seen": 1796289169.397463,
-    "ast_hash": "224669dc5514f8bc653da8cc04ff5ff4",
+    "mtime": 1796289769.7249532,
+    "seen": 1796291042.4189532,
+    "ast_hash": "58fd9fae36ac1cc5ca94ca23cf5bae6c",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "current-update.md": {
-    "mtime": 1796288095.2378147,
-    "seen": 1796289169.3995972,
-    "ast_hash": "a4c8d86ae01da72f6fe86efa88a7e536",
+    "mtime": 1796289548.0095172,
+    "seen": 1796291042.4205627,
+    "ast_hash": "1a0c3b45abd5d847d5e853c0a040dd8f",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "trustchain-ai/app/static/viewer.html": {
-    "mtime": 1796289374.3809512,
-    "seen": 1796289542.8877509,
-    "ast_hash": "01bb11df897bf226c7deff81f13f4660",
+    "mtime": 1796289939.1191778,
+    "seen": 1796291042.427133,
+    "ast_hash": "8f672dbe599b107e4af01a5dd9b6539e",
     "semantic_hash": ""
   },
   "trustchain-ai/app/domain/confidence.py": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "trustchain-ai/app/mcp/cli.py": {
-    "mtime": 1796230297.9999256,
-    "seen": 1796235215.3488014,
-    "ast_hash": "b713c92618dc64ab9756a3957e2ce6ce",
+    "mtime": 1796289977.235792,
+    "seen": 1796291042.4105918,
+    "ast_hash": "f6a6b5af2d91311a5dc3d9d4dfc29a7a",
     "semantic_hash": ""
   },
   "trustchain-ai/app/mcp/server.py": {
@@ -831,6 +831,30 @@
     "mtime": 1796289261.0911431,
     "seen": 1796289542.8723638,
     "ast_hash": "6b418b49a388aa48c4945b44c98431e1",
+    "semantic_hash": ""
+  },
+  "trustchain-ai/app/mcp/proxy.py": {
+    "mtime": 1796290746.575698,
+    "seen": 1796291042.4105966,
+    "ast_hash": "5cb7bfe6f66be354310e09741d9d5ca6",
+    "semantic_hash": ""
+  },
+  "trustchain-ai/examples/mcp-proxy/demo_proxy.py": {
+    "mtime": 1796290827.6686902,
+    "seen": 1796291042.4117026,
+    "ast_hash": "e6828fc15af724e209d20c1d798c9d8b",
+    "semantic_hash": ""
+  },
+  "trustchain-ai/examples/mcp-proxy/upstream_mock_server.py": {
+    "mtime": 1796290866.7543764,
+    "seen": 1796291042.4117064,
+    "ast_hash": "f73a4a637a41d2bd8495b1aa5abe4954",
+    "semantic_hash": ""
+  },
+  "trustchain-ai/tests/test_mcp_proxy.py": {
+    "mtime": 1796289842.9113917,
+    "seen": 1796291042.4162464,
+    "ast_hash": "23ac077fe1a448b614e1de3c85424dac",
     "semantic_hash": ""
   },
   "packages/sdk-ts/package-lock.json": {

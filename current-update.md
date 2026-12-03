@@ -280,6 +280,11 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 3 Dec 2026 | M2 simulator tests | `tests/test_policy_simulator.py`: **4/4 passed** — determinism (deep-equal minus `sim_ms`), read-only (6 tables row counts unchanged), threshold 95 catches crafted failed run (`CAUGHT_FAILURE`), `require_citations` adds `ADDED_FRICTION` for success run, API `200/404/422`. |
 | 3 Dec 2026 | M2 full suite | `uv run pytest -q`: **122 passed, 3 skipped** (0 failures); `compileall -q` clean; `validate_seed.py` PASS (79 cases). |
 | 3 Dec 2026 | `graphify update .` (M2) | Rebuilt: 2964 nodes, 6148 edges, 245 communities; `pack_evals.simulate_pack_policy` + `POST /packs/simulate` + viewer simulator in graph. |
+| 3 Dec 2026 | M3 proxy tests | `tests/test_mcp_proxy.py`: **5/5 passed** — conflict-block of unverified `git_push` (+ `approve_hint`), scoped lease allows one push then re-blocks, read-only fast-path creates no step, destructive `rm -rf` blocked with secret redacted in ledger, tool passthrough + `trustchain_proxy_status` verified. |
+| 3 Dec 2026 | M3 demo | `uv run python examples/mcp-proxy/demo_proxy.py` → **DEMO PASSED** (exit 0): run_tests records Tier-1 failed; git_push blocked live on Tier-1 vs LLM-memory conflict; run_shell `rm -rf` blocked + `[REDACTED:SECRET]` in ledger; scoped approve → git_push succeeds once (pushed_count=1), second push re-blocked; HMAC chain verified (6 blocks). |
+| 3 Dec 2026 | M3 full suite | `uv run pytest -q`: **127 passed, 3 skipped** (0 failures); `compileall -q` clean; `validate_seed.py` PASS (79 cases). |
+| 3 Dec 2026 | `graphify update .` (M3) | Rebuilt: 3038 nodes, 6362 edges, 238 communities; `app/mcp/proxy.py`, `examples/mcp-proxy/` in graph. |
+| 3 Dec 2026 | M3 deviation (recorded) | Windows nested-MCP-stdio subprocess spawning is unreliable in this environment, so `demo_proxy.py` runs the firewall pipeline in-process (deterministic, cross-platform, exit 0). The CLI `trustchain-mcp proxy --upstream-arg …` remains the real deployment path and is unit-tested (`tests/test_mcp_proxy.py`). |
 
 ---
 
@@ -395,4 +400,4 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 
 ---
 
-*Status: **IN PROGRESS — M1 hardening complete, M2/M3 in flight toward the 6 Dec 2026 freeze.** Core engine, V2 agent runs/MCP/SDK verified (117 Python + 8 TS tests green, 3 Ollama skipped); M1 scoped approval leases + auth hardening + MCP/async/TS fixes done; Counterfactual Policy Simulator (M2), MCP proxy firewall (M3), live Chrome walkthrough, 2–3 scenario token/latency benchmarks (blocked: no live provider configured), PPT, and demo video remain.*
+*Status: **IN PROGRESS — M1–M3 complete; final freeze checklist + submission artifacts remain.** Core engine, V2 agent runs/MCP/SDK verified (127 Python + 8 TS tests green, 3 Ollama skipped); M1 approval leases + auth + MCP/async/TS hardening, M2 counterfactual policy simulator, M3 MCP firewall proxy + demo done. Remaining: final freeze checklist (docs/benchmark.md sync, PPT, video, fresh-clone dry run, repo hygiene) toward Sun 6 Dec noon IST submission.*
