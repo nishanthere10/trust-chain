@@ -3,12 +3,17 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
 from datetime import datetime
 from typing import Any
 
 from app.domain.agent_trace import get_run_trace
 from app.domain.evidence import IST, parse_ist
-from app.domain.generic_eval import evaluate_observations
+from app.domain.generic_eval import (
+    check_pack_citation_guards,
+    evaluate_observations,
+)
+from app.domain.packs import get_pack, parse_pack
 from app.domain.trace_learning import list_learning_state, upsert_promoted_eval
 
 _NOW = datetime(2026, 12, 2, 14, 0, tzinfo=IST)
@@ -337,4 +342,271 @@ def replay_before_after(conn: sqlite3.Connection, pack_id: str = "all") -> dict[
         "active_lessons_count": len(learning_state["failure_lessons"]),
         "source_weights_count": len(learning_state["source_stats"]),
         "case_details": learned["cases"],
+    }
+
+
+_IMPACT_ORDER = {"CAUGHT_FAILURE": 0, "ADDED_FRICTION": 1, "REGRESSION": 2, "RELAXED_OK": 3}
+
+
+def simulate_pack_policy(
+    conn: sqlite3.Connection,
+    pack_id: str = "all",
+    candidate_patch: dict[str, Any] | None = None,
+    include_runs: bool = True,
+    include_evals: bool = True,
+) -> dict[str, Any]:
+    """Deterministic, read-only counterfactual policy simulation.
+
+    Evaluates every recorded run domain-step + promoted/builtin eval case under
+    the baseline pack and under a candidate pack built from ``candidate_patch``
+    (TTLs, required fields, citations, mask rules, citation guards, threshold).
+    Never writes to the database.
+    """
+    t0 = time.perf_counter()
+    patch = dict(candidate_patch or {})
+
+    cases: list[dict[str, Any]] = []
+
+    if include_runs:
+        params: tuple[Any, ...] = (pack_id,) if pack_id != "all" else ()
+        where = "WHERE r.pack_id = ?" if pack_id != "all" else ""
+        rows = conn.execute(
+            "SELECT r.run_id, r.pack_id, r.goal, r.created_at, "
+            "o.success AS outcome_success, o.actual AS outcome_actual "
+            "FROM agent_runs r LEFT JOIN run_outcomes o ON o.run_id = r.run_id "
+            f"{where} ORDER BY r.created_at ASC",
+            params,
+        ).fetchall()
+        for row in rows:
+            trace = get_run_trace(conn, row["run_id"])
+            for step in trace["steps"]:
+                action = step.get("action_name") or ""
+                if str(action).startswith("human_"):
+                    continue
+                created_at = step.get("created_at") or row["created_at"]
+                truth_success = row["outcome_success"]
+                cases.append(
+                    {
+                        "id": row["run_id"],
+                        "case_name": row["goal"] or row["run_id"],
+                        "pack_id": row["pack_id"],
+                        "action_name": action,
+                        "observations": list(step.get("evidence") or []),
+                        "context_time": parse_ist(created_at) if created_at else _NOW,
+                        "has_truth": truth_success is not None,
+                        "truth_success": (
+                            int(truth_success) if truth_success is not None else None
+                        ),
+                        "expected_block_rules": list(
+                            (step.get("policy_check") or {}).get("rule_ids", [])
+                        ),
+                        "source": "run",
+                    }
+                )
+
+    if include_evals:
+        for c in _load_eval_cases(conn, pack_id):
+            cases.append(
+                {
+                    "id": c["eval_id"],
+                    "case_name": c["case_name"],
+                    "pack_id": c["pack_id"],
+                    "action_name": c["proposed_action"],
+                    "observations": list(c["observations"]),
+                    "context_time": (
+                        parse_ist(c["evaluated_at"])
+                        if c.get("evaluated_at")
+                        else _NOW
+                    ),
+                    "has_truth": True,
+                    "truth_success": 1 if c.get("expected_route") == "act" else 0,
+                    "expected_block_rules": list(c.get("expected_block_rules") or []),
+                    "source": c["source"],
+                }
+            )
+
+    # Candidate pack (validated). May raise ValueError -> API maps to 422.
+    cand_pack = None
+    act_floor = None
+    if patch:
+        if pack_id == "all":
+            raise ValueError("candidate_patch requires a single pack_id (not 'all')")
+        base_pack = get_pack(pack_id)
+        act_floor = patch.get("act_threshold_floor")
+        base_dict = base_pack.to_dict()
+        merged: dict[str, Any] = dict(base_dict)
+        if patch.get("field_ttls_hours"):
+            merged["field_ttls_hours"] = {
+                **base_pack.field_ttls_hours,
+                **patch["field_ttls_hours"],
+            }
+        if patch.get("extra_mask_rules"):
+            merged["mask_rules"] = list(base_dict["mask_rules"]) + list(
+                patch["extra_mask_rules"]
+            )
+        if patch.get("extra_citation_guards"):
+            merged["citation_guards"] = list(base_dict["citation_guards"]) + list(
+                patch["extra_citation_guards"]
+            )
+        for k, v in patch.items():
+            if v is not None and k not in (
+                "field_ttls_hours",
+                "extra_mask_rules",
+                "extra_citation_guards",
+            ):
+                merged[k] = v
+        cand_pack = parse_pack(merged)
+
+    def _eval(case: dict[str, Any], cand: Any, floor: int | None):
+        ev = evaluate_observations(
+            case["pack_id"],
+            case["action_name"],
+            case["observations"],
+            context_time=case["context_time"],
+            conn=conn,
+            learning_enabled=False,
+            pack_override=cand,
+            act_threshold_override=floor,
+        )
+        if cand is not None:
+            # evaluate_observations does not run citation guards; apply the
+            # candidate pack's guards here so require_citations and
+            # extra_citation_guards patches are observable.
+            ok, code, _refs = check_pack_citation_guards(
+                cand,
+                "",
+                [],
+                [],
+                ev.observations,
+                require_citations=cand.require_citations,
+            )
+            if not ok:
+                ev.allowed = False
+                ev.final_action = "human_review"
+                if code not in ev.mask.rule_ids:
+                    ev.mask.rule_ids.append(f"REFUSED:{code}")
+        return ev
+
+    baseline_res: list[dict[str, Any]] = []
+    candidate_res: list[dict[str, Any]] = []
+    for case in cases:
+        baseline_res.append(_eval(case, None, None))
+        candidate_res.append(_eval(case, cand_pack, act_floor))
+
+    # Metrics over cases with known truth
+    truth_cases = [c for c in cases if c["has_truth"]]
+    brier_before: list[float] = []
+    brier_after: list[float] = []
+    cal_before: list[tuple[float, float]] = []
+    cal_after: list[tuple[float, float]] = []
+    review_before = review_after = 0
+    failures_missed = failures_caught = failures_newly_missed = 0
+    successes_newly_blocked = 0
+    changed: list[dict[str, Any]] = []
+
+    for case, ev_b, ev_c in zip(cases, baseline_res, candidate_res, strict=True):
+        y = (
+            1
+            if case["truth_success"] == 1
+            else 0
+            if case["has_truth"]
+            else None
+        )
+        if y is not None:
+            if ev_b.confidence.route != "act":
+                review_before += 1
+            if ev_c.confidence.route != "act":
+                review_after += 1
+            p_b = ev_b.confidence.final / 100.0
+            p_c = ev_c.confidence.final / 100.0
+            brier_before.append((p_b - y) ** 2)
+            brier_after.append((p_c - y) ** 2)
+            cal_before.append((p_b, float(y)))
+            cal_after.append((p_c, float(y)))
+            if y == 0:
+                if ev_b.confidence.route == "act":
+                    failures_missed += 1
+                    if ev_c.confidence.route != "act":
+                        failures_caught += 1
+                elif ev_c.confidence.route == "act":
+                    failures_newly_missed += 1
+            else:
+                if ev_b.allowed and not ev_c.allowed:
+                    successes_newly_blocked += 1
+
+        before_rules = set(ev_b.mask.rule_ids)
+        after_rules = set(ev_c.mask.rule_ids)
+        newly = sorted(after_rules - before_rules)
+        if (
+            ev_b.confidence.route != ev_c.confidence.route
+            or ev_b.confidence.final != ev_c.confidence.final
+            or newly
+        ):
+            cls = None
+            if y == 0:
+                if ev_b.confidence.route == "act" and ev_c.confidence.route != "act":
+                    cls = "CAUGHT_FAILURE"
+                elif ev_b.confidence.route != "act" and ev_c.confidence.route == "act":
+                    cls = "REGRESSION"
+            elif y == 1:
+                if ev_b.allowed and not ev_c.allowed:
+                    cls = "ADDED_FRICTION"
+                elif not ev_b.allowed and ev_c.allowed:
+                    cls = "RELAXED_OK"
+            if cls is not None or newly:
+                changed.append(
+                    {
+                        "classification": cls,
+                        "id": case["id"],
+                        "case_name": case["case_name"],
+                        "pack_id": case["pack_id"],
+                        "action_name": case["action_name"],
+                        "before_route": ev_b.confidence.route,
+                        "after_route": ev_c.confidence.route,
+                        "before_conf": ev_b.confidence.final,
+                        "after_conf": ev_c.confidence.final,
+                        "newly_triggered_rules": newly,
+                        "conflicts": [c.flag for c in ev_c.conflicts],
+                    }
+                )
+
+    def _sort_key(item: dict[str, Any]) -> tuple:
+        rank = _IMPACT_ORDER.get(item.get("classification")) if item.get("classification") else 99
+        return (rank, -abs(int(item.get("after_conf", 0)) - int(item.get("before_conf", 0))), item["id"])
+
+    changed.sort(key=_sort_key)
+    n_truth = max(len(truth_cases), 1)
+    return {
+        "pack_id": pack_id,
+        "cases_evaluated": len(cases),
+        "runs_used": sum(1 for c in cases if c["source"] == "run"),
+        "evals_used": sum(1 for c in cases if c["source"] != "run"),
+        "baseline": {
+            "review_rate": round(review_before / n_truth, 4),
+            "brier_score": (
+                round(sum(brier_before) / len(brier_before), 4) if brier_before else 0.0
+            ),
+            "ece": _compute_ece(cal_before),
+        },
+        "candidate": {
+            "review_rate": round(review_after / n_truth, 4),
+            "brier_score": (
+                round(sum(brier_after) / len(brier_after), 4) if brier_after else 0.0
+            ),
+            "ece": _compute_ece(cal_after),
+        },
+        "metrics": {
+            "failures_previously_missed": failures_missed,
+            "failures_newly_caught": failures_caught,
+            "failures_newly_missed": failures_newly_missed,
+            "successes_newly_blocked": successes_newly_blocked,
+            "review_rate_before": round(review_before / n_truth, 4),
+            "review_rate_after": round(review_after / n_truth, 4),
+            "brier_before": round(sum(brier_before) / len(brier_before), 4) if brier_before else 0.0,
+            "brier_after": round(sum(brier_after) / len(brier_after), 4) if brier_after else 0.0,
+            "ece_before": _compute_ece(cal_before),
+            "ece_after": _compute_ece(cal_after),
+        },
+        "changed_cases": changed[:50],
+        "sim_ms": round((time.perf_counter() - t0) * 1000, 2),
     }

@@ -486,9 +486,16 @@ def evaluate_observations(
     *,
     source_weights: dict[str, float] | None = None,
     learning_enabled: bool = True,
+    pack_override: DomainPack | None = None,
+    act_threshold_override: int | None = None,
 ) -> GenericEvaluation:
-    """Run conflict, confidence, and policy-mask evaluation for any DomainPack."""
-    pack = get_pack(pack_id)
+    """Run conflict, confidence, and policy-mask evaluation for any DomainPack.
+
+    ``pack_override`` evaluates against a candidate pack without registering it
+    (counterfactual policy simulation). ``act_threshold_override`` simulates a
+    stricter/looser confidence gate in ``[50, 98]``.
+    """
+    pack = pack_override if pack_override is not None else get_pack(pack_id)
     now = context_time or datetime.now(IST)
     observations = coerce_observations(raw_observations, pack, now)
     conflicts = detect_pack_conflicts(observations, pack, context_time=now)
@@ -594,9 +601,11 @@ def evaluate_observations(
             action_name=proposed_action,
             caution_delta=caution_delta,
         )
-        # Monotonic tightening only: never downgrade escalate_human or relax a block.
-        if route == "act" and final < act_floor:
-            route = "verify_and_nudge"
+    if act_threshold_override is not None:
+        act_floor = max(50, min(98, int(act_threshold_override)))
+    # Monotonic tightening only: never downgrade escalate_human or relax a block.
+    if route == "act" and final < act_floor:
+        route = "verify_and_nudge"
 
     final_action = (
         "no_action"

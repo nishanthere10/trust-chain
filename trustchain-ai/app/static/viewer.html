@@ -642,6 +642,50 @@
             </div>
           </div>
           <div style="padding:1rem" id="analytics-body"><p>Loading analytics &amp; evals…</p></div>
+
+          <div style="padding:0 1rem 1rem">
+            <div style="border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-card);padding:.85rem">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem">
+                <strong style="font-size:.9rem">Counterfactual Policy Simulator (Time-Travel What-If Lab)</strong>
+                <span id="sim-ms-pill" class="pill teal tnum" style="display:none"></span>
+              </div>
+              <div class="preset-row" id="sim-presets" style="margin-bottom:.6rem">
+                <button type="button" class="btn-secondary sim-preset" data-preset="strict">Strict Pre-Prod Gate</button>
+                <button type="button" class="btn-secondary sim-preset" data-preset="balanced">Balanced Default</button>
+                <button type="button" class="btn-secondary sim-preset" data-preset="relaxed">Relaxed Shadow Audit</button>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem;align-items:end">
+                <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.78rem">
+                  Policy Pack
+                  <select id="sim-pack-select" class="ctrl">
+                    <option value="coding_agent">coding_agent</option>
+                    <option value="generic_agent">generic_agent</option>
+                    <option value="rbi_loan_recovery">rbi_loan_recovery</option>
+                    <option value="insurance_claim">insurance_claim</option>
+                    <option value="all">all packs</option>
+                  </select>
+                </label>
+                <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.78rem">
+                  Action Threshold Floor
+                  <span style="display:flex;gap:.4rem;align-items:center">
+                    <input type="range" id="sim-threshold" min="70" max="95" step="1" value="75" style="flex:1">
+                    <span id="sim-threshold-badge" class="pill tnum" style="min-width:2.4rem;text-align:center">75</span>
+                  </span>
+                </label>
+                <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.78rem">
+                  Freshness TTL (hours)
+                  <input type="number" id="sim-ttl" class="ctrl" min="0.5" max="72" step="0.5" value="24">
+                </label>
+                <label style="display:flex;gap:.4rem;align-items:center;font-size:.78rem">
+                  <input type="checkbox" id="sim-require-citations"> Require Citations
+                </label>
+                <button type="button" class="btn-primary" id="sim-run-btn">Run Policy Simulation</button>
+              </div>
+              <div id="sim-results" style="margin-top:.7rem" aria-live="polite">
+                <p style="color:var(--muted);font-size:.8rem">Tune the pack above and run a simulation to see failure interception, friction, review-rate, and Brier/ECE deltas — zero tokens spent, read-only.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1646,6 +1690,85 @@
   }
   $("#eval-run-det").addEventListener("click", ()=>runEvals(false));
   $("#eval-run-ragas").addEventListener("click", ()=>runEvals(true));
+
+  // ── Counterfactual Policy Simulator ────────────────────────────────────────
+  const SIM_PRESETS = {
+    strict:   { act_threshold_floor: 86, default_ttl_hours: 0.5, require_citations: true },
+    balanced: { act_threshold_floor: 75, default_ttl_hours: 24, require_citations: false },
+    relaxed:  { act_threshold_floor: 65, default_ttl_hours: 72, require_citations: false },
+  };
+  function applySimPreset(name){
+    const p = SIM_PRESETS[name] || SIM_PRESETS.balanced;
+    $("#sim-threshold").value = p.act_threshold_floor;
+    $("#sim-threshold-badge").textContent = p.act_threshold_floor;
+    $("#sim-ttl").value = p.default_ttl_hours;
+    $("#sim-require-citations").checked = !!p.require_citations;
+  }
+  function simPatch(){
+    return {
+      act_threshold_floor: Number($("#sim-threshold").value),
+      default_ttl_hours: Number($("#sim-ttl").value),
+      require_citations: $("#sim-require-citations").checked,
+    };
+  }
+  function renderSimResults(d){
+    const m = d.metrics || {};
+    const pct = v => `${(v*100).toFixed(1)}%`;
+    const kpi = (label, val, tone="") => `
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r-md);padding:.6rem">
+        <div style="font-size:.72rem;color:var(--muted)">${esc(label)}</div>
+        <div class="tnum" style="font-size:1.15rem;font-weight:800;color:${tone||"var(--ink)"}">${val}</div>
+      </div>`;
+    const badge = cls => {
+      if(cls==="CAUGHT_FAILURE") return `<span class="pill ok">CAUGHT FAILURE</span>`;
+      if(cls==="ADDED_FRICTION") return `<span class="pill warn">ADDED FRICTION</span>`;
+      if(cls==="REGRESSION") return `<span class="pill bad">REGRESSION</span>`;
+      if(cls==="RELAXED_OK") return `<span class="pill teal">RELAXED OK</span>`;
+      return `<span class="pill">—</span>`;
+    };
+    $("#sim-ms-pill").style.display = "";
+    $("#sim-ms-pill").textContent = `${d.sim_ms} ms · ${d.cases_evaluated} cases`;
+    const rows = (d.changed_cases||[]).map(c=>`
+      <tr>
+        <td data-label="ID"><button type="button" class="btn-secondary" style="min-height:30px;padding:.15rem .45rem;font-size:.74rem" data-sim-jump="${esc(c.id)}">${esc(c.id)}</button></td>
+        <td data-label="Action">${esc(c.action_name)}</td>
+        <td data-label="Route">${esc(c.before_route)} → ${esc(c.after_route)}</td>
+        <td data-label="Rules">${esc((c.newly_triggered_rules||[]).join(", ")||"—")}</td>
+        <td data-label="Impact">${badge(c.classification)}</td>
+      </tr>`).join("");
+    $("#sim-results").innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem;margin-bottom:.7rem">
+        ${kpi("Failures Newly Caught", m.failures_newly_caught ?? 0, "var(--teal)")}
+        ${kpi("False Positive Friction", m.successes_newly_blocked ?? 0, "var(--ochre)")}
+        ${kpi("Review Queue Δ", pct((m.review_rate_after ?? 0)-(m.review_rate_before ?? 0)), "var(--ochre)")}
+        ${kpi("Brier Score Δ", ((m.brier_before ?? 0)-(m.brier_after ?? 0)).toFixed(4))}
+      </div>
+      ${rows ? `<table class="data-table tnum"><thead><tr><th scope="col">ID</th><th scope="col">Action</th><th scope="col">Before → After Route</th><th scope="col">Newly Triggered Rules</th><th scope="col">Outcome Impact</th></tr></thead><tbody>${rows}</tbody></table>` : `<p style="color:var(--muted)">No case-level changes under this policy.</p>`}
+    `;
+    $$("[data-sim-jump]", $("#sim-results")).forEach(b=>b.addEventListener("click", ()=>{
+      selectedRunId = b.dataset.simJump;
+      switchView("runs");
+      selectRun(b.dataset.simJump);
+    }));
+  }
+  async function runSimulation(){
+    const btn = $("#sim-run-btn");
+    btn.disabled = true; btn.textContent = "Simulating…";
+    try{
+      const data = await fetchJson("/api/v1/packs/simulate", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ pack_id: $("#sim-pack-select").value, ...simPatch(), include_runs: true, include_evals: true })
+      });
+      renderSimResults(data);
+    }catch(err){
+      $("#sim-results").innerHTML = `<p style="color:var(--coral)">${esc(err.message)}</p>`;
+    }finally{
+      btn.disabled = false; btn.textContent = "Run Policy Simulation";
+    }
+  }
+  $("#sim-run-btn").addEventListener("click", runSimulation);
+  $("#sim-threshold").addEventListener("input", e=>{ $("#sim-threshold-badge").textContent = e.target.value; });
+  $$(".sim-preset").forEach(b=>b.addEventListener("click", ()=>applySimPreset(b.dataset.preset)));
 
   async function loadKuzuView(){
     try{

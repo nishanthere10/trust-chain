@@ -46,7 +46,7 @@ from app.domain.trace import (
     get_trace,
     verify_chain,
 )
-from app.evals.pack_evals import promote_run_to_eval, replay_before_after
+from app.evals.pack_evals import promote_run_to_eval, replay_before_after, simulate_pack_policy
 from app.evals.suite import load_latest_eval_report, run_eval_suite
 
 LOGGER = logging.getLogger(__name__)
@@ -712,6 +712,20 @@ class PackRegisterRequest(BaseModel):
     pack_id: str = Field(min_length=1, max_length=120)
 
 
+class PackSimulateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    pack_id: str = Field(default="coding_agent", min_length=1, max_length=120)
+    act_threshold_floor: int | None = Field(default=None, ge=50, le=98)
+    default_ttl_hours: float | None = Field(default=None, gt=0, le=720)
+    field_ttls_hours: dict[str, float] = Field(default_factory=dict)
+    required_fields: list[str] | None = None
+    require_citations: bool | None = None
+    extra_mask_rules: list[dict] = Field(default_factory=list, max_length=10)
+    extra_citation_guards: list[dict] = Field(default_factory=list, max_length=10)
+    include_runs: bool = True
+    include_evals: bool = True
+
+
 @router.get("/packs")
 def get_packs():
     return {"packs": [p.to_dict() for p in PACK_REGISTRY.list_packs()]}
@@ -730,6 +744,31 @@ def register_pack_route(body: PackRegisterRequest, request: Request):
     if index is not None and pack.rules:
         index.register_pack_rules(pack.pack_id, list(pack.rules))
     return {"status": "registered", "pack": pack.to_dict()}
+
+
+@router.post("/packs/simulate")
+def simulate_pack_route(body: PackSimulateRequest, request: Request, conn=Depends(get_db)):
+    """Counterfactual what-if policy simulation (read-only)."""
+    denied = _check_admin_token(request)
+    if denied is not None:
+        return denied
+    try:
+        patch = {
+            k: v
+            for k, v in body.model_dump(exclude_none=True).items()
+            if k not in ("pack_id", "include_runs", "include_evals")
+        }
+        return simulate_pack_policy(
+            conn,
+            pack_id=body.pack_id,
+            candidate_patch=patch,
+            include_runs=body.include_runs,
+            include_evals=body.include_evals,
+        )
+    except KeyError:
+        return problem(404, "PACK_NOT_FOUND", f"Unknown pack: {body.pack_id}", request.url.path)
+    except ValueError as exc:
+        return problem(422, "VALIDATION_ERROR", str(exc), request.url.path)
 
 
 @router.get("/runs")

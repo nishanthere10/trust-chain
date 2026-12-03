@@ -276,6 +276,10 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 3 Dec 2026 | M1 full suite | `uv run pytest -q`: **117 passed, 3 skipped** (107 baseline + 10 M1, 0 failures); `compileall -q` clean; `validate_seed.py` PASS (79 cases); TS `vitest`: **8 passed** (redaction parity bearer/SSN/Aadhaar + lockfile cleanup); `tsc --noEmit` clean. |
 | 3 Dec 2026 | M1 live LLM provider check | `available_providers()`: no cloud key configured, Ollama daemon unreachable → no live token/latency measurement possible; `docs/benchmark.md` records the honest "no provider on 3 Dec 2026" note, existing measured numbers unchanged. |
 | 3 Dec 2026 | `graphify update .` (M1) | Rebuilt: 2930 nodes, 6061 edges, 229 communities; new `test_milestone1_hardening.py` etc. in graph. |
+| 3 Dec 2026 | M1 review fixes | Full suite **118 passed, 3 skipped**; fix `10b4d5f` `fix(security,learning): honor destructive override on explicit target approvals` — approve_run reads latest blocked step even with explicit `target_action`; `_lease_allows_observation` no longer honors consumed approval-bound tokens; regression tests added. |
+| 3 Dec 2026 | M2 simulator tests | `tests/test_policy_simulator.py`: **4/4 passed** — determinism (deep-equal minus `sim_ms`), read-only (6 tables row counts unchanged), threshold 95 catches crafted failed run (`CAUGHT_FAILURE`), `require_citations` adds `ADDED_FRICTION` for success run, API `200/404/422`. |
+| 3 Dec 2026 | M2 full suite | `uv run pytest -q`: **122 passed, 3 skipped** (0 failures); `compileall -q` clean; `validate_seed.py` PASS (79 cases). |
+| 3 Dec 2026 | `graphify update .` (M2) | Rebuilt: 2964 nodes, 6148 edges, 245 communities; `pack_evals.simulate_pack_policy` + `POST /packs/simulate` + viewer simulator in graph. |
 
 ---
 
