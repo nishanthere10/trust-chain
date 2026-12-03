@@ -53,6 +53,8 @@ function check(name, ok, extra = "") {
   console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
 }
 
+const runtimeErrors = [];
+
 const target = await getTarget();
 ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error("ws connect failed")); });
@@ -62,8 +64,13 @@ ws.onmessage = ev => {
     const { resolve, reject } = pending.get(m.id);
     pending.delete(m.id);
     m.error ? reject(new Error(m.error.message)) : resolve(m.result);
+  } else if (m.method === "Runtime.exceptionThrown") {
+    runtimeErrors.push("exception: " + JSON.stringify(m.params.exceptionDetails.exception || {}).slice(0, 120));
+  } else if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") {
+    runtimeErrors.push("console: " + m.params.args.map(a => a.value || a.description || "").join(" ").slice(0, 120));
   }
 };
+await send("Runtime.enable");
 
 // Wait for the trace canvas to render.
 let nodeCount = -1;
@@ -250,6 +257,109 @@ const sheet = await evalJs(`(()=>{
 })()`);
 check("mobile card is a bottom sheet", !!sheet && sheet.left <= 8 && sheet.right <= 8 && sheet.w >= 374, JSON.stringify(sheet));
 await send("Emulation.clearDeviceMetricsOverride");
+
+// ── B8: Runs canvas ─────────────────────────────────────────────────────────────
+await evalJs(`document.querySelector('[data-view="runs"]').click()`);
+await sleep(500);
+let runRow = await evalJs(`document.querySelector('[data-run-id]') ? document.querySelector('[data-run-id]').getAttribute('data-run-id') : null`);
+if (!runRow) {
+  await evalJs(`document.querySelector('#runs-demo-coding').click()`);
+  await sleep(3000);
+  runRow = await evalJs(`document.querySelector('[data-run-id]') ? document.querySelector('[data-run-id]').getAttribute('data-run-id') : null`);
+}
+check("runs view has a run", !!runRow, `run=${runRow}`);
+const stepCount = await evalJs(`Number(document.querySelector('[data-run-id] .span-ms').textContent.replace(/[^0-9]/g,''))`);
+check("run has steps", stepCount >= 1, `steps=${stepCount}`);
+await sleep(900);
+const runNodes = await evalJs(`document.querySelectorAll('#run-flow-canvas .flow-node[data-node-id]').length`);
+check("runs canvas renders N nodes", runNodes === stepCount, `nodes=${runNodes} steps=${stepCount}`);
+
+const k1 = await evalJs(`document.querySelector('[data-step]').getAttribute('data-step')`);
+const k3 = await evalJs(`[].slice.call(document.querySelectorAll('[data-step]'))[2]?.getAttribute('data-step') || null`);
+check("runs rows carry data-step keys", !!k1 && !!k3, `k1=${k1} k3=${k3}`);
+
+await evalJs(`document.querySelector('#run-flow-canvas [data-node-id="${k1}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+await sleep(220);
+const runCardDur = await evalJs(`(()=>{const c=document.getElementById('flow-card');return c?parseFloat(c.querySelector('.fc-stat b').textContent):null})()`);
+const ganttMs = await evalJs(`(()=>{const r=document.querySelector('[data-step="${k1}"] .mono.tnum');return r?parseFloat(r.textContent):null})()`);
+check("run card metrics match gantt row", runCardDur != null && ganttMs != null && Math.abs(runCardDur - ganttMs) < 0.5, `card=${runCardDur} gantt=${ganttMs}`);
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(150);
+
+await evalJs(`document.querySelector('#run-flow-canvas [data-node-id="${k3}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+await sleep(220);
+await evalJs(`document.querySelector('#flow-card [data-fc-jump]').click()`);
+await sleep(300);
+const ringed = await evalJs(`!!document.querySelector('[data-step="${k3}"].span-ring')`);
+check("jump-to-span highlights the step row", ringed);
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(150);
+
+await evalJs(`document.querySelector('#flow-focus-btn-runs').click()`);
+await sleep(300);
+const runFocus = await evalJs(`(()=>{const o=document.getElementById('canvas-focus');return o?{pin:(o.querySelector('.cf-id')||{}).textContent||'',nodes:o.querySelectorAll('.flow-node[data-node-id]').length}:null})()`);
+check("runs focus overlay pins run id + renders", !!runFocus && runFocus.nodes === stepCount && runFocus.pin.length > 0, JSON.stringify(runFocus));
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(180);
+
+const baseRun = await (await fetch(`http://127.0.0.1:8080/api/v1/runs/${encodeURIComponent(runRow)}`)).json();
+const baseStep = (baseRun.steps && baseRun.steps[0]) || { action_name: "eval_step", verdict: "PASS", telemetry: { e2e_ms: 0.5, input_tokens: 10, output_tokens: 5 }, policy_check: { rule_ids: [] }, conflicts: [], integrity: { hmac_sha256: "f".repeat(64), verified: false }, reasoning_path: { rationale: "step" }, confidence: { final: 50 } };
+const fakeSteps = Array.from({ length: 45 }, (_, i) => {
+  const s = JSON.parse(JSON.stringify(baseStep));
+  s.step_index = i + 1;
+  s.action_name = "eval_step_" + (i + 1);
+  s.telemetry = { ...baseStep.telemetry, e2e_ms: 1 + (i % 10) * 0.1, input_tokens: 10 + i, output_tokens: 5 + i };
+  return s;
+});
+const fakeRun = { ...baseRun, steps: fakeSteps };
+await evalJs(`(()=>{
+  window.__origFetch = window.fetch.bind(window);
+  const fake = ${JSON.stringify(fakeRun)};
+  window.fetch = (u,o) => String(u).includes('/api/v1/runs/') && !String(u).includes('explain')
+    ? Promise.resolve(new Response(JSON.stringify(fake),{status:200,headers:{'Content-Type':'application/json'}}))
+    : window.__origFetch(u,o);
+})()`);
+await evalJs(`document.querySelector('[data-run-id]').click()`);
+await sleep(1000);
+const collInfo = await evalJs(`(()=>{
+  const nodes = [].slice.call(document.querySelectorAll('#run-flow-canvas .flow-node[data-node-id]'));
+  return { total: nodes.length, labels: nodes.map(n=>n.querySelector('.flow-label').textContent), rows: document.querySelectorAll('.gantt-row').length };
+})()`);
+const HAS_COLLAPSE = collInfo.labels.some(l => /earlier steps/.test(l));
+const collDetail = await evalJs(`(()=>{const nodes=[].slice.call(document.querySelectorAll('#run-flow-canvas .flow-node[data-node-id]'));return nodes.slice(0,4).map(n=>({id:n.dataset.nodeId,kind:n.querySelector('.flow-eyebrow').textContent,label:n.querySelector('.flow-label').textContent}))})()`);
+check("45-step run collapses to 40 nodes", collInfo.total === 40 && HAS_COLLAPSE, `total=${collInfo.total} rows=${collInfo.rows} detail=${JSON.stringify(collDetail)}`);
+await evalJs(`window.fetch = window.__origFetch`);
+
+// ── B9: responsive × theme matrix ───────────────────────────────────────────
+const WIDTHS = [360, 390, 768, 1024, 1440];
+const THEMES = ["light", "dark"];
+const HTML = "http://127.0.0.1:8080/?case=C-0003&tab=graph";
+for (const w of WIDTHS) {
+  for (const th of THEMES) {
+    await send("Emulation.setDeviceMetricsOverride", { width: w, height: 1000, deviceScaleFactor: 1, mobile: w <= 480 });
+    await evalJs(`location.href = ${JSON.stringify(`${HTML}&theme=${th}`)}`);
+    await sleep(1600);
+    let got = 0;
+    for (let i = 0; i < 20; i++) {
+      got = await evalJs(`document.querySelectorAll('.flow-node[data-node-id]').length`);
+      if (got >= 9) break;
+      await sleep(250);
+    }
+    const ov = await evalJs(`(()=>{
+      const html = document.documentElement;
+      const pane = document.querySelector('#flow-canvas-host');
+      return {
+        scrollW: html.scrollWidth,
+        innerW: window.innerWidth,
+        theme: html.getAttribute('data-theme'),
+        nodes: document.querySelectorAll('.flow-node[data-node-id]').length
+      };
+    })()`);
+    check(`${w}px/${th}: no horizontal overflow`, ov.scrollW <= ov.innerW, `scrollW=${ov.scrollW} innerW=${ov.innerW}`);
+    check(`${w}px/${th}: canvas renders 9 nodes`, ov.nodes >= 9 && ov.theme === th, `nodes=${ov.nodes} theme=${ov.theme}`);
+  }
+}
+check("zero runtime JS errors across session", runtimeErrors.length === 0, runtimeErrors.slice(0, 3).join(" | "));
 
 console.log(`\nSUMMARY ${results.filter(r => r.ok).length}/${results.length} passed`);
 edge.kill();

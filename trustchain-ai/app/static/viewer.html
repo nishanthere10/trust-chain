@@ -1559,6 +1559,7 @@
       }].concat(kept);
     }
     const nodes = seq.map((s,i)=>{
+      if(s && s.id==="steps-collapsed") return s;
       const v = String(s.verdict||"PASS").toUpperCase();
       const st = v.includes("BLOCK")||v.includes("ESCALATE") ? "blocked" : v.includes("VERIFY") ? "warn" : "ok";
       const tel = s.telemetry || {};
