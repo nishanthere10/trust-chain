@@ -35,3 +35,6 @@ dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# check_viewer_js.py extraction artifact
+viewer_scripts.js
