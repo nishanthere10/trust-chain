@@ -580,6 +580,8 @@
   #flow-card.open{display:block;animation:fc-in 180ms var(--ease-out)}
   @keyframes fc-in{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
   #flow-card .fc-head{display:flex;align-items:flex-start;gap:.5rem;justify-content:space-between;padding:.75rem .85rem .55rem;border-bottom:1px solid var(--border-soft)}
+  #flow-card .fc-head-main{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;min-width:0}
+  #flow-card .fc-status{font-size:.66rem;padding:.16rem .55rem}
   #flow-card .fc-title{font-size:.87rem;font-weight:650;margin:0;line-height:1.3;color:var(--ink)}
   #flow-card .fc-close{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;border-radius:var(--r-sm);cursor:pointer;color:var(--muted)}
   #flow-card .fc-close:hover{color:var(--ink);border-color:var(--border)}
@@ -1719,11 +1721,13 @@
 
   function buildCardHtml(n){
     const st = n.status || "ok";
+    const statusWord = flowStatusWord(st);
     const m = n.metrics || {};
     const dur = flowMetricText(m.duration_ms, "ms");
     const e2e = flowMetricText(m.e2e_ms, "ms");
     const tin = m.tokens_in!=null ? String(m.tokens_in) : "–";
     const tout = m.tokens_out!=null ? String(m.tokens_out) : "–";
+    const tokTotal = m.tokens_in!=null && m.tokens_out!=null ? String((+m.tokens_in)+(+m.tokens_out)) : "–";
     const L = n.links || {};
     const ev = L.evidence || [], rules = L.rules || [], cfs = L.conflicts || [];
     const hmac = L.hmac || null;
@@ -1741,7 +1745,10 @@
       </p>` : "";
     return `
       <div class="fc-head">
-        <h3 class="fc-title" id="flow-card-title">${esc(n.label)}</h3>
+        <div class="fc-head-main">
+          <h3 class="fc-title" id="flow-card-title">${esc(n.label)}</h3>
+          <span class="pill fc-status st-${esc(st)}">${esc(statusWord)}</span>
+        </div>
         <button type="button" class="fc-close" id="flow-card-close" aria-label="Close node details">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
@@ -1750,6 +1757,7 @@
         <div class="fc-stat"><b>${dur}</b><span>Duration</span></div>
         <div class="fc-stat"><b>${e2e}</b><span>E2E</span></div>
         <div class="fc-stat"><b>${tin} / ${tout}</b><span>Tokens in/out</span></div>
+        <div class="fc-stat"><b>${tokTotal}</b><span>Tokens</span></div>
       </div>
       <div class="fc-body">
         ${summary?`<p style="margin:.4rem 0 .1rem;color:var(--body)">${esc(summary)}</p>`:""}
