@@ -146,6 +146,36 @@ await send("Emulation.setEmulatedMedia", { features: [] });
 await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
 await sleep(150);
 
+// Focus mode: overlay + pinned chrome + Esc precedence + focus restore.
+await evalJs(`document.querySelector('#flow-focus-btn').click()`);
+await sleep(300);
+const ovInfo = await evalJs(`(()=>{
+  const o = document.getElementById('canvas-focus');
+  if(!o) return null;
+  return {
+    modal: o.getAttribute('aria-modal'),
+    syn: (o.querySelector('.syn-pill')||{}).textContent || '',
+    pin: (o.querySelector('.cf-id')||{}).textContent || '',
+    nodes: o.querySelectorAll('.flow-node[data-node-id]').length
+  };
+})()`);
+check("focus overlay opens with canvas", !!ovInfo && ovInfo.nodes >= 9, `nodes=${ovInfo && ovInfo.nodes}`);
+check("focus chrome pins SYNTHETIC + pin", !!(ovInfo && ovInfo.syn.includes("SYNTHETIC") && ovInfo.pin.length > 0), JSON.stringify(ovInfo));
+check("focus overlay is modal dialog", !!(ovInfo && ovInfo.modal === "true"));
+
+await evalJs(`document.querySelector('#canvas-focus [data-node-id="span-evidence"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+await sleep(220);
+check("card opens inside focus overlay", (await evalJs(`!!document.getElementById('flow-card')`)) === true);
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(160);
+check("Esc closes card while focus open", (await evalJs(`!document.getElementById('flow-card')`)) === true);
+check("focus overlay still open after first Esc", (await evalJs(`!!document.getElementById('canvas-focus')`)) === true);
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(200);
+check("second Esc exits focus overlay", (await evalJs(`!document.getElementById('canvas-focus')`)) === true);
+const restoredId = await evalJs(`document.activeElement && document.activeElement.id`);
+check("focus restored to opener", restoredId === "flow-focus-btn", `active=${restoredId}`);
+
 // Mobile: card becomes a bottom sheet.
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 await sleep(250);

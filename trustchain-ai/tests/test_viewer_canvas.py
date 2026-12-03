@@ -78,6 +78,15 @@ def test_flow_pulse_killed_under_reduced_motion(tmp_path, monkeypatch, rag_index
     assert "ignited" in rm
 
 
+def test_focus_mode_chrome_pins_synthetic_badge(tmp_path, monkeypatch, rag_index) -> None:
+    # Honesty rule: the synthetic-data badge must survive into fullscreen chrome.
+    html = _viewer_html(tmp_path, monkeypatch, rag_index)
+    assert "flow-focus-btn" in html
+    assert "canvas-focus" in html
+    assert "SYNTHETIC" in html
+    assert "flow-status" in html
+
+
 # NOTE: contract tests for the focus-mode chrome (SYNTHETIC pill) and the
 # reduced-motion pulse kill are added in the B4/B5 commits, red-first, together
 # with the code that implements them.

@@ -563,7 +563,7 @@
   .st-skipped{color:var(--muted)}
   @media (hover:hover) and (pointer:fine){.flow-node:hover rect{stroke-width:2.2}}
   /* ── Flow Node Detail Card (popover / bottom sheet) ─────────────────────── */
-  #flow-card{position:fixed;z-index:120;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-pop);max-width:340px;min-width:260px;font-size:.82rem;display:none}
+  #flow-card{position:fixed;z-index:160;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-pop);max-width:340px;min-width:260px;font-size:.82rem;display:none}
   #flow-card.open{display:block;animation:fc-in 180ms var(--ease-out)}
   @keyframes fc-in{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
   #flow-card .fc-head{display:flex;align-items:flex-start;gap:.5rem;justify-content:space-between;padding:.75rem .85rem .55rem;border-bottom:1px solid var(--border-soft)}
@@ -590,6 +590,22 @@
   @keyframes flowPulse{from{stroke-dashoffset:0}to{stroke-dashoffset:-36}}
   .flow-edge.dimmed{opacity:.35}
   .page-hidden .flow-edge.pulsing{animation-play-state:paused}
+  /* ── Focus Mode (fullscreen overlay + fallback) ──────────────────────────── */
+  .canvas-focus{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column;padding:1rem;box-sizing:border-box;animation:cf-in 200ms var(--ease-out)}
+  @keyframes cf-in{from{opacity:0}to{opacity:1}}
+  .canvas-focus .flow-pane{flex:1;margin-bottom:0;min-height:0}
+  .canvas-focus .flow-pane svg{height:100%}
+  .canvas-focus .flow-canvas{height:100%}
+  .cf-top{display:flex;align-items:center;gap:.6rem;padding-bottom:.75rem;flex-wrap:wrap}
+  .cf-id{font-size:.76rem;color:var(--muted);word-break:break-all}
+  .cf-exit{margin-left:auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-sm);cursor:pointer;color:var(--muted)}
+  .cf-exit:hover{color:var(--ink);border-color:var(--accent)}
+  .cf-controls{position:absolute;left:1rem;bottom:1rem;display:flex;gap:.35rem;align-items:center;background:var(--bg-panel);border:1px solid var(--border);border-radius:999px;padding:.3rem .4rem}
+  .cf-controls button{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;border-radius:999px;cursor:pointer;color:var(--ink);font-size:1rem;font-weight:600}
+  .cf-controls button:hover{border-color:var(--border)}
+  .cf-controls button:disabled{opacity:.4;cursor:default}
+  .cf-controls span{font-size:.74rem;min-width:44px;text-align:center;color:var(--muted)}
+  .cf-hint{position:absolute;right:1rem;bottom:1.15rem;font-size:.72rem;color:var(--muted)}
   @media (max-width:640px){
     #flow-card{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-width:none;max-height:60vh;border-radius:var(--r-lg) var(--r-lg) 0 0}
     #flow-card.open{animation-name:fc-sheet}
@@ -1049,7 +1065,7 @@
     lastReplayReport: null
   };
   // Live flow canvas state (shared by trace and runs canvases)
-  const flowState = { nodes:null, edges:[], selectedId:null, focus:false, view:null, lastAnchor:null, host:null };
+  const flowState = { nodes:null, edges:[], selectedId:null, focus:false, view:null, lastAnchor:null, host:null, activeFlow:null, activeKind:"trace", focusOpener:null };
 
   const shell = $("#app-shell");
   const simAction = $("#sim-action");
@@ -1641,6 +1657,8 @@
     flowState.nodes = new Map(flow.nodes.map(n=>[n.id, n]));
     flowState.edges = flow.edges;
     flowState.host = container;
+    flowState.activeFlow = flow;
+    flowState.activeKind = o.kind || "trace";
     $$(".flow-node", container).forEach(g=>{
       const pick = ()=>{
         $$(".flow-node", container).forEach(x=>x.classList.toggle("selected", x===g));
@@ -1764,6 +1782,66 @@
     if(anchor) try{ anchor.focus(); }catch{}
   }
 
+  function flowExpandIcon(){ return `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`; }
+
+  function trapFocusIn(root, e){
+    const f = $$("button,[href],input,select,textarea,[tabindex]:not([tabindex=\"-1\"])", root).filter(el=>!el.disabled);
+    if(!f.length) return;
+    const first = f[0], last = f[f.length-1];
+    if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+  }
+
+  function enterFocusMode(openerBtn){
+    if(flowState.focus) return;
+    const flow = flowState.activeFlow;
+    if(!flow || !flow.nodes.length) return;
+    flowState.focus = true;
+    flowState.focusOpener = openerBtn || null;
+    const pin = flowState.activeKind==="run" ? (selectedRunId || state.caseId || "")
+      : (state.caseId || "") + ((state.lastTrace||{}).trace_id ? " · "+(state.lastTrace||{}).trace_id : "");
+    const ov = document.createElement("div");
+    ov.id = "canvas-focus";
+    ov.className = "canvas-focus";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-label", "Focus mode: live flow canvas");
+    ov.innerHTML = `
+      <div class="cf-top">
+        <span class="syn-pill">SYNTHETIC</span>
+        <span class="mono cf-id">${esc(pin)}</span>
+        <button type="button" class="cf-exit" id="cf-exit" aria-label="Exit focus mode">${flowExpandIcon()}</button>
+      </div>
+      <div id="focus-canvas-host" class="flow-pane"></div>
+      <div class="cf-controls" aria-label="Canvas zoom controls">
+        <button type="button" id="cf-zoom-out" aria-label="Zoom out" disabled>−</button>
+        <span class="mono" id="cf-zoom-lvl">100%</span>
+        <button type="button" id="cf-zoom-in" aria-label="Zoom in" disabled>+</button>
+        <button type="button" id="cf-zoom-reset" aria-label="Reset zoom" disabled>Reset</button>
+      </div>
+      <div class="cf-hint mono" aria-hidden="true">scroll · drag · Esc</div>`;
+    document.body.appendChild(ov);
+    renderFlowCanvas($("#focus-canvas-host", ov), flow, {kind: flowState.activeKind});
+    ov.addEventListener("keydown", e=>{
+      if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); exitFocusMode(); }
+      else if(e.key==="Tab") trapFocusIn(ov, e);
+    });
+    $("#cf-exit", ov).addEventListener("click", ()=>exitFocusMode());
+    if(ov.requestFullscreen) ov.requestFullscreen().catch(()=>{});
+    $("button", ov).focus();
+  }
+
+  function exitFocusMode(){
+    const ov = $("#canvas-focus");
+    if(!ov) return;
+    flowState.focus = false;
+    if(document.fullscreenElement === ov && document.exitFullscreen) document.exitFullscreen();
+    ov.remove();
+    const op = flowState.focusOpener;
+    flowState.focusOpener = null;
+    if(op && document.contains(op)) op.focus();
+  }
+
   function clearFlowSelection(){
     flowState.selectedId = null;
     $$(".flow-node.selected").forEach(x=>x.classList.remove("selected"));
@@ -1827,7 +1905,9 @@
     document.body.appendChild(d);
   }());
   document.addEventListener("keydown", e=>{
-    if(e.key==="Escape" && $("#flow-card")) closeFlowCard();
+    if(e.key!=="Escape") return;
+    if($("#flow-card")) closeFlowCard();
+    else if($("#canvas-focus")) exitFocusMode();
   });
 
   function renderGraphTab(d, trace){
@@ -1874,6 +1954,7 @@
           ${["ok","warn","blocked","skipped"].map(st=>`
             <span class="flow-legend-chip st-${st}">${flowStatusIcon(st)}${st}</span>`).join("")}
         </div>
+        <button type="button" class="btn-secondary" id="flow-focus-btn">${flowExpandIcon()} Focus mode</button>
       </div>
       <div id="flow-canvas-host" class="flow-pane"></div>
       <table class="data-table tnum">
@@ -1885,6 +1966,7 @@
       </table>
     `;
     renderFlowCanvas($("#flow-canvas-host"), buildTraceFlow(trace, d.spans||[]), {kind:"trace"});
+    $("#flow-focus-btn")?.addEventListener("click", e=>enterFocusMode(e.currentTarget));
   }
 
   function renderAiTab(d, trace){
@@ -2803,7 +2885,7 @@
         </div>
         ${approvalHtml}
         ${outcomeHtml}
-        ${steps.length ? `<div id="run-flow-canvas" class="flow-pane"></div>` : renderRunSvg(dag)}
+        ${steps.length ? `<div class="flow-toolbar"><button type="button" class="btn-secondary" id="flow-focus-btn-runs">${flowExpandIcon()} Focus mode</button></div><div id="run-flow-canvas" class="flow-pane"></div>` : renderRunSvg(dag)}
         <div class="waterfall-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem">
             <strong style="font-size:.84rem">Step Execution Waterfall</strong>
@@ -2850,7 +2932,10 @@
         </div>
       `;
       const runFlowHost = $("#run-flow-canvas", body);
-      if(runFlowHost) renderFlowCanvas(runFlowHost, buildRunFlow(run, steps), {kind:"run"});
+      if(runFlowHost){
+        renderFlowCanvas(runFlowHost, buildRunFlow(run, steps), {kind:"run"});
+        $("#flow-focus-btn-runs", body).addEventListener("click", e=>enterFocusMode(e.currentTarget));
+      }
       const nodeMap = new Map((dag.nodes||[]).map(n=>[n.id, n]));
       $$(".dag-node", body).forEach(g=>{
         const pick = ()=>{
