@@ -545,19 +545,20 @@
   .flow-legend-chip.st-warn{color:var(--ochre)}
   .flow-legend-chip.st-blocked{color:var(--coral)}
   .flow-legend-chip.st-skipped{color:var(--muted)}
-  .flow-pane{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--r-md);min-height:380px;overflow:hidden;position:relative;margin-bottom:.75rem}
+  .flow-pane{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--r-md);min-height:380px;overflow:hidden;position:relative;margin-bottom:.75rem;background-image:radial-gradient(color-mix(in srgb,var(--border) 60%,transparent) 1px,transparent 1px);background-size:22px 22px}
   .flow-canvas svg{display:block;width:100%;height:auto}
   .flow-ic{width:11px;height:11px;vertical-align:-1px}
-  .flow-node{cursor:pointer;transition:transform 160ms var(--ease-out);transform-origin:84px 28px}
-  .flow-node rect{transition:stroke-width 140ms var(--ease-out);stroke:currentColor}
+  .flow-node{cursor:pointer;transition:transform 160ms var(--ease-out);transform-origin:84px 28px;outline:none}
+  .flow-node rect{transition:stroke-width 140ms var(--ease-out),stroke 160ms var(--ease-out);stroke:currentColor}
   .flow-node:focus-visible rect,.flow-node.selected rect{stroke-width:2.8}
-  .flow-node.selected{transform:scale(1.02)}
+  .flow-node.selected rect{stroke:var(--accent)}
+  .flow-node.selected{transform:scale(1.02);filter:drop-shadow(0 0 6px var(--ring))}
   .flow-eyebrow{font-size:9px;font-weight:700;letter-spacing:.07em;fill:var(--muted)}
   .flow-label{font-size:11px;font-weight:700;fill:var(--ink)}
   .flow-badges text{font-size:10px}
   .flow-mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
   .flow-muted{fill:var(--muted)}
-  .flow-edge{fill:none;stroke:var(--muted);transition:opacity 160ms var(--ease-out)}
+  .flow-edge{fill:none;stroke:var(--muted);stroke-width:1.6;transition:opacity 160ms var(--ease-out)}
   .flow-edge.influence{stroke-dasharray:4 3;opacity:.55}
   .flow-edge-label{font-size:9px;fill:var(--muted)}
   .st-ok{color:var(--data-teal)}
@@ -565,6 +566,15 @@
   .st-blocked{color:var(--coral)}
   .st-skipped{color:var(--muted)}
   @media (hover:hover) and (pointer:fine){.flow-node:hover rect{stroke-width:2.2}}
+  .flow-canvas > *{opacity:0;animation:flowRiseIn 260ms var(--ease-out) both}
+  .flow-canvas > *:nth-child(2){animation-delay:40ms}
+  .flow-canvas > *:nth-child(3){animation-delay:70ms}
+  .flow-canvas > *:nth-child(4){animation-delay:96ms}
+  .flow-canvas > *:nth-child(5){animation-delay:118ms}
+  .flow-canvas > *:nth-child(6){animation-delay:136ms}
+  .flow-canvas > *:nth-child(7){animation-delay:154ms}
+  .flow-canvas > *:nth-child(n+8){animation-delay:170ms}
+  @keyframes flowRiseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   /* ── Flow Node Detail Card (popover / bottom sheet) ─────────────────────── */
   #flow-card{position:fixed;z-index:160;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-pop);max-width:340px;min-width:260px;font-size:.82rem;display:none}
   #flow-card.open{display:block;animation:fc-in 180ms var(--ease-out)}
@@ -594,7 +604,7 @@
   .flow-edge.dimmed{opacity:.35}
   .page-hidden .flow-edge.pulsing{animation-play-state:paused}
   /* ── Focus Mode (fullscreen overlay + fallback) ──────────────────────────── */
-  .canvas-focus{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column;padding:1rem;box-sizing:border-box;animation:cf-in 200ms var(--ease-out);overscroll-behavior:contain}
+  .canvas-focus{position:fixed;inset:0;z-index:150;background-color:var(--bg);background-image:radial-gradient(1100px 520px at 50% -12%,color-mix(in srgb,var(--teal) 8%,transparent),transparent 62%);display:flex;flex-direction:column;padding:1rem;box-sizing:border-box;animation:cf-in 200ms var(--ease-out);overscroll-behavior:contain}
   @keyframes cf-in{from{opacity:0}to{opacity:1}}
   .canvas-focus.closing{animation:cf-out 170ms var(--ease-out) forwards}
   @keyframes cf-out{from{opacity:1}to{opacity:0}}
@@ -1630,8 +1640,8 @@
     const dur = flowDurationText(n);
     const tok = flowTokenText(n);
     const tokX = 14 + Math.min(dur.length*6 + 8, 80);
-    return `<g transform="translate(${Math.round(p.x)},${Math.round(p.y)})"><g class="flow-node st-${esc(st)}" data-node-id="${esc(n.id)}" tabindex="0" role="button" aria-label="Step ${i+1}: ${esc(n.label)}. ${statusWord}. ${dur}.">
-      <rect width="${boxW}" height="${boxH}" rx="8" fill="var(--bg)" stroke-width="1.7"/>
+    return `<g transform="translate(${Math.round(p.x)},${Math.round(p.y)})" class="flow-node st-${st}" data-node-id="${esc(n.id)}" tabindex="0" role="button" aria-label="Step ${i+1}: ${esc(n.label)}. ${statusWord}. ${dur}.">
+      <rect width="${boxW}" height="${boxH}" rx="10" fill="var(--bg)" stroke-width="1.7"/>
       <text x="10" y="17" class="flow-eyebrow">${esc(n.kind)}</text>
       <text x="10" y="32" class="flow-label">${esc(String(n.label).slice(0,22))}</text>
       <g transform="translate(10,43)" class="flow-badges">
@@ -1639,7 +1649,7 @@
         <text x="14" y="9" class="flow-mono">${dur}</text>
         <text x="${tokX}" y="9" class="flow-muted">${tok}</text>
       </g>
-    </g></g>`;
+    </g>`;
   }
 
   function flowEdgeSvg(e, pos, boxW, boxH){
@@ -1651,7 +1661,7 @@
     const influence = e.kind==="influence" ? " influence" : "";
     const dash = e.kind==="influence" ? ' stroke-dasharray="4 3"' : "";
     const lbl = e.label ? ` <text x="${(x1+x2)/2}" y="${(y1+y2)/2-6}" text-anchor="middle" class="flow-edge-label">${esc(String(e.label).slice(0,16))}</text>` : "";
-    return `<path class="flow-edge${influence}" data-flow-edge="${esc(e.from)}:${esc(e.to)}" d="M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}" fill="none" stroke-width="1.5" opacity="0.85"${dash}/>${lbl}`;
+    return `<path class="flow-edge${influence}" data-flow-edge="${esc(e.from)}:${esc(e.to)}" d="M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}" fill="none" stroke-width="1.6" stroke-linecap="round"${dash}/>${lbl}`;
   }
 
   function renderFlowCanvas(container, flow, opts){
@@ -1855,8 +1865,18 @@
   let flowDrag = null, flowDragRaf = null;
   function onFlowPointerDown(e){
     if(!flowState.focus || e.target.closest(".flow-node")) return;
-    flowDrag = {id:e.pointerId, sx:e.clientX, sy:e.clientY, x:flowState.view.x, y:flowState.view.y, moved:0, svg:e.currentTarget, pending:null};
+    flowDrag = {id:e.pointerId, sx:e.clientX, sy:e.clientY, startView:{...flowState.view}, moved:0, svg:e.currentTarget, pending:null};
     e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function applyFlowDrag(){
+    if(!flowDrag || !flowDrag.pending) return;
+    const {dx, dy} = flowDrag.pending;
+    const rect = flowDrag.svg.getBoundingClientRect();
+    const v = {...flowDrag.startView};
+    v.x = flowDrag.startView.x - dx*(v.w/rect.width);
+    v.y = flowDrag.startView.y - dy*(v.h/rect.height);
+    flowState.view = v;
+    applyViewBox(flowDrag.svg, v);
   }
   function onFlowPointerMove(e){
     if(!flowDrag || flowDrag.id!==e.pointerId) return;
@@ -1866,25 +1886,13 @@
     if(flowDragRaf) return;
     flowDragRaf = requestAnimationFrame(()=>{
       flowDragRaf = null;
-      if(!flowDrag || !flowDrag.pending) return;
-      const {dx, dy} = flowDrag.pending;
-      const rect = flowDrag.svg.getBoundingClientRect();
-      flowState.view.x = flowDrag.x - dx*(flowState.view.w/rect.width);
-      flowState.view.y = flowDrag.y - dy*(flowState.view.h/rect.height);
-      applyViewBox(flowDrag.svg, flowState.view);
+      applyFlowDrag();
     });
   }
   function onFlowPointerUp(e){
     if(!flowDrag || flowDrag.id!==e.pointerId) return;
     flowState._dragMoved = flowDrag.moved;
     if(flowDragRaf){ cancelAnimationFrame(flowDragRaf); flowDragRaf = null; }
-    if(flowDrag.pending){
-      const {dx, dy} = flowDrag.pending;
-      const rect = flowDrag.svg.getBoundingClientRect();
-      flowState.view.x = flowDrag.x - dx*(flowState.view.w/rect.width);
-      flowState.view.y = flowDrag.y - dy*(flowState.view.h/rect.height);
-      applyViewBox(flowDrag.svg, flowState.view);
-    }
     flowDrag = null;
   }
 
