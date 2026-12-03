@@ -2027,10 +2027,19 @@
     d.setAttribute("aria-live", "polite");
     document.body.appendChild(d);
   }());
+  function routeEscape(){
+    if($("#flow-card")){ closeFlowCard(); return true; }
+    if($("#canvas-focus")){ exitFocusMode(); return true; }
+    if(cmdBack.classList.contains("open")){ closeCmd(); return true; }
+    if(shell.classList.contains("drawer-open")){
+      shell.classList.remove("drawer-open");
+      $("#mob-menu").setAttribute("aria-expanded", "false");
+      return true;
+    }
+    return false;
+  }
   document.addEventListener("keydown", e=>{
-    if(e.key!=="Escape") return;
-    if($("#flow-card")) closeFlowCard();
-    else if($("#canvas-focus")) exitFocusMode();
+    if(e.key==="Escape") routeEscape();
   });
 
   function renderGraphTab(d, trace){
@@ -3250,7 +3259,6 @@
   });
   document.addEventListener("keydown", e=>{
     if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openCmd(); }
-    if(e.key==="Escape"){ closeCmd(); shell.classList.remove("drawer-open"); $("#mob-menu").setAttribute("aria-expanded", "false"); }
     if(e.key==="Tab" && cmdBack.classList.contains("open")){
       const focusables = [cmdInput, ...$$(".cmd-opt", cmdList)];
       if(!focusables.length) return;

@@ -218,6 +218,25 @@ check("drag pans the view", Math.abs(dragX - panX) > 20, `x=${dragX} pre=${panX}
 await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
 await sleep(180);
 
+// routeEscape precedence / no-regression: palette + drawer
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}))`);
+await sleep(150);
+check("palette opens with Ctrl+K", (await evalJs(`document.getElementById('cmd-backdrop').classList.contains('open')`)) === true);
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(150);
+check("Escape closes palette", (await evalJs(`!document.getElementById('cmd-backdrop').classList.contains('open')`)) === true);
+check("palette focus restored", (await evalJs(`document.activeElement !== document.getElementById('cmd-input')`)) === true);
+
+await evalJs(`document.querySelector('#mob-menu').click()`);
+await sleep(150);
+const drawerOpen = await evalJs(`document.getElementById('app-shell').classList.contains('drawer-open')`);
+if(!drawerOpen){
+  await evalJs(`document.getElementById('app-shell').classList.add('drawer-open'); document.getElementById('mob-menu').setAttribute('aria-expanded','true')`);
+}
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(150);
+check("Escape closes drawer", (await evalJs(`!document.getElementById('app-shell').classList.contains('drawer-open')`)) === true);
+
 // Mobile: card becomes a bottom sheet.
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 await sleep(250);

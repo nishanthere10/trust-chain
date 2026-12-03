@@ -78,6 +78,12 @@ def test_flow_pulse_killed_under_reduced_motion(tmp_path, monkeypatch, rag_index
     assert "ignited" in rm
 
 
+def test_escape_router_ships(tmp_path, monkeypatch, rag_index) -> None:
+    # A single Esc router owns precedence: card → focus mode → palette → drawer.
+    html = _viewer_html(tmp_path, monkeypatch, rag_index)
+    assert "routeEscape" in html
+
+
 def test_focus_mode_chrome_pins_synthetic_badge(tmp_path, monkeypatch, rag_index) -> None:
     # Honesty rule: the synthetic-data badge must survive into fullscreen chrome.
     html = _viewer_html(tmp_path, monkeypatch, rag_index)
