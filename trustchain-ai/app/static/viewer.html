@@ -240,6 +240,10 @@
   }
   .wf-col{display:flex;flex-direction:column;gap:.22rem;min-width:150px;flex:1}
   .wf-col label{font-size:.71rem;font-weight:600;color:var(--muted);letter-spacing:.01em}
+  .form-field{display:flex;flex-direction:column;gap:.25rem;justify-content:end}
+  .form-field label{font-size:.71rem;font-weight:600;color:var(--muted);letter-spacing:.01em}
+  .form-field label span{color:var(--coral-text);font-weight:700}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   .ctrl{
     height:var(--control-h);background:var(--bg-panel);color:var(--ink);border:1px solid var(--border);
     border-radius:var(--r-sm);padding:.4rem .7rem;font:inherit;font-size:.83rem;width:100%;
@@ -541,7 +545,7 @@
         <div class="sb-logo" aria-hidden="true">T</div>
         <span class="sb-title sb-hide">TrustChain AI</span>
       </div>
-      <button type="button" class="icon-btn" id="sb-collapse" aria-label="Toggle sidebar">
+      <button type="button" class="icon-btn" id="sb-collapse" aria-label="Toggle sidebar" aria-expanded="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M21 12H9"/></svg>
       </button>
     </div>
@@ -612,7 +616,7 @@
   <div class="main-col">
     <header class="topbar">
       <div class="tb-left">
-        <button type="button" class="icon-btn mob-only" id="mob-menu" aria-label="Open menu">
+        <button type="button" class="icon-btn mob-only" id="mob-menu" aria-label="Open menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
         </button>
         <span class="syn-pill">SYNTHETIC</span>
@@ -695,21 +699,21 @@
 
           <!-- Right Split: Tabbed Inspector -->
           <div class="pane" aria-label="Trace inspector">
-            <div class="tabs-bar" role="tablist" id="tabs-bar">
+            <div class="tabs-bar" role="tablist" id="tabs-bar" aria-label="Trace inspector sections">
               <div class="tab-indicator" id="tab-indicator"></div>
-              <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="overview">Overview</button>
-              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="explain">Why This Decision?</button>
-              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="graph">Provenance SVG</button>
-              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ai">Rules &amp; Claim Check</button>
-              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="audit">Audit &amp; JSON</button>
-              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="outcome">Outcomes</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview" data-tab="overview" tabindex="0">Overview</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-explain" aria-selected="false" aria-controls="panel-explain" data-tab="explain" tabindex="-1">Why This Decision?</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-graph" aria-selected="false" aria-controls="panel-graph" data-tab="graph" tabindex="-1">Provenance SVG</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-ai" aria-selected="false" aria-controls="panel-ai" data-tab="ai" tabindex="-1">Rules &amp; Claim Check</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-audit" aria-selected="false" aria-controls="panel-audit" data-tab="audit" tabindex="-1">Audit &amp; JSON</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-outcome" aria-selected="false" aria-controls="panel-outcome" data-tab="outcome" tabindex="-1">Outcomes</button>
             </div>
-            <div class="tab-panel active" id="panel-overview" role="tabpanel"></div>
-            <div class="tab-panel" id="panel-explain" role="tabpanel"></div>
-            <div class="tab-panel" id="panel-graph" role="tabpanel"></div>
-            <div class="tab-panel" id="panel-ai" role="tabpanel"></div>
-            <div class="tab-panel" id="panel-audit" role="tabpanel"></div>
-            <div class="tab-panel" id="panel-outcome" role="tabpanel"></div>
+            <div class="tab-panel active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0"></div>
+            <div class="tab-panel" id="panel-explain" role="tabpanel" aria-labelledby="tab-explain" tabindex="0"></div>
+            <div class="tab-panel" id="panel-graph" role="tabpanel" aria-labelledby="tab-graph" tabindex="0"></div>
+            <div class="tab-panel" id="panel-ai" role="tabpanel" aria-labelledby="tab-ai" tabindex="0"></div>
+            <div class="tab-panel" id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" tabindex="0"></div>
+            <div class="tab-panel" id="panel-outcome" role="tabpanel" aria-labelledby="tab-outcome" tabindex="0"></div>
           </div>
         </div>
       </section>
@@ -720,8 +724,7 @@
           <div class="hero-grid">
             <div>
               <div class="hero-head">
-                <h1 class="hero-title">Agent Runs</h1>
-                <span class="hero-pill"><span class="dot" aria-hidden="true"></span>Policy &amp; audit layer</span>
+                <h2 class="hero-title">Agent Runs</h2>                <span class="hero-pill"><span class="dot" aria-hidden="true"></span>Policy &amp; audit layer</span>
               </div>
               <p class="hero-sub">Inspect every step: evidence tiers, conflicts, Data Trust Score, rejected alternatives, rule guards, and signed audit receipts.</p>
             </div>
@@ -868,9 +871,18 @@
             <details style="margin-bottom:.85rem">
               <summary style="cursor:pointer;font-weight:700;font-size:.84rem">+ Index Custom Policy Rule into Qdrant &amp; Kùzu</summary>
               <form id="ingest-rule-form" class="ingest-grid" style="margin-top:.55rem">
-                <input class="ctrl" id="ing-rule-id" placeholder="Rule ID (e.g. RBI/2026-27/CUSTOM-1)" required>
-                <input class="ctrl" id="ing-title" placeholder="Rule Title (e.g. Digital Consent Cooling Period)" required>
-                <input class="ctrl" id="ing-text" style="grid-column:1 / -1" placeholder="Verbatim policy rule text to embed in Qdrant…" required>
+                <div class="form-field">
+                  <label for="ing-rule-id">Rule ID <span aria-hidden="true">*</span></label>
+                  <input class="ctrl" id="ing-rule-id" placeholder="e.g. RBI/2026-27/CUSTOM-1" required>
+                </div>
+                <div class="form-field">
+                  <label for="ing-title">Rule Title <span aria-hidden="true">*</span></label>
+                  <input class="ctrl" id="ing-title" placeholder="e.g. Digital Consent Cooling Period" required>
+                </div>
+                <div class="form-field" style="grid-column:1 / -1">
+                  <label for="ing-text">Verbatim policy rule text <span aria-hidden="true">*</span></label>
+                  <input class="ctrl" id="ing-text" placeholder="Rule text to embed in Qdrant…" required>
+                </div>
                 <button type="submit" class="btn-primary">Index into Qdrant</button>
                 <span id="ing-status" style="font-size:.78rem;align-self:center;color:var(--muted)"></span>
               </form>
@@ -897,10 +909,11 @@
 <!-- ── Ctrl+K Command Palette ──────────────────────────────────────────────── -->
 <div class="cmd-backdrop" id="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Command palette">
   <div class="cmd-dialog">
-    <input id="cmd-input" class="cmd-input" placeholder="Jump to case, view, theme, or RBI rule…" autocomplete="off">
+    <input id="cmd-input" class="cmd-input" aria-label="Search commands" placeholder="Jump to case, view, theme, or RBI rule…" autocomplete="off">
     <div class="cmd-list" id="cmd-list"></div>
   </div>
 </div>
+<div class="sr-only" id="cmd-status" role="status" aria-live="polite"></div>
 
 <script>
   // Heavy chart/graph libraries load on first use, not on page load.
@@ -1001,11 +1014,23 @@
   $("#theme-toggle").addEventListener("click", toggleTheme);
 
   $("#sb-collapse").addEventListener("click", ()=>{
-    if(window.innerWidth < 1024) shell.classList.toggle("drawer-open");
-    else shell.classList.toggle("collapsed");
+    if(window.innerWidth < 1024){
+      const open = shell.classList.toggle("drawer-open");
+      $("#mob-menu").setAttribute("aria-expanded", String(open));
+      $("#sb-collapse").setAttribute("aria-expanded", String(!open));
+    }else{
+      const collapsed = shell.classList.toggle("collapsed");
+      $("#sb-collapse").setAttribute("aria-expanded", String(!collapsed));
+    }
   });
-  $("#mob-menu").addEventListener("click", ()=>shell.classList.add("drawer-open"));
-  $("#sb-backdrop").addEventListener("click", ()=>shell.classList.remove("drawer-open"));
+  $("#mob-menu").addEventListener("click", ()=>{
+    shell.classList.add("drawer-open");
+    $("#mob-menu").setAttribute("aria-expanded", "true");
+  });
+  $("#sb-backdrop").addEventListener("click", ()=>{
+    shell.classList.remove("drawer-open");
+    $("#mob-menu").setAttribute("aria-expanded", "false");
+  });
 
   // ── URL Sync & Views ─────────────────────────────────────────────────────
   function syncUrl(){
@@ -1028,10 +1053,16 @@
 
   function switchView(view){
     state.view = view;
-    $$(".sb-item[data-view]").forEach(b=>b.classList.toggle("active", b.dataset.view===view));
+    $$(".sb-item[data-view]").forEach(b=>{
+      const on = b.dataset.view===view;
+      b.classList.toggle("active", on);
+      if(on) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
     $$(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+view));
     $("#crumb-view").textContent = view.charAt(0).toUpperCase()+view.slice(1);
     shell.classList.remove("drawer-open");
+    $("#mob-menu").setAttribute("aria-expanded", "false");
     syncUrl();
     if(view!=="runs" && typeof setRunsLive === "function") setRunsLive(false);
     if(view==="runs") loadRunsView();
@@ -1056,6 +1087,7 @@
     $$(".tab-btn").forEach(b=>{
       const sel = b.dataset.tab === tab;
       b.setAttribute("aria-selected", sel ? "true" : "false");
+      b.setAttribute("tabindex", sel ? "0" : "-1");
       if(sel) activeBtn = b;
     });
     $$(".tab-panel").forEach(p=>p.classList.toggle("active", p.id==="panel-"+tab));
@@ -1063,6 +1095,20 @@
     syncUrl();
   }
   $$(".tab-btn").forEach(b=>b.addEventListener("click", ()=>switchTab(b.dataset.tab)));
+  $("#tabs-bar").addEventListener("keydown", e=>{
+    const tabs = $$(".tab-btn");
+    const i = tabs.indexOf(document.activeElement);
+    if(i < 0) return;
+    let next = null;
+    if(e.key === "ArrowRight") next = tabs[(i+1)%tabs.length];
+    else if(e.key === "ArrowLeft") next = tabs[(i-1+tabs.length)%tabs.length];
+    else if(e.key === "Home") next = tabs[0];
+    else if(e.key === "End") next = tabs[tabs.length-1];
+    else return;
+    e.preventDefault();
+    switchTab(next.dataset.tab);
+    next.focus();
+  });
   window.addEventListener("resize", ()=>moveTabIndicator($('.tab-btn[aria-selected="true"]')));
 
   // ── Health Poll ──────────────────────────────────────────────────────────
@@ -1918,7 +1964,7 @@
     $("#sim-ms-pill").textContent = `${d.sim_ms} ms · ${d.cases_evaluated} cases`;
     const rows = (d.changed_cases||[]).map(c=>`
       <tr>
-        <td data-label="ID"><button type="button" class="btn-secondary" style="min-height:30px;padding:.15rem .45rem;font-size:.74rem" data-sim-jump="${esc(c.id)}">${esc(c.id)}</button></td>
+        <td data-label="ID"><button type="button" class="btn-secondary" style="min-height:34px;padding:.2rem .5rem;font-size:.74rem" data-sim-jump="${esc(c.id)}">${esc(c.id)}</button></td>
         <td data-label="Action">${esc(c.action_name)}</td>
         <td data-label="Route">${esc(c.before_route)} → ${esc(c.after_route)}</td>
         <td data-label="Rules">${esc((c.newly_triggered_rules||[]).join(", ")||"—")}</td>
@@ -2051,7 +2097,7 @@
           ${(data.traces||[]).map(t=>`
             <tr>
               <td data-label="#">${t.seq}</td>
-              <td data-label="Trace"><button type="button" class="btn-secondary" style="min-height:30px;padding:.15rem .45rem;font-size:.74rem" data-jump-trace="${esc(t.trace_id)}" data-jump-case="${esc(t.case_id)}">${esc(t.trace_id)}</button></td>
+              <td data-label="Trace"><button type="button" class="btn-secondary" style="min-height:34px;padding:.2rem .5rem;font-size:.74rem" data-jump-trace="${esc(t.trace_id)}" data-jump-case="${esc(t.case_id)}">${esc(t.trace_id)}</button></td>
               <td data-label="Case">${esc(t.case_id)}</td>
               <td data-label="Route">${esc(t.route)}</td>
               <td data-label="Conf">${t.confidence_final}%</td>
@@ -2492,8 +2538,13 @@
   $("#runs-demo-coding").addEventListener("click", runCodingDemo);
 
   // ── Ctrl+K Command Palette ───────────────────────────────────────────────
-  const cmdBack = $("#cmd-backdrop"), cmdInput = $("#cmd-input"), cmdList = $("#cmd-list");
-  let cmdFiltered = [], cmdIndex = 0;
+  const cmdBack = $("#cmd-backdrop"), cmdInput = $("#cmd-input"), cmdList = $("#cmd-list"), cmdStatus = $("#cmd-status");
+  let cmdFiltered = [], cmdIndex = 0, cmdOpener = null;
+  function closeCmd(){
+    cmdBack.classList.remove("open");
+    if(cmdOpener && document.contains(cmdOpener)) cmdOpener.focus();
+    cmdOpener = null;
+  }
   function cmdItems(){
     return [
       ...$$(".case-btn").map(b=>{
@@ -2512,11 +2563,13 @@
   }
   function highlightCmd(){
     $$(".cmd-opt", cmdList).forEach((el,i)=>el.classList.toggle("selected", i===cmdIndex));
+    const it = cmdFiltered[cmdIndex];
+    if(it && cmdStatus) cmdStatus.textContent = `${cmdIndex+1} of ${cmdFiltered.length}: ${it.label}`;
   }
   function execCmd(idx){
     const item = cmdFiltered[idx];
     if(!item) return;
-    cmdBack.classList.remove("open");
+    closeCmd();
     item.run();
   }
   function renderCmd(q=""){
@@ -2526,9 +2579,12 @@
     cmdList.innerHTML = cmdFiltered.map((it,idx)=>`<button type="button" class="cmd-opt ${idx===0?"selected":""}" data-idx="${idx}"><span>${esc(it.label)}</span><span class="kbd">${esc(it.kind)}</span></button>`).join("");
     $$(".cmd-opt", cmdList).forEach(b=>b.addEventListener("click", ()=>execCmd(Number(b.dataset.idx))));
   }
-  function openCmd(){ cmdBack.classList.add("open"); cmdInput.value=""; renderCmd(); cmdInput.focus(); }
+  function openCmd(){
+    cmdOpener = document.activeElement;
+    cmdBack.classList.add("open"); cmdInput.value=""; renderCmd(); cmdInput.focus();
+  }
   $("#cmd-open").addEventListener("click", openCmd);
-  cmdBack.addEventListener("click", e=>{ if(e.target===cmdBack) cmdBack.classList.remove("open"); });
+  cmdBack.addEventListener("click", e=>{ if(e.target===cmdBack) closeCmd(); });
   cmdInput.addEventListener("input", e=>renderCmd(e.target.value));
   cmdInput.addEventListener("keydown", e=>{
     if(e.key==="ArrowDown"){ e.preventDefault(); if(cmdFiltered.length){ cmdIndex=(cmdIndex+1)%cmdFiltered.length; highlightCmd(); } }
@@ -2537,7 +2593,14 @@
   });
   document.addEventListener("keydown", e=>{
     if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openCmd(); }
-    if(e.key==="Escape"){ cmdBack.classList.remove("open"); shell.classList.remove("drawer-open"); }
+    if(e.key==="Escape"){ closeCmd(); shell.classList.remove("drawer-open"); $("#mob-menu").setAttribute("aria-expanded", "false"); }
+    if(e.key==="Tab" && cmdBack.classList.contains("open")){
+      const focusables = [cmdInput, ...$$(".cmd-opt", cmdList)];
+      if(!focusables.length) return;
+      const first = focusables[0], last = focusables[focusables.length-1];
+      if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
   });
   $$(".case-btn").forEach(b=>{
     const lbl = b.querySelector(".sb-hide")?.textContent.trim() || b.dataset.caseId;
