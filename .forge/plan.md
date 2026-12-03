@@ -458,11 +458,11 @@ git checkout demo.sh docs/benchmark.md 2>/dev/null || true
 
 ## Steps (commit-sized, each ends with a check)
 
-- [ ] 1. Baseline: record real pytest/npm counts; write `tests/test_milestone1_hardening.py` (red).
-- [ ] 2. Implement 1.1 scoped leases (`agent_trace.py`, `generic_eval.py`, `routes.py`, `viewer.html`); green targeted tests.
-- [ ] 3. Implement 1.2 bucket precision + 1.3 auth/loopback + `/mcp` guard; green full suite.
-- [ ] 4. Implement 1.4 MCP one-time init + async LLM + TS parity/lock; green pytest + npm.
-- [ ] 5. 1.5 live benchmarks (only if provider configured) + doc sync; graphify; commit + push.
+- [x] 1. Baseline: record real pytest/npm counts; write `tests/test_milestone1_hardening.py` (red).
+- [x] 2. Implement 1.1 scoped leases (`agent_trace.py`, `generic_eval.py`, `routes.py`, `viewer.html`); green targeted tests.
+- [x] 3. Implement 1.2 bucket precision + 1.3 auth/loopback + `/mcp` guard; green full suite.
+- [x] 4. Implement 1.4 MCP one-time init + async LLM + TS parity/lock; green pytest + npm.
+- [x] 5. 1.5 live benchmarks (only if provider configured) + doc sync; graphify; commit + push.
 
 ## Risks / unknowns
 
