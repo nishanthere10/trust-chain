@@ -67,6 +67,17 @@ def test_flow_card_contract_ships(tmp_path, monkeypatch, rag_index) -> None:
     assert "flow-card-title" in html
 
 
+def test_flow_pulse_killed_under_reduced_motion(tmp_path, monkeypatch, rag_index) -> None:
+    # The pulse must be off when prefers-reduced-motion is set; the meaning of
+    # the ignition highlight is preserved without movement.
+    html = _viewer_html(tmp_path, monkeypatch, rag_index)
+    assert "flowPulse" in html
+    rm = html.split("@media (prefers-reduced-motion:reduce)")[-1]
+    assert "animation:none" in rm
+    assert "flow-edge" in rm
+    assert "ignited" in rm
+
+
 # NOTE: contract tests for the focus-mode chrome (SYNTHETIC pill) and the
 # reduced-motion pulse kill are added in the B4/B5 commits, red-first, together
 # with the code that implements them.

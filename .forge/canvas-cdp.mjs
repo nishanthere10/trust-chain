@@ -118,6 +118,34 @@ await sleep(150);
 const selCount = await evalJs(`document.querySelectorAll('.flow-node.selected').length`);
 check("background click clears selection", selCount === 0, `selected=${selCount}`);
 
+// Ignition: selecting a node lights its inbound path, dims the rest, pulses.
+await evalJs(`document.querySelector('[data-node-id="span-mask"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+await sleep(200);
+const ignitedCount = await evalJs(`document.querySelectorAll('.flow-edge.ignited').length`);
+const dimmedCount = await evalJs(`document.querySelectorAll('.flow-edge.dimmed').length`);
+check("ignition lights inbound path (mask: 2 edges)", ignitedCount === 2, `ignited=${ignitedCount}`);
+check("non-selected edges dim", dimmedCount >= 8, `dimmed=${dimmedCount}`);
+await sleep(420);
+const pulsingCount = await evalJs(`document.querySelectorAll('.flow-edge.pulsing').length`);
+check("flow pulse runs on selected path", pulsingCount >= 1, `pulsing=${pulsingCount}`);
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(150);
+
+// Reduced motion: meaning preserved, movement removed.
+await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+await sleep(150);
+await evalJs(`document.querySelector('[data-node-id="span-gate"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+await sleep(700);
+const rmPulsing = await evalJs(`document.querySelectorAll('.flow-edge.pulsing').length`);
+const rmIgnited = await evalJs(`document.querySelectorAll('.flow-edge.ignited').length`);
+const rmDimmed = await evalJs(`document.querySelectorAll('.flow-edge.dimmed').length`);
+check("reduced motion: zero pulse", rmPulsing === 0, `pulsing=${rmPulsing}`);
+check("reduced motion: static ignition kept", rmIgnited >= 1, `ignited=${rmIgnited}`);
+check("reduced motion: dim preserved", rmDimmed >= 1, `dimmed=${rmDimmed}`);
+await send("Emulation.setEmulatedMedia", { features: [] });
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(150);
+
 // Mobile: card becomes a bottom sheet.
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 await sleep(250);

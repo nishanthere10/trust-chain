@@ -84,6 +84,8 @@
     /* Flow canvas: keep the ignition *meaning* (highlight + dim), drop movement. */
     .flow-edge{opacity:1}
     .flow-node.selected rect{stroke-width:2.8}
+    .flow-edge.ignited{animation:none;stroke-dasharray:none;stroke-dashoffset:0}
+    .flow-edge.pulsing{animation:none}
   }
   :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{
     outline:2px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 4px var(--ring);
@@ -581,6 +583,13 @@
   #flow-card .fc-btn{display:inline-flex;align-items:center;gap:.35rem;background:none;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--ink);font-weight:600;font-size:.76rem;padding:.4rem .65rem;cursor:pointer}
   #flow-card .fc-btn:hover{border-color:var(--accent)}
   .span-ring{box-shadow:0 0 0 3px var(--ring)!important;transition:box-shadow 240ms var(--ease-out)}
+  /* ── Path Ignition + Flow Pulse (meaning kept under reduced motion) ─────── */
+  .flow-edge.ignited{stroke:var(--accent);stroke-width:2;opacity:1;stroke-dasharray:var(--len,0);stroke-dashoffset:var(--len,0);animation:flowIgnite 320ms cubic-bezier(.16,1,.3,1) forwards}
+  @keyframes flowIgnite{to{stroke-dashoffset:0}}
+  .flow-edge.ignited.pulsing{stroke-dasharray:12 6;animation:flowPulse 1.6s linear infinite;will-change:stroke-dashoffset}
+  @keyframes flowPulse{from{stroke-dashoffset:0}to{stroke-dashoffset:-36}}
+  .flow-edge.dimmed{opacity:.35}
+  .page-hidden .flow-edge.pulsing{animation-play-state:paused}
   @media (max-width:640px){
     #flow-card{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-width:none;max-height:60vh;border-radius:var(--r-lg) var(--r-lg) 0 0}
     #flow-card.open{animation-name:fc-sheet}
@@ -1040,7 +1049,7 @@
     lastReplayReport: null
   };
   // Live flow canvas state (shared by trace and runs canvases)
-  const flowState = { nodes:null, edges:[], selectedId:null, focus:false, view:null, lastAnchor:null };
+  const flowState = { nodes:null, edges:[], selectedId:null, focus:false, view:null, lastAnchor:null, host:null };
 
   const shell = $("#app-shell");
   const simAction = $("#sim-action");
@@ -1631,9 +1640,12 @@
       </div>`;
     flowState.nodes = new Map(flow.nodes.map(n=>[n.id, n]));
     flowState.edges = flow.edges;
+    flowState.host = container;
     $$(".flow-node", container).forEach(g=>{
       const pick = ()=>{
         $$(".flow-node", container).forEach(x=>x.classList.toggle("selected", x===g));
+        flowState.selectedId = g.dataset.nodeId;
+        applyFlowSelection();
         const nd = flowState.nodes.get(g.dataset.nodeId);
         if(nd) openFlowCard(nd, g); else closeFlowCard();
       };
@@ -1755,7 +1767,28 @@
   function clearFlowSelection(){
     flowState.selectedId = null;
     $$(".flow-node.selected").forEach(x=>x.classList.remove("selected"));
+    applyFlowSelection();
     closeFlowCard();
+  }
+
+  function applyFlowSelection(){
+    const host = flowState.host;
+    if(!host) return;
+    const sel = flowState.selectedId;
+    $$(".flow-edge", host).forEach(p=>{
+      const parts = (p.dataset.flowEdge||":").split(":");
+      const ignited = !!sel && parts[1]===sel;
+      p.classList.toggle("ignited", ignited);
+      p.classList.toggle("dimmed", !!sel && !ignited);
+      clearTimeout(p._pulseTimer);
+      if(ignited && !prefersReducedMotion()){
+        const len = Math.round(p.getTotalLength ? p.getTotalLength() : 1) || 1;
+        p.style.setProperty("--len", len+"px");
+        p._pulseTimer = setTimeout(()=>p.classList.add("pulsing"), 340);
+      }else{
+        p.classList.remove("pulsing");
+      }
+    });
   }
 
   function jumpToSpan(node){
@@ -2948,6 +2981,7 @@
   }
   $("#runs-live-toggle").addEventListener("click", ()=>setRunsLive(!runsLiveTimer));
   document.addEventListener("visibilitychange", ()=>{
+    document.body.classList.toggle("page-hidden", document.hidden);
     if(!document.hidden && runsLiveTimer && $("#view-runs").classList.contains("active")) loadRunsView(true);
   });
   $("#runs-demo-coding").addEventListener("click", runCodingDemo);
