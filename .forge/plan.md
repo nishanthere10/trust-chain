@@ -600,3 +600,4 @@ Flow: plan -> build -> test -> check -> verify -> polish
 - [x] Verify: headless Edge at 1440 (light/dark) and 390 (light) - no horizontal overflow; live poll produced 304s in the server log.
 - [x] Docs: docs/scalability.md, current-update.md section 8.
 - [x] Polish: commit + push (4d3dbea).
+- [x] Motion + dark pass (3 Dec 2026): CSS-only motion (no Framer Motion - React dep + bundle cost); dark-mode data-viz token + hero variants; headless CDP across 360-1440 px x all views x both themes - 0 overflow, 0 console errors, theme persists across reload, drawer/palette verified; commit + push (d378d66).
