@@ -601,3 +601,42 @@ Flow: plan -> build -> test -> check -> verify -> polish
 - [x] Docs: docs/scalability.md, current-update.md section 8.
 - [x] Polish: commit + push (4d3dbea).
 - [x] Motion + dark pass (3 Dec 2026): CSS-only motion (no Framer Motion - React dep + bundle cost); dark-mode data-viz token + hero variants; headless CDP across 360-1440 px x all views x both themes - 0 overflow, 0 console errors, theme persists across reload, drawer/palette verified; commit + push (d378d66).
+
+---
+
+# Forge Plan — Live Decision Flow Canvas (3 Dec 2026)
+
+**Started:** 3 Dec 2026 · **Flow:** normal/full (`plan → build → test → check → verify → review → polish`)
+**Goal (from plan-canvas.md):** interactive flow canvas in the Provenance SVG tab — node metric badges, click-to-detail card, fullscreen focus mode with pan/zoom, path-ignition motion; both decision trace and agent runs; zero new deps; single-file viewer only.
+
+**Task breakdown:** hyper-focused units in `.forge/canvas-tasks.md` (B0–B10, commit map included). This section is the phase checklist; consult that file for step-level detail.
+
+## Stages
+
+- [x] **Orient** — read `plan-canvas.md`, `.forge/canvas-tasks.md`, `current-update.md`, `GRAPH_REPORT.md`, `requirements/01-prd.md`, `docs/README.md`. Confirm working dir, `git log -20`, run `uv run pytest -q` once before editing.
+- [x] **Plan** — B0–B10 task list approved (user asked for the division; build starts on approval).
+- [ ] **Build** — B1–B8 in order (renderer → badges → card → ignition → focus/pan-zoom → Esc router → runs canvas), each ending with `check_viewer_js.py` + a screenshot.
+- **Progress:** B0+B1+B2 shipped — `e1d2045` `feat(ui): add live flow canvas renderer with metric badges` (pushed). Live-ver: 9 trace nodes, 12 edges, legend + evidence table retained; `pytest` 129 passed / 3 skipped; `node --check` rc 0. Next: B3 detail card (focus-mode chrome + pulse contracts re-enter red-first at B4/B5).
+- [ ] **Test** — new `tests/test_viewer_canvas.py` contract tests (B0 red → B10 green); full suite stays green; never weaken existing tests.
+- [ ] **Check** — `uv run pytest -q`, `scripts/check_viewer_js.py`, `scripts/e2e_live.py` 45/45, secret scan, synthetic-data scan.
+- [ ] **Verify** — CDP matrix (B10): card metrics byte-equal to API JSON, focus/Esc order, focus-mode fallback + pinned SYNTHETIC, pan/zoom clamps, keyboard chain walk, reduced-motion pulse off, 0 overflow × 0 console across 360–1440 × light/dark, runs canvas node count.
+- [ ] **Review** — load `code-review` on the final diff before ship.
+- [ ] **Graph** — `graphify.exe update .`; read `GRAPH_REPORT.md`.
+- [ ] **Update** — `current-update.md` §8 evidence row; `docs/e2e-report.md` §8 note; commits pushed; `main == origin/main`.
+
+## Acceptance checks (command-checkable)
+
+- `cd trustchain-ai && uv run pytest -q` → 0 failures (127 baseline + new canvas tests).
+- `uv run python scripts/check_viewer_js.py` → rc 0.
+- `uv run python scripts/e2e_live.py` → 45/45.
+- CDP script (B10) exits 0: card values == API JSON, reduced-motion pulse off, 0 overflow/console across the matrix, runs canvas renders N nodes, focus-mode SYNTHETIC pinned.
+- `& "$env:USERPROFILE\.local\bin\graphify.exe" update .` includes viewer.html change.
+- Conventional commits per canvas-tasks.md commit map, all pushed; `main == origin/main`.
+
+## Non-goals
+
+Mini-map · per-node sparklines · live-stream animation on the 3s poll · WebSockets · canvas2d/WebGL · worker-side layout · viewer Vite split · new API endpoints · `app/domain`/`app/api` changes · any motion library.
+
+## Rollback
+
+Revert `viewer.html` to `d21e6ac`; delete `tests/test_viewer_canvas.py`; no schema or backend changes were made.
