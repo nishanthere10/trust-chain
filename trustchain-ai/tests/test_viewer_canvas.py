@@ -1,0 +1,61 @@
+"""Contract tests for the Live Decision Flow Canvas (viewer.html).
+
+The viewer is a single-file app, so behavior is verified by the CDP matrix
+(docs/e2e-report.md §8). These tests pin the string-level contracts that keep
+the canvas honest and accessible:
+- the shared renderer and both data builders exist;
+- status is conveyed by text inside each node's aria-label, never colour alone
+  (WCAG 1.4.1 / 2.5.8);
+- the focus-mode chrome always carries the SYNTHETIC pill (honesty rule);
+- the flow pulse is killed under prefers-reduced-motion.
+"""
+
+import app.db as app_db
+import app.main as app_main
+from fastapi.testclient import TestClient
+
+TEST_KEY = "0123456789abcdef0123456789abcdef"
+
+
+class _Prebuilt:
+    def __init__(self, inner):
+        self._inner = inner
+
+    def __getattr__(self, name):
+        return getattr(self._inner, name)
+
+    def build(self):
+        return None
+
+    def close(self):
+        return None
+
+
+def _viewer_html(tmp_path, monkeypatch, rag_index) -> str:
+    db_path = tmp_path / "canvas.db"
+    monkeypatch.setattr(app_db, "DB_PATH", db_path)
+    monkeypatch.setenv("TRUSTCHAIN_HMAC_KEY", TEST_KEY)
+    monkeypatch.setattr(app_main, "RetrievalIndex", lambda: _Prebuilt(rag_index))
+    app_db.init_db(db_path)
+    with TestClient(app_main.app) as client:
+        return client.get("/").text
+
+
+def test_viewer_ships_flow_canvas_renderer(tmp_path, monkeypatch, rag_index) -> None:
+    html = _viewer_html(tmp_path, monkeypatch, rag_index)
+    assert "renderFlowCanvas" in html
+    assert "buildTraceFlow" in html
+    assert "buildRunFlow" in html
+    assert "data-node-id" in html
+
+
+def test_node_aria_label_composes_status_text(tmp_path, monkeypatch, rag_index) -> None:
+    # Status must be text inside the label, never colour alone (WCAG 1.4.1).
+    html = _viewer_html(tmp_path, monkeypatch, rag_index)
+    assert 'aria-label="Step ' in html
+    assert "statusWord" in html
+
+
+# NOTE: contract tests for the focus-mode chrome (SYNTHETIC pill) and the
+# reduced-motion pulse kill are added in the B4/B5 commits, red-first, together
+# with the code that implements them.

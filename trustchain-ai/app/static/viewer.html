@@ -81,6 +81,9 @@
   .skip-link:focus{left:0}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+    /* Flow canvas: keep the ignition *meaning* (highlight + dim), drop movement. */
+    .flow-edge{opacity:1}
+    .flow-node.selected rect{stroke-width:2.8}
   }
   :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{
     outline:2px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 4px var(--ring);
@@ -529,6 +532,34 @@
   .dag-node{cursor:pointer}
   .dag-node rect{transition:stroke-width 140ms var(--ease-out)}
   .dag-node:focus-visible rect,.dag-node.selected rect{stroke-width:2.8}
+  /* ── Live Flow Canvas (trace + runs) ─────────────────────────────────── */
+  .flow-toolbar{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem}
+  .flow-legend{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;font-size:.72rem;color:var(--muted)}
+  .flow-legend-chip{display:inline-flex;align-items:center;gap:.32rem;padding:.18rem .55rem;border:1px solid var(--border-soft);border-radius:999px;text-transform:capitalize}
+  .flow-legend-chip.st-ok{color:var(--data-teal)}
+  .flow-legend-chip.st-warn{color:var(--ochre)}
+  .flow-legend-chip.st-blocked{color:var(--coral)}
+  .flow-legend-chip.st-skipped{color:var(--muted)}
+  .flow-pane{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--r-md);min-height:380px;overflow:hidden;position:relative;margin-bottom:.75rem}
+  .flow-canvas svg{display:block;width:100%;height:auto}
+  .flow-ic{width:11px;height:11px;vertical-align:-1px}
+  .flow-node{cursor:pointer;transition:transform 160ms var(--ease-out);transform-origin:84px 28px}
+  .flow-node rect{transition:stroke-width 140ms var(--ease-out);stroke:currentColor}
+  .flow-node:focus-visible rect,.flow-node.selected rect{stroke-width:2.8}
+  .flow-node.selected{transform:scale(1.02)}
+  .flow-eyebrow{font-size:9px;font-weight:700;letter-spacing:.07em;fill:var(--muted)}
+  .flow-label{font-size:11px;font-weight:700;fill:var(--ink)}
+  .flow-badges text{font-size:10px}
+  .flow-mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .flow-muted{fill:var(--muted)}
+  .flow-edge{fill:none;stroke:var(--muted);transition:opacity 160ms var(--ease-out)}
+  .flow-edge.influence{stroke-dasharray:4 3;opacity:.55}
+  .flow-edge-label{font-size:9px;fill:var(--muted)}
+  .st-ok{color:var(--data-teal)}
+  .st-warn{color:var(--ochre)}
+  .st-blocked{color:var(--coral)}
+  .st-skipped{color:var(--muted)}
+  @media (hover:hover) and (pointer:fine){.flow-node:hover rect{stroke-width:2.2}}
   .chart-canvas-wrap{position:relative;height:240px;width:100%}
   @media (max-width:640px){.gantt-row{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -982,6 +1013,8 @@
     rulesCache: null,
     lastReplayReport: null
   };
+  // Live flow canvas state (shared by trace and runs canvases)
+  const flowState = { nodes:null, edges:[], selectedId:null, focus:false, view:null };
 
   const shell = $("#app-shell");
   const simAction = $("#sim-action");
@@ -1249,7 +1282,7 @@
 
     renderOverviewTab(d, trace);
     loadExplainTab(d.trace_id);
-    renderGraphTab(trace);
+    renderGraphTab(d, trace);
     renderAiTab(d, trace);
     renderAuditTab(d, trace);
     renderOutcomeTab(d, trace);
@@ -1389,7 +1422,203 @@
     `;
   }
 
-  function renderGraphTab(trace){
+  // ── Live Flow Canvas ──────────────────────────────────────────────────────
+  const FLOW_TRACE_STAGES = [
+    ["evidence","EVIDENCE","Evidence Load"],
+    ["scorer","RISK SCORER","Rule Risk Scorer"],
+    ["conflicts","CONFLICT CHECKS","Conflict Checks"],
+    ["confidence","D19 CONFIDENCE","Confidence Score"],
+    ["mask","POLICY MASK","RBI Policy Mask"],
+    ["rag","HYBRID RAG","2-Stage Hybrid RAG"],
+    ["llm","LLM DRAFT","LLM Draft"],
+    ["gate","CITATION GATE","Citation & Waiver Gate"],
+    ["hmac","HMAC AUDIT","HMAC Audit Block"]
+  ];
+  const FLOW_INFLUENCE = [
+    ["span-evidence","span-rag"],
+    ["span-conflicts","span-mask"],
+    ["span-confidence","span-llm"],
+    ["span-mask","span-gate"]
+  ];
+
+  function flowStatusWord(st){ return st==="blocked"?"Blocked":st==="warn"?"Warning":st==="skipped"?"Skipped":"Cleared"; }
+  function flowDurationText(n){
+    if(n.status==="skipped") return "skipped";
+    const ms = n.metrics && n.metrics.duration_ms;
+    return (ms!=null && Number.isFinite(+ms)) ? (+ms).toFixed(2)+" ms" : "–";
+  }
+  function flowTokenText(n){
+    const t = n.metrics||{};
+    if(t.tokens_in==null || t.tokens_out==null) return "–";
+    return String((+t.tokens_in)+(+t.tokens_out))+" tok";
+  }
+  function flowStatusIcon(st){
+    const d = st==="ok" ? "M5 12.5l4.5 4.5L19 7.5"
+      : st==="warn" ? "M12 7v6M12 16.2v.1"
+      : st==="blocked" ? "M6 6l12 12"
+      : "M7 12h10";
+    return `<svg class="flow-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  }
+
+  function buildTraceFlow(trace, spans){
+    const spanById = new Map((spans||[]).map(s=>[s.id, s]));
+    const tel = trace.telemetry || {};
+    const nodes = FLOW_TRACE_STAGES.map(([sid, kind, label])=>{
+      const s = spanById.get(sid);
+      return {
+        id: "span-"+sid,
+        kind, label,
+        status: s ? (s.status||"ok") : "skipped",
+        metrics: {
+          duration_ms: s ? s.duration_ms : null,
+          e2e_ms: null,
+          tokens_in: sid==="llm" ? (tel.prompt_tokens ?? null) : null,
+          tokens_out: sid==="llm" ? (tel.completion_tokens ?? null) : null
+        },
+        summary: s ? (s.summary||"") : "",
+        links: {
+          evidence: sid==="evidence" ? (trace.evidence||[]).slice(0,8) : [],
+          rules: (sid==="mask"||sid==="gate") ? ((trace.policy_check||{}).rule_ids||[]) : [],
+          conflicts: sid==="conflicts" ? (trace.conflicts||[]).slice(0,6) : [],
+          hmac: sid==="hmac" ? {block_id: trace.trace_id||"", verified: !!(trace.integrity||{}).verified} : null
+        },
+        jump: {spanId: sid}
+      };
+    });
+    const edges = [];
+    for(let i=0;i<nodes.length-1;i++) edges.push({from:nodes[i].id, to:nodes[i+1].id, kind:"main"});
+    FLOW_INFLUENCE.forEach(([f,t])=>{
+      if(nodes.some(n=>n.id===f) && nodes.some(n=>n.id===t)) edges.push({from:f, to:t, kind:"influence"});
+    });
+    return {nodes, edges};
+  }
+
+  function buildRunFlow(run, steps){
+    const list = steps || [];
+    const CAP = 40;
+    let seq = list;
+    if(list.length > CAP){
+      const kept = list.slice(list.length - (CAP-1));
+      const drop = list.length - kept.length;
+      seq = [{
+        id:"steps-collapsed", kind:"EARLIER STEPS", label:`${drop} earlier steps`,
+        status:"skipped", metrics:{duration_ms:null, e2e_ms:null, tokens_in:null, tokens_out:null},
+        summary:`Collapsed ${drop} earlier steps to keep focus on the tail.`,
+        links:{evidence:[], rules:[], conflicts:[], hmac:null}, jump:null
+      }].concat(kept);
+    }
+    const nodes = seq.map((s,i)=>{
+      const v = String(s.verdict||"PASS").toUpperCase();
+      const st = v.includes("BLOCK")||v.includes("ESCALATE") ? "blocked" : v.includes("VERIFY") ? "warn" : "ok";
+      const tel = s.telemetry || {};
+      const key = s.step_index != null ? s.step_index : i;
+      const nm = String(s.action_name||"step").replace(/_/g," ");
+      return {
+        id: "step-"+String(key),
+        kind: "STEP",
+        label: nm,
+        status: st,
+        metrics: {duration_ms: tel.e2e_ms ?? null, e2e_ms: tel.e2e_ms ?? null, tokens_in: tel.input_tokens ?? null, tokens_out: tel.output_tokens ?? null},
+        summary: (s.reasoning_path||{}).rationale || "",
+        links: {
+          evidence: [],
+          rules: (s.policy_check||{}).rule_ids || [],
+          conflicts: s.conflicts || [],
+          hmac: s.integrity ? {block_id: String(s.integrity.hmac_sha256||"").slice(0,18)+"…", verified: !!(s.integrity.verified)} : null
+        },
+        jump: {spanId: "step-"+String(key)}
+      };
+    });
+    const edges = [];
+    for(let i=0;i<nodes.length-1;i++) edges.push({from:nodes[i].id, to:nodes[i+1].id, kind:"main"});
+    return {nodes, edges};
+  }
+
+  function layoutFlow(flow, boxW, boxH){
+    const pos = {};
+    let svgW = 820, svgH = 220;
+    if(window.dagre && dagre.graphlib){
+      const g = new dagre.graphlib.Graph();
+      g.setGraph({rankdir:"LR", nodesep:22, ranksep:48, marginx:18, marginy:18});
+      g.setDefaultEdgeLabel(()=>({}));
+      flow.nodes.forEach(n=>g.setNode(n.id, {width:boxW, height:boxH}));
+      flow.edges.forEach(e=>{ if(g.hasNode(e.from) && g.hasNode(e.to)) g.setEdge(e.from, e.to); });
+      dagre.layout(g);
+      const gm = g.graph();
+      svgW = Math.max(640, Math.round((gm.width||760)+24));
+      svgH = Math.max(200, Math.round((gm.height||200)+20));
+      flow.nodes.forEach(n=>{
+        const gn = g.node(n.id);
+        pos[n.id] = {x:gn.x-boxW/2, y:gn.y-boxH/2, cx:gn.x, cy:gn.y};
+      });
+    }else{
+      const cols = Math.max(1, Math.ceil(Math.sqrt(flow.nodes.length)));
+      const rows = Math.ceil(flow.nodes.length/cols);
+      svgH = Math.max(200, rows*78+20);
+      flow.nodes.forEach((n,i)=>{
+        const c = i%cols, r = Math.floor(i/cols);
+        const x = 14 + c*((svgW-28)/cols), y = 14 + r*78;
+        pos[n.id] = {x, y, cx:x+boxW/2, cy:y+boxH/2};
+      });
+    }
+    return {pos, svgW, svgH};
+  }
+
+  function flowNodeSvg(n, p, i, boxW, boxH){
+    const st = n.status || "ok";
+    const statusWord = flowStatusWord(st);
+    const dur = flowDurationText(n);
+    const tok = flowTokenText(n);
+    const tokX = 14 + Math.min(dur.length*6 + 8, 80);
+    return `<g transform="translate(${Math.round(p.x)},${Math.round(p.y)})"><g class="flow-node st-${esc(st)}" data-node-id="${esc(n.id)}" tabindex="0" role="button" aria-label="Step ${i+1}: ${esc(n.label)}. ${statusWord}. ${dur}.">
+      <rect width="${boxW}" height="${boxH}" rx="8" fill="var(--bg)" stroke-width="1.7"/>
+      <text x="10" y="17" class="flow-eyebrow">${esc(n.kind)}</text>
+      <text x="10" y="32" class="flow-label">${esc(String(n.label).slice(0,22))}</text>
+      <g transform="translate(10,43)" class="flow-badges">
+        ${flowStatusIcon(st)}
+        <text x="14" y="9" class="flow-mono">${dur}</text>
+        <text x="${tokX}" y="9" class="flow-muted">${tok}</text>
+      </g>
+    </g></g>`;
+  }
+
+  function flowEdgeSvg(e, pos, boxW, boxH){
+    const a = pos[e.from], b = pos[e.to];
+    if(!a || !b) return "";
+    const x1 = a.cx + boxW/2, y1 = a.cy;
+    const x2 = b.cx - boxW/2, y2 = b.cy;
+    const dx = Math.max(24, Math.abs(x2-x1)*0.45);
+    const influence = e.kind==="influence" ? " influence" : "";
+    const dash = e.kind==="influence" ? ' stroke-dasharray="4 3"' : "";
+    const lbl = e.label ? ` <text x="${(x1+x2)/2}" y="${(y1+y2)/2-6}" text-anchor="middle" class="flow-edge-label">${esc(String(e.label).slice(0,16))}</text>` : "";
+    return `<path class="flow-edge${influence}" data-flow-edge="${esc(e.from)}:${esc(e.to)}" d="M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}" fill="none" stroke-width="1.5" opacity="0.85"${dash}/>${lbl}`;
+  }
+
+  function renderFlowCanvas(container, flow, opts){
+    const o = Object.assign({boxW:168, boxH:56}, opts||{});
+    const {pos, svgW, svgH} = layoutFlow(flow, o.boxW, o.boxH);
+    const edgesSvg = flow.edges.map(e=>flowEdgeSvg(e, pos, o.boxW, o.boxH)).join("");
+    const nodesSvg = flow.nodes.map((n,i)=>flowNodeSvg(n, pos[n.id], i, o.boxW, o.boxH)).join("");
+    container.innerHTML = `
+      <div class="flow-canvas">
+        <svg viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="Live decision flow canvas">${edgesSvg}${nodesSvg}</svg>
+      </div>`;
+    flowState.nodes = new Map(flow.nodes.map(n=>[n.id, n]));
+    flowState.edges = flow.edges;
+    $$(".flow-node", container).forEach(g=>{
+      const pick = ()=>{
+        flowState.selectedId = g.dataset.nodeId;
+        $$(".flow-node", container).forEach(x=>x.classList.toggle("selected", x===g));
+      };
+      g.addEventListener("click", pick);
+      g.addEventListener("keydown", e=>{
+        if(e.key==="Enter" || e.key===" "){ e.preventDefault(); pick(); }
+      });
+    });
+    return {svgW, svgH};
+  }
+
+  function renderGraphTab(d, trace){
     const ev = trace.evidence || [];
     const missing = trace.confidence?.missing_fields || [];
     const conflicts = trace.conflicts || [];
@@ -1428,9 +1657,14 @@
     }).join("");
 
     $("#panel-graph").innerHTML = `
-      <div class="graph-box">
-        <svg viewBox="0 0 760 ${height}" width="100%" style="display:block;height:auto;max-height:330px" role="img" aria-label="Evidence provenance SVG">${edges}${srcSvg}${fldSvg}${labels}</svg>
+      <div class="flow-toolbar">
+        <div class="flow-legend" aria-label="Flow status legend">
+          ${["ok","warn","blocked","skipped"].map(st=>`
+            <span class="flow-legend-chip st-${st}">${flowStatusIcon(st)}${st}</span>`).join("")}
+        </div>
       </div>
+      <div class="sr-only" id="flow-status" role="status" aria-live="polite"></div>
+      <div id="flow-canvas-host" class="flow-pane"></div>
       <table class="data-table tnum">
         <thead><tr><th scope="col">ID</th><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Source</th><th scope="col">Tier</th><th scope="col">Status</th></tr></thead>
         <tbody>
@@ -1439,6 +1673,7 @@
         </tbody>
       </table>
     `;
+    renderFlowCanvas($("#flow-canvas-host"), buildTraceFlow(trace, d.spans||[]), {kind:"trace"});
   }
 
   function renderAiTab(d, trace){
@@ -2357,7 +2592,7 @@
         </div>
         ${approvalHtml}
         ${outcomeHtml}
-        ${renderRunSvg(dag)}
+        ${steps.length ? `<div id="run-flow-canvas" class="flow-pane"></div>` : renderRunSvg(dag)}
         <div class="waterfall-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem">
             <strong style="font-size:.84rem">Step Execution Waterfall</strong>
@@ -2376,7 +2611,7 @@
             const barPct = Math.max(4, Math.min(100, Math.round((e2eMs / totalStepMs) * 100)));
             const fillColor = s.verdict.includes("BLOCK")||s.verdict.includes("ESCALATE")?"var(--coral)":s.verdict.includes("VERIFY")?"var(--ochre)":"var(--data-teal)";
             return `
-              <div class="gantt-row">
+              <div class="gantt-row" data-step="step-${s.step_index}">
                 <div>
                   <strong>#${s.step_index} ${esc(s.action_name)}</strong>
                   <div style="margin-top:.2rem"><span class="pill ${s.verdict.includes("BLOCK")||s.verdict.includes("ESCALATE")?"bad":s.verdict.includes("VERIFY")?"warn":"ok"}">${esc(s.verdict)} · ${conf.final??50}%${floor>75?` · act≥${floor}% ↑`:""}</span></div>
@@ -2403,6 +2638,8 @@
           }).join("")}
         </div>
       `;
+      const runFlowHost = $("#run-flow-canvas", body);
+      if(runFlowHost) renderFlowCanvas(runFlowHost, buildRunFlow(run, steps), {kind:"run"});
       const nodeMap = new Map((dag.nodes||[]).map(n=>[n.id, n]));
       $$(".dag-node", body).forEach(g=>{
         const pick = ()=>{
