@@ -192,6 +192,55 @@ def test_approve_lease_does_not_unlock_other_destructive_actions(api_client) -> 
     assert fp.json()["verdict"] == "BLOCK"
 
 
+def test_approve_explicit_target_emits_destructive_override_and_resumes_once(api_client) -> None:
+    """Explicit target_action approval on a destructive-guard blocked step must
+    emit the destructive override and unblock exactly one resume."""
+    run_id = _start_coding_run(api_client)
+    dangerous_arg = {"cmd": "rm -rf /tmp/prod && echo ok"}
+
+    st = api_client.post(
+        f"/api/v1/runs/{run_id}/steps",
+        json={"action_name": "run_destructive_shell", "input_data": dangerous_arg},
+    )
+    assert st.status_code == 200, st.text
+    assert st.json()["verdict"] == "BLOCK", st.json()
+    assert any(
+        f.get("category") == "destructive"
+        for f in st.json()["policy_check"].get("guard_findings", [])
+    ), st.json()
+
+    apr = api_client.post(
+        f"/api/v1/runs/{run_id}/approve",
+        json={"decision": "approve", "target_action": "run_destructive_shell"},
+    )
+    assert apr.status_code == 200, apr.text
+
+    # The approve step's evidence must include the destructive override token
+    trace = api_client.get(f"/api/v1/runs/{run_id}").json()
+    all_evidence = []
+    for s in trace["steps"]:
+        all_evidence.extend(s.get("evidence") or [])
+    tokens = [e for e in all_evidence if e["field"] == "approved_override_token" and e["trust_tier"] == 1]
+    assert len(tokens) == 1, all_evidence
+    assert tokens[0]["meta"]["approval_id"], tokens[0]
+
+    # resume with the same dangerous argument -> allowed once
+    s1 = api_client.post(
+        f"/api/v1/runs/{run_id}/steps",
+        json={"action_name": "run_destructive_shell", "input_data": dangerous_arg},
+    )
+    assert s1.status_code == 200, s1.text
+    assert s1.json()["allowed"] is True, s1.json()
+
+    # second identical resume -> blocked (lease consumed)
+    s2 = api_client.post(
+        f"/api/v1/runs/{run_id}/steps",
+        json={"action_name": "run_destructive_shell", "input_data": dangerous_arg},
+    )
+    assert s2.status_code == 200, s2.text
+    assert s2.json()["allowed"] is False, s2.json()
+
+
 def test_approve_run_requires_target_when_no_blocked_step(api_client) -> None:
     run_id = _start_coding_run(api_client)
     # no steps at all -> no blocked step to bind

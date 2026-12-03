@@ -1087,6 +1087,12 @@ def approve_run(
             if blocked is None:
                 raise ValueError("target_action required: no blocked step found")
             scoped_action = blocked["action_name"]
+        else:
+            # Load the latest blocked step even when the caller named the action
+            # explicitly, so its guard findings still inform token emission.
+            latest = _latest_blocked_step(conn, run_id)
+            if latest is not None and latest.get("action_name") == scoped_action:
+                blocked = latest
         if not scoped_action or len(scoped_action) > 120:
             raise ValueError("target_action must be a non-empty action name <= 120 chars")
         expires_iso = (

@@ -1,17 +1,17 @@
 # Graph Report - trustchain-agent-context-pack  (2026-12-03)
 
 ## Corpus Check
-- 138 files · ~161,811 words
+- 138 files · ~162,639 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 6, .example 1, .lock 1)
 
 ## Summary
-- 2930 nodes · 6061 edges · 229 communities (106 shown, 123 thin omitted)
-- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 762 edges (avg confidence: 0.83)
+- 2943 nodes · 6082 edges · 235 communities (112 shown, 123 thin omitted)
+- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 765 edges (avg confidence: 0.83)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f79757d3`
+- Built from commit: `70fcd936`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,7 +24,7 @@
 - va
 - pathlib
 - providers.py
-- TrustChain AI — Fresh-Slate Approach (deep dive)
+- plan.md
 - Js
 - The prompt
 - SNH SpectoV 2026 — Exact Rules (read live 1 Dec 2026)
@@ -75,8 +75,8 @@
 - An
 - test_milestone1_hardening.py
 - n
-- ws
-- .nodes
+- calculate_confidence
+- applyWithChunking
 - sqlite3
 - app/cli.py
 - routes.py
@@ -85,19 +85,19 @@
 - tn
 - LocalTrustEngine
 - full_pipeline.py
-- problem
+- conflicts.py
 - bn
 - ho
 - RetrievalIndex
 - TrustChain AI — Detailed Issues, Architecture Cleanup & Upgrade Plan
 - .outEdges
 - _Prebuilt
-- _check_admin_token
-- rag.py
+- Forge Plan — M1: Core Hardening, Live LLM Benchmarks & Repo/Doc Sync
+- positionX
 - seed.py
-- ki
+- Eo
 - get_conn
-- graph_store.py
+- main.py
 - server.py
 - jn
 - feasibleTree
@@ -111,10 +111,10 @@
 - Cs
 - generic_eval.py
 - draft_with_ollama
-- record_outcome
+- Forge Plan — M2: Standout Feature #1 (Counterfactual Policy Simulator)
 - RemoteTrustBridge
 - validate_seed.py
-- l
+- resolveDataElementOptions
 - ai
 - @anthropic-ai/sdk
 - @google/genai
@@ -125,7 +125,7 @@
 - typescript
 - sdk.test.ts
 - .getDataset
-- KuzuGraphStore
+- updateElements
 - networkSimplex
 - Spec M2 — Standout Feature #1: Counterfactual Policy Simulator
 - rs
@@ -136,89 +136,93 @@
 - Spec M-FIN — Verification & Final Freeze Checklist (post-M3)
 - sn
 - buildState
-- hmac_missing_handler
 - u
 - Every Feature Explained Simply (Zero Jargon)
-- packs.py
+- demo_mcp_client.py
 - Standout Hackathon Plan — Executable Specs (M1–M3)
 - _Prebuilt
-- .constructor
-- main.py
+- Forge Plan — Phase 1: Repo Skeleton + Health Endpoint
+- Forge Plan — Phase 4: Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify
 - .buildOrUpdateControllers
-- ._update
-- ._drawDataset
-- .getMinMax
+- Forge Plan — Phase 2: Deterministic Core
+- da
+- Forge Plan — Phase 3: RAG + Citation Gate + Ollama Adapter
 - detect.ts
 - trustchain-ai
+- Forge Plan — Phase 5: Viewer UI (Hero, Evidence, Conflicts, Confidence, Policy, Trace, Outcome)
+- Forge Plan — Phase 6: Seed Replay, Benchmarks, Golden RAG Eval, 6 Core Tests, Full demo.sh
+- Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol
+- dfsFAS
+- treeDepths
 
 ## God Nodes (most connected - your core abstractions)
 1. `Js` - 72 edges
 2. `An` - 63 edges
 3. `Ns` - 58 edges
 4. `Graph` - 51 edges
-5. `s()` - 44 edges
-6. `evaluate_observations()` - 42 edges
+5. `evaluate_observations()` - 45 edges
+6. `s()` - 44 edges
 7. `EvidenceGraph` - 39 edges
 8. `parse_ist()` - 37 edges
 9. `no` - 36 edges
 10. `problem()` - 34 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `2.6 Sync TS `LocalTrustEngine` Parity with Python` --references--> `LocalTrustEngine`  [INFERRED]
-  issues.md → packages/sdk-ts/src/engine/localEngine.ts
-- `Stages` --references--> `main()`  [INFERRED]
-  .forge/plan.md → trustchain-ai/app/cli.py
-- `What needs a test / assert (ponytail rule)` --references--> `begin_immediate()`  [INFERRED]
-  current-update.md → trustchain-ai/app/db.py
 - `5. High-Signal Replacement Features to Build` --references--> `evaluate_step_action()`  [INFERRED]
   issues.md → trustchain-ai/app/domain/agent_trace.py
 - `1. Context` --references--> `approve_run()`  [INFERRED]
   .forge/standout-plan/01-milestone-1-hardening.md → trustchain-ai/app/domain/agent_trace.py
+- `8. Gotchas / traps` --references--> `approve_run()`  [INFERRED]
+  .forge/standout-plan/03-milestone-3-mcp-proxy.md → trustchain-ai/app/domain/agent_trace.py
+- `Steps (commit-sized)` --references--> `evaluate_observations()`  [INFERRED]
+  .forge/plan.md → trustchain-ai/app/domain/generic_eval.py
+- `2. Files to touch (exact paths)` --references--> `evaluate_observations()`  [INFERRED]
+  .forge/standout-plan/02-milestone-2-policy-simulator.md → trustchain-ai/app/domain/generic_eval.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (229 total, 123 thin omitted)
+## Communities (235 total, 123 thin omitted)
 
 ### Community 0 - "dagre.min.js"
-Cohesion: 0.02
-Nodes (36): addConflict(), alignCoordinates(), balance(), compareWithBias(), consumeUnsortable(), decrementOrRemoveEntry(), doResolveConflicts(), handleIn() (+28 more)
+Cohesion: 0.03
+Nodes (25): compareWithBias(), components(), consumeUnsortable(), doResolveConflicts(), handleIn(), expandSubgraphs(), findCycles(), findOtherInnerSegmentNode() (+17 more)
 
 ### Community 1 - "test_trace_api.py"
 Cohesion: 0.10
 Nodes (30): post(), _key(), _rows(), _run(), test_anchor_row_is_keyed_and_updated(), test_api_responses_are_no_store(), test_append_increments_seq_and_links(), test_case_route_shape() (+22 more)
 
 ### Community 2 - "parse_ist"
-Cohesion: 0.14
-Nodes (35): detect_conflicts(), parse_ist(), apply_mask(), run_deterministic_pipeline(), run_decision_safety_evals(), _case(), _graph(), _item() (+27 more)
+Cohesion: 0.16
+Nodes (32): detect_conflicts(), parse_ist(), apply_mask(), run_decision_safety_evals(), _case(), _graph(), _item(), _manual_graph() (+24 more)
 
 ### Community 3 - "chart.umd.min.js"
 Cohesion: 0.03
-Nodes (50): an(), ao(), at(), beforeDatasetDraw(), beforeDatasetsDraw(), beforeDraw(), beforeLayout(), Bi() (+42 more)
+Nodes (74): addElements(), ai(), an(), ao(), at(), be(), beforeLayout(), Bt() (+66 more)
 
 ### Community 4 - "trace.py"
-Cohesion: 0.10
-Nodes (19): post(), final_confidence(), test_canonical_bytes_are_stable(), append_trace(), build_payload(), canonical(), _evidence_snapshot(), get_hmac_key() (+11 more)
+Cohesion: 0.09
+Nodes (21): 3.1 `TrustChainMcpProxy` (app/mcp/proxy.py), AlreadyRecorded, _bucket_dict(), NoPrediction, _now_iso(), read_calibration(), record_outcome(), test_canonical_bytes_are_stable() (+13 more)
 
 ### Community 5 - "va"
-Cohesion: 0.06
-Nodes (13): _a(), Ci(), De(), Eo, f(), initialize(), Oi(), p() (+5 more)
+Cohesion: 0.09
+Nodes (13): _a(), f(), generateLabels(), gs(), initialize(), ki(), oa(), Oi() (+5 more)
 
 ### Community 6 - "pathlib"
-Cohesion: 0.11
-Nodes (6): get_ollama_rss(), main(), measure_once(), p50(), p95(), main()
+Cohesion: 0.20
+Nodes (7): get_ollama_rss(), main(), measure_once(), p50(), p95(), post(), main()
 
 ### Community 7 - "providers.py"
-Cohesion: 0.19
-Nodes (11): draft_with_cloud(), OllamaUnavailable, _call_cloud(), _call_ollama(), DraftOutput, DraftResponse, generate_json_with_provider(), post_json() (+3 more)
+Cohesion: 0.18
+Nodes (12): draft_with_cloud(), OllamaUnavailable, _call_cloud(), _call_ollama(), DraftOutput, DraftResponse, generate_json_with_provider(), is_ollama_reachable() (+4 more)
 
-### Community 8 - "TrustChain AI — Fresh-Slate Approach (deep dive)"
-Cohesion: 0.05
-Nodes (43): Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks, Acceptance checks (+35 more)
+### Community 8 - "plan.md"
+Cohesion: 0.25
+Nodes (7): Acceptance checks, Forge Plan — Phase 0.6: D2 conflict-routing lock, Forge Plan — Phase 0.7: hybrid retrieval stack lock, Forge Plan — Phase 9: V2 Agentic Middleware, MCP Server, Hybrid TS SDK & UI Audit, Stages, Stages, Stages
 
 ### Community 9 - "Js"
 Cohesion: 0.07
-Nodes (6): d(), Di(), js(), Js, Xs(), Y()
+Nodes (3): d(), Js, Xs()
 
 ### Community 10 - "The prompt"
 Cohesion: 0.05
@@ -242,7 +246,7 @@ Nodes (29): 10. Differentiation (why this wins #1), 11. Non-functional requireme
 
 ### Community 15 - "TrustChain AI — Agent Operating Rules"
 Cohesion: 0.09
-Nodes (22): 10. Final Submission Summary (6 Dec 2026), 1. What this file is, 2. Normative read order, 3. Phase protocol — Forge end to end, 4. Graphify protocol, 5. UI loop — run until every frontend check passes, 6. Current state, 7. Phase map (Phase A: Hackathon 2–6 Dec) (+14 more)
+Nodes (21): 10. Final Submission Summary (6 Dec 2026), 1. What this file is, 2. Normative read order, 3. Phase protocol — Forge end to end, 4. Graphify protocol, 5. UI loop — run until every frontend check passes, 6. Current state, 7. Phase map (Phase A: Hackathon 2–6 Dec) (+13 more)
 
 ### Community 16 - "3. D19 — Confidence Components (Locked)"
 Cohesion: 0.07
@@ -253,8 +257,8 @@ Cohesion: 0.08
 Nodes (24): 0. Startup Ritual (run before touching anything), 10. Update `../current-update.md` §8, 11. Next Phase, 1. Orient (Read These First — in this order), 2. Plan — Task Breakdown (with time estimates), 3. Acceptance Criteria (all must exit 0), 4. Constraints & Non-Negotiables, 5. Test Requirements (this phase) (+16 more)
 
 ### Community 18 - "no"
-Cohesion: 0.06
-Nodes (17): Bo(), buildLookupTable(), buildTicks(), ca(), eo(), et(), Fo(), _generate() (+9 more)
+Cohesion: 0.07
+Nodes (14): Bo(), buildLookupTable(), ca(), eo(), et(), Fo(), _generate(), _getTimestampsForTable() (+6 more)
 
 ### Community 19 - "RetrievalIndex"
 Cohesion: 0.08
@@ -345,8 +349,8 @@ Cohesion: 0.17
 Nodes (11): 0:00–0:10 — Hook (Title Card), 0:10–0:30 — The Problem, 0:30–0:55 — Architecture (Diagram Animation), 0:55–1:30 — Live Demo: The 5 Cases, 1:30–2:00 — Trace Chain & Verification, 2:00–2:20 — Outcomes & Calibration, 2:20–2:40 — Benchmarks & Retrieval, 2:40–2:55 — Honesty & Submission (+3 more)
 
 ### Community 41 - "test_issues_fixes.py"
-Cohesion: 0.10
-Nodes (23): 6. Constraints, 2.2 Fix `trace_learning.py` Weighting & Over-Broad Lesson Matching, 2.3 Fix Self-Fulfilling & Time-Decaying Replay Benchmark, adaptive_act_threshold(), _deterministic_lesson_text(), dismiss_lesson(), extract_and_store_lesson(), get_pack_source_weights() (+15 more)
+Cohesion: 0.09
+Nodes (24): Reuse, Verified baseline (what the agent confirmed on 3 Dec 2026), 6. Constraints, 2.2 Fix `trace_learning.py` Weighting & Over-Broad Lesson Matching, 2.3 Fix Self-Fulfilling & Time-Decaying Replay Benchmark, adaptive_act_threshold(), _deterministic_lesson_text(), dismiss_lesson() (+16 more)
 
 ### Community 42 - "tests/__init__.py"
 Cohesion: 0.25
@@ -381,56 +385,60 @@ Cohesion: 0.07
 Nodes (13): ce(), de, he(), It(), kt(), mt(), Qs, qt() (+5 more)
 
 ### Community 53 - "a"
-Cohesion: 0.07
-Nodes (19): a(), aa(), afterDatasetsUpdate(), configure(), determineDataLimits(), getValueForPixel(), hi(), _i() (+11 more)
+Cohesion: 0.10
+Nodes (9): a(), Ae(), configure(), determineDataLimits(), Di(), getValueForPixel(), ko, l() (+1 more)
 
 ### Community 55 - "Graph"
 Cohesion: 0.09
-Nodes (19): addBorderNode(), addDummyNode(), addSubgraphConstraints(), buildBlockGraph(), buildLayerGraph(), buildLayoutGraph(), canonicalize(), dfs() (+11 more)
+Nodes (20): addSubgraphConstraints(), buildBlockGraph(), buildLayerGraph(), buildLayoutGraph(), canonicalize(), dfs(), edgeArgsToObj(), findPath() (+12 more)
 
 ### Community 56 - "s"
 Cohesion: 0.08
-Nodes (19): Bn(), bo, _calculateBarIndexPixels(), _calculateBarValuePixels(), getLabelAndValue(), _getRuler(), _getStackCount(), _getStackIndex() (+11 more)
+Nodes (18): bo, _calculateBarIndexPixels(), De(), _getRuler(), _getStackCount(), _getStackIndex(), _getStacks(), H() (+10 more)
 
 ### Community 57 - ".node"
-Cohesion: 0.15
-Nodes (30): adjust(), asNonCompoundGraph(), assignNodeIntersects(), assignRankMinMax(), cleanup(), debugOrdering(), edgeArgsToId(), edgeObjToId() (+22 more)
+Cohesion: 0.13
+Nodes (36): adjust(), asNonCompoundGraph(), assignBucket(), assignNodeIntersects(), assignRankMinMax(), buildLayerMatrix(), buildState(), cleanup() (+28 more)
 
 ### Community 58 - "EvidenceGraph"
-Cohesion: 0.12
-Nodes (17): ConfidenceResult, _balance_delta(), Conflict, _distress(), _is_hard(), _make(), _pending_settlement(), _resolution() (+9 more)
+Cohesion: 0.16
+Nodes (12): ConfidenceResult, EvidenceGraph, MaskResult, PipelineResult, run_deterministic_pipeline(), _band(), score_case(), _score_insurance() (+4 more)
 
 ### Community 59 - "localEngine.ts"
 Cohesion: 0.10
 Nodes (21): clamp(), LocalStoreData, normalizeValue(), PENALTY, scanAndRedactValue(), StoredBucket, StoredRun, weightedMedian() (+13 more)
 
 ### Community 61 - "test_milestone1_hardening.py"
-Cohesion: 0.10
-Nodes (14): api_client(), _fake_request(), _seed_blocked_git_push(), _start_coding_run(), test_active_approval_leases_helper(), test_approve_lease_does_not_unlock_other_destructive_actions(), test_approve_lease_scoped_single_use(), test_approve_run_requires_target_when_no_blocked_step() (+6 more)
+Cohesion: 0.09
+Nodes (15): api_client(), _fake_request(), _seed_blocked_git_push(), _start_coding_run(), test_active_approval_leases_helper(), test_approve_explicit_target_emits_destructive_override_and_resumes_once(), test_approve_lease_does_not_unlock_other_destructive_actions(), test_approve_lease_scoped_single_use() (+7 more)
 
 ### Community 62 - "n"
-Cohesion: 0.12
-Nodes (25): Ae(), b(), Do(), e(), ei(), fs(), g(), gi() (+17 more)
+Cohesion: 0.07
+Nodes (41): aa(), afterDatasetsUpdate(), b(), dn(), e(), ei(), Fn(), fs() (+33 more)
 
-### Community 63 - "ws"
-Cohesion: 0.10
-Nodes (21): ai(), be(), ct(), dataset(), _e(), ge(), gs(), index() (+13 more)
+### Community 63 - "calculate_confidence"
+Cohesion: 0.16
+Nodes (12): agreement(), _band(), calculate_confidence(), _clamp(), completeness(), disagreement_penalty(), freshness(), normalize_value() (+4 more)
 
-### Community 64 - ".nodes"
-Cohesion: 0.10
-Nodes (21): addBorderSegments(), dfs(), applyWithChunking(), buildLayerMatrix(), components(), dfsFAS(), dfs(), findCycles() (+13 more)
+### Community 64 - "applyWithChunking"
+Cohesion: 0.29
+Nodes (6): applyWithChunking(), longestPath(), dfs(), rank(), splitToChunks(), tightTreeRanker()
 
 ### Community 65 - "sqlite3"
 Cohesion: 0.11
 Nodes (12): _ablation_blame(), attribute_miss(), _conflict_blame(), _stale_blame(), active_consent(), Case, ConsentRecord, DomainConfig (+4 more)
 
 ### Community 66 - "app/cli.py"
-Cohesion: 0.14
-Nodes (11): cmd_serve(), _configure_db_path(), ensure_dev_hmac_key(), load_local_pack_if_present(), main(), replay_run_against_pack(), _patch_runtime(), test_cli_bootstrap_key_and_local_pack() (+3 more)
+Cohesion: 0.05
+Nodes (27): 3.3 API contract (routes.py), cmd_reindex_kuzu(), cmd_serve(), _configure_db_path(), ensure_dev_hmac_key(), format_run_markdown(), load_local_pack_if_present(), main() (+19 more)
 
 ### Community 78 - "routes.py"
+Cohesion: 0.08
+Nodes (55): final_confidence(), 2. Files to touch (exact paths), 3.3 Auth & loopback hardening, load_latest_eval_report(), get_hmac_key(), verify_chain(), add_run_evidence(), AdversarialDraft (+47 more)
+
+### Community 79 - "Ns"
 Cohesion: 0.13
-Nodes (26): add_run_evidence(), AdversarialDraft, AlternativeIn, commit_run_step(), create_outcome(), create_run(), create_run_outcome(), EvalReplayRequest (+18 more)
+Nodes (3): As(), Ns, g()
 
 ### Community 80 - "TrustRunHandle"
 Cohesion: 0.23
@@ -441,72 +449,72 @@ Cohesion: 0.26
 Nodes (5): 1.5 `LocalTrustEngine` Lacks Write Locking on `store.json`, TrustChainClient, LocalTrustEngine, withStoreLock(), DomainPack
 
 ### Community 90 - "full_pipeline.py"
-Cohesion: 0.10
-Nodes (17): One-liner simplifications (completed), Ponytail Review (4 Dec 2026 — applied to Phases 1–4), Risk the user must know, What needs a test / assert (ponytail rule), What was skipped / could be deleted, template_for(), _case_summary(), _default_draft() (+9 more)
+Cohesion: 0.12
+Nodes (17): One-liner simplifications (completed), Ponytail Review (4 Dec 2026 — applied to Phases 1–4), Risk the user must know, What needs a test / assert (ponytail rule), What was skipped / could be deleted, template_for(), _case_summary(), FullPipelineResult (+9 more)
 
-### Community 92 - "problem"
-Cohesion: 0.21
-Nodes (14): dismiss_lesson_route(), explain_run_route(), explain_trace_route(), export_trace(), get_case(), get_evals(), get_learning_state(), get_run() (+6 more)
-
-### Community 99 - "bn"
-Cohesion: 0.15
-Nodes (4): bn, dn(), pn(), un()
+### Community 92 - "conflicts.py"
+Cohesion: 0.19
+Nodes (9): _balance_delta(), Conflict, _distress(), _is_hard(), _make(), _pending_settlement(), _resolution(), _source_authority() (+1 more)
 
 ### Community 101 - "ho"
-Cohesion: 0.13
-Nodes (14): getCenterPoint(), ho(), Hs, inRange(), inXRange(), inYRange(), K(), la() (+6 more)
+Cohesion: 0.11
+Nodes (17): Do(), getCenterPoint(), ho(), Hs, inRange(), inXRange(), inYRange(), K() (+9 more)
 
 ### Community 103 - "RetrievalIndex"
-Cohesion: 0.11
-Nodes (6): 2.4 Replace Brute-Force Re-Embedding in Non-RBI Pack Retrieval, RetrievalIndex, _rule_point_id(), _tokens(), lifespan(), set_shared_runtime()
+Cohesion: 0.10
+Nodes (5): 2.4 Replace Brute-Force Re-Embedding in Non-RBI Pack Retrieval, RetrievalIndex, _rule_point_id(), _sparse_indices_values(), _tokens()
 
 ### Community 104 - "TrustChain AI — Detailed Issues, Architecture Cleanup & Upgrade Plan"
 Cohesion: 0.11
 Nodes (17): 2.6 Sync TS `LocalTrustEngine` Parity with Python, 2. P1 — Architecture, Learning, Retrieval & Evaluation Integrity, 3.1 Auth, ReDoS & Cypher Hardening, 3.2 Per-Run Chain Verification & Kùzu Drift Repair, 3.3 Standardize `.trustchain/` Runtime Directory Across CLI & MCP, 3.4 Align `README.md` and `current-update.md` with Reality, 3. P2 — Security, Scaling, CLI, Docs & Runtime Polish, 5. High-Signal Replacement Features to Build (+9 more)
 
 ### Community 105 - ".outEdges"
-Cohesion: 0.13
-Nodes (15): assignCutValue(), assignOrder(), barycenter(), buildLayerGraphs(), calcCutValue(), crossCount(), floydWarshall(), isTreeEdge() (+7 more)
+Cohesion: 0.12
+Nodes (15): assignOrder(), barycenter(), buildLayerGraphs(), calcCutValue(), crossCount(), dijkstra(), dijkstraAll(), floydWarshall() (+7 more)
 
 ### Community 106 - "_Prebuilt"
-Cohesion: 0.12
-Nodes (7): main(), test_mcp_streamable_http_mount(), Api, _Prebuilt, rag_index(), test_qdrant_persistent_and_rule_ingest(), test_v2_api_explain_analytics_evals_and_graph()
+Cohesion: 0.11
+Nodes (8): rag_index(), seeded_db(), test_mcp_streamable_http_mount(), Api, _Prebuilt, rag_index(), test_qdrant_persistent_and_rule_ingest(), test_v2_api_explain_analytics_evals_and_graph()
 
-### Community 107 - "_check_admin_token"
-Cohesion: 0.16
-Nodes (16): Acceptance criteria (each command-checkable), Assumptions, Forge Plan — M1: Core Hardening, Live LLM Benchmarks & Repo/Doc Sync, Non-goals, Reuse, Risks / unknowns, Rollback, Steps (commit-sized, each ends with a check) (+8 more)
+### Community 107 - "Forge Plan — M1: Core Hardening, Live LLM Benchmarks & Repo/Doc Sync"
+Cohesion: 0.40
+Nodes (5): Acceptance criteria (each command-checkable), Forge Plan — M1: Core Hardening, Live LLM Benchmarks & Repo/Doc Sync, Non-goals, Reuse, Steps (commit-sized, each ends with a check)
+
+### Community 108 - "positionX"
+Cohesion: 0.15
+Nodes (12): addConflict(), alignCoordinates(), balance(), findSmallestWidthAlignment(), findType1Conflicts(), visitLayer(), findType2Conflicts(), scan() (+4 more)
 
 ### Community 115 - "seed.py"
 Cohesion: 0.26
 Nodes (12): add_case(), add_consent(), add_evidence(), at(), ev_id(), ist(), main(), seed() (+4 more)
 
-### Community 116 - "ki"
-Cohesion: 0.12
-Nodes (14): addElements(), es(), generateLabels(), is(), ki(), ns(), os(), pt() (+6 more)
+### Community 116 - "Eo"
+Cohesion: 0.10
+Nodes (8): Bi(), buildTicks(), Ci(), Eo, Fi(), init(), po(), zi()
 
 ### Community 117 - "get_conn"
-Cohesion: 0.05
-Nodes (24): Global gotchas (anti-hallucination), 1. Context, 3.2 Outcome bucket attribution & learning precision, 3.4 MCP one-time init + async LLM + TS parity, 3.5 Live measured LLM benchmark & doc sync, 3. Contract / implementation deltas, 4. Acceptance criteria (each checkable by a command), 5. Test command (full gate) (+16 more)
+Cohesion: 0.06
+Nodes (19): Global gotchas (anti-hallucination), 1. Context, 3.2 Outcome bucket attribution & learning precision, 3.4 MCP one-time init + async LLM + TS parity, 3.5 Live measured LLM benchmark & doc sync, 3. Contract / implementation deltas, 5. Test command (full gate), 6. Constraints (+11 more)
 
-### Community 133 - "graph_store.py"
-Cohesion: 0.11
-Nodes (13): _band(), calculate_confidence(), completeness(), disagreement_penalty(), freshness(), _posterior(), _route(), source_reliability_weights() (+5 more)
+### Community 133 - "main.py"
+Cohesion: 0.06
+Nodes (15): 4. De-Bloat Plan — Cut AI Slop & Over-Engineering, HmacKeyMissing, _confidence_route(), explain_run(), explain_trace(), KuzuGraphStore, _serialize_kuzu_val(), api_guard() (+7 more)
 
 ### Community 144 - "server.py"
-Cohesion: 0.13
-Nodes (14): build_mcp_server(), _ensure_db(), _get_index(), resource_calibration(), resource_packs(), resource_run(), trustchain_commit_step(), trustchain_evaluate_action() (+6 more)
+Cohesion: 0.12
+Nodes (15): 8. Evidence log, build_mcp_server(), _ensure_db(), _get_index(), resource_calibration(), resource_packs(), resource_run(), trustchain_commit_step() (+7 more)
 
 ### Community 146 - "feasibleTree"
 Cohesion: 0.16
 Nodes (13): createRootNode(), CycleException, doGreedyFAS(), feasibleTree(), findMinSlackEdge(), greedyFAS(), isAcyclic(), shiftRanks() (+5 more)
 
 ### Community 147 - "PriorityQueue"
-Cohesion: 0.23
-Nodes (5): dijkstra(), dijkstraAll(), prim(), PriorityQueue, runDijkstra()
+Cohesion: 0.28
+Nodes (3): prim(), PriorityQueue, runDijkstra()
 
 ### Community 148 - "test_trustchain.py"
-Cohesion: 0.20
-Nodes (10): rag_index(), seeded_db(), _run(), test_conflict_flagged(), test_night_call_blocked(), test_outcome_moves_confidence(), test_tamper_head_truncated(), test_tamper_turns_ledger_red() (+2 more)
+Cohesion: 0.36
+Nodes (8): _run(), test_conflict_flagged(), test_night_call_blocked(), test_outcome_moves_confidence(), test_tamper_head_truncated(), test_tamper_turns_ledger_red(), test_trace_exports_and_verifies(), test_waiver_refused()
 
 ### Community 149 - "test_gate.py"
 Cohesion: 0.30
@@ -514,115 +522,135 @@ Nodes (10): _Draft, _graph(), _retrieval(), test_cloud_llm_sends_user_agent_and_
 
 ### Community 152 - "Spec M3 — Standout Feature #2: `trustchain-mcp proxy` + Live Firewall Demo"
 Cohesion: 0.14
-Nodes (13): 1. Context, 2. Files to touch (exact paths), 3.1 `TrustChainMcpProxy` (app/mcp/proxy.py), 3.3 CLI integration (app/mcp/cli.py), 3.4 Runnable demo & mock upstream (examples/mcp-proxy/), 3.5 Workbench live poll & scoped HITL UX (viewer.html), 3.6 Optional stretch (only if M3 core is done before Sat evening), 3. Contract / implementation deltas (+5 more)
+Nodes (13): 1. Context, 2. Files to touch (exact paths), 3.2 4-Stage Firewall Pipeline (handler), 3.3 CLI integration (app/mcp/cli.py), 3.4 Runnable demo & mock upstream (examples/mcp-proxy/), 3.5 Workbench live poll & scoped HITL UX (viewer.html), 3.6 Optional stretch (only if M3 core is done before Sat evening), 3. Contract / implementation deltas (+5 more)
 
 ### Community 153 - "client.ts"
 Cohesion: 0.19
 Nodes (11): 1.2 Outcome Learning Can Weaken Hard Escalation (`strong_signal` Bug), 1.3 `trustchain-ai init` Generates a Broken Quickstart Snippet, 1.4 `RemoteTrustBridge.commitStep()` Silently Drops `observations`, 1.6 `hybrid` Mode Silently Swallows Server Validation Errors & Splits State, 1.7 Hardcoded Fake Telemetry in `viewer.html` Contradicts Honesty Rules, 1. P0 — Critical Correctness, Quickstart & Credibility Bugs, createTrustChain(), isTransportError() (+3 more)
 
 ### Community 162 - "generic_eval.py"
-Cohesion: 0.12
-Nodes (19): agreement(), _clamp(), normalize_value(), _weighted_median(), 8. Gotchas / traps, 1.1 `rbi_loan_recovery` Policy Mask Rules Are Silent No-Ops in V2, 2.1 Unify Split-Brain Phase A vs. V2 Engines, _active_approval_leases() (+11 more)
+Cohesion: 0.13
+Nodes (14): 8. Gotchas / traps, 1.1 `rbi_loan_recovery` Policy Mask Rules Are Silent No-Ops in V2, 2.1 Unify Split-Brain Phase A vs. V2 Engines, _active_approval_leases(), apply_pack_mask(), _canonical_token(), coerce_observations(), detect_pack_conflicts() (+6 more)
 
 ### Community 163 - "draft_with_ollama"
-Cohesion: 0.22
-Nodes (8): build_prompt(), cloud_model_name(), draft_with_ollama(), is_cloud_configured(), resolve_cloud_provider(), run_ragas_eval(), test_draft_is_deterministic_with_seed(), test_draft_matches_schema_and_measures_tokens()
+Cohesion: 0.11
+Nodes (13): build_prompt(), cloud_model_name(), draft_with_ollama(), is_cloud_configured(), available_providers(), resolve_cloud_provider(), run_ragas_eval(), test_draft_is_deterministic_with_seed() (+5 more)
 
-### Community 164 - "record_outcome"
-Cohesion: 0.23
-Nodes (7): AlreadyRecorded, _bucket_dict(), NoPrediction, _now_iso(), read_calibration(), record_outcome(), calibration()
+### Community 164 - "Forge Plan — M2: Standout Feature #1 (Counterfactual Policy Simulator)"
+Cohesion: 0.18
+Nodes (11): Acceptance criteria (command-checkable), Assumptions, Assumptions, Forge Plan — M2: Standout Feature #1 (Counterfactual Policy Simulator), Non-goals, Risks / unknowns, Risks / unknowns, Rollback (+3 more)
 
 ### Community 166 - "validate_seed.py"
 Cohesion: 0.23
 Nodes (7): test_seed_counts_and_contract(), _evidence_ts(), _evidence_value(), main(), _rows(), _scalar(), validate()
 
-### Community 167 - "l"
-Cohesion: 0.22
-Nodes (12): Fn(), getMaxOverflow(), Gn(), In(), l(), lt(), parseArrayData(), parseObjectData() (+4 more)
+### Community 167 - "resolveDataElementOptions"
+Cohesion: 0.24
+Nodes (4): getLabelAndValue(), getMaxOverflow(), $n, resolveDataElementOptions()
 
 ### Community 176 - "sdk.test.ts"
 Cohesion: 0.12
 Nodes (10): anchorValue(), canonicalJson(), parseHmacKey(), safeHexEqual(), signBlock(), verifyChain(), ChainVerification, tempDirs (+2 more)
 
-### Community 178 - "KuzuGraphStore"
-Cohesion: 0.23
-Nodes (3): cmd_reindex_kuzu(), KuzuGraphStore, _get_graph()
+### Community 178 - "updateElements"
+Cohesion: 0.33
+Nodes (4): Bn(), _calculateBarValuePixels(), Ls(), updateElements()
 
 ### Community 179 - "networkSimplex"
-Cohesion: 0.18
-Nodes (12): dfsAssignLowLim(), exchangeEdges(), initCutValues(), initLowLimValues(), leaveEdge(), networkSimplex(), networkSimplexRanker(), postorder() (+4 more)
+Cohesion: 0.15
+Nodes (14): assignCutValue(), decrementOrRemoveEntry(), dfsAssignLowLim(), edgeArgsToId(), edgeObjToId(), enterEdge(), exchangeEdges(), initCutValues() (+6 more)
 
 ### Community 183 - "Spec M2 — Standout Feature #1: Counterfactual Policy Simulator"
-Cohesion: 0.17
-Nodes (11): 1. Context, 2. Files to touch (exact paths), 3.1 `evaluate_observations` overrides (generic_eval.py L402–539), 3.2 `simulate_pack_policy(...)` in `pack_evals.py`, 3.3 API contract (routes.py), 3.4 UI panel inside `#view-analytics` (viewer.html L635), 3. Contract / implementation deltas, 4. Acceptance criteria (each checkable by a command) (+3 more)
+Cohesion: 0.18
+Nodes (10): 1. Context, 2. Files to touch (exact paths), 3.1 `evaluate_observations` overrides (generic_eval.py L402–539), 3.2 `simulate_pack_policy(...)` in `pack_evals.py`, 3.4 UI panel inside `#view-analytics` (viewer.html L635), 3. Contract / implementation deltas, 4. Acceptance criteria (each checkable by a command), 5. Test command (+2 more)
 
 ### Community 194 - "agent_trace.py"
-Cohesion: 0.13
-Nodes (24): 3.1 Scoped single-use approval leases, 6. Constraints, anchor_value(), sign_block(), _agent_head_seq(), _agent_prev_hash(), approve_run(), attribute_run_miss() (+16 more)
+Cohesion: 0.11
+Nodes (26): Verify plan, 3.1 Scoped single-use approval leases, 4. Acceptance criteria (each checkable by a command), 6. Constraints, _agent_head_seq(), _agent_prev_hash(), approve_run(), attribute_run_miss() (+18 more)
 
 ### Community 195 - "suite.py"
 Cohesion: 0.24
-Nodes (5): _benchmark_mode(), load_latest_eval_report(), run_eval_suite(), run_retrieval_comparison(), analytics()
+Nodes (4): main(), _benchmark_mode(), run_eval_suite(), run_retrieval_comparison()
 
 ### Community 198 - "Spec M-FIN — Verification & Final Freeze Checklist (post-M3)"
 Cohesion: 0.20
 Nodes (9): 1. Context, 2. Gate 1 — Automated suites, 3. Gate 2 — Live end-to-end verification, 4. Gate 3 — Graph & repo submission hygiene (AGENTS.md §3 & §6), 5. Gate 4 — Submission artifacts (Sun 6 Dec noon IST), 6. Constraints, 7. Out of scope, 8. Gotchas / traps (+1 more)
 
 ### Community 199 - "sn"
-Cohesion: 0.33
+Cohesion: 0.29
 Nodes (3): nn(), on(), sn
 
 ### Community 200 - "buildState"
-Cohesion: 0.22
-Nodes (6): assignBucket(), buildState(), filterOutLinks(), List, uniqueId(), unlink()
+Cohesion: 0.18
+Nodes (8): addBorderNode(), addBorderSegments(), dfs(), addDummyNode(), filterOutLinks(), List, uniqueId(), unlink()
 
-### Community 201 - "hmac_missing_handler"
-Cohesion: 0.28
-Nodes (4): api_guard(), hmac_missing_handler(), unhandled_handler(), validation_handler()
+### Community 202 - "u"
+Cohesion: 0.24
+Nodes (4): dt(), u(), vn(), wn()
 
 ### Community 206 - "Every Feature Explained Simply (Zero Jargon)"
 Cohesion: 0.25
 Nodes (7): 1. Data Trust & Rule Checks Before Acting, 2. Shadow Mode, Human Approval & Signed Receipts, 3. Outcome Feedback & Regression Replay, 4. The Port `8080` Dashboard (7 Views), Every Feature Explained Simply (Zero Jargon), TrustChain AI — Plain-English Feature Guide & Status, What Is TrustChain AI? (In One Sentence)
 
-### Community 212 - "packs.py"
-Cohesion: 0.07
-Nodes (13): 3.2 4-Stage Firewall Pipeline (handler), check_run_circuit_breaker(), scan_and_redact_payload(), _walk(), _scan_text(), CitationGuardSpec, load_pack_file(), MaskRuleSpec (+5 more)
-
 ### Community 214 - "Standout Hackathon Plan — Executable Specs (M1–M3)"
 Cohesion: 0.33
 Nodes (5): Global constraints (apply to every milestone), How to use this folder, Scope guardrail (from the source plan, verbatim intent), Standout Hackathon Plan — Executable Specs (M1–M3), Timeline (deadline: Sun 6 Dec noon IST)
 
-### Community 219 - ".constructor"
-Cohesion: 0.40
-Nodes (5): dt(), fe(), ks(), Sn(), wn()
+### Community 219 - "Forge Plan — Phase 1: Repo Skeleton + Health Endpoint"
+Cohesion: 0.33
+Nodes (6): Acceptance checks, Acceptance checks, Forge Plan — Phase 1: Repo Skeleton + Health Endpoint, Rollback, Stages, Test command
 
-### Community 222 - "main.py"
-Cohesion: 0.12
-Nodes (7): available_providers(), is_ollama_reachable(), health(), _ist_now_iso(), _load_dotenv_if_not_testing(), viewer(), test_model_agnostic_providers_report_online_and_local()
+### Community 222 - "Forge Plan — Phase 4: Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify"
+Cohesion: 0.33
+Nodes (6): Acceptance checks, Forge Plan — Phase 4: Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify, Ponytail Review (for future phases), Rollback, Stages, Test command
+
+### Community 224 - "Forge Plan — Phase 2: Deterministic Core"
+Cohesion: 0.40
+Nodes (5): Acceptance checks, Forge Plan — Phase 2: Deterministic Core, Rollback, Stages, Test command
+
+### Community 225 - "da"
+Cohesion: 0.17
+Nodes (13): beforeDatasetDraw(), beforeDatasetsDraw(), beforeDraw(), da(), ea(), fa(), ga(), ia() (+5 more)
+
+### Community 226 - "Forge Plan — Phase 3: RAG + Citation Gate + Ollama Adapter"
+Cohesion: 0.40
+Nodes (5): Acceptance checks, Forge Plan — Phase 3: RAG + Citation Gate + Ollama Adapter, Rollback, Stages, Test command
 
 ### Community 227 - "detect.ts"
 Cohesion: 0.22
 Nodes (9): getFlag(), printHelp(), runCli(), DetectedProjectProfile, detectProjectProfile(), KNOWN_NODE_DEPS, KNOWN_PY_TOKENS, CODING_AGENT_PACK (+1 more)
 
+### Community 229 - "Forge Plan — Phase 5: Viewer UI (Hero, Evidence, Conflicts, Confidence, Policy, Trace, Outcome)"
+Cohesion: 0.40
+Nodes (5): Acceptance checks, Forge Plan — Phase 5: Viewer UI (Hero, Evidence, Conflicts, Confidence, Policy, Trace, Outcome), Rollback, Stages, Test command
+
+### Community 230 - "Forge Plan — Phase 6: Seed Replay, Benchmarks, Golden RAG Eval, 6 Core Tests, Full demo.sh"
+Cohesion: 0.40
+Nodes (5): Acceptance checks, Forge Plan — Phase 6: Seed Replay, Benchmarks, Golden RAG Eval, 6 Core Tests, Full demo.sh, Rollback, Stages, Test command
+
+### Community 231 - "Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol"
+Cohesion: 0.50
+Nodes (4): Acceptance checks, Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol, Rollback, Stages
+
 ## Knowledge Gaps
-- **10 isolated node(s):** `trustchain-ai`, `ai`, `@anthropic-ai/sdk`, `@google/genai`, `@modelcontextprotocol/sdk` (+5 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1236 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **10 isolated node(s):** `ai`, `@anthropic-ai/sdk`, `@google/genai`, `@modelcontextprotocol/sdk`, `openai` (+5 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1242 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **123 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `dfs()` connect `Graph` to `dagre.min.js`, `.nodes`, `feasibleTree`, `networkSimplex`, `a`, `.node`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
-- **Are the 14 inferred relationships involving `s()` (e.g. with `ho()` and `ii()`) actually correct?**
-  _`s()` has 14 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `trustchain-ai`, `ai`, `@anthropic-ai/sdk` to the rest of the system?**
+- **Why does `v()` connect `n` to `chart.umd.min.js`, `Graph`?**
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **Are the 11 inferred relationships involving `evaluate_observations()` (e.g. with `Reuse` and `Risks / unknowns`) actually correct?**
+  _`evaluate_observations()` has 11 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `ai`, `@anthropic-ai/sdk`, `@google/genai` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `dagre.min.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.024367028364743956 - nodes in this community are weakly interconnected._
-- **Why does `v()` connect `a` to `chart.umd.min.js`, `n`, `Graph`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+  _Cohesion score 0.025967540574282147 - nodes in this community are weakly interconnected._
+- **Why does `dfs()` connect `Graph` to `dagre.min.js`, `.node`, `feasibleTree`, `n`?**
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
 - **Should `test_trace_api.py` be split into smaller, more focused modules?**
   _Cohesion score 0.1036036036036036 - nodes in this community are weakly interconnected._
-- **Why does `evaluate_observations()` connect `generic_eval.py` to `app/cli.py`, `agent_trace.py`, `trace.py`, `graph_store.py`, `TrustChain AI — Detailed Issues, Architecture Cleanup & Upgrade Plan`, `test_issues_fixes.py`, `_check_admin_token`, `get_conn`, `Spec M2 — Standout Feature #1: Counterfactual Policy Simulator`, `EvidenceGraph`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+- **Why does `evaluate_observations()` connect `generic_eval.py` to `app/cli.py`, `agent_trace.py`, `Forge Plan — M2: Standout Feature #1 (Counterfactual Policy Simulator)`, `TrustChain AI — Detailed Issues, Architecture Cleanup & Upgrade Plan`, `test_issues_fixes.py`, `routes.py`, `get_conn`, `Spec M2 — Standout Feature #1: Counterfactual Policy Simulator`, `EvidenceGraph`, `calculate_confidence`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._

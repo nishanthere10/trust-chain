@@ -87,14 +87,13 @@ def _active_approval_leases(
 def _lease_allows_observation(
     obs: dict[str, Any], leases: list[dict[str, Any]]
 ) -> bool:
-    """Accept a Tier-1 token observation if legacy (no approval_id) or covered by an active lease."""
-    if not leases:
-        return True  # legacy direct Tier-1 fixtures remain backward-compatible
+    """Accept a Tier-1 token observation only if it is a legacy unbound token
+    (no approval_id) or its approval_id is covered by an active unconsumed lease."""
     meta = obs.get("meta") if isinstance(obs.get("meta"), dict) else {}
     value = obs.get("value") if isinstance(obs.get("value"), dict) else {}
     aid = meta.get("approval_id") or value.get("approval_id")
     if aid is None:
-        return True
+        return True  # legacy direct Tier-1 token, not bound to any approval
     active_ids = {
         str((_.get("meta") or {}).get("approval_id") or (_.get("value") or {}).get("approval_id"))
         for _ in leases
