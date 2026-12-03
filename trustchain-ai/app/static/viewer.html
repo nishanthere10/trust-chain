@@ -510,7 +510,7 @@
     .topbar{padding:.4rem .55rem;gap:.35rem}
     .tb-right{gap:.25rem}
     .icon-btn{padding:0 .5rem;min-width:40px}
-    .syn-pill{display:none}
+    .app-shell .syn-pill{display:none}
   }
   @media (max-width:520px){
     .wf-col{flex:1 1 100%;min-width:0}
@@ -538,6 +538,9 @@
   .flow-toolbar{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem}
   .flow-legend{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;font-size:.72rem;color:var(--muted)}
   .flow-legend-chip{display:inline-flex;align-items:center;gap:.32rem;padding:.18rem .55rem;border:1px solid var(--border-soft);border-radius:999px;text-transform:capitalize}
+  @media (max-width:480px){
+    .flow-legend-chip .flow-lg-txt{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  }
   .flow-legend-chip.st-ok{color:var(--data-teal)}
   .flow-legend-chip.st-warn{color:var(--ochre)}
   .flow-legend-chip.st-blocked{color:var(--coral)}
@@ -568,7 +571,7 @@
   @keyframes fc-in{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
   #flow-card .fc-head{display:flex;align-items:flex-start;gap:.5rem;justify-content:space-between;padding:.75rem .85rem .55rem;border-bottom:1px solid var(--border-soft)}
   #flow-card .fc-title{font-size:.87rem;font-weight:650;margin:0;line-height:1.3;color:var(--ink)}
-  #flow-card .fc-close{width:40px;height:40px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;border-radius:var(--r-sm);cursor:pointer;color:var(--muted)}
+  #flow-card .fc-close{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;border-radius:var(--r-sm);cursor:pointer;color:var(--muted)}
   #flow-card .fc-close:hover{color:var(--ink);border-color:var(--border)}
   #flow-card .fc-metrics{display:flex;padding:.55rem .85rem;border-bottom:1px solid var(--border-soft)}
   #flow-card .fc-stat{flex:1;margin:0;padding:0 .6rem;border-left:1px solid var(--border-soft)}
@@ -580,7 +583,7 @@
   #flow-card .fc-sec h4{font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 .35rem}
   #flow-card .fc-chip{display:inline-flex;align-items:center;gap:.3rem;background:var(--bg-card);border:1px solid var(--border-soft);border-radius:999px;padding:.14rem .5rem;font-size:.72rem;color:var(--body);margin:0 .25rem .25rem 0}
   #flow-card .fc-footer{display:flex;gap:.5rem;padding:.6rem .85rem .8rem;border-top:1px solid var(--border-soft);flex-wrap:wrap}
-  #flow-card .fc-btn{display:inline-flex;align-items:center;gap:.35rem;background:none;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--ink);font-weight:600;font-size:.76rem;padding:.4rem .65rem;cursor:pointer}
+  #flow-card .fc-btn{display:inline-flex;align-items:center;gap:.35rem;background:none;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--ink);font-weight:600;font-size:.76rem;padding:.4rem .65rem;cursor:pointer;min-height:44px}
   #flow-card .fc-btn:hover{border-color:var(--accent)}
   .span-ring{box-shadow:0 0 0 3px var(--ring)!important;transition:box-shadow 240ms var(--ease-out)}
   /* ── Path Ignition + Flow Pulse (meaning kept under reduced motion) ─────── */
@@ -591,8 +594,13 @@
   .flow-edge.dimmed{opacity:.35}
   .page-hidden .flow-edge.pulsing{animation-play-state:paused}
   /* ── Focus Mode (fullscreen overlay + fallback) ──────────────────────────── */
-  .canvas-focus{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column;padding:1rem;box-sizing:border-box;animation:cf-in 200ms var(--ease-out)}
+  .canvas-focus{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column;padding:1rem;box-sizing:border-box;animation:cf-in 200ms var(--ease-out);overscroll-behavior:contain}
   @keyframes cf-in{from{opacity:0}to{opacity:1}}
+  .canvas-focus.closing{animation:cf-out 170ms var(--ease-out) forwards}
+  @keyframes cf-out{from{opacity:1}to{opacity:0}}
+  body.focus-lock{overflow:hidden}
+  .canvas-focus .flow-canvas{animation:cf-scale 240ms var(--ease-drawer);transform-origin:50% 50%}
+  @keyframes cf-scale{from{transform:scale(.97)}to{transform:scale(1)}}
   .canvas-focus .flow-pane{flex:1;margin-bottom:0;min-height:0}
   .canvas-focus .flow-pane svg{height:100%}
   .canvas-focus .flow-canvas{height:100%}
@@ -601,7 +609,7 @@
   .cf-exit{margin-left:auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-sm);cursor:pointer;color:var(--muted)}
   .cf-exit:hover{color:var(--ink);border-color:var(--accent)}
   .cf-controls{position:absolute;left:1rem;bottom:1rem;display:flex;gap:.35rem;align-items:center;background:var(--bg-panel);border:1px solid var(--border);border-radius:999px;padding:.3rem .4rem}
-  .cf-controls button{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;border-radius:999px;cursor:pointer;color:var(--ink);font-size:1rem;font-weight:600}
+  .cf-controls button{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;border-radius:999px;cursor:pointer;color:var(--ink);font-size:1rem;font-weight:600}
   .cf-controls button:hover{border-color:var(--border)}
   .cf-controls button:disabled{opacity:.4;cursor:default}
   .cf-controls span{font-size:.74rem;min-width:44px;text-align:center;color:var(--muted)}
@@ -1065,7 +1073,7 @@
     lastReplayReport: null
   };
   // Live flow canvas state (shared by trace and runs canvases)
-  const flowState = { nodes:null, edges:[], selectedId:null, focus:false, view:null, lastAnchor:null, host:null, activeFlow:null, activeKind:"trace", focusOpener:null };
+  const flowState = { nodes:null, edges:[], selectedId:null, focus:false, view:null, lastAnchor:null, host:null, prevHost:null, activeFlow:null, activeKind:"trace", focusOpener:null };
 
   const shell = $("#app-shell");
   const simAction = $("#sim-action");
@@ -1775,7 +1783,8 @@
     card.setAttribute("aria-labelledby", "flow-card-title");
     card.tabIndex = -1;
     card.innerHTML = buildCardHtml(node);
-    document.body.appendChild(card);
+    const mount = $("#canvas-focus") || document.body;
+    mount.appendChild(card);
     positionFlowCard(card, anchorEl);
     $("#flow-card-close", card).addEventListener("click", ()=>closeFlowCard());
     card.addEventListener("keydown", e=>{
@@ -1823,6 +1832,8 @@
   }
   function zoomLvlText(){ return Math.round(100*(flowState.base.w/flowState.view.w))+"%"; }
 
+  function clampZoomScale(s){ return Math.min(FLOW_ZOOM_MAX, Math.max(FLOW_ZOOM_MIN(), s)); }
+
   function onFlowWheel(e){
     if(!flowState.focus) return;
     e.preventDefault();
@@ -1830,7 +1841,7 @@
     const rect = svg.getBoundingClientRect();
     const v = {...flowState.view};
     const s = flowState.base.w / v.w;
-    const next = Math.min(FLOW_ZOOM_MAX, Math.max(FLOW_ZOOM_MIN(), s * (e.deltaY < 0 ? 1.1 : 1/1.1)));
+    const next = clampZoomScale(s * (e.deltaY < 0 ? 1.1 : 1/1.1));
     const factor = next / s;
     const vbX = v.x + (e.clientX - rect.left)/rect.width * v.w;
     const vbY = v.y + (e.clientY - rect.top)/rect.height * v.h;
@@ -1841,36 +1852,55 @@
     applyViewBox(svg, v);
   }
 
-  let flowDrag = null;
+  let flowDrag = null, flowDragRaf = null;
   function onFlowPointerDown(e){
     if(!flowState.focus || e.target.closest(".flow-node")) return;
-    flowDrag = {id:e.pointerId, sx:e.clientX, sy:e.clientY, x:flowState.view.x, y:flowState.view.y, moved:0};
+    flowDrag = {id:e.pointerId, sx:e.clientX, sy:e.clientY, x:flowState.view.x, y:flowState.view.y, moved:0, svg:e.currentTarget, pending:null};
     e.currentTarget.setPointerCapture(e.pointerId);
   }
   function onFlowPointerMove(e){
     if(!flowDrag || flowDrag.id!==e.pointerId) return;
     const dx = e.clientX - flowDrag.sx, dy = e.clientY - flowDrag.sy;
     if(Math.abs(dx)+Math.abs(dy) > 4) flowDrag.moved = 1;
-    const rect = e.currentTarget.getBoundingClientRect();
-    flowState.view.x = flowDrag.x - dx*(flowState.view.w/rect.width);
-    flowState.view.y = flowDrag.y - dy*(flowState.view.h/rect.height);
-    applyViewBox(e.currentTarget, flowState.view);
+    flowDrag.pending = {dx, dy};
+    if(flowDragRaf) return;
+    flowDragRaf = requestAnimationFrame(()=>{
+      flowDragRaf = null;
+      if(!flowDrag || !flowDrag.pending) return;
+      const {dx, dy} = flowDrag.pending;
+      const rect = flowDrag.svg.getBoundingClientRect();
+      flowState.view.x = flowDrag.x - dx*(flowState.view.w/rect.width);
+      flowState.view.y = flowDrag.y - dy*(flowState.view.h/rect.height);
+      applyViewBox(flowDrag.svg, flowState.view);
+    });
   }
   function onFlowPointerUp(e){
-    if(flowDrag && flowDrag.id===e.pointerId){
-      flowState._dragMoved = flowDrag.moved;
-      flowDrag = null;
+    if(!flowDrag || flowDrag.id!==e.pointerId) return;
+    flowState._dragMoved = flowDrag.moved;
+    if(flowDragRaf){ cancelAnimationFrame(flowDragRaf); flowDragRaf = null; }
+    if(flowDrag.pending){
+      const {dx, dy} = flowDrag.pending;
+      const rect = flowDrag.svg.getBoundingClientRect();
+      flowState.view.x = flowDrag.x - dx*(flowState.view.w/rect.width);
+      flowState.view.y = flowDrag.y - dy*(flowState.view.h/rect.height);
+      applyViewBox(flowDrag.svg, flowState.view);
     }
+    flowDrag = null;
   }
 
   function wireFlowZoomControls(ov){
     const svg = $(".flow-canvas svg", ov);
     const lvl = $("#cf-zoom-lvl", ov);
     const sync = ()=> lvl.textContent = zoomLvlText();
+    const resetView = ()=>{
+      tweenViewBox(svg, flowState.view, {x:0, y:0, w:flowState.base.w, h:flowState.base.h}, 180);
+      flowState.view = {x:0, y:0, w:flowState.base.w, h:flowState.base.h};
+      sync();
+    };
     const zoomBy = factor=>{
       const v = {...flowState.view};
       const s = flowState.base.w / v.w;
-      const next = Math.min(FLOW_ZOOM_MAX, Math.max(FLOW_ZOOM_MIN(), s*factor));
+      const next = clampZoomScale(s*factor);
       const f = next / s;
       const cx = v.x + v.w/2, cy = v.y + v.h/2;
       v.w /= f; v.h /= f;
@@ -1892,17 +1922,16 @@
     $("#cf-zoom-reset", ov).disabled = false;
     $("#cf-zoom-in", ov).addEventListener("click", ()=>zoomBy(1.25));
     $("#cf-zoom-out", ov).addEventListener("click", ()=>zoomBy(1/1.25));
-    $("#cf-zoom-reset", ov).addEventListener("click", ()=>{
-      tweenViewBox(svg, flowState.view, {x:0, y:0, w:flowState.base.w, h:flowState.base.h}, 180);
-      flowState.view = {x:0, y:0, w:flowState.base.w, h:flowState.base.h};
-      sync();
-    });
+    $("#cf-zoom-reset", ov).addEventListener("click", resetView);
     ov.addEventListener("keydown", e=>{
       const step = 48;
       if(e.key==="ArrowRight"){ e.preventDefault(); pan(step, 0); }
       else if(e.key==="ArrowLeft"){ e.preventDefault(); pan(-step, 0); }
       else if(e.key==="ArrowDown"){ e.preventDefault(); pan(0, step); }
       else if(e.key==="ArrowUp"){ e.preventDefault(); pan(0, -step); }
+      else if(e.key==="+" || e.key==="="){ e.preventDefault(); zoomBy(1.25); }
+      else if(e.key==="-" || e.key==="_"){ e.preventDefault(); zoomBy(1/1.25); }
+      else if(e.key==="0"){ e.preventDefault(); resetView(); }
     });
     sync();
   }
@@ -1920,7 +1949,9 @@
     const flow = flowState.activeFlow;
     if(!flow || !flow.nodes.length) return;
     flowState.focus = true;
+    flowState.prevHost = flowState.host;
     flowState.focusOpener = openerBtn || null;
+    document.body.classList.add("focus-lock");
     const pin = flowState.activeKind==="run" ? (selectedRunId || state.caseId || "")
       : (state.caseId || "") + ((state.lastTrace||{}).trace_id ? " · "+(state.lastTrace||{}).trace_id : "");
     const ov = document.createElement("div");
@@ -1947,7 +1978,7 @@
     renderFlowCanvas($("#focus-canvas-host", ov), flow, {kind: flowState.activeKind});
     wireFlowZoomControls(ov);
     ov.addEventListener("keydown", e=>{
-      if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); exitFocusMode(); }
+      if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); routeEscape(); }
       else if(e.key==="Tab") trapFocusIn(ov, e);
     });
     $("#cf-exit", ov).addEventListener("click", ()=>exitFocusMode());
@@ -1959,11 +1990,18 @@
     const ov = $("#canvas-focus");
     if(!ov) return;
     flowState.focus = false;
-    if(document.fullscreenElement === ov && document.exitFullscreen) document.exitFullscreen();
-    ov.remove();
+    document.body.classList.remove("focus-lock");
+    if(document.fullscreenElement === ov && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+    if(flowState.prevHost) flowState.host = flowState.prevHost;
+    flowState.prevHost = null;
     const op = flowState.focusOpener;
     flowState.focusOpener = null;
-    if(op && document.contains(op)) op.focus();
+    ov.classList.add("closing");
+    setTimeout(()=>{
+      ov.remove();
+      applyFlowSelection();
+      if(op && document.contains(op)) op.focus();
+    }, 170);
   }
 
   function clearFlowSelection(){
@@ -2085,7 +2123,7 @@
       <div class="flow-toolbar">
         <div class="flow-legend" aria-label="Flow status legend">
           ${["ok","warn","blocked","skipped"].map(st=>`
-            <span class="flow-legend-chip st-${st}">${flowStatusIcon(st)}${st}</span>`).join("")}
+            <span class="flow-legend-chip st-${st}" aria-label="Status: ${st}">${flowStatusIcon(st)}<span class="flow-lg-txt">${st}</span></span>`).join("")}
         </div>
         <button type="button" class="btn-secondary" id="flow-focus-btn">${flowExpandIcon()} Focus mode</button>
       </div>

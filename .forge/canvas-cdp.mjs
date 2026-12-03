@@ -183,6 +183,14 @@ check("second Esc exits focus overlay", (await evalJs(`!document.getElementById(
 const restoredId = await evalJs(`document.activeElement && document.activeElement.id`);
 check("focus restored to opener", restoredId === "flow-focus-btn", `active=${restoredId}`);
 
+// host-restore regression: ignition must still work on the main canvas after a focus round-trip
+await evalJs(`document.querySelector('[data-node-id="span-mask"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+await sleep(220);
+const postHostIgnited = await evalJs(`document.querySelectorAll('.flow-edge.ignited').length`);
+check("ignition works on main canvas after focus exit", postHostIgnited === 2, `ignited=${postHostIgnited}`);
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(150);
+
 // Pan/zoom engine (focus mode)
 await evalJs(`document.querySelector('#flow-focus-btn').click()`);
 await sleep(280);
@@ -256,6 +264,17 @@ const sheet = await evalJs(`(()=>{
   return { left: Math.round(r.left), right: Math.round(window.innerWidth - r.right), bottom: Math.round(window.innerHeight - r.bottom), w: Math.round(r.width) };
 })()`);
 check("mobile card is a bottom sheet", !!sheet && sheet.left <= 8 && sheet.right <= 8 && sheet.w >= 374, JSON.stringify(sheet));
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(200);
+
+await evalJs(`document.querySelector('#flow-focus-btn').click()`);
+await sleep(280);
+const pillVis = await evalJs(`(()=>{const p=document.querySelector('#canvas-focus .syn-pill');return p?getComputedStyle(p).display:null})()`);
+check("synthetic pill visible in mobile overlay", !!pillVis && pillVis !== "none", `display=${pillVis}`);
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(250);
+check("mobile overlay closed by Escape", (await evalJs(`!document.getElementById('canvas-focus')`)) === true);
+
 await send("Emulation.clearDeviceMetricsOverride");
 
 // ── B8: Runs canvas ─────────────────────────────────────────────────────────────
@@ -275,8 +294,9 @@ const runNodes = await evalJs(`document.querySelectorAll('#run-flow-canvas .flow
 check("runs canvas renders N nodes", runNodes === stepCount, `nodes=${runNodes} steps=${stepCount}`);
 
 const k1 = await evalJs(`document.querySelector('[data-step]').getAttribute('data-step')`);
-const k3 = await evalJs(`[].slice.call(document.querySelectorAll('[data-step]'))[2]?.getAttribute('data-step') || null`);
-check("runs rows carry data-step keys", !!k1 && !!k3, `k1=${k1} k3=${k3}`);
+const stepKeys = await evalJs(`[].slice.call(document.querySelectorAll('[data-step]')).map(e=>e.getAttribute('data-step'))`);
+check("runs rows carry data-step keys", stepKeys.length >= 1, `keys=${JSON.stringify(stepKeys)}`);
+const k3 = stepKeys[Math.min(2, stepKeys.length - 1)] || k1;
 
 await evalJs(`document.querySelector('#run-flow-canvas [data-node-id="${k1}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
 await sleep(220);

@@ -85,12 +85,14 @@ def test_escape_router_ships(tmp_path, monkeypatch, rag_index) -> None:
 
 
 def test_focus_mode_chrome_pins_synthetic_badge(tmp_path, monkeypatch, rag_index) -> None:
-    # Honesty rule: the synthetic-data badge must survive into fullscreen chrome.
+    # Honesty rule: the synthetic-data badge must survive into fullscreen chrome,
+    # including mobile (the ≤480px hide rule is scoped to the app shell only).
     html = _viewer_html(tmp_path, monkeypatch, rag_index)
     assert "flow-focus-btn" in html
     assert "canvas-focus" in html
     assert "SYNTHETIC" in html
     assert "flow-status" in html
+    assert ".app-shell .syn-pill{display:none}" in html
 
 
 # NOTE: contract tests for the focus-mode chrome (SYNTHETIC pill) and the
