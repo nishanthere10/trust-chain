@@ -153,6 +153,7 @@ Re-run after the premium UI + scalability pass, against a freshly seeded server.
 | Browser live poll (`?view=runs`, Live on) | server log shows repeated `304 Not Modified` |
 | Headless Edge 1440 light/dark, 390 light | rendered; `body.scrollWidth == viewport` at 390 (no horizontal overflow) |
 | First-load transfer | 148 KB (Chart.js 201 KB + dagre 94 KB now load on first use) |
+| Live Canvas (headless Edge CDP, `.forge/canvas-cdp.mjs`) | **68/68 checks**: trace canvas 9 nodes / 12 edges; detail-card metrics byte-equal to API JSON; Esc + focus restore order (card → focus → palette → drawer); focus-mode chrome with pinned `SYNTHETIC` + case/trace id (incl. mobile); pan/zoom clamps + reset; reduced-motion emulation → 0 pulse with static ignition kept; runs canvas N-node render + >40-step collapse (injected 45-step payload); runs focus overlay pins run id; responsive × theme matrix 360–1440 × light/dark → 0 horizontal overflow, 9 nodes, 0 console errors |
 
 The automated pass covers rendering and the polling loop. The click-through in
 section 6 is still the right pre-submission smoke test.
