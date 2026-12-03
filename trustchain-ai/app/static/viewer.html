@@ -560,6 +560,32 @@
   .st-blocked{color:var(--coral)}
   .st-skipped{color:var(--muted)}
   @media (hover:hover) and (pointer:fine){.flow-node:hover rect{stroke-width:2.2}}
+  /* ── Flow Node Detail Card (popover / bottom sheet) ─────────────────────── */
+  #flow-card{position:fixed;z-index:120;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-pop);max-width:340px;min-width:260px;font-size:.82rem;display:none}
+  #flow-card.open{display:block;animation:fc-in 180ms var(--ease-out)}
+  @keyframes fc-in{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+  #flow-card .fc-head{display:flex;align-items:flex-start;gap:.5rem;justify-content:space-between;padding:.75rem .85rem .55rem;border-bottom:1px solid var(--border-soft)}
+  #flow-card .fc-title{font-size:.87rem;font-weight:650;margin:0;line-height:1.3;color:var(--ink)}
+  #flow-card .fc-close{width:40px;height:40px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;border-radius:var(--r-sm);cursor:pointer;color:var(--muted)}
+  #flow-card .fc-close:hover{color:var(--ink);border-color:var(--border)}
+  #flow-card .fc-metrics{display:flex;padding:.55rem .85rem;border-bottom:1px solid var(--border-soft)}
+  #flow-card .fc-stat{flex:1;margin:0;padding:0 .6rem;border-left:1px solid var(--border-soft)}
+  #flow-card .fc-stat:first-child{border-left:none;padding-left:0}
+  #flow-card .fc-stat b{display:block;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.8rem;font-weight:600}
+  #flow-card .fc-stat span{font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+  #flow-card .fc-body{padding:.55rem .85rem .85rem;max-height:46vh;overflow:auto}
+  #flow-card .fc-sec{margin-top:.7rem}
+  #flow-card .fc-sec h4{font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 .35rem}
+  #flow-card .fc-chip{display:inline-flex;align-items:center;gap:.3rem;background:var(--bg-card);border:1px solid var(--border-soft);border-radius:999px;padding:.14rem .5rem;font-size:.72rem;color:var(--body);margin:0 .25rem .25rem 0}
+  #flow-card .fc-footer{display:flex;gap:.5rem;padding:.6rem .85rem .8rem;border-top:1px solid var(--border-soft);flex-wrap:wrap}
+  #flow-card .fc-btn{display:inline-flex;align-items:center;gap:.35rem;background:none;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--ink);font-weight:600;font-size:.76rem;padding:.4rem .65rem;cursor:pointer}
+  #flow-card .fc-btn:hover{border-color:var(--accent)}
+  .span-ring{box-shadow:0 0 0 3px var(--ring)!important;transition:box-shadow 240ms var(--ease-out)}
+  @media (max-width:640px){
+    #flow-card{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-width:none;max-height:60vh;border-radius:var(--r-lg) var(--r-lg) 0 0}
+    #flow-card.open{animation-name:fc-sheet}
+    @keyframes fc-sheet{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  }
   .chart-canvas-wrap{position:relative;height:240px;width:100%}
   @media (max-width:640px){.gantt-row{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -1014,7 +1040,7 @@
     lastReplayReport: null
   };
   // Live flow canvas state (shared by trace and runs canvases)
-  const flowState = { nodes:null, edges:[], selectedId:null, focus:false, view:null };
+  const flowState = { nodes:null, edges:[], selectedId:null, focus:false, view:null, lastAnchor:null };
 
   const shell = $("#app-shell");
   const simAction = $("#sim-action");
@@ -1482,7 +1508,7 @@
           conflicts: sid==="conflicts" ? (trace.conflicts||[]).slice(0,6) : [],
           hmac: sid==="hmac" ? {block_id: trace.trace_id||"", verified: !!(trace.integrity||{}).verified} : null
         },
-        jump: {spanId: sid}
+        jump: {spanId: sid, sel: '[data-span="'+sid+'"]'}
       };
     });
     const edges = [];
@@ -1526,7 +1552,7 @@
           conflicts: s.conflicts || [],
           hmac: s.integrity ? {block_id: String(s.integrity.hmac_sha256||"").slice(0,18)+"…", verified: !!(s.integrity.verified)} : null
         },
-        jump: {spanId: "step-"+String(key)}
+        jump: {spanId: "step-"+String(key), sel: '[data-step="step-'+key+'"]'}
       };
     });
     const edges = [];
@@ -1607,16 +1633,169 @@
     flowState.edges = flow.edges;
     $$(".flow-node", container).forEach(g=>{
       const pick = ()=>{
-        flowState.selectedId = g.dataset.nodeId;
         $$(".flow-node", container).forEach(x=>x.classList.toggle("selected", x===g));
+        const nd = flowState.nodes.get(g.dataset.nodeId);
+        if(nd) openFlowCard(nd, g); else closeFlowCard();
       };
       g.addEventListener("click", pick);
       g.addEventListener("keydown", e=>{
         if(e.key==="Enter" || e.key===" "){ e.preventDefault(); pick(); }
+        else if(e.key==="Escape" && flowState.selectedId===g.dataset.nodeId){ e.preventDefault(); closeFlowCard(); }
       });
     });
+    const svgEl = $("svg", container);
+    if(svgEl) svgEl.addEventListener("click", e=>{ if(!e.target.closest(".flow-node")) clearFlowSelection(); });
     return {svgW, svgH};
   }
+
+  function prefersReducedMotion(){ return matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function announceFlow(msg){ const el = $("#flow-status"); if(el && msg) el.textContent = msg; }
+
+  function flowMetricText(v, unit){
+    return (v!=null && Number.isFinite(+v)) ? (+v).toFixed(2)+" "+unit : "–";
+  }
+
+  function buildCardHtml(n){
+    const st = n.status || "ok";
+    const m = n.metrics || {};
+    const dur = flowMetricText(m.duration_ms, "ms");
+    const e2e = flowMetricText(m.e2e_ms, "ms");
+    const tin = m.tokens_in!=null ? String(m.tokens_in) : "–";
+    const tout = m.tokens_out!=null ? String(m.tokens_out) : "–";
+    const L = n.links || {};
+    const ev = L.evidence || [], rules = L.rules || [], cfs = L.conflicts || [];
+    const hmac = L.hmac || null;
+    const summary = String(n.summary||"").slice(0,220);
+    const evChips = ev.map(e=>`<span class="fc-chip"><span class="tier-badge t${e.trust_tier||4}">T${e.trust_tier||4}</span>${esc(e.source)} · ${esc(e.field||"")}</span>`).join("");
+    const ruleChips = rules.map(r=>`<span class="fc-chip mono">${esc(r)}</span>`).join("");
+    const cfHtml = cfs.length ? cfs.map(c=>`
+      <div style="display:flex;gap:.4rem;align-items:baseline;margin-bottom:.35rem">
+        <span class="pill ${c.severity==="hard"?"bad":"warn"}">${c.severity==="hard"?"✕":"!"} ${esc(c.flag)}</span>
+        <span class="mono" style="font-size:.72rem;color:var(--muted)">Tier Δ=${c.tier_delta??"—"} · ${esc(c.type||"")}</span>
+      </div>`).join("") : `<p style="margin:.15rem 0;color:var(--muted)">✓ None detected.</p>`;
+    const hmacHtml = hmac ? `
+      <p class="mono" style="font-size:.74rem;margin:.15rem 0;word-break:break-all;color:var(--muted)">${esc(hmac.block_id)}
+        <span class="pill ${hmac.verified?"ok":""}" style="margin-left:.35rem">${hmac.verified?"✓ chain verified":"stored"}</span>
+      </p>` : "";
+    return `
+      <div class="fc-head">
+        <h3 class="fc-title" id="flow-card-title">${esc(n.label)}</h3>
+        <button type="button" class="fc-close" id="flow-card-close" aria-label="Close node details">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="fc-metrics">
+        <div class="fc-stat"><b>${dur}</b><span>Duration</span></div>
+        <div class="fc-stat"><b>${e2e}</b><span>E2E</span></div>
+        <div class="fc-stat"><b>${tin} / ${tout}</b><span>Tokens in/out</span></div>
+      </div>
+      <div class="fc-body">
+        ${summary?`<p style="margin:.4rem 0 .1rem;color:var(--body)">${esc(summary)}</p>`:""}
+        ${evChips?`<div class="fc-sec"><h4>Evidence</h4><div>${evChips}</div></div>`:""}
+        ${ruleChips?`<div class="fc-sec"><h4>Triggered Rules</h4><div>${ruleChips}</div></div>`:""}
+        <div class="fc-sec"><h4>Conflicts</h4>${cfHtml}</div>
+        ${hmacHtml?`<div class="fc-sec"><h4>Integrity</h4>${hmacHtml}</div>`:""}
+      </div>
+      <div class="fc-footer">
+        <button type="button" class="fc-btn" data-fc-jump="1">Jump to span ↓</button>
+        <button type="button" class="fc-btn" data-fc-audit="1">Open Audit &amp; JSON</button>
+      </div>`;
+  }
+
+  function positionFlowCard(card, anchorEl){
+    requestAnimationFrame(()=>{
+      if(window.innerWidth <= 640){
+        Object.assign(card.style, {left:"8px", right:"8px", top:"auto", bottom:"8px"});
+        return;
+      }
+      const r = anchorEl ? anchorEl.getBoundingClientRect() : {left:innerWidth/2, top:innerHeight/2, right:innerWidth/2, bottom:innerHeight/2};
+      const gap = 10, edge = 12;
+      const w = card.offsetWidth, h = card.offsetHeight;
+      let left = r.right + gap;
+      if(left + w > innerWidth - edge) left = r.left - gap - w;
+      if(left < edge) left = Math.max(edge, Math.min(r.left, innerWidth - w - edge));
+      const top = Math.max(edge, Math.min(r.top + r.height/2 - h/2, innerHeight - h - edge));
+      Object.assign(card.style, {left:left+"px", top:top+"px", right:"auto", bottom:"auto"});
+    });
+  }
+
+  function openFlowCard(node, anchorEl){
+    closeFlowCard();
+    flowState.selectedId = node.id;
+    flowState.lastAnchor = anchorEl || null;
+    const card = document.createElement("div");
+    card.id = "flow-card";
+    card.className = "open st-"+esc(node.status||"ok");
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-modal", "false");
+    card.setAttribute("aria-labelledby", "flow-card-title");
+    card.tabIndex = -1;
+    card.innerHTML = buildCardHtml(node);
+    document.body.appendChild(card);
+    positionFlowCard(card, anchorEl);
+    $("#flow-card-close", card).addEventListener("click", ()=>closeFlowCard());
+    card.addEventListener("keydown", e=>{
+      if(e.key==="Escape"){ e.stopPropagation(); closeFlowCard(); }
+    });
+    $$("[data-fc-jump]", card).forEach(b=>b.addEventListener("click", ()=>jumpToSpan(node)));
+    $$("[data-fc-audit]", card).forEach(b=>b.addEventListener("click", ()=>openAuditFor(node)));
+    announceFlow("Selected "+node.label+". "+flowStatusWord(node.status||"ok")+". "+flowDurationText(node));
+    card.focus();
+  }
+
+  function closeFlowCard(){
+    const card = $("#flow-card");
+    if(!card) return;
+    const anchor = flowState.lastAnchor;
+    card.remove();
+    flowState.lastAnchor = null;
+    if(anchor) try{ anchor.focus(); }catch{}
+  }
+
+  function clearFlowSelection(){
+    flowState.selectedId = null;
+    $$(".flow-node.selected").forEach(x=>x.classList.remove("selected"));
+    closeFlowCard();
+  }
+
+  function jumpToSpan(node){
+    const sel = node.jump && node.jump.sel;
+    if(!sel) return;
+    const el = $(sel);
+    if(!el) return;
+    el.scrollIntoView({behavior: prefersReducedMotion() ? "auto" : "smooth", block:"center"});
+    el.classList.add("span-ring");
+    clearTimeout(el._ringTimer);
+    el._ringTimer = setTimeout(()=>el.classList.remove("span-ring"), 650);
+  }
+
+  function openAuditFor(node){
+    if(node.kind==="STEP"){
+      const sel = node.jump && node.jump.sel;
+      const row = sel ? $(sel) : null;
+      if(row){
+        const det = $("details", row);
+        if(det) det.setAttribute("open", "");
+        row.scrollIntoView({behavior: prefersReducedMotion() ? "auto" : "smooth", block:"center"});
+      }
+    }else{
+      switchTab("audit");
+    }
+  }
+
+  // Shared live region for flow announcements (single instance for both canvases).
+  (function(){
+    if($("#flow-status")) return;
+    const d = document.createElement("div");
+    d.id = "flow-status";
+    d.className = "sr-only";
+    d.setAttribute("role", "status");
+    d.setAttribute("aria-live", "polite");
+    document.body.appendChild(d);
+  }());
+  document.addEventListener("keydown", e=>{
+    if(e.key==="Escape" && $("#flow-card")) closeFlowCard();
+  });
 
   function renderGraphTab(d, trace){
     const ev = trace.evidence || [];
@@ -1663,7 +1842,6 @@
             <span class="flow-legend-chip st-${st}">${flowStatusIcon(st)}${st}</span>`).join("")}
         </div>
       </div>
-      <div class="sr-only" id="flow-status" role="status" aria-live="polite"></div>
       <div id="flow-canvas-host" class="flow-pane"></div>
       <table class="data-table tnum">
         <thead><tr><th scope="col">ID</th><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Source</th><th scope="col">Tier</th><th scope="col">Status</th></tr></thead>

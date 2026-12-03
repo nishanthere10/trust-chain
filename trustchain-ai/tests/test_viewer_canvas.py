@@ -56,6 +56,17 @@ def test_node_aria_label_composes_status_text(tmp_path, monkeypatch, rag_index) 
     assert "statusWord" in html
 
 
+def test_flow_card_contract_ships(tmp_path, monkeypatch, rag_index) -> None:
+    html = _viewer_html(tmp_path, monkeypatch, rag_index)
+    assert "openFlowCard" in html
+    assert "closeFlowCard" in html
+    assert "announceFlow" in html
+    assert 'role="dialog"' in html
+    assert "aria-modal" in html
+    assert "data-fc-jump" in html
+    assert "flow-card-title" in html
+
+
 # NOTE: contract tests for the focus-mode chrome (SYNTHETIC pill) and the
 # reduced-motion pulse kill are added in the B4/B5 commits, red-first, together
 # with the code that implements them.

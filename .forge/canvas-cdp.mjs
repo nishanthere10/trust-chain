@@ -1,0 +1,137 @@
+// Live Canvas CDP verification harness (edge headless + raw CDP).
+// Usage: node .forge/canvas-cdp.mjs [viewerUrl]
+// Exits 0 when every check passes; prints PASS/FAIL per check.
+import { spawn } from "node:child_process";
+
+const EDGE = process.env.TC_EDGE || "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
+const PORT = 9223;
+const BASE = `http://127.0.0.1:${PORT}`;
+const URL = process.argv[2] || "http://127.0.0.1:8080/?case=C-0003&tab=graph&theme=light";
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const edge = spawn(EDGE, [
+  "--headless=new", "--disable-gpu",
+  `--remote-debugging-port=${PORT}`,
+  `--user-data-dir=${process.env.TEMP}\\edge-cdp-${Date.now()}`,
+  URL
+], { stdio: "ignore" });
+
+async function getTarget() {
+  for (let i = 0; i < 40; i++) {
+    try {
+      const res = await fetch(`${BASE}/json/list`);
+      const list = await res.json();
+      const page = list.find(t => t.type === "page" && t.url.includes("127.0.0.1"));
+      if (page) return page;
+    } catch {}
+    await sleep(250);
+  }
+  throw new Error("no CDP page target");
+}
+
+let msgId = 0;
+const pending = new Map();
+let ws;
+
+function send(method, params = {}) {
+  const id = ++msgId;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+}
+
+async function evalJs(expr) {
+  const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true });
+  if (r.exceptionDetails) throw new Error("eval failed: " + JSON.stringify(r.exceptionDetails));
+  return r.result && r.result.value;
+}
+
+const results = [];
+function check(name, ok, extra = "") {
+  results.push({ name, ok });
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+}
+
+const target = await getTarget();
+ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error("ws connect failed")); });
+ws.onmessage = ev => {
+  const m = JSON.parse(ev.data);
+  if (m.id && pending.has(m.id)) {
+    const { resolve, reject } = pending.get(m.id);
+    pending.delete(m.id);
+    m.error ? reject(new Error(m.error.message)) : resolve(m.result);
+  }
+};
+
+// Wait for the trace canvas to render.
+let nodeCount = -1;
+for (let i = 0; i < 30; i++) {
+  nodeCount = await evalJs(`document.querySelectorAll('.flow-node[data-node-id]').length`);
+  if (nodeCount >= 9) break;
+  await sleep(300);
+}
+check("canvas renders 9 trace nodes", nodeCount >= 9, `count=${nodeCount}`);
+
+// Click the mask node -> card opens with content.
+await evalJs(`document.querySelector('[data-node-id="span-mask"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+await sleep(220);
+const card = await evalJs(`(()=>{
+  const c = document.getElementById('flow-card');
+  if(!c) return null;
+  return {
+    title: c.querySelector('.fc-title')?.textContent || '',
+    dur: c.querySelector('.fc-stat b')?.textContent || '',
+    hasSec: !!c.querySelector('.fc-sec'),
+    labelledby: c.getAttribute('aria-labelledby'),
+    modal: c.getAttribute('aria-modal')
+  };
+})()`);
+check("card opens for mask node", !!card && String(card.title).includes("Policy Mask"), `title=${card && card.title}`);
+check("card has metrics + sections", !!(card && card.dur && card.hasSec));
+check("card is non-modal dialog labelled by title", !!(card && card.labelledby === "flow-card-title" && card.modal === "false"));
+
+// Metric equality: card duration must equal the waterfall row value for the same span.
+const waterfallMs = await evalJs(`(()=>{
+  const b = document.querySelector('[data-span="mask"] .span-ms');
+  return b ? b.textContent.trim() : null;
+})()`);
+check("card duration equals waterfall value", !!waterfallMs && (waterfallMs.includes("skipped") || card.dur === waterfallMs), `card=${card && card.dur} waterfall=${waterfallMs}`);
+
+// Live region announcement.
+const ann = await evalJs(`document.getElementById('flow-status')?.textContent || ''`);
+check("live region announces selection", ann.length > 0, ann);
+
+// Esc closes the card and restores focus to the node.
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(160);
+check("Esc closes card", (await evalJs(`!document.getElementById('flow-card')`)) === true);
+const focusNode = await evalJs(`document.activeElement && document.activeElement.dataset.nodeId`);
+check("focus restored to node", focusNode === "span-mask", `active=${focusNode}`);
+
+// Background click clears selection.
+await evalJs(`document.querySelector('[data-node-id="span-conflicts"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+await sleep(150);
+await evalJs(`document.querySelector('.flow-canvas svg').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+await sleep(150);
+const selCount = await evalJs(`document.querySelectorAll('.flow-node.selected').length`);
+check("background click clears selection", selCount === 0, `selected=${selCount}`);
+
+// Mobile: card becomes a bottom sheet.
+await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+await sleep(250);
+await evalJs(`document.querySelector('[data-node-id="span-hmac"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+await sleep(280);
+const sheet = await evalJs(`(()=>{
+  const c = document.getElementById('flow-card');
+  if(!c) return null;
+  const r = c.getBoundingClientRect();
+  return { left: Math.round(r.left), right: Math.round(window.innerWidth - r.right), bottom: Math.round(window.innerHeight - r.bottom), w: Math.round(r.width) };
+})()`);
+check("mobile card is a bottom sheet", !!sheet && sheet.left <= 8 && sheet.right <= 8 && sheet.w >= 374, JSON.stringify(sheet));
+await send("Emulation.clearDeviceMetricsOverride");
+
+console.log(`\nSUMMARY ${results.filter(r => r.ok).length}/${results.length} passed`);
+edge.kill();
+process.exit(results.every(r => r.ok) ? 0 : 1);
