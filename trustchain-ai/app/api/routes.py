@@ -56,8 +56,11 @@ router = APIRouter(prefix="/api/v1")
 
 def _check_admin_token(request: Request) -> JSONResponse | None:
     expected = os.environ.get("TRUSTCHAIN_API_TOKEN", "").strip()
-    host_hdr = (request.headers.get("host") or "").split(":")[0].strip().lower()
-    is_loopback = host_hdr in ("", "127.0.0.1", "localhost", "::1", "testserver")
+    # Trust the actual peer address, not the spoofable Host header.
+    client_host = (request.client.host if request.client else "").strip().lower()
+    is_loopback = client_host in ("127.0.0.1", "::1", "localhost", "testserver") or (
+        client_host == "testclient" and "PYTEST_CURRENT_TEST" in os.environ
+    )
     if not expected:
         if not is_loopback:
             return problem(401, "UNAUTHORIZED", "TRUSTCHAIN_API_TOKEN required for non-loopback host", request.url.path)
@@ -737,6 +740,9 @@ def get_runs_list(limit: int = Query(default=30, ge=1, le=100), conn=Depends(get
 
 @router.post("/runs")
 def create_run(body: RunStartRequest, request: Request, conn=Depends(get_db)):
+    denied = _check_admin_token(request)
+    if denied is not None:
+        return denied
     try:
         return start_run(
             conn,
@@ -758,6 +764,9 @@ def create_run(body: RunStartRequest, request: Request, conn=Depends(get_db)):
 
 @router.post("/runs/{run_id}/evidence")
 def add_run_evidence(run_id: str, body: RunEvidenceRequest, request: Request, conn=Depends(get_db)):
+    denied = _check_admin_token(request)
+    if denied is not None:
+        return denied
     try:
         items = record_step_evidence(
             conn,
@@ -795,6 +804,9 @@ def evaluate_run_step(run_id: str, body: RunEvaluateRequest, request: Request, c
 
 @router.post("/runs/{run_id}/steps")
 def commit_run_step(run_id: str, body: RunStepRequest, request: Request, conn=Depends(get_db)):
+    denied = _check_admin_token(request)
+    if denied is not None:
+        return denied
     get_hmac_key()
     index = getattr(request.app.state, "index", None)
     try:
@@ -860,6 +872,9 @@ def explain_run_route(run_id: str, request: Request, conn=Depends(get_db)):
 
 @router.post("/runs/{run_id}/outcome")
 def create_run_outcome(run_id: str, body: RunOutcomeRequest, request: Request, conn=Depends(get_db)):
+    denied = _check_admin_token(request)
+    if denied is not None:
+        return denied
     get_hmac_key()
     try:
         out = record_run_outcome(conn, run_id, body.actual, success=body.success, notes=body.notes)
@@ -888,10 +903,15 @@ class RunApproveRequest(BaseModel):
     decision: Literal["approve", "reject"]
     reviewer: str = Field(default="operator", min_length=1, max_length=120)
     notes: str = Field(default="", max_length=500)
+    target_action: str | None = Field(default=None, max_length=120)
+    lease_ttl_minutes: int = Field(default=30, ge=1, le=1440)
 
 
 @router.post("/runs/{run_id}/approve")
 def approve_run_route(run_id: str, body: RunApproveRequest, request: Request, conn=Depends(get_db)):
+    denied = _check_admin_token(request)
+    if denied is not None:
+        return denied
     get_hmac_key()
     try:
         return approve_run(
@@ -900,6 +920,8 @@ def approve_run_route(run_id: str, body: RunApproveRequest, request: Request, co
             decision=body.decision,
             reviewer=body.reviewer,
             notes=body.notes,
+            target_action=body.target_action,
+            lease_ttl_minutes=body.lease_ttl_minutes,
         )
     except KeyError:
         return problem(404, "RUN_NOT_FOUND", f"No run with id {run_id}", request.url.path)
@@ -923,6 +945,9 @@ def get_learning_state(
 
 @router.post("/learning/lessons/{lesson_id}/dismiss")
 def dismiss_lesson_route(lesson_id: str, request: Request, conn=Depends(get_db)):
+    denied = _check_admin_token(request)
+    if denied is not None:
+        return denied
     try:
         return dismiss_lesson(conn, lesson_id, status="dismissed")
     except KeyError:
@@ -931,6 +956,9 @@ def dismiss_lesson_route(lesson_id: str, request: Request, conn=Depends(get_db))
 
 @router.post("/evals/promote/{run_id}")
 def promote_run_eval_route(run_id: str, request: Request, conn=Depends(get_db)):
+    denied = _check_admin_token(request)
+    if denied is not None:
+        return denied
     try:
         return promote_run_to_eval(conn, run_id)
     except KeyError:

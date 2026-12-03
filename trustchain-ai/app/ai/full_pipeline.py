@@ -1,6 +1,7 @@
 """Full pipeline: deterministic stages 1–4 plus retrieval, draft and gate."""
 from __future__ import annotations
 
+import asyncio
 import time
 from dataclasses import dataclass, field
 from typing import Awaitable, Callable
@@ -69,10 +70,14 @@ def _template_response(action: str, reason: str) -> DraftResponse:
 
 
 async def _default_draft(prompt: str, rules: list[dict]) -> DraftResponse:
-    """Cloud LLM (if key set for testing) -> local Ollama -> deterministic template."""
+    """Cloud LLM (if key set for testing) -> local Ollama -> deterministic template.
+
+    Blocking provider calls run in a worker thread so the FastAPI event loop
+    stays free (zero new dependencies).
+    """
     if is_cloud_configured():
         try:
-            return draft_with_cloud(prompt)
+            return await asyncio.to_thread(draft_with_cloud, prompt)
         except OllamaUnavailable as exc:
             return _template_response(
                 "whatsapp_message", f"cloud llm failed ({exc}); template used"
@@ -80,7 +85,7 @@ async def _default_draft(prompt: str, rules: list[dict]) -> DraftResponse:
     if not is_ollama_reachable():
         return _template_response("whatsapp_message", "ollama unavailable; template used")
     try:
-        return draft_with_ollama(prompt)
+        return await asyncio.to_thread(draft_with_ollama, prompt)
     except OllamaUnavailable as exc:
         return _template_response(
             "whatsapp_message", f"ollama failed ({exc}); template used"

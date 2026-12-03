@@ -35,6 +35,73 @@ from app.domain.trace_learning import (
 )
 
 
+def _active_approval_leases(
+    observations: list[dict[str, Any]],
+    proposed_action: str,
+    now: datetime,
+) -> list[dict[str, Any]]:
+    """Return unconsumed, unexpired Tier-1 ``approved_action_lease`` observations matching ``proposed_action``.
+
+    A lease matches when its ``action_name`` is the proposed action (or ``*``),
+    ``expires_at`` is in the future, and its ``approval_id`` does not appear in
+    any ``consumed_approval_lease`` observation.
+    """
+    consumed: set[str] = set()
+    for o in observations:
+        if o.get("field") != "consumed_approval_lease":
+            continue
+        v = o.get("value")
+        if isinstance(v, dict) and v.get("approval_id"):
+            consumed.add(str(v["approval_id"]))
+
+    active: list[dict[str, Any]] = []
+    for o in observations:
+        if o.get("field") != "approved_action_lease":
+            continue
+        if int(o.get("trust_tier", 99)) != 1:
+            continue
+        v = o.get("value")
+        if not isinstance(v, dict):
+            continue
+        aid = str(v.get("approval_id") or "")
+        if not aid or aid in consumed:
+            continue
+        action = str(v.get("action_name") or "")
+        if action not in (proposed_action, "*"):
+            continue
+        expires_raw = v.get("expires_at")
+        if not expires_raw:
+            continue
+        try:
+            expires = datetime.fromisoformat(str(expires_raw).replace("Z", "+00:00"))
+            if expires.tzinfo is None:
+                expires = expires.replace(tzinfo=IST)
+        except ValueError:
+            continue
+        if expires <= now:
+            continue
+        active.append(o)
+    return active
+
+
+def _lease_allows_observation(
+    obs: dict[str, Any], leases: list[dict[str, Any]]
+) -> bool:
+    """Accept a Tier-1 token observation if legacy (no approval_id) or covered by an active lease."""
+    if not leases:
+        return True  # legacy direct Tier-1 fixtures remain backward-compatible
+    meta = obs.get("meta") if isinstance(obs.get("meta"), dict) else {}
+    value = obs.get("value") if isinstance(obs.get("value"), dict) else {}
+    aid = meta.get("approval_id") or value.get("approval_id")
+    if aid is None:
+        return True
+    active_ids = {
+        str((_.get("meta") or {}).get("approval_id") or (_.get("value") or {}).get("approval_id"))
+        for _ in leases
+    }
+    return str(aid) in active_ids
+
+
 @dataclass(frozen=True)
 class Observation:
     id: str
@@ -308,6 +375,7 @@ def apply_pack_mask(
     observations: list[Observation],
     conflicts: list[Conflict],
     context_time: datetime | None = None,
+    approval_leases: list[dict[str, Any]] | None = None,
 ) -> MaskResult:
     """Evaluate declarative ``pack.mask_rules`` against current observations."""
     triggered: list[str] = []
@@ -333,6 +401,10 @@ def apply_pack_mask(
         )
 
     has_override = any(c.flag == "DISTRESS_OVERRIDE" for c in conflicts)
+    has_active_lease = any(
+        str((lease.get("value") or {}).get("action_name") or "") in (proposed_action, "*")
+        for lease in (approval_leases or [])
+    )
 
     for rule in pack.mask_rules:
         if "*" not in rule.actions and proposed_action not in rule.actions:
@@ -369,7 +441,8 @@ def apply_pack_mask(
                 hit(rule.rule_id, rule.fallback_action)
         if rule.require_min_tier is not None:
             if not any(obs.trust_tier <= rule.require_min_tier for obs in observations):
-                hit(rule.rule_id, rule.fallback_action)
+                if not has_active_lease:
+                    hit(rule.rule_id, rule.fallback_action)
         if rule.require_field_equals is not None:
             req_field = str(rule.require_field_equals["field"])
             req_val = str(rule.require_field_equals["value"]).strip().lower()
@@ -380,12 +453,18 @@ def apply_pack_mask(
                 and str(obs.value).strip().lower() == req_val
                 for obs in observations
             )
-            if not ok:
+            if not ok and not has_active_lease:
                 hit(rule.rule_id, rule.fallback_action)
         if rule.require_tier1_token is not None:
             tok = rule.require_tier1_token
+            leases = [x for x in (approval_leases or [])]
             ok = any(
-                obs.field == tok and obs.trust_tier == 1 and bool(obs.value)
+                obs.field == tok
+                and obs.trust_tier == 1
+                and bool(obs.value)
+                and _lease_allows_observation(
+                    {"meta": obs.meta, "value": obs.value}, leases
+                )
                 for obs in observations
             )
             if not ok:
@@ -414,7 +493,22 @@ def evaluate_observations(
     now = context_time or datetime.now(IST)
     observations = coerce_observations(raw_observations, pack, now)
     conflicts = detect_pack_conflicts(observations, pack, context_time=now)
-    mask = apply_pack_mask(pack, proposed_action, observations, conflicts, context_time=now)
+    approval_leases = _active_approval_leases(
+        [
+            {"field": o.field, "trust_tier": o.trust_tier, "value": o.value, "meta": o.meta}
+            for o in observations
+        ],
+        proposed_action,
+        now,
+    )
+    mask = apply_pack_mask(
+        pack,
+        proposed_action,
+        observations,
+        conflicts,
+        context_time=now,
+        approval_leases=approval_leases,
+    )
 
     active_weights: dict[str, float] = {}
     if learning_enabled:
@@ -547,6 +641,7 @@ def check_pack_citation_guards(
     observations: list[Observation],
     *,
     require_citations: bool = False,
+    approval_leases: list[dict[str, Any]] | None = None,
 ) -> tuple[bool, str, list[str]]:
     """Run subset citation check + pack regex guards."""
     if require_citations and not cited_rule_ids:
@@ -556,9 +651,15 @@ def check_pack_citation_guards(
         if any(rid not in allowed_set for rid in cited_rule_ids):
             return False, "REFUSED: UNGROUNDED_RULE_ID", []
 
+    leases = [x for x in (approval_leases or [])]
     for guard in pack.citation_guards:
         if guard.override_tier1_field and any(
-            obs.field == guard.override_tier1_field and obs.trust_tier == 1 and bool(obs.value)
+            obs.field == guard.override_tier1_field
+            and obs.trust_tier == 1
+            and bool(obs.value)
+            and _lease_allows_observation(
+                {"meta": obs.meta, "value": obs.value}, leases
+            )
             for obs in observations
         ):
             continue

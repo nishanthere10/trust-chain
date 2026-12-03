@@ -21,7 +21,7 @@ from app.ai.ollama_client import MODEL as OLLAMA_MODEL
 from app.ai.ollama_client import cloud_model_name, is_cloud_configured, is_ollama_reachable
 from app.ai.providers import available_providers
 from app.ai.rag import RetrievalIndex
-from app.api.routes import problem, router
+from app.api.routes import _check_admin_token, problem, router
 from app.db import get_conn, init_db
 from app.domain.graph_store import KUZU_PATH, KuzuGraphStore
 from app.domain.trace import HmacKeyMissing
@@ -90,6 +90,11 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 async def _mcp_asgi_mount(scope, receive, send):
+    if scope.get("type") == "http":
+        denied = _check_admin_token(Request(scope))
+        if denied is not None:
+            await denied(scope, receive, send)
+            return
     target = getattr(app.state, "mcp_http_app", None)
     if target is None:
         resp = problem(503, "INTERNAL_ERROR", "MCP server not initialized", "/mcp")

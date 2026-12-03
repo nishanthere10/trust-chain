@@ -304,3 +304,46 @@ describe("TrustChain TS SDK (Option A Hybrid)", () => {
     expect(stored).toContain("[REDACTED:SECRET]");
   });
 });
+
+describe("M1 hardening parity (TS)", () => {
+  it("redacts bearer/SSN/Aadhaar identically to Python guards and leaves no lock residue", async () => {
+    const dir = makeTempDir();
+    const tc = createTrustChain({
+      projectId: "m1-parity",
+      pack: "coding_agent",
+      hmacKey: TEST_KEY,
+      storageDir: dir,
+    });
+    const run = await tc.startRun({ goal: "M1 redaction parity" });
+    await run.observe([
+      { field: "target_files", value: ["a.ts"], source: "git_diff", trustTier: 2 },
+      { field: "test_status", value: "passed", source: "test_runner", trustTier: 1 },
+    ]);
+
+    const inputData = {
+      token: "Bearer sk-test-abcdefghijklmnopqrstuvwxyz",
+      ssn: "123-45-6789",
+      aadhaar: "1234 5678 9012",
+    };
+    await run.commitStep({
+      actionName: "git_push",
+      reasoning: "push with leaked identifiers",
+      inputData,
+    });
+
+    const stored = readFileSync(join(dir, "store.json"), "utf8");
+    expect(stored).not.toContain("sk-test-abcdefghijklmnopqrstuvwxyz");
+    expect(stored).not.toContain("123-45-6789");
+    expect(stored).not.toContain("1234 5678 9012");
+    expect(stored).toContain("[REDACTED:SECRET]");
+    expect(stored).toContain("[REDACTED:PII]");
+
+    // lockfile is cleaned up after every mutating call
+    const lockPath = join(dir, "store.json.lock");
+    expect(existsSync(lockPath)).toBe(false);
+
+    const ver = await run.verify();
+    expect(ver.verified).toBe(true);
+    expect(ver.blocks_checked).toBe(1);
+  });
+});

@@ -138,11 +138,12 @@ export class RemoteTrustBridge {
     return this.request("/evals/replay", "POST", { pack_id: packId });
   }
 
-  approveRun(runId: string, decision: "approve" | "reject", reviewer = "operator", notes = "") {
+  approveRun(runId: string, decision: "approve" | "reject", reviewer = "operator", notes = "", targetAction?: string) {
     return this.request(`/runs/${encodeURIComponent(runId)}/approve`, "POST", {
       decision,
       reviewer,
       notes,
+      target_action: targetAction,
     });
   }
 

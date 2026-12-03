@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   AGENT_ANCHOR_ID,
@@ -65,6 +65,11 @@ function scanAndRedactValue(node: unknown): { clean: unknown; findings: string[]
     ["GUARD:API_KEY_GOOGLE", /\bAIza[0-9A-Za-z_-]{30,}\b/g],
     ["GUARD:GITHUB_PAT", /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g],
     ["GUARD:AWS_ACCESS_KEY", /\bAKIA[0-9A-Z]{16}\b/g],
+    ["GUARD:BEARER_SECRET", /Bearer\s+[A-Za-z0-9._-]{24,}/gi],
+  ];
+  const piiPats: Array<[string, RegExp]> = [
+    ["GUARD:PII_SSN", /\b\d{3}-\d{2}-\d{4}\b/g],
+    ["GUARD:PII_AADHAAR_SPACED", /\b\d{4}\s+\d{4}\s+\d{4}\b/g],
   ];
   const destructivePats: Array<[string, RegExp]> = [
     ["GUARD:DESTRUCTIVE_RM_RF", /(?:^|\s)rm\s+-[a-zA-Z]*r[a-zA-Z]*f\b/],
@@ -79,6 +84,12 @@ function scanAndRedactValue(node: unknown): { clean: unknown; findings: string[]
         if (pat.test(s)) {
           found.add(id);
           s = s.replace(pat, "[REDACTED:SECRET]");
+        }
+      }
+      for (const [id, pat] of piiPats) {
+        if (pat.test(s)) {
+          found.add(id);
+          s = s.replace(pat, "[REDACTED:PII]");
         }
       }
       for (const [id, pat] of destructivePats) {
@@ -131,6 +142,43 @@ function normalizeValue(pack: DomainPack, field: string, value: unknown): number
   return null;
 }
 
+function withStoreLock<T>(lockPath: string, fn: () => T): T {
+  const lockDeadlineMs = 10_000;
+  const started = Date.now();
+  for (;;) {
+    try {
+      const fd = openSync(lockPath, "wx");
+      closeSync(fd);
+      break;
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code !== "EEXIST") throw err;
+      if (Date.now() - started > lockDeadlineMs) {
+        try {
+          unlinkSync(lockPath);
+        } catch {
+          /* stale lock already gone */
+        }
+        continue;
+      }
+      // spin-backoff (~50ms) — no async API available in sync storage path
+      const until = Date.now() + 50;
+      while (Date.now() < until) {
+        /* busy wait */
+      }
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    try {
+      unlinkSync(lockPath);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 export class LocalTrustEngine {
   private readonly storePath: string;
   private readonly jsonlPath: string;
@@ -164,6 +212,17 @@ export class LocalTrustEngine {
     provider?: string;
     runId?: string;
   }): StoredRun {
+    return withStoreLock(`${this.storePath}.lock`, () => this._startRunUnlocked(params));
+  }
+
+  private _startRunUnlocked(params: {
+    goal: string;
+    projectId: string;
+    pack: DomainPack;
+    model?: string;
+    provider?: string;
+    runId?: string;
+  }): StoredRun {
     const data = this.load();
     const runId = params.runId ?? `run_${randomUUID().replace(/-/g, "").slice(0, 12)}`;
     const run: StoredRun = {
@@ -183,6 +242,10 @@ export class LocalTrustEngine {
   }
 
   recordEvidence(runId: string, items: ObservationInput[], pack: DomainPack): RecordedObservation[] {
+    return withStoreLock(`${this.storePath}.lock`, () => this._recordEvidenceUnlocked(runId, items, pack));
+  }
+
+  private _recordEvidenceUnlocked(runId: string, items: ObservationInput[], pack: DomainPack): RecordedObservation[] {
     const data = this.load();
     if (!data.runs[runId]) throw new Error(`Run not found: ${runId}`);
     const nowIso = new Date().toISOString();
@@ -543,6 +606,10 @@ export class LocalTrustEngine {
   }
 
   commitStep(runId: string, input: CommitStepInput, pack: DomainPack, shadowMode = false) {
+    return withStoreLock(`${this.storePath}.lock`, () => this._commitStepUnlocked(runId, input, pack, shadowMode));
+  }
+
+  private _commitStepUnlocked(runId: string, input: CommitStepInput, pack: DomainPack, shadowMode = false) {
     const key = parseHmacKey(this.hmacKeyRaw);
     const data = this.load();
     const run = data.runs[runId];
@@ -652,6 +719,10 @@ export class LocalTrustEngine {
   }
 
   recordOutcome(runId: string, actual: string, pack: DomainPack, success?: boolean, notes?: string) {
+    return withStoreLock(`${this.storePath}.lock`, () => this._recordOutcomeUnlocked(runId, actual, pack, success, notes));
+  }
+
+  private _recordOutcomeUnlocked(runId: string, actual: string, pack: DomainPack, success?: boolean, notes?: string) {
     const data = this.load();
     const run = data.runs[runId];
     if (!run) throw new Error(`Run not found: ${runId}`);

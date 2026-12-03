@@ -7,7 +7,7 @@ import sqlite3
 import time
 import uuid
 from dataclasses import asdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from app.db import begin_immediate
@@ -15,6 +15,8 @@ from app.domain.confidence import final_confidence
 from app.domain.evidence import IST, parse_ist
 from app.domain.generic_eval import (
     GenericEvaluation,
+    _active_approval_leases,
+    _lease_allows_observation,
     check_pack_citation_guards,
     evaluate_observations,
 )
@@ -92,6 +94,24 @@ def _load_run_row(conn: sqlite3.Connection, run_id: str) -> sqlite3.Row:
     if row is None:
         raise KeyError("RUN_NOT_FOUND")
     return row
+
+
+def _latest_blocked_step(
+    conn: sqlite3.Connection, run_id: str
+) -> dict[str, Any] | None:
+    """Return the most recent ``BLOCK``/``ESCALATE`` step payload for a run."""
+    row = conn.execute(
+        "SELECT payload_json FROM agent_steps "
+        "WHERE run_id = ? AND step_id != ? "
+        "ORDER BY step_index DESC LIMIT 1",
+        (run_id, AGENT_ANCHOR_ID),
+    ).fetchone()
+    if row is None:
+        return None
+    payload = json.loads(row["payload_json"])
+    if payload.get("verdict") not in ("BLOCK", "ESCALATE"):
+        return None
+    return payload
 
 
 def record_step_evidence(
@@ -202,6 +222,7 @@ def evaluate_step_action(
     obs = _load_run_observations(conn, run_id)
     if extra_observations:
         obs = obs + list(extra_observations)
+    approval_leases = _active_approval_leases(obs, proposed_action, now)
 
     ev: GenericEvaluation = evaluate_observations(
         run["pack_id"],
@@ -229,12 +250,18 @@ def evaluate_step_action(
         retrieved_ids,
         ev.observations,
         require_citations=ev.pack.require_citations,
+        approval_leases=approval_leases,
     )
 
     # Secret/PII/destructive argument scan & loop/budget circuit breaker
     _, arg_findings = scan_and_redact_payload({"input": input_data, "draft": draft_text, "reasoning": reasoning})
     has_override_approval = any(
-        o.field == "approved_override_token" and o.trust_tier == 1 and bool(o.value)
+        o.field == "approved_override_token"
+        and o.trust_tier == 1
+        and bool(o.value)
+        and _lease_allows_observation(
+            {"meta": o.meta, "value": o.value}, approval_leases
+        )
         for o in ev.observations
     )
     if has_override_approval:
@@ -423,6 +450,11 @@ def commit_agent_step(
     all_obs = _load_run_observations(conn, run_id)
     e2e_ms = round(float((telemetry or {}).get("e2e_ms") or (time.perf_counter() - started) * 1000), 3)
 
+    # A scoped approval lease is consumed on the first allowed non-human use.
+    used_leases: list[dict[str, Any]] = []
+    if not action_name.startswith("human_") and evaluation["allowed"]:
+        used_leases = _active_approval_leases(all_obs, action_name, ts_now)
+
     payload = {
         "schema_version": AGENT_SCHEMA_VERSION,
         "run_id": run_id,
@@ -472,6 +504,39 @@ def commit_agent_step(
     for attempt in range(4):
         try:
             begin_immediate(conn)
+            if used_leases:
+                lease = used_leases[0]
+                aid = (lease.get("meta") or {}).get("approval_id")
+                if aid is None:
+                    aid = (lease.get("value") or {}).get("approval_id")
+                conn.execute(
+                    """
+                    INSERT INTO step_evidence
+                        (id, run_id, step_id, field, value_json, source,
+                         trust_tier, ts, ttl_hours, is_verified, meta_json)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        f"ev_{uuid.uuid4().hex[:10]}",
+                        run_id,
+                        step_id,
+                        "consumed_approval_lease",
+                        json.dumps(
+                            {
+                                "approval_id": aid,
+                                "consumed_by_step_id": step_id,
+                                "action_name": action_name,
+                            },
+                            separators=(",", ":"),
+                        ),
+                        "trustchain_engine",
+                        1,
+                        _now_iso(ts_now),
+                        None,
+                        1,
+                        "{}",
+                    ),
+                )
             seq = _agent_head_seq(conn) + 1
             prev_hash = _agent_prev_hash(conn, seq)
             block_hmac = sign_block(key, prev_hash, payload_bytes)
@@ -795,10 +860,14 @@ def record_run_outcome(
     else:
         success_int = 1 if success else 0
 
-    last_step = steps[-1] if steps else None
-    action_key = last_step["action_name"] if last_step else "run"
-    prior = int((last_step.get("confidence") or {}).get("prior", 50)) if last_step else 50
-    posterior = int((last_step.get("confidence") or {}).get("posterior", 50)) if last_step else 50
+    # Bucket under the last domain action, never under human_approve/reject.
+    domain_steps = [
+        s for s in steps if not str(s.get("action_name", "")).startswith("human_")
+    ]
+    target_step = domain_steps[-1] if domain_steps else (steps[-1] if steps else None)
+    action_key = target_step["action_name"] if target_step else "run"
+    prior = int((target_step.get("confidence") or {}).get("prior", 50)) if target_step else 50
+    posterior = int((target_step.get("confidence") or {}).get("posterior", 50)) if target_step else 50
     final = final_confidence(prior, posterior)
     predicted_p = final / 100.0
     brier = round((predicted_p - success_int) ** 2, 6)
@@ -812,8 +881,24 @@ def record_run_outcome(
 
     all_obs = run_trace.get("evidence") or []
     ev_source_by_id = {ev["id"]: ev.get("source") for ev in all_obs if ev.get("id")}
+
+    # Reward only trusted sources from the target domain step: Tier <= 3, plus
+    # Tier-4 observations whose field is corroborated by a lower tier on the
+    # same step (prevents rewarding unverified LLM memory).
+    step_obs = (target_step.get("evidence") if target_step else None) or all_obs
+    field_tiers: dict[str, list[int]] = {}
+    for ev in step_obs:
+        field_tiers.setdefault(str(ev.get("field", "")), []).append(
+            int(ev.get("trust_tier", 4))
+        )
+    trusted_sources: list[str] = []
+    for ev in step_obs:
+        tier = int(ev.get("trust_tier", 4))
+        fld = str(ev.get("field", ""))
+        if tier <= 3 or any(t <= 3 for t in field_tiers.get(fld, [tier])):
+            trusted_sources.append(str(ev.get("source", "")))
     blamed_source = ev_source_by_id.get(attr_node) if attr_node else None
-    blamed_step_obj = next((s for s in steps if s["step_id"] == attr_step), last_step)
+    blamed_step_obj = next((s for s in steps if s["step_id"] == attr_step), target_step)
     blamed_action = blamed_step_obj["action_name"] if blamed_step_obj else action_key
 
     lesson: dict[str, Any] | None = None
@@ -875,7 +960,7 @@ def record_run_outcome(
         updated_weights = update_source_stats(
             conn,
             pack_id=run["pack_id"],
-            sources=[str(ev.get("source", "")) for ev in all_obs],
+            sources=trusted_sources,
             blamed_source=blamed_source,
             success=success_int,
             now=now,
@@ -972,25 +1057,108 @@ def approve_run(
     decision: str,
     reviewer: str = "operator",
     notes: str = "",
+    target_action: str | None = None,
+    lease_ttl_minutes: int = 30,
 ) -> dict[str, Any]:
-    """Issue a signed Tier-1 human approval or rejection so blocked runs can resume cleanly."""
+    """Issue a signed, scoped single-use Tier-1 approval so blocked runs can resume cleanly.
+
+    The approval binds to one action (``target_action`` or the latest blocked
+    step's action), expires after ``lease_ttl_minutes``, and is consumed on the
+    first use (``consumed_approval_lease``). It never grants blanket override
+    tokens for the rest of the run.
+    """
     clean_decision = decision.strip().lower()
     if clean_decision not in ("approve", "reject"):
         raise ValueError("decision must be 'approve' or 'reject'")
-    _load_run_row(conn, run_id)
+    if not (1 <= int(lease_ttl_minutes) <= 1440):
+        raise ValueError("lease_ttl_minutes must be in [1, 1440]")
+    run = _load_run_row(conn, run_id)
     approval_id = f"apr_{uuid.uuid4().hex[:10]}"
-    obs = (
-        [
-            {"field": "approved_override_token", "value": approval_id, "source": "human_reviewer", "trust_tier": 1, "is_verified": True},
-            {"field": "approved_test_waiver", "value": approval_id, "source": "human_reviewer", "trust_tier": 1, "is_verified": True},
-            {"field": "approved_destructive_token", "value": approval_id, "source": "human_reviewer", "trust_tier": 1, "is_verified": True},
-            {"field": "human_decision", "value": "approved", "source": "human_reviewer", "trust_tier": 1, "is_verified": True},
-        ]
-        if clean_decision == "approve"
-        else [
+
+    if clean_decision == "reject":
+        obs = [
             {"field": "human_decision", "value": "rejected", "source": "human_reviewer", "trust_tier": 1, "is_verified": True},
         ]
-    )
+    else:
+        scoped_action = target_action
+        blocked = None
+        if scoped_action is None:
+            blocked = _latest_blocked_step(conn, run_id)
+            if blocked is None:
+                raise ValueError("target_action required: no blocked step found")
+            scoped_action = blocked["action_name"]
+        if not scoped_action or len(scoped_action) > 120:
+            raise ValueError("target_action must be a non-empty action name <= 120 chars")
+        expires_iso = (
+            datetime.now(IST) + timedelta(minutes=int(lease_ttl_minutes))
+        ).isoformat(timespec="seconds")
+        pack = get_pack(run["pack_id"])
+        meta = {"approval_id": approval_id, "scoped_action": scoped_action}
+        obs = [
+            {
+                "field": "approved_action_lease",
+                "value": {
+                    "approval_id": approval_id,
+                    "action_name": scoped_action,
+                    "expires_at": expires_iso,
+                    "uses": 1,
+                },
+                "source": "human_reviewer",
+                "trust_tier": 1,
+                "is_verified": True,
+                "meta": meta,
+            }
+        ]
+        # Emit ONLY the specific token(s) scoped_action actually needs — never
+        # the old blanket override set.
+        for rule in pack.mask_rules:
+            if "*" not in rule.actions and scoped_action not in rule.actions:
+                continue
+            if rule.require_tier1_token:
+                obs.append(
+                    {
+                        "field": rule.require_tier1_token,
+                        "value": approval_id,
+                        "source": "human_reviewer",
+                        "trust_tier": 1,
+                        "is_verified": True,
+                        "meta": meta,
+                    }
+                )
+        for guard in pack.citation_guards:
+            if guard.override_tier1_field:
+                obs.append(
+                    {
+                        "field": guard.override_tier1_field,
+                        "value": approval_id,
+                        "source": "human_reviewer",
+                        "trust_tier": 1,
+                        "is_verified": True,
+                        "meta": meta,
+                    }
+                )
+        if blocked:
+            findings = (blocked.get("policy_check") or {}).get("guard_findings") or []
+            if any(f.get("category") == "destructive" for f in findings):
+                obs.append(
+                    {
+                        "field": "approved_override_token",
+                        "value": approval_id,
+                        "source": "human_reviewer",
+                        "trust_tier": 1,
+                        "is_verified": True,
+                        "meta": meta,
+                    }
+                )
+        obs.append(
+            {
+                "field": "human_decision",
+                "value": "approved",
+                "source": "human_reviewer",
+                "trust_tier": 1,
+                "is_verified": True,
+            }
+        )
     step = commit_agent_step(
         conn,
         run_id=run_id,

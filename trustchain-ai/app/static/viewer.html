@@ -1931,12 +1931,16 @@
 
       let lastReviewIdx = -1;
       steps.forEach((s, i)=>{ if(s.action_name==="human_approve"||s.action_name==="human_reject") lastReviewIdx = i; });
-      const hasBlocked = steps.slice(lastReviewIdx + 1).some(s=>s.verdict==="BLOCK"||s.verdict==="ESCALATE");
+      const blockedAfterReview = steps.slice(lastReviewIdx + 1).filter(s=>s.verdict==="BLOCK"||s.verdict==="ESCALATE");
+      const hasBlocked = blockedAfterReview.length > 0;
+      const blockedTargetAction = blockedAfterReview[0]?.action_name || "";
       const approvalHtml = (hasBlocked && run.status==="running") ? `
         <div style="display:flex;gap:.5rem;margin-bottom:.75rem;align-items:center;flex-wrap:wrap;padding:.65rem;border:1px solid var(--ochre);border-radius:var(--r-md);background:var(--bg)">
           <strong style="font-size:.82rem">Blocked step waiting on review:</strong>
+          ${blockedTargetAction?`<span class="chip mono">${esc(blockedTargetAction)}</span>`:""}
           <button type="button" class="btn-primary" id="run-approve-btn">Approve &amp; Resume</button>
           <button type="button" class="btn-secondary" id="run-reject-btn">Reject Run</button>
+          <span style="font-size:.74rem;color:var(--muted)">Scoped Lease (1 use) — approve only ${esc(blockedTargetAction||"this action")}</span>
         </div>` : "";
       const totalStepMs = Math.max(1, steps.reduce((acc, s)=>acc + Number(s.telemetry?.e2e_ms||1), 0));
 
@@ -2027,7 +2031,7 @@
       const appBtn = $("#run-approve-btn", body), rejBtn = $("#run-reject-btn", body);
       if(appBtn) appBtn.addEventListener("click", async ()=>{
         appBtn.disabled = true;
-        await fetchJson(`/api/v1/runs/${encodeURIComponent(runId)}/approve`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({decision:"approve", notes:"Approved in Agent Runs inspector"})});
+        await fetchJson(`/api/v1/runs/${encodeURIComponent(runId)}/approve`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({decision:"approve", target_action: blockedTargetAction || undefined, notes:"Approved in Agent Runs inspector (scoped lease)"})});
         await selectRun(runId); await loadRunsView();
       });
       if(rejBtn) rejBtn.addEventListener("click", async ()=>{
