@@ -8,6 +8,36 @@ Model-agnostic, domain-agnostic trust, policy gating, reasoning provenance, and 
 npm install trustchain-ai
 ```
 
+## Passive generic trace capture
+
+Record instrumented steps from an existing TypeScript app without invoking policy gates or changing application behavior. `debugTrace` is opt-in, uses a local/self-hosted API URL, and defaults to metadata-only capture.
+
+```ts
+import { createTrustChain } from "trustchain-ai";
+
+const tc = createTrustChain({
+  projectId: "checkout-service",
+  debugTrace: {
+    baseUrl: "http://127.0.0.1:8000",
+    appName: "checkout-assistant",
+    apiToken: process.env.TRUSTCHAIN_API_TOKEN,
+    // contentMode: "opt_in", // only if you intend to capture redacted content
+  },
+});
+
+const trace = tc.startTrace({ environment: "development" });
+const answer = await trace.span(
+  { kind: "model", name: "draft-reply", provider: "openai", model: "gpt-4.1-mini" },
+  () => callYourModel(),
+);
+const capture = await trace.finish(); // flushes events and marks complete/partial
+console.log(answer, capture.traceId, capture.captureStatus);
+```
+
+`span()` returns the wrapped function's value and rethrows the same application error. Network writes are buffered until `flush()` or `finish()`; capture failures are fail-open by default and reported in the result. Set `strictCapture: true` only when capture failure should fail the host operation. `finish()` is terminal for that trace handle. Known secret-like fields and common API-key/bearer strings are redacted before buffering; this is not comprehensive PII detection. The API token is sent as a bearer header and is never persisted by the SDK.
+
+The passive `startTrace()` path is separate from the policy-enforcing `startRun()` APIs below.
+
 ## Quickstart (Standalone Local Mode — Zero Python Required)
 
 ```ts

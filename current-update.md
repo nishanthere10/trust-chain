@@ -1,8 +1,8 @@
 # TrustChain AI — Current Update
 
-**Last updated:** 2 Dec 2026 · **Phase:** V2 Agentic Middleware Layer (Domain Packs, Multi-Step Runs, Model-Agnostic Providers, MCP Server, Hybrid `trustchain-ai` npm SDK, Agent Runs Workbench)
+**Last updated:** 3 Dec 2026 · **Phase:** Approved domain-agnostic AI trace debugger implementation alongside the V2 Agentic Middleware Layer
 **Deadline:** Sunday **6 Dec 2026** · **Registration:** `SNH-YLVDNAQT` · **Problem statement:** `SNH-AI-05`
-**Current status:** Phase A hackathon core + V2 agentic trust layer implemented: declarative Domain Packs (`generic_agent`, `coding_agent`, `rbi_loan_recovery`, `insurance_claim`), multi-step HMAC-chained runs (`agent_trace.py`), model-agnostic online/local providers (`providers.py`), official MCP Server (`stdio` + `/mcp`), hybrid TypeScript npm SDK (`packages/sdk-ts/`), and Agent Runs Workbench UI (`viewer.html`).
+**Current status:** Phase A core and V2 agentic trust layer are implemented. The approved generic trace backend, passive TypeScript/Python SDK cores, and Traces replay view are also implemented; authenticated TypeScript-to-FastAPI browser replay is verified. Python live integration, keyboard-only/legacy-canvas browser regressions, onboarding, and remaining release gates are open.
 
 > **Read this file before every phase. Then read `graphify-out/GRAPH_REPORT.md`.**
 > If this file and a normative doc disagree, the normative doc wins (see §2). Update this file at the end of every phase.
@@ -53,51 +53,22 @@ Every phase loads the `forge` skill and follows its flow. The active checklist l
 | **Check** | Run the repo checks: `uv run pytest`, compile/import check, secret scan, synthetic-data scan. | All checks green, or failures recorded as blockers. |
 | **Verify** | Prove the real artifact works: run the endpoint, open the viewer, inspect the trace, replay the demo. | Evidence is pasted into §7. Not “it should work.” |
 | **Review** | Load `code-review`; review the diff. For security-sensitive work also load `security-reviewer`. | No unresolved critical/high finding. |
-| **Graph** | Run `graphify update .`; read the refreshed `GRAPH_REPORT.md`. | Graph includes the change; a new/renamed/deleted code file triggers a rebuild. |
+| **Graphify (owner opt-in)** | Run `graphify update .` only when the owner explicitly requests it. | If requested, refreshed report is read; otherwise leave graph artifacts untouched. |
 | **Update** | Update this file: status, decisions, evidence, next action. | This file matches reality. |
 
 **Forge flow to copy into `.forge/plan.md`:** `plan → build → test → check → verify → review → polish`. Risky work (auth, secrets, migrations, public API, deletes) also stops for approval at plan and before ship.
 
 ---
 
-## 4. Graphify protocol
+## 4. Graphify protocol (owner opt-in)
 
-The graph is a navigation aid and a drift detector, not a source of truth.
-
-### Before every phase
-
-1. Read `graphify-out/GRAPH_REPORT.md`.
-2. Check the corpus line and the community list. A stale graph is a blocker.
-3. Use `graphify query "<question>"` when the phase needs file relationships, not a full re-read.
-
-### After every code or doc change
-
-```bash
-graphify update .
-```
-
-This is the code/AST refresh; it needs no LLM. On **this Windows machine** the `graphify` on `PATH` is an older package. Use the uv-tool install explicitly:
+Graphify is a navigation aid, not a source of truth. Do not refresh it after every change. Read the existing `graphify-out/GRAPH_REPORT.md` during orientation when available; refresh it only when the owner explicitly asks. On this Windows machine, use:
 
 ```powershell
 & "$env:USERPROFILE\.local\bin\graphify.exe" update .
 ```
 
-Outputs:
-
-| Path | Purpose |
-|---|---|
-| `graphify-out/graph.json` | machine graph for query/path/explain |
-| `graphify-out/GRAPH_REPORT.md` | human summary: corpus, communities, god nodes |
-| `graphify-out/graph.html` | visual inspection |
-
-Rules:
-
-- Do **not** hand-edit anything in `graphify-out/`.
-- If a new, renamed, or deleted code file is missing from the graph, or the report’s file count is wrong, stop and rebuild. A prose-only edit can leave graph topology unchanged; that is not a stale graph.
-- When docs change and semantic links matter, run the full Graphify update in the agent session (the `/graphify --update` flow) after the AST refresh.
-- The graph currently covers the context pack. Once `trustchain-ai/` exists, run `graphify update .` from that repo root too, or move this protocol there.
-
-**Current graph snapshot (2 Dec 2026):** 19 files · ~35.9k words · ~290 nodes · ~270 edges · 21 communities · 100% EXTRACTED. Read `GRAPH_REPORT.md` for the exact current counts. This is a **docs-only** graph; code nodes appear after the first build.
+Never hand-edit `graphify-out/`. If an update is requested, inspect the refreshed report. Otherwise, do not spend time or tokens rebuilding it and do not treat it as a phase blocker.
 
 ---
 
@@ -292,6 +263,10 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 3 Dec 2026 | UI a11y audit + fixes | frontend-ui-engineering audit: command palette now traps focus and restores it to the opener on close (Escape/backdrop/execute); tabs follow WAI-ARIA APG (roving tabindex, Arrow/Home/End keys, `aria-controls`/`aria-labelledby`); corpus ingest form inputs got visible labels + required indication (was placeholder-only, WCAG F82); `aria-expanded` on drawer/collapse toggles; `aria-current="page"` on the active nav item; duplicate `<h1>` removed from runs view; in-table compact buttons raised 30→34px. CDP-verified: tab arrows move focus+selection, palette Tab stays inside + focus restored, drawer `aria-expanded` flips, no console errors. `node --check` rc=0; `pytest -q` 127 passed / 3 skipped. |
 | 3 Dec 2026 | Live Canvas B0–B9 + review fixes | `viewer.html` single-file canvas (no new deps, first-load unchanged 148 KB): shared `renderFlowCanvas` (dagre LR + layered fallback), `buildTraceFlow`/`buildRunFlow`, node anatomy 168×56 with status-icon/duration/tokens badges, detail card (popover/bottom-sheet, metrics equal API JSON, evidence/rules/conflicts/HMAC sections, jump-to-span), path ignition + pulse (reduced-motion static fallback), fullscreen focus mode (pinned `SYNTHETIC` + case/trace chrome, focus trap + restore), viewBox pan/zoom (wheel-to-cursor, drag, buttons, clamps 0.5×–3×, arrow keys), `routeEscape` precedence card→focus→palette→drawer, runs canvas incl. >40-step collapse. Verification: `pytest -q` 133 passed / 3 skipped (canvas contract tests; one known isolated `test_gate` timing flake passes on re-run), `node --check` rc 0, `e2e_live.py` 45/45, headless Edge CDP harness `.forge/canvas-cdp.mjs` **68/68** (card metrics equality, focus/Esc order, zoom clamps/reset, drag pan, reduced-motion emulation, runs N-node + collapse via injected 45-step payload, responsive × theme matrix 360–1440 × light/dark 0 overflow / 0 console errors). Two-axis `code-review` findings all fixed (host restore, card-in-overlay trap, `+ − 0` keys, exit/entrance motion, rAF throttle, 44px targets, pill visible on mobile, scroll lock, `routeEscape` reuse). Commits `e1d2045` → `47d7147` plus the canvas review-fix commit; all pushed to `main`. |
 | 3 Dec 2026 | Live Canvas enhancement pass | Owner feedback post-review: canvas still reads flat and the live canvas code could be written much better. Focused polish pass on the Live Canvas surface (no behaviour/API change): canvas pane gains token-based dot-grid background; node geometry cleaned to a single `<g>` with `rx=10`; edges get round linecaps + consistent stroke width; selected node accent stroke + glow; canvas entrance animation restored (`flowRiseIn`, ≤7-child stagger) via the global reduced-motion gate; drag-pan logic de-duplicated into one `applyFlowDrag` path (rAF throttle kept); detail card gains status pill in header + token-total stat (plus a `statusWord` scoping bug found by the CDP harness and fixed). Verification: `check_viewer_js.py` rc=0; `pytest -q tests/test_viewer_canvas.py` **6/6**; headless Edge CDP `.forge/canvas-cdp.mjs` **68/68**; `scripts/e2e_live.py` **45/45**. |
+| 3 Dec 2026 | Guided Decision Flow canvas | Desktop uses a 3-row serpentine path with direction-aware links; ≤420px uses readable single-column stages and side-routed related links. Added progress summary, Start/Previous/Next/View details, keyboard stage movement, and related-link toggle state; retained focus mode, detail card, pan/zoom, reduced-motion behavior, and run canvas. Verification: `uv run pytest -q` **134 passed, 3 skipped**; `scripts/check_viewer_js.py` rc 0; `scripts/e2e_live.py` **45/45**; isolated headless Edge `.forge/canvas-cdp.mjs` **86/86** (guide controls, keyboard, card, focus/Esc, pan/zoom, runs, reduced motion, responsive 320–1440px light/dark, 0 overflow, zero JS errors; mobile node width ≥185px). Real 1440px desktop and 320px mobile captures reviewed. Final Graphify `update . --force`: **3,157 nodes, 7,124 edges, 168 communities across 150 files**; stale nodes removed by the clean rebuild and refreshed `graphify-out/GRAPH_REPORT.md` read. Non-blocking extractor warnings: `tree_sitter_sql` is unavailable for one SQL file; six code files yielded no symbols. |
+| 3 Dec 2026 | Domain-agnostic trace debugger plan | `.forge/plan.md` contains the cross-codebase implementation plan and non-breaking acceptance gates; owner approval pending, no implementation started. `git diff --check` clean. Graphify refreshed after the plan/current-update edits (3,182 nodes, 7,157 edges, 163 communities); existing uncommitted canvas work preserved. |
+| 3 Dec 2026 | Trace debugger planning defaults | Owner accepted TypeScript + Python, metadata-first/opt-in redacted content, local/self-hosted default, on-demand text narration with explicit consent, environment-only keys, deferred TTS, and post-freeze timing. Pivot approval, normative PRD update, and implementation remain open. `git diff --check` clean; Graphify rebuilt at 3,182 nodes, 7,157 edges, 163 communities and the refreshed report includes the plan. |
+| 3 Dec 2026 | Generic trace debugger validation + fixes | Full `uv run pytest -q`: **152 passed, 3 skipped** (Ollama unavailable); TS SDK **10 passed** with typecheck + ESM/CJS/DTS build; Python SDK **4 passed** + compileall. Live `.forge/trace-replay-cdp.mjs`: **12/12** authenticated TS SDK/API/Edge checks, including 45-event replay, partial capture, paging/window navigation, pause/seek, responsive 320/768/1024/1440 light/dark, settled hero contrast **18.41:1**, correct heading, and zero browser errors. Fixed malformed Traces `<h1>` markup and made the screenshot wait for the theme transition to settle. `check_viewer_js.py` syntax passes; it retains the `sim-presets` container-reference warning. Python live integration, keyboard-only replay evidence, legacy canvas CDP rerun, onboarding/doc reconciliation, and broader release gates remain open. No Graphify refresh or commit. |
 
 ---
 
@@ -408,3 +383,11 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 ---
 
 *Status: **IN PROGRESS — M1–M3 complete; final freeze checklist + submission artifacts remain.** Core engine, V2 agent runs/MCP/SDK verified (127 Python + 8 TS tests green, 3 Ollama skipped); M1 approval leases + auth + MCP/async/TS hardening, M2 counterfactual policy simulator, M3 MCP firewall proxy + demo done. Remaining: final freeze checklist (docs/benchmark.md sync, PPT, video, fresh-clone dry run, repo hygiene) toward Sun 6 Dec noon IST submission.*
+
+## 11. Approved product direction — implementation in progress
+
+On 3 Dec 2026, the owner explicitly approved implementation of the domain-agnostic, developer-first AI trace debugger and directed that work begin now rather than wait for post-freeze. The normative PRD is updated to v2.0. The current loan-recovery decision engine remains a supported synthetic example and compatibility surface; its routes, traces, policy, outcomes, SDK methods, MCP tools, CLI semantics, and viewer URLs are not repurposed.
+
+**Locked defaults:** MVP SDK targets are TypeScript and Python, with a shared event contract and passive generic spans; no promise of every framework. Metadata-only capture by default; content opt-in and redacted before persistence; local/self-hosted storage; on-demand text narration only after preview and per-trace consent; provider keys environment/session-only; defer TTS. The 6 Dec 2026, noon IST submission target remains in force.
+
+The event, route, limits, retention/deletion, HMAC, privacy, and remote-auth contract is locked in `docs/adr/0001-domain-agnostic-debug-traces.md`. The additive backend, passive TypeScript/Python SDK cores, and Traces replay view are implemented. TS SDK-to-FastAPI and browser replay now pass live verification, but Python live integration, keyboard-only replay evidence, legacy canvas CDP regression, onboarding/doc reconciliation, and other release gates remain; the feature is not declared complete. A generic-first viewer shell/navigation redesign is proposed in `.forge/plan.md`; implementation awaits owner approval. The owner has also directed that commits/pushes and Graphify refreshes are opt-in; `AGENTS.md` and this protocol reflect that. The owner explicitly authorized a local commit of the existing implementation; no push or Graphify refresh is authorized.

@@ -8,13 +8,14 @@
 
 ## 1. Source-of-truth hierarchy
 
-1. **`../requirements/01-prd.md`** — the PRD. If anything here disagrees, the PRD wins.
-2. **`../requirements/design.md`** — behaviour: D2 routing, D9 insurance mapping, D19 confidence, D20 retrieval. (`feats.md` is retired; acceptance lives in `verification.md`.)
-3. **`techstack.md`** — stack, dependencies, model config, env, budgets.
-4. **`schema.md`** — tables, DDL, hash-chain contract.
-5. **`api-design.md`** — HTTP contract, enums, errors, endpoint map.
-6. **`frontend-design.md`** — viewer adaptation of the visual system.
-7. **`DESIGN.md`** — visual language (Clay analysis). **Not** a behaviour spec.
+1. **`../requirements/01-prd.md`** — product scope and acceptance; it wins on conflict.
+2. **`../requirements/design.md`** — legacy decision-engine behavior: D2 routing, D9 mapping, D19 confidence, D20 retrieval.
+3. **`adr/`** — approved cross-cutting decisions, including the generic trace contract; ADRs must not contradict the PRD.
+4. **`techstack.md`** — stack, dependencies, model config, env, budgets.
+5. **`schema.md`** — legacy and additive tables, DDL, hash-chain contracts.
+6. **`api-design.md`** — legacy and generic HTTP contracts, errors, endpoint map.
+7. **`frontend-design.md`** — viewer adaptation of the visual system.
+8. **`DESIGN.md`** — visual language (Clay analysis). **Not** a behaviour spec.
 
 > **Naming gotcha:** `DESIGN.md` (uppercase) is the **visual** design system. `../requirements/design.md` (lowercase, **D2, D9, D19, D20 locked**) is **behaviour**. Do not treat them as the same file.
 
@@ -24,10 +25,10 @@
 |---|---|
 | `../current-update.md` | Live phase state, open decisions, evidence log, Forge/Graphify/UI protocol |
 | `../AGENTS.md` | Agent operating rules; read before every phase |
-| `../graphify-out/GRAPH_REPORT.md` | Current code/doc graph summary; refresh with `graphify update .` |
+| `../graphify-out/GRAPH_REPORT.md` | Existing code/doc graph summary; refresh only when the owner asks |
 | `../requirements/` | Numbered context pack: PRD, build prompt, research, RBI corpus, submission rules |
 
-These files describe **how work is done**, not **what the product must do**. The PRD and the numbered docs above remain normative.
+These files describe **how work is done**, not **what the product must do**. The PRD is authoritative; the behavior, ADR, and implementation docs provide scoped detail.
 
 ---
 
@@ -35,9 +36,11 @@ These files describe **how work is done**, not **what the product must do**. The
 
 | File | Status | Normative for |
 |---|---|---|
-| `techstack.md` | final (Phase A locked) | runtime, deps, AI config, env, performance, reproducibility |
-| `schema.md` | final | 6-table SQLite schema, hash chain, seed counts |
-| `api-design.md` | final | 8 routes, request/response, enums, errors, gaps |
+| `techstack.md` | final for legacy engine; generic trace addendum active | runtime, deps, AI config, env, performance, reproducibility |
+| `schema.md` | final for legacy contracts; generic trace schema added | SQLite tables, DDL, hash chains, seed counts |
+| `api-design.md` | final legacy API plus generic trace routes | request/response, enums, errors, endpoint map |
+| `adr/0001-domain-agnostic-debug-traces.md` | accepted | generic trace schema, API, privacy, auth, limits, integrity, retention |
+| `trace-debugger-acceptance.md` | active | feature acceptance evidence and release status |
 | `frontend-design.md` | final | viewer tokens, timeline, states, accessibility |
 | `DESIGN.md` | reference | visual language only; not a behaviour spec |
 | `rubric-coverage.md` | audit | rubric mapping, feature matrix, AI checklist, risk register |
@@ -50,7 +53,7 @@ These files describe **how work is done**, not **what the product must do**. The
 
 ## 3. The one-paragraph architecture
 
-Deterministic-first: evidence graph → 4 conflict checks → confidence (rule prior + Beta-Binomial) → RBI policy mask → RAG (bm25s + FastEmbed + RRF) + Ollama draft behind a citation gate → HMAC-SHA256 trace with a `__head__` anchor. The LLM writes text only; it never decides, blocks, approves, or scores. SQLite is the only store; the viewer is one static HTML file. FlashRank, policy reranker, LangGraph, PostgreSQL, Qdrant, Next.js, Langfuse are **V2 (post-hackathon)**.
+Core product path: TypeScript/Python passive spans → local/self-hosted SQLite generic trace storage (`trustchain.debug.v1`) → paginated inspection and read-only playback → integrity verification. Metadata-only capture and secret redaction are defaults; there are no automatic provider calls. The existing deterministic loan-recovery decision pipeline remains a separate synthetic example with its own decision and agent-run HMAC chains; its routes, SDK gates, MCP, CLI, and viewer URLs are compatibility contracts. Optional narration is a later consented, separately derived text artifact.
 
 ---
 

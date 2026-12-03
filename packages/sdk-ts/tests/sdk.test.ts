@@ -8,6 +8,7 @@ import {
   anchorValue,
   canonicalJson,
   createTrustChain,
+  DebugTraceClient,
   detectProjectProfile,
   parseHmacKey,
   signBlock,
@@ -302,6 +303,66 @@ describe("TrustChain TS SDK (Option A Hybrid)", () => {
     const stored = readFileSync(join(dir, "store.json"), "utf8");
     expect(stored).not.toContain(leaked);
     expect(stored).toContain("[REDACTED:SECRET]");
+  });
+});
+
+describe("passive generic debug traces", () => {
+  it("buffers metadata-only events, redacts before sending, and forwards remote auth", async () => {
+    const requests: Array<{ url: string; init: RequestInit }> = [];
+    const fetchMock: typeof fetch = async (input, init = {}) => {
+      requests.push({ url: String(input), init });
+      const path = String(input);
+      const payload = path.endsWith("/debug/traces")
+        ? { trace_id: "dt_test", schema_version: "trustchain.debug.v1" }
+        : { ok: true };
+      return new Response(JSON.stringify(payload), { status: 200, headers: { "Content-Type": "application/json" } });
+    };
+    const client = new DebugTraceClient({
+      baseUrl: "http://localhost:8080/",
+      projectId: "sample-app",
+      appName: "sample",
+      apiToken: "operator-token",
+      fetch: fetchMock,
+    });
+    const trace = client.startTrace({ api_key: "sk-test-abcdefghijklmnopqrstuvwxyz" });
+    trace.record({
+      eventId: "evt_1",
+      kind: "model",
+      name: "answer",
+      status: "ok",
+      input: { prompt: "private prompt" },
+      output: { answer: "private answer" },
+      attributes: { authorization: "Bearer hidden-secret" },
+    });
+    const result = await trace.finish();
+
+    expect(result).toMatchObject({ traceId: "dt_test", captureStatus: "complete" });
+    expect(requests).toHaveLength(3);
+    expect((requests[0].init.headers as Record<string, string>).Authorization).toBe("Bearer operator-token");
+    expect((requests[0].init.headers as Record<string, string>)["Idempotency-Key"]).toBeTruthy();
+    const manifest = JSON.parse(String(requests[0].init.body));
+    expect(manifest.metadata.api_key).toBe("[REDACTED:SECRET]");
+    const batch = JSON.parse(String(requests[1].init.body));
+    expect(batch.events[0]).not.toHaveProperty("input");
+    expect(batch.events[0]).not.toHaveProperty("output");
+    expect(batch.events[0].attributes.authorization).toBe("[REDACTED:SECRET]");
+    expect(requests[2].url).toContain("/dt_test/complete");
+  });
+
+  it("preserves app return values and the original exception when capture is unavailable", async () => {
+    const client = new DebugTraceClient({
+      baseUrl: "http://127.0.0.1:59999",
+      projectId: "sample-app",
+      appName: "sample",
+      fetch: async () => { throw new TypeError("network offline"); },
+    });
+    const trace = client.startTrace();
+    await expect(trace.span({ kind: "tool", name: "lookup" }, async () => 42)).resolves.toBe(42);
+    const original = new Error("application failure");
+    await expect(trace.span({ kind: "model", name: "generate" }, async () => { throw original; })).rejects.toBe(original);
+    const result = await trace.finish();
+    expect(result.captureStatus).toBe("failed");
+    expect(result.error).toContain("network offline");
   });
 });
 

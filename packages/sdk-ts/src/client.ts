@@ -1,6 +1,7 @@
 import { LocalTrustEngine } from "./engine/localEngine.js";
 import { resolvePack } from "./engine/packs.js";
 import { RemoteTrustBridge } from "./engine/remoteBridge.js";
+import { DebugTraceClient, type DebugTraceHandle } from "./debugTrace.js";
 import type {
   ChainVerification,
   CommitStepInput,
@@ -137,6 +138,7 @@ export class TrustChainClient {
   private readonly mode: "local" | "remote" | "hybrid" | "shadow";
   private readonly defaultProvider?: string;
   private readonly defaultModel?: string;
+  private readonly debugTrace?: DebugTraceClient;
 
   constructor(config: TrustChainConfig = {}) {
     this.projectId = config.projectId ?? "default";
@@ -147,6 +149,19 @@ export class TrustChainClient {
     this.mode = config.mode ?? (this.remote ? "hybrid" : "local");
     this.defaultProvider = config.defaultProvider;
     this.defaultModel = config.defaultModel;
+    if (config.debugTrace) {
+      this.debugTrace = new DebugTraceClient({
+        ...config.debugTrace,
+        projectId: this.projectId,
+      });
+    }
+  }
+
+  startTrace(metadata: Record<string, unknown> = {}): DebugTraceHandle {
+    if (!this.debugTrace) {
+      throw new Error("Configure debugTrace.baseUrl and debugTrace.appName to enable passive trace capture");
+    }
+    return this.debugTrace.startTrace(metadata);
   }
 
   async startRun(options: {

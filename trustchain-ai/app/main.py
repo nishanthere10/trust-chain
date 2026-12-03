@@ -21,8 +21,10 @@ from app.ai.ollama_client import MODEL as OLLAMA_MODEL
 from app.ai.ollama_client import cloud_model_name, is_cloud_configured, is_ollama_reachable
 from app.ai.providers import available_providers
 from app.ai.rag import RetrievalIndex
+from app.api.debug_routes import router as debug_router
 from app.api.routes import _check_admin_token, problem, router
 from app.db import get_conn, init_db
+from app.domain import debug_trace
 from app.domain.graph_store import KUZU_PATH, KuzuGraphStore
 from app.domain.trace import HmacKeyMissing
 from app.mcp.server import build_mcp_server, set_shared_runtime
@@ -33,6 +35,71 @@ IST = timezone(timedelta(hours=5, minutes=30))
 STATIC_DIR = Path(__file__).parent / "static"
 SCHEMA_VERSION = "trustchain.v1"
 MAX_BODY_BYTES = 65_536
+
+
+class ApiBodyLimitMiddleware:
+    """Bound API request bodies by received bytes, including chunked requests."""
+
+    def __init__(self, app, max_bytes: int):
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") != "http" or not scope.get("path", "").startswith("/api/"):
+            await self.app(scope, receive, send)
+            return
+
+        request = Request(scope)
+        length = request.headers.get("content-length")
+        try:
+            declared_too_large = length is not None and int(length) > self.max_bytes
+        except ValueError:
+            declared_too_large = True
+        if declared_too_large:
+            await self._reject(scope, receive, send, request)
+            return
+
+        body = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > self.max_bytes:
+                await self._reject(scope, receive, send, request)
+                return
+            body.extend(chunk)
+            if not message.get("more_body", False):
+                break
+
+        sent = False
+
+        async def replay_receive():
+            nonlocal sent
+            if not sent:
+                sent = True
+                return {"type": "http.request", "body": bytes(body), "more_body": False}
+            return await receive()
+
+        await self.app(scope, replay_receive, send)
+
+    async def _reject(self, scope, receive, send, request: Request) -> None:
+        path = scope.get("path", "")
+        prefix = "/api/v1/debug/traces/"
+        suffix = "/events"
+        if path.startswith(prefix) and path.endswith(suffix):
+            trace_id = path[len(prefix) : -len(suffix)].strip("/")
+            if trace_id and "/" not in trace_id and _check_admin_token(request) is None:
+                conn = get_conn()
+                try:
+                    debug_trace.mark_trace_partial(conn, trace_id)
+                except Exception:
+                    LOGGER.warning("Unable to mark oversized debug trace partial")
+                finally:
+                    conn.close()
+        response = problem(413, "VALIDATION_ERROR", "Request body exceeds 64 KB", path)
+        response.headers["Cache-Control"] = "no-store"
+        await response(scope, receive, send)
 
 
 def _load_dotenv_if_not_testing() -> None:
@@ -86,6 +153,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="TrustChain AI", version="0.2.0", lifespan=lifespan)
 app.include_router(router)
+app.include_router(debug_router)
+app.add_middleware(ApiBodyLimitMiddleware, max_bytes=MAX_BODY_BYTES)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
@@ -112,19 +181,6 @@ def _ist_now_iso() -> str:
 
 @app.middleware("http")
 async def api_guard(request: Request, call_next):
-    if request.url.path.startswith("/api/"):
-        length = request.headers.get("content-length")
-        try:
-            too_large = length is not None and int(length) > MAX_BODY_BYTES
-        except ValueError:
-            too_large = True
-        if too_large:
-            return problem(
-                413,
-                "VALIDATION_ERROR",
-                "Request body exceeds 64 KB",
-                request.url.path,
-            )
     response = await call_next(request)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"

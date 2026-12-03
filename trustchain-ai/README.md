@@ -1,14 +1,13 @@
 # TrustChain AI
 
-Self-auditing AI decision engine for loan-recovery compliance — **SNH SpectoV 2026**, problem `SNH-AI-05`, registration `SNH-YLVDNAQT`.
+Developer-first, domain-agnostic AI trace debugger — **SNH SpectoV 2026**, problem `SNH-AI-05`, registration `SNH-YLVDNAQT`.
 
-Every decision is deterministic, evidence-cited, and written to a tamper-evident audit
-ledger. The LLM writes text only: it never decides, blocks, approves, or scores.
+TrustChain helps developers explicitly instrument TypeScript and Python AI applications, inspect recorded model/retrieval/tool/policy events, replay the captured flow without re-running side effects, and verify stored trace integrity. Capture is metadata-only by default; content is opt-in and redacted. The existing deterministic loan-recovery decision system remains a synthetic compatibility example, not a requirement for generic tracing.
 
-- All data is **synthetic** and labelled as such. No real bank or borrower data.
-- **compliance-by-design** — not a guarantee of compliance.
+- All demo data is **synthetic**. No real bank or borrower data.
+- The legacy example is **compliance-by-design** — not a guarantee of compliance.
 - The only one of the five surveyed that closes the loop (evidence → conflict → confidence → mask → retrieval → gate → trace → outcome).
-- 100 % built 2–6 Dec 2026 in this repo.
+- Submission target: **6 Dec 2026, noon IST**.
 
 ## Quickstart (three commands)
 
@@ -18,11 +17,11 @@ uv run python scripts/seed.py
 uv run uvicorn app.main:app --reload
 ```
 
-Then open <http://127.0.0.1:8000/> and check <http://127.0.0.1:8000/api/v1/health>.
+Then open <http://127.0.0.1:8000/> and check <http://127.0.0.1:8000/api/v1/health>. The synthetic decision demo remains available; generic trace capture is a separate additive API and SDK feature.
 
 ```bash
 uv run python scripts/validate_seed.py   # seed-contract gate, exit 0
-uv run pytest -q                         # 73 passed, 3 skipped (Ollama absent)
+uv run pytest -q                         # current evidence: 151 passed, 3 skipped
 ```
 
 ## Full Demo (one command)
@@ -47,7 +46,7 @@ bash demo.sh
 6. Records outcome + updates calibration
 6. Tamper-check: edits a payload → chain turns red
 
-## API Endpoints (8 total)
+## Existing decision API (legacy compatibility surface)
 
 | Method | Path | Description |
 |--------|------|-------------|
@@ -58,18 +57,24 @@ bash demo.sh
 | `POST` | `/api/v1/outcomes` | Record outcome (paid/no_response/promise_broken/dispute_upheld), Brier score, update calibration buckets |
 | `GET` | `/api/v1/calibration` | 3-bin reliability table + persona/action Beta buckets |
 | `GET` | `/api/v1/cases/{id}` | Case master + evidence + consent + latest trace/outcome |
-| `GET` | `/` | Static viewer (vanilla JS, same-origin) |
+| `GET` | `/` | Static viewer (same-origin) |
+
+Generic passive trace routes are additive under `/api/v1/debug/traces`: create, append events, complete, list, detail/export, verify, and delete. See [`../docs/api-design.md`](../docs/api-design.md) and [`../docs/adr/0001-domain-agnostic-debug-traces.md`](../docs/adr/0001-domain-agnostic-debug-traces.md) for auth, limits, and exact contracts.
+
+TypeScript SDK: [`../packages/sdk-ts/README.md`](../packages/sdk-ts/README.md) · Python SDK: [`../packages/sdk-py/README.md`](../packages/sdk-py/README.md).
 
 ## Architecture
 
 ```
 app/
 ├── main.py              # FastAPI entrypoint, middleware, error handlers
+├── api/debug_routes.py  # Additive generic debug-trace API
 ├── db.py                # SQLite (WAL, check_same_thread=False), shared begin_immediate()
 ├── domain/
 │   ├── core.py          # EvidenceGraph, Case, Consent, DomainConfig, load_evidence_graph
 │   ├── decide.py        # Mask, Conflicts, Scorer, Confidence, Pipeline, CitationGate
-│   ├── trace.py         # HMAC-SHA256 chain, __head__ anchor, append/export/verify
+│   ├── trace.py         # Legacy decision HMAC chain and __head__ anchor
+│   ├── debug_trace.py   # Generic signed trace storage, append/export/verify
 │   └── outcomes.py      # Outcome recording, Brier, Beta-binomial buckets, 3-bin table
 ├── ai/
 │   ├── rag.py           # bm25s + FastEmbed + RRF(k=60) top-5, build_query_text
@@ -77,7 +82,7 @@ app/
 │   ├── templates.py     # Pre-approved message templates
 │   └── full_pipeline.py # Stages 1–6 orchestration
 ├── api/routes.py        # All 8 endpoints with RFC 9457 errors
-└── static/viewer.html   # Vanilla JS viewer (8 sections, design.md tokens)
+└── static/viewer.html   # Existing decision/run viewer plus generic trace views (in progress)
 ```
 
 ## Key Features
@@ -116,7 +121,7 @@ app/
 
 ```bash
 uv run pytest -q
-# 73 passed, 3 skipped (Ollama absent)
+# Current evidence: 151 passed, 3 skipped (Ollama unavailable)
 ```
 
 **Core tests (PRD F3/F5/F9/F6/F7):**

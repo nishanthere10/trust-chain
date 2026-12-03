@@ -81,6 +81,29 @@ for (let i = 0; i < 30; i++) {
 }
 check("canvas renders 9 trace nodes", nodeCount >= 9, `count=${nodeCount}`);
 
+// The guide can lead the user through the path without opening a popover.
+const guideStart = await evalJs(`(()=>({next:!!document.querySelector('#flow-canvas-host [data-flow-next]'),previous:!!document.querySelector('#flow-canvas-host [data-flow-prev]'),progress:!!document.querySelector('#flow-canvas-host [role="progressbar"]')}))()`);
+check("guided navigator exposes back, next, and progress", !!(guideStart.next && guideStart.previous && guideStart.progress));
+await evalJs(`document.querySelector('#flow-canvas-host [data-flow-next]').click()`);
+let guideState = await evalJs(`(()=>({id:document.querySelector('#flow-canvas-host .flow-node.selected')?.dataset.nodeId,index:document.querySelector('#flow-canvas-host [data-flow-index]')?.textContent}))()`);
+check("start guided flow selects evidence", guideState.id === "span-evidence" && guideState.index === "01 / 09", JSON.stringify(guideState));
+await evalJs(`document.querySelector('#flow-canvas-host [data-flow-next]').click()`);
+guideState = await evalJs(`(()=>({id:document.querySelector('#flow-canvas-host .flow-node.selected')?.dataset.nodeId,title:document.querySelector('#flow-canvas-host [data-flow-title]')?.textContent}))()`);
+check("next stage follows decision order", guideState.id === "span-scorer" && guideState.title === "Rule Risk Scorer", JSON.stringify(guideState));
+await evalJs(`document.querySelector('#flow-canvas-host [data-flow-prev]').click()`);
+guideState = await evalJs(`document.querySelector('#flow-canvas-host .flow-node.selected')?.dataset.nodeId`);
+check("previous stage returns to evidence", guideState === "span-evidence", `selected=${guideState}`);
+await evalJs(`document.querySelector('#flow-canvas-host [data-flow-details]').click()`);
+const guideCardState = await evalJs(`(()=>({card:document.querySelector('#flow-card .fc-title')?.textContent,guide:document.querySelector('#flow-canvas-host [data-flow-title]')?.textContent}))()`);
+check("guided details opens the selected stage card", guideCardState.card === guideCardState.guide, JSON.stringify(guideCardState));
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(100);
+await evalJs(`(()=>{const node=document.querySelector('#flow-canvas-host .flow-node[data-node-index="0"]');node.focus();node.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))})()`);
+guideState = await evalJs(`(()=>({id:document.querySelector('#flow-canvas-host .flow-node.selected')?.dataset.nodeId,index:document.querySelector('#flow-canvas-host [data-flow-index]')?.textContent}))()`);
+check("keyboard arrow advances the guided flow", guideState.id === "span-scorer" && guideState.index === "02 / 09", JSON.stringify(guideState));
+const dependencyState = await evalJs(`(()=>{const b=document.querySelector('#flow-canvas-host [data-flow-dependencies]');b.click();const shown=b.getAttribute('aria-pressed');b.click();return{shown,hidden:b.getAttribute('aria-pressed')}})()`);
+check("related-link toggle reports its state", dependencyState.shown === "true" && dependencyState.hidden === "false", JSON.stringify(dependencyState));
+
 // Click the mask node -> card opens with content.
 await evalJs(`document.querySelector('[data-node-id="span-mask"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
 await sleep(220);
@@ -122,8 +145,8 @@ await evalJs(`document.querySelector('[data-node-id="span-conflicts"]').dispatch
 await sleep(150);
 await evalJs(`document.querySelector('.flow-canvas svg').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
 await sleep(150);
-const selCount = await evalJs(`document.querySelectorAll('.flow-node.selected').length`);
-check("background click clears selection", selCount === 0, `selected=${selCount}`);
+const selectedIds = await evalJs(`Array.from(document.querySelectorAll('.flow-node.selected')).map(n=>n.dataset.nodeId)`);
+check("background click clears selection", selectedIds.length === 0, `selected=${JSON.stringify(selectedIds)}`);
 
 // Ignition: selecting a node lights its inbound path, dims the rest, pulses.
 await evalJs(`document.querySelector('[data-node-id="span-mask"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
@@ -194,40 +217,44 @@ await sleep(150);
 // Pan/zoom engine (focus mode)
 await evalJs(`document.querySelector('#flow-focus-btn').click()`);
 await sleep(280);
-const baseVB = await evalJs(`(()=>{const v=document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ').map(Number);return{w:v[2],h:v[3]}})()`);
+const baseVB = await evalJs(`(()=>{const v=document.querySelector('#focus-canvas-host .flow-canvas svg').getAttribute('viewBox').split(' ').map(Number);return{w:v[2],h:v[3]}})()`);
 check("focus base viewBox recorded", baseVB.w >= 600, JSON.stringify(baseVB));
-await evalJs(`document.querySelector('#cf-zoom-in').click(); document.querySelector('#cf-zoom-in').click()`);
-await sleep(260);
-const zInfo = await evalJs(`(()=>{const v=document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ').map(Number);return{w:v[2],lvl:document.getElementById('cf-zoom-lvl').textContent}})()`);
-check("zoom buttons shrink viewBox", zInfo.w < baseVB.w * 0.7, `w=${zInfo.w} base=${baseVB.w}`);
-check("zoom level label updates", zInfo.lvl.includes("156"), zInfo.lvl);
+await evalJs(`document.querySelector('#cf-zoom-in').click()`);
+await sleep(220);
+const firstZoom = await evalJs(`(()=>{const v=document.querySelector('#focus-canvas-host .flow-canvas svg').getAttribute('viewBox').split(' ').map(Number);return{w:v[2],lvl:document.getElementById('cf-zoom-lvl').textContent}})()`);
+check("first zoom click shrinks viewBox", firstZoom.w < baseVB.w && firstZoom.lvl === "125%", JSON.stringify(firstZoom));
+await evalJs(`document.querySelector('#cf-zoom-in').click()`);
+await sleep(220);
+const zInfo = await evalJs(`(()=>{const v=document.querySelector('#focus-canvas-host .flow-canvas svg').getAttribute('viewBox').split(' ').map(Number);return{w:v[2],lvl:document.getElementById('cf-zoom-lvl').textContent}})()`);
+check("second zoom click compounds", zInfo.w < baseVB.w * 0.7 && zInfo.lvl === "156%", JSON.stringify(zInfo));
 
-await evalJs(`document.querySelector('#focus-canvas-host svg').dispatchEvent(new WheelEvent('wheel',{deltaY:-100,clientX:400,clientY:300,bubbles:true,cancelable:true}))`);
+await evalJs(`document.querySelector('#focus-canvas-host .flow-canvas svg').dispatchEvent(new WheelEvent('wheel',{deltaY:-100,clientX:400,clientY:300,bubbles:true,cancelable:true}))`);
 await sleep(200);
-const wheelW = await evalJs(`Number(document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ')[2])`);
+const wheelW = await evalJs(`Number(document.querySelector('#focus-canvas-host .flow-canvas svg').getAttribute('viewBox').split(' ')[2])`);
 check("wheel zooms in", wheelW < zInfo.w, `w=${wheelW} prev=${zInfo.w}`);
 
 await evalJs(`Array.from({length:14},()=>document.querySelector('#cf-zoom-in').click())`);
 await sleep(300);
-const clampedW = await evalJs(`Number(document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ')[2])`);
+const clampedW = await evalJs(`Number(document.querySelector('#focus-canvas-host .flow-canvas svg').getAttribute('viewBox').split(' ')[2])`);
 check("zoom clamps at 3x", clampedW >= baseVB.w / 3 - 1, `w=${clampedW} base/3=${(baseVB.w/3).toFixed(1)}`);
 
 await evalJs(`document.querySelector('#cf-zoom-reset').click()`);
 await sleep(250);
-const resetVB = await evalJs(`(()=>{const v=document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ').map(Number);return{x:v[0],y:v[1],w:v[2],h:v[3],lvl:document.getElementById('cf-zoom-lvl').textContent}})()`);
+const resetVB = await evalJs(`(()=>{const v=document.querySelector('#focus-canvas-host .flow-canvas svg').getAttribute('viewBox').split(' ').map(Number);return{x:v[0],y:v[1],w:v[2],h:v[3],lvl:document.getElementById('cf-zoom-lvl').textContent}})()`);
 check("reset restores base viewBox", Math.abs(resetVB.w - baseVB.w) < 1 && Math.abs(resetVB.x) < 1 && resetVB.lvl === "100%", JSON.stringify(resetVB));
 
 await evalJs(`document.querySelector('#canvas-focus').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))`);
 await sleep(120);
-const panX = await evalJs(`Number(document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ')[0])`);
+const panX = await evalJs(`Number(document.querySelector('#focus-canvas-host .flow-canvas svg').getAttribute('viewBox').split(' ')[0])`);
 check("arrow pans the view", panX < 0, `x=${panX}`);
 
-const svgRect = await evalJs(`(()=>{const r=document.querySelector('#focus-canvas-host svg').getBoundingClientRect();return{x:r.x,y:r.y}})()`);
-await send("Input.dispatchMouseEvent", { type: "mousePressed", x: svgRect.x + 220, y: svgRect.y + 150, button: "left", buttons: 1, clickCount: 1 });
-await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: svgRect.x + 300, y: svgRect.y + 150, button: "left", buttons: 1 });
-await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: svgRect.x + 300, y: svgRect.y + 150, button: "left", buttons: 0, clickCount: 1 });
+const dragPoint = await evalJs(`(()=>{const svg=document.querySelector('#focus-canvas-host .flow-canvas svg'),r=svg.getBoundingClientRect();for(let y=r.top+8;y<r.bottom-8;y+=16)for(let x=r.left+8;x<r.right-8;x+=16){const el=document.elementFromPoint(x,y);if(el&&el.closest('svg')===svg&&!el.closest('.flow-node'))return{x,y,tag:el.tagName}}return null})()`);
+check("drag test targets empty canvas", !!dragPoint, JSON.stringify(dragPoint));
+await send("Input.dispatchMouseEvent", { type: "mousePressed", x: dragPoint.x, y: dragPoint.y, button: "left", buttons: 1, clickCount: 1 });
+await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: dragPoint.x + 80, y: dragPoint.y, button: "left", buttons: 1 });
+await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: dragPoint.x + 80, y: dragPoint.y, button: "left", buttons: 0, clickCount: 1 });
 await sleep(150);
-const dragX = await evalJs(`Number(document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ')[0])`);
+const dragX = await evalJs(`Number(document.querySelector('#focus-canvas-host .flow-canvas svg').getAttribute('viewBox').split(' ')[0])`);
 check("drag pans the view", Math.abs(dragX - panX) > 20, `x=${dragX} pre=${panX}`);
 
 await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
@@ -351,7 +378,7 @@ check("45-step run collapses to 40 nodes", collInfo.total === 40 && HAS_COLLAPSE
 await evalJs(`window.fetch = window.__origFetch`);
 
 // ── B9: responsive × theme matrix ───────────────────────────────────────────
-const WIDTHS = [360, 390, 768, 1024, 1440];
+const WIDTHS = [320, 360, 390, 768, 1024, 1440];
 const THEMES = ["light", "dark"];
 const HTML = "http://127.0.0.1:8080/?case=C-0003&tab=graph";
 for (const w of WIDTHS) {
@@ -372,11 +399,13 @@ for (const w of WIDTHS) {
         scrollW: html.scrollWidth,
         innerW: window.innerWidth,
         theme: html.getAttribute('data-theme'),
-        nodes: document.querySelectorAll('.flow-node[data-node-id]').length
+        nodes: document.querySelectorAll('.flow-node[data-node-id]').length,
+        nodeWidth: document.querySelector('#flow-canvas-host .flow-node[data-node-index="0"]')?.getBoundingClientRect().width || 0
       };
     })()`);
     check(`${w}px/${th}: no horizontal overflow`, ov.scrollW <= ov.innerW, `scrollW=${ov.scrollW} innerW=${ov.innerW}`);
     check(`${w}px/${th}: canvas renders 9 nodes`, ov.nodes >= 9 && ov.theme === th, `nodes=${ov.nodes} theme=${ov.theme}`);
+    if (w <= 390) check(`${w}px/${th}: mobile nodes remain readable`, ov.nodeWidth >= 180, `nodeWidth=${ov.nodeWidth.toFixed(1)}`);
   }
 }
 check("zero runtime JS errors across session", runtimeErrors.length === 0, runtimeErrors.slice(0, 3).join(" | "));

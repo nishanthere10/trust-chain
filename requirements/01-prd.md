@@ -1,39 +1,42 @@
 # TrustChain AI — Product Requirements Document (PRD)
 
-**Version:** 1.0 · **Date:** Wed 2 Dec 2026 · **Owner:** Nishant Shetty (solo builder)
+**Version:** 2.0 · **Date:** 3 Dec 2026 · **Owner:** Nishant Shetty (solo builder)
 **Hackathon:** SNH SpectoV 2026 (SNH'26) · **Track:** AI · **Problem statement:** SNH-AI-05 TrustChain AI — Self-Auditing AI Decision Engine
-**Registration ID:** SNH-YLVDNAQT · **Build window:** 1–6 Dec 2026 · **Submit by:** Sun 6 Dec 2026 (no time published — aim morning/afternoon) · **Evaluation:** 7–13 Dec 2026 · **Winners:** 14 Dec 2026
-**Status:** Fresh slate — brand-new codebase, built from zero. No prior codebase is reused.
+**Registration ID:** SNH-YLVDNAQT · **Build window:** 1–6 Dec 2026 · **Submit by:** Sun 6 Dec 2026, target noon IST · **Evaluation:** 7–13 Dec 2026 · **Winners:** 14 Dec 2026
+**Status:** Product direction approved 3 Dec 2026: domain-agnostic AI trace debugger. The existing loan-recovery decision engine remains a supported synthetic example/legacy surface; its contracts are not removed or repurposed.
 
 ---
 
 ## 1. Product overview
 
-TrustChain AI is a decision engine that shows its work. You give it a case; it gathers the evidence, flags anything that disagrees, scores how sure it is, checks the real rules, makes a decision, and writes the whole thing — evidence, doubt, rules checked, decision, and later whether it was right — into one tamper-proof record a judge can read and verify.
+TrustChain AI is a developer-first, domain-agnostic debugger for AI applications. A developer explicitly instruments a run with a small supported SDK integration; TrustChain records ordered model, retrieval, tool, policy, and custom events; the developer inspects and replays the recorded trace and verifies its integrity. Playback is read-only and never re-executes side effects. Optional narration is a later, separately consented, trace-grounded text summary—not a decision or part of the signed record.
 
-**One-line pitch (video's first 20 seconds, PPT slide 2):** "Every rival audits after the fact or explains a static score. TrustChain catches the conflict before the decision, scores its own doubt, blocks the illegal action, and then checks whether it was right — and proves all of it in one file."
+**One-line pitch:** "See what your AI application actually did: trace every instrumented step, inspect the evidence, replay the recorded flow, and verify that the stored trace has not changed."
 
-**Demo domain:** loan-recovery decisions for Indian banks. The rulebook is real (RBI circular RBI/2026-27/223, effective 1 Jan 2027), the deadline is 30 days away, and the engine itself is domain-generic (proven by one second-domain case in the video).
+**Supported example domain:** the existing loan-recovery decision engine remains a synthetic example/domain pack. TrustChain's core trace contract and SDKs do not depend on loan-recovery fields or RBI policy.
 
 ## 2. Problem
 
-Banks use AI agents to decide how and when to contact borrowers who missed payments. Those decisions are high-stakes and regulated — a call at 9 PM, a promised waiver, or a demand based on wrong data can break the law and harm a borrower. Today, when an AI agent makes a bad call, nobody can answer three questions: what evidence did it use, how sure was it, and was it right? Existing tools audit after the fact or explain a static score. None of them catch the conflict before the decision, score their own doubt, block the illegal action, and then check whether they were right. TrustChain closes that loop, and it does it on a laptop with no cloud, no API key, and no borrower data leaving the machine.
+AI application developers often cannot reconstruct what happened inside a run that spans model calls, retrieval, tools, and policy checks. Logs are fragmented, omit parent/child relationships, and are not designed for interactive, integrity-checkable replay. TrustChain provides explicit passive instrumentation, a local-first event record, a navigable recorded playback, and a verification result that is honest about partial capture. It does not decide whether the application's behavior was correct, and it does not claim to observe events the developer did not instrument.
 
-**Why now:** RBI's recovery-agent amendment directions (circular RBI/2026-27/223, 6 Aug 2026) take effect on 1 Jan 2027. Every commercial bank using recovery agents must comply — including the 08:00–19:00 contact window. The audit trail they will need does not exist yet.
+The original loan-recovery scenario remains available as a clearly synthetic example; it is not the product's required domain or its rule corpus.
 
 ## 3. Goals and non-goals
 
-**Goals (what winning looks like):**
-1. Satisfy every requirement of SNH-AI-05 (see §4).
-2. Win #1 in the AI track: score highest on the official rubric (§13).
-3. A working system a judge can run and verify — not slides about a system.
-4. A 5-minute video that proves the mechanism live (refuse, detect, verify, learn) — not a narration.
+**Goals (what success looks like):**
+1. Let a developer explicitly capture a run from an existing TypeScript or Python AI application without changing its return values, exceptions, or policy behavior.
+2. Inspect ordered events, parent-child relationships, captured evidence, errors, provider/model metadata, and measured latency/token fields.
+3. Navigate and play back recorded events interactively without re-running side effects; verify integrity while clearly separating integrity from capture completeness and correctness.
+4. Default to local/self-hosted storage, metadata-only capture, redaction before persistence, and no automatic external calls.
+5. Preserve existing decision and policy-enforced agent-run APIs, signed records, SDK behavior, MCP tools, CLI semantics, and viewer deep links.
+6. Keep the 6 Dec 2026, noon-IST submission target visible; all demo data is synthetic.
 
-**Non-goals (explicitly out of scope):**
-- No second product, no second demo domain as a full build (one seeded case only, to prove genericity).
-- No cloud LLM as the primary, no GPU, no fine-tuning, no multi-model routing.
-- No Electron app, no mobile app, no React, no payments, no voice, no sentiment analysis, no SARFAESI/legal module.
-- No real bank data, no real borrower data — all data is synthetic and labelled as such.
+**Non-goals (initial release):**
+- Zero-configuration introspection, support for every framework/provider, or a hosted multi-tenant service.
+- Re-execution or sandboxed reruns of tools/model calls during playback.
+- Automatic LLM narration, TTS, or any narration that makes decisions, scores, or claims root-cause certainty.
+- Making generic trace capture a policy gate; the LLM never decides, blocks, approves, or scores.
+- Real bank/borrower data or claims that trace integrity proves application correctness or complete instrumentation.
 
 ## 4. Requirements from the problem statement (all 11, mapped to features)
 
@@ -55,12 +58,29 @@ Banks use AI agents to decide how and when to contact borrowers who missed payme
 
 | Who | What they need from TrustChain |
 |---|---|
-| **Hackathon judges (7–13 Dec)** | A working system, a 5-min video proving the mechanism, a PPT with real numbers, a clean public repo they can run. |
-| **Bank compliance officer** (the real-world user) | One file per decision proving what was used, what was checked, and whether it was right — the audit trail the 1 Jan 2027 rules will demand. |
-| **Borrower** (the protected party) | No 9 PM calls, no false waiver promises, no demands based on wrong data — enforced by the machine, not by goodwill. |
-| **Collection agent / recovery team** | A clear route per case (act / verify / escalate to human) with the reason attached. |
+| **AI application developer** | A small explicit integration, understandable trace events, reliable local/self-hosted capture, and actionable integrity/capture status. |
+| **On-call engineer / incident responder** | Navigate an actual recorded run, inspect errors and parent calls, and replay it without repeating side effects. |
+| **Engineering lead / auditor** | A portable trace and precise verification claims; clear visibility into what was and was not captured. |
+| **Hackathon judges (7–13 Dec)** | A working system, a 5-min proof, real measured numbers, and a runnable repository; the legacy synthetic decision flow remains available as a demo. |
+| **Existing loan-recovery demo users** | Unchanged decision, policy, outcome, and trace behavior; all example data remains synthetic. |
 
-## 6. Functional requirements (12 features)
+## 6. Functional requirements
+
+### 6.0 Core product — generic trace debugger
+
+These are the product's primary requirements. They are additive to the current decision/agent-run surfaces, not a replacement for them.
+
+1. **Explicit passive capture:** TypeScript and Python SDKs expose generic/manual trace and span APIs. Capture does not call TrustChain policy gates, mutate an application decision, replace its return value, or swallow its exception.
+2. **Portable event contract:** `trustchain.debug.v1` records app/project identity, time, ordered events, parent links, kind/name/status, optional provider/model and measured telemetry, and explicitly opt-in redacted content.
+3. **Safe persistence:** local/self-hosted by default; metadata-only by default; known secrets are redacted before persistence; SDK capture/network errors fail open and mark capture partial when possible. No provider calls happen automatically.
+4. **Read-only replay:** developers can list/select traces, step and play through recorded events, inspect details, and navigate to failures. Playback never re-executes tools, models, or policy.
+5. **Honest integrity:** verification detects changes, gaps, and truncation in stored signed records. The UI separately shows capture completeness and does not claim that integrity proves correct behavior or complete instrumentation.
+6. **Compatibility:** current decision traces, policy-enforced agent runs, MCP, CLI replay, SDK methods, response schemas, and existing viewer URLs remain unchanged.
+7. **Optional narration (later increment):** on-demand, source-event-cited text only, with an exact-content preview and explicit per-trace consent before external transmission. It is labeled AI-generated, does not alter signed events, and does not make decisions or scores. TTS is excluded.
+
+**Acceptance:** synthetic TypeScript and Python applications create a generic trace; stored event order and parent links are stable and idempotent; redaction/content opt-in and size limits are tested; the actual viewer can select, play, pause, seek, inspect, and verify a trace without network or side-effect calls; incomplete capture remains visibly partial; all legacy API/SDK/MCP/CLI/viewer regression suites pass.
+
+The following F1–F12 requirements document the existing synthetic loan-recovery example and its compatibility surface. They do not make loan-recovery fields, RBI rules, or policy decisions prerequisites for generic trace capture.
 
 ### 6.1 F1 — Evidence graph
 Every fact is a typed item: `{id, field, value, source, trust_tier, ts}`. Trust tiers: **Tier 1** = core loan ledger & payment gateway; **Tier 2** = settlement feed / consent ledger; **Tier 3** = agent CRM note; **Tier 4** = borrower self-report / chat text. A dedicated `consent_ledger` table makes missing consent a first-class provenance node, not a boolean.
@@ -115,9 +135,11 @@ One static HTML page served by FastAPI. A timeline, in order: decision → evide
 
 ## 7. System architecture
 
-**Principle:** deterministic-first. Evidence, conflicts, confidence, policy mask, and the ledger are 100% deterministic Python + SQLite. The LLM drafts text only — it never decides, blocks, approves, or scores.
+**Core debugger path:** a TypeScript/Python application explicitly records a run through passive spans → local/self-hosted generic trace storage → read-only inspection and playback → integrity verification. It does not call an LLM or a policy gate by default. Optional narration is separate and consent-gated.
 
-**Data flow (6 stages, in order):**
+**Legacy decision-engine principle:** deterministic-first. Evidence, conflicts, confidence, policy mask, and the ledger are deterministic Python + SQLite. The LLM drafts text only — it never decides, blocks, approves, or scores.
+
+**Legacy decision data flow (6 stages, in order):**
 1. Evidence graph → 2. Conflict detector → 3. Confidence engine → 4. Policy mask (hard block) → 5. Citation-gated LLM drafting → 6. HMAC-chained trace ledger → (later) outcome feedback + error attribution.
 
 **Tech stack:**
@@ -169,9 +191,11 @@ trustchain-ai/
 
 ## 8. Data model
 
-**Tables (SQLite):** `cases`, `evidence_items`, `consent_ledger`, `traces`, `outcomes`, `calibration_buckets`.
+**Legacy decision tables (SQLite):** `cases`, `evidence_items`, `consent_ledger`, `traces`, `outcomes`, `calibration_buckets`, plus existing agent-run tables. Their contracts remain unchanged.
 
-**Evidence item:** `{id, field, value, source, trust_tier, ts}`. **Trace:** the 7-key JSON in §6.6. **Rule corpus:** `data/rbi_guidelines.json` — 26 verified RBI rules, verbatim, the ONLY rule corpus. Never invent a rule ID.
+**Generic debugger tables (additive):** `debug_traces` and `debug_events`. `debug_traces` stores the signed immutable manifest, signed capture state, event count, and trace-local head anchor. `debug_events` stores ordered canonical event envelopes with parent references and HMAC links. These tables are independent of the legacy decision and agent-run chains; schema details and limits are locked in `docs/adr/0001-domain-agnostic-debug-traces.md`.
+
+**Legacy evidence item:** `{id, field, value, source, trust_tier, ts}`. **Legacy decision trace:** the JSON in §6.6. **Legacy rule corpus:** `data/rbi_guidelines.json` — only for the optional synthetic loan-recovery example; generic trace capture has no rule corpus and must never invent rule IDs.
 
 **Verified rule IDs (do not change):**
 - 9 PM call block: **`RBI/2026-27/223:454Y(4)`** (08:00–19:00). Optionally also `454Z(4)`.
@@ -243,4 +267,5 @@ Technical Implementation **25%**, Innovation & Originality **20%**, Problem Solv
 | 2 Dec 02:01 | Ollama primary (30-min box); llama.cpp+GBNF fallback; templates last | Gate enforces citations, not the grammar; Ollama installs fastest on Windows. |
 | 2 Dec 02:01 | HMAC-SHA256 chain, key from env | Per the research; fresh slate has no SHA-256 constraint to keep. |
 | 2 Dec 02:01 | Rule ID corrected: `454Y(4)` not `454Y(1)` | Verified against the primary RBI circular text. |
-| 2 Dec 02:05 | Demo domain stays loan recovery (PS is domain-agnostic; recovery is NOT required) | Chosen because the RBI rules are already verified, the 1 Jan 2027 deadline is real, and switching domains would cost a day he doesn't have. The engine is generic; the 30-sec insurance-claim case in the video proves it. |
+| 2 Dec 02:05 | Original demo domain is loan recovery | Retained as a synthetic example and compatibility surface; not the generic product's required domain. |
+| 3 Dec | Product direction is domain-agnostic AI trace debugger | Explicit passive SDK capture, recorded interactive replay, integrity verification, local/self-hosted default, and optional consented narration; see `docs/adr/0001-domain-agnostic-debug-traces.md`. Existing decision and agent-run contracts remain unchanged. |

@@ -683,3 +683,323 @@ Revert `viewer.html` to `d21e6ac`; delete `tests/test_viewer_canvas.py`; no sche
 ## Rollback
 
 Revert `trustchain-ai/app/static/viewer.html` to `7d2fdc8` (pre-enhancement). No backend, schema, or test changes were made.
+
+---
+
+# Forge Plan — Guided Live Canvas navigation
+
+**Goal:** make the trace canvas read as a clear decision journey and let users move through its stages without relying on freehand pan/zoom.
+**Design contract:** reuse the viewer's cream/ink/teal/ochre/coral tokens; use a 3-row serpentine trace path with direction-aware links on desktop and a readable single-column route at ≤420px; give the current stage a compact summary/progress navigator. Keep motion tied to user selection and honor reduced motion.
+**Acceptance:** trace links no longer route through nodes; users can start, step backward/forward, select a node by pointer or keyboard, and open details; run canvas navigation remains functional; mobile labels remain readable with no page overflow or JS errors.
+**Reuse:** `viewer.html` flow builders, selection/card/focus state, existing design tokens, `.forge/canvas-cdp.mjs`, `tests/test_viewer_canvas.py`.
+**Non-goals:** backend/API changes, new dependencies, replacing audit data or flow semantics.
+
+## Stages
+- [x] Orient — read current status, PRD, design rules, existing canvas, and inspect a live baseline screenshot.
+- [x] Plan — keep the established design language; replace the broken trace geometry and add guided stage navigation.
+- [x] Build — update the shared flow toolbar/guide, trace layout and edge routing in `viewer.html`; retain desktop serpentine geometry and add narrow-screen stacking.
+- [x] Test — extend canvas contracts and live CDP checks; run JS syntax and Python test suite.
+- [x] Check — inspect accessibility, reduced motion, responsive behavior, and existing trace/run regressions.
+- [x] Verify — capture and inspect the real viewer at desktop and mobile widths; run live CDP and API checks.
+- [x] Review — review the focused diff for regressions and unnecessary complexity; correct harness SVG/drag selectors and add mobile hover/readability checks.
+- [x] Graph — force-rebuild Graphify, prune stale nodes, and read the refreshed `graphify-out/GRAPH_REPORT.md`.
+- [x] Update — record measured evidence in `current-update.md` and finish this checklist.
+
+**Risks:** SVG edge routes and duplicate trace/run controls could regress focus behavior; retain the shared renderer and validate both canvas types.
+**Test plan:** `tests/test_viewer_canvas.py`, `.forge/canvas-cdp.mjs`, `scripts/check_viewer_js.py`, full `pytest`, `scripts/e2e_live.py`.
+**Verify plan:** capture the actual FastAPI viewer at desktop and narrow mobile widths; inspect path continuity, guide controls, overflow, and runtime console.
+**Rollback:** revert the focused `viewer.html` and test/harness changes; no backend/data changes.
+**Assumptions:** the seeded FastAPI viewer is available on `127.0.0.1:8080`; canvas flow data and APIs remain unchanged; narrow mobile means ≤420 CSS px. The 3 skipped Python tests are Ollama-dependent.
+
+---
+
+# Forge Plan — Domain-agnostic AI Trace Debugger & Replay
+
+**Date:** 3 Dec 2026
+**Status:** APPROVED — owner directed implementation to start on 3 Dec 2026.
+**Flow:** normal, cross-cutting product feature. Implementation is in progress; this explicitly moves the pivot/replay from post-freeze into the active build.
+**Deadline context:** keep the 6 Dec 2026, noon-IST submission target visible. This work does not waive or claim completion of submission gates.
+
+## Product goal
+
+Make TrustChain a developer-first, domain-agnostic trace debugger for AI applications. A developer adds a small, explicit integration to an existing app, captures a run, inspects model/retrieval/tool/policy events in order, plays back the recorded execution, and verifies the integrity of the captured trace.
+
+The primary promise is **“trace, inspect, replay, verify”**. “Plug and play” means a supported SDK or adapter with a small setup—not zero-config introspection of arbitrary programs. Domain packs remain optional policy/example packs; loan recovery becomes a synthetic demonstration pack, not the core product identity.
+
+## Design and compatibility contract
+
+1. **Existing flows are frozen contracts.** Do not rename or repurpose current decision routes, agent-run routes, MCP tools, SDK methods, CLI commands, viewer URLs, or response fields.
+2. **Passive capture must not enforce policy.** Do not implement generic observation by calling `TrustRunHandle.guard`, `evaluate_step_action`, or the current gating wrappers. Existing `traceStep`, `wrapTool`, `wrapOpenAICompat`, and Vercel middleware retain their current behavior.
+3. **Keep trace families separate.** Decision traces (`traces` / `trustchain.v1`) and policy-enforced agent runs (`agent_runs` / `agent_steps`, `trustchain.agent.v2`) remain unchanged. Generic debugger traces use a new versioned envelope, namespace, and additive storage; linking to an existing run is optional metadata, not a merge.
+4. **Never re-execute side effects during playback.** Playback displays recorded events/results. A future sandboxed re-run is a distinct action, off by default, and not part of this plan’s MVP.
+5. **Integrity claims stay precise.** HMAC verifies captured records have not changed since signing; it does not prove instrumentation captured every event or that the application’s behavior was correct. Partial capture must be visible and never presented as a verified complete run.
+6. **Local-first and explicit data capture.** No automatic cloud calls. Demo fixtures remain synthetic. Default capture is metadata plus redaction; capturing prompt/output content requires explicit configuration. Narration sends only user-selected, redacted trace content after a clear consent step.
+7. **No new runtime dependency without an evidence-backed need.** Reuse the existing viewer, current SDK packaging, crypto primitives, and test harness where safe; avoid changing the existing canvas implementation unless the new view can use its renderer without behavior changes.
+
+## Decisions locked before build
+
+- [x] Owner approved the domain-agnostic product pivot on 3 Dec 2026; `requirements/01-prd.md` is updated to v2.0. Loan-recovery remains a synthetic compatibility example.
+- [x] MVP SDK targets: **TypeScript and Python**, shared event contract, generic/manual spans first, narrow framework adapters.
+- [x] Capture defaults: metadata-only; content opt-in and redacted before persistence; local/self-hosted default.
+- [x] Narration: on-demand text, preview plus per-trace consent before external calls; keys environment/session-only; defer TTS.
+- [x] Event schema, routes, limits, retention/deletion, HMAC semantics, and remote auth are locked in `docs/adr/0001-domain-agnostic-debug-traces.md`.
+- [x] Owner directed active implementation now; keep the 6 Dec 2026, noon-IST submission target visible.
+
+These decisions authorize implementation of additive generic trace functionality; they do not waive compatibility or release gates.
+
+## Proposed architecture and file map
+
+### 0. Product contract and baseline
+
+- [x] Update `requirements/01-prd.md` after explicit pivot approval: audience, product promise, functional requirements, non-goals, privacy, and acceptance criteria.
+- [ ] Reconcile `docs/README.md`, `docs/techstack.md`, `docs/schema.md`, `docs/api-design.md`, `docs/frontend-design.md`, `docs/rubric-coverage.md`, `docs/submission-checklist.md`, `trustchain-ai/README.md`, and `packages/sdk-ts/README.md` with the approved scope.
+- [ ] Record baseline contracts for `POST /api/v1/decisions/run`, `/api/v1/trace/*`, `/api/v1/runs/*`, `/api/v1/packs/*`, existing CLI `replay`, MCP tool names, SDK exports, and viewer URL state. Capture old-database row counts and verify both HMAC chains before migration tests.
+- [x] Add a feature acceptance matrix for the new generic trace path; do not relabel old decision/agent-run tests as coverage for it (`docs/trace-debugger-acceptance.md`).
+- [x] Lock generic event, API, auth, privacy, retention, and integrity contract in `docs/adr/0001-domain-agnostic-debug-traces.md` before storage/API changes.
+
+**Exit gate:** product, data/privacy, schema, route, and SDK decisions are approved; compatibility baselines are recorded.
+
+### 1. Generic trace contract, storage, and API
+
+**Backend scope:** `trustchain-ai/app/schema.sql`, `trustchain-ai/app/db.py`, `trustchain-ai/app/main.py`, a new focused domain module such as `trustchain-ai/app/domain/debug_trace.py`, and a separate API router such as `trustchain-ai/app/api/debug_routes.py`.
+
+- Define a versioned generic trace envelope: trace ID, project/app identity, timestamps, completion/capture status, ordered events/spans, parent-child links, event kind/name, status/error, provider/model, measured token/latency fields, and optional redacted input/output/attributes.
+- Use additive tables (proposed `debug_traces` and `debug_events`; finalize names in the ADR). Do not repurpose or rewrite `traces`, `agent_runs`, `agent_steps`, `step_evidence`, outcomes, or Kùzu projections.
+- Add idempotent schema migration behavior to `init_db`. Test migration from the current schema against an already-seeded database: existing rows, canonical payload bytes, HMAC signatures, and verify results must remain unchanged.
+- Add a generic trace API under a distinct namespace (proposed `/api/v1/debug/traces...`) for create/append-batch/list/detail/export/verify. Do not collide with `/api/v1/trace/{id}.json`, `/api/v1/runs/{id}`, or the existing pack-evaluation `replay` endpoints/CLI.
+- Define event IDs and sequence rules so SDK retries are idempotent. Enforce bounded event size/count and batches under the existing 64 KB API request limit; paginate large traces. Preserve existing API error envelopes, `no-store` behavior, and auth rules.
+- Reuse the canonical signing primitive only after parity tests. Give generic traces their own chain/anchor namespace; never change old chain bytes or use an agent policy step as a passive span.
+- For remote SDK writes, specify and test API-token forwarding. `RemoteTrustBridge` currently sends no bearer token; do not weaken `_check_admin_token` or silently assume authenticated remote ingestion works.
+- Capture must be fail-open for the user’s application by default: do not replace or swallow the app’s return value/exception. Record/report capture failure as partial/unavailable where possible; never silently claim a complete verified trace.
+
+**Tests:** new API/domain tests for schema validation, ordering/parent links, idempotency, pagination, oversized events/batches, redaction, capture partial status, HMAC tamper/truncation, auth, and read-only retrieval. Add pre-existing-DB migration tests and assert old decision/agent trace verification still passes byte-for-byte.
+
+**Exit gate:** new trace API works on a fresh DB and a pre-feature DB; old signed records remain valid; all new endpoints are additive.
+
+### 2. Passive SDK capture and adapters
+
+**TypeScript scope:** `packages/sdk-ts/src/types.ts`, `src/client.ts`, new passive capture module(s) under `src/`, `src/adapters/index.ts`, `src/index.ts`, `package.json`, and `packages/sdk-ts/tests/sdk.test.ts`.
+
+**Python scope:** add a small first-party package under `packages/sdk-py/` (package metadata, public API, tests, and README) only after the shared event contract is locked. Keep transport and storage optional/configurable; no framework monkey-patching.
+
+- [x] Add a separate passive trace handle/API (`startTrace` / `span` / `record` / `flush` / `finish`), not a mode hidden inside `TrustRunHandle`.
+- [x] Add generic TS async/sync callback spans and Python sync/async context-manager spans. Framework adapters remain deferred; existing active wrappers are unchanged.
+- [x] Capture status, duration, exceptions, and optional provider/model/token metadata; preserve the original app result and rethrow the same application exception.
+- [x] Make capture explicitly configured, bounded to 10 events per batch and 4 KiB per event, metadata-only by default, redacted before buffering, and flushable. Remote auth forwards the explicit API token.
+- [x] SDKs do not sign locally; the service remains the sole signer, so local signing parity fixtures are not applicable. No keys are persisted by the SDKs.
+- [x] Unit tests cover fail-open behavior, content mode, redaction, event size, span errors, and TS auth forwarding. Real SDK-to-FastAPI integration remains a later release gate.
+- [ ] Add narrow passive provider adapters only where the generic SDK/example demonstrates material onboarding value; existing active adapters remain unchanged.
+
+**Tests:** `packages/sdk-ts` — 10 tests, `npm run typecheck`, ESM/CJS/DTS build pass. `packages/sdk-py` — 4 unittest cases and compileall pass. Full backend suite after the API slice: 151 passed, 3 skipped.
+
+**Exit gate:** unit-level behavior contracts pass for both SDKs. End-to-end capture against the real FastAPI server and fresh TS/Python sample apps remain pending.
+
+### 3. Trace explorer and recorded playback
+
+**UI scope:** `trustchain-ai/app/static/viewer.html`, `trustchain-ai/tests/test_viewer_canvas.py`, `trustchain-ai/scripts/check_viewer_js.py`, and a new focused browser harness such as `.forge/trace-replay-cdp.mjs`.
+
+- Add a distinct **Traces** view and URL state (proposed `view=traces&trace=<id>`). Preserve `view=workbench`, `view=runs&run=<id>`, case/theme/tab state, and existing deep links.
+- Normalize generic events into the existing canvas renderer’s internal shape at the UI boundary. Reuse `renderFlowCanvas` only where it does not alter current trace/run layouts. Keep generic storage/API shape independent of SVG layout.
+- Provide a compact ordered event list plus the flow canvas, selected-event details, evidence/input/output (when captured), latency/token metadata, errors, parent links, and integrity/capture-completeness status.
+- Add recorded playback controls: play/pause, previous/next, progress/scrub, optional speed, and jump-to-error/tool/model/policy events. Playback changes only the selected event/highlight; it never calls tools, model providers, or policy enforcement.
+- Keep large traces navigable: cap rendered nodes, retain access to every event through a list/pagination, and make collapsed ranges explicit. No silent truncation of the underlying trace.
+- Include loading, empty, error, partial, and unverified states. Keep keyboard operation, focus management, ARIA labels, reduced motion, mobile layout, dark/light theme, and visible synthetic-data markers in fixtures.
+- Avoid broad CSS/JS rewrites. Add a separate CDP harness so new replay checks do not destabilize the user’s modified `.forge/canvas-cdp.mjs` or current canvas tests.
+
+**Tests/verification:** viewer JS syntax/control wiring; Python view contract tests; new CDP checks for URL restore, event selection, keyboard playback, pause/resume/seek, details, partial/unverified state, >40 events, mobile 320–420 px through desktop, both themes, no overflow/console errors. Re-run the existing canvas CDP suite unchanged.
+
+**Exit gate:** trace selection → playback → inspect event → verify integrity works in the actual FastAPI viewer, while both existing decision canvas and agent-run canvas behave exactly as before.
+
+### 4. Optional narration (separate from the signed trace)
+
+**Scope:** a focused narration service/router, likely `trustchain-ai/app/domain/narration.py` plus a separate API endpoint and controls in the Traces view. Reuse existing provider abstractions only after checking their logging/data behavior.
+
+- Start with on-demand **text narration** over an explicitly selected, redacted trace or event range. Do not auto-narrate on load or playback.
+- Show a clear preview of the exact content sent to the configured provider and require confirmation for an external call. Default off; no call at startup. Use environment or one-session-only key handling; never persist provider keys, prompts, or raw traces in logs.
+- Require returned narration segments to cite source event IDs; render each citation as a jump-to-event control. Label the text “AI-generated summary—not a verified record.” Do not let it add policy decisions, scores, root-cause certainty, or facts absent from the trace.
+- Store narration, if retained at all, as a separate derived artifact with provider/model, prompt/schema version, timestamp, selected source event IDs, and content hash. It must not alter or extend the original signed trace. Provide clear delete/retention behavior.
+- Add narration tests for prompt minimization, provider opt-in, key non-persistence, source-event reference validation, refusal/error fallback, and proof that narration never changes policy/run/outcome state.
+- Defer TTS/audio generation to a later approved increment. If added, audio must correspond to the visible cited transcript and use the same consent/data boundary.
+
+**Exit gate:** narration is demonstrably optional, trace-grounded, separately labeled, and incapable of changing app or TrustChain decisions.
+
+### 5. Developer onboarding, CLI/MCP, and release proof
+
+- Add a tiny synthetic example app showing install/configure → capture a run → open its trace in the viewer → inspect/replay → verify. Include Python and TypeScript examples if both SDKs ship.
+- Update `trustchain-ai/README.md`, package READMEs, quickstart, API/schema docs, privacy/threat model, verification matrix, and demo script. Clearly separate generic trace playback from existing `trustchain replay` (policy-pack re-evaluation).
+- Add read-only CLI/MCP trace inspection/export only if the example shows it materially shortens developer onboarding. Preserve existing command/tool names and behavior; do not make new tools execute an application or mutate a run.
+- Add end-to-end coverage for a real SDK-created trace flowing through ingestion/storage → viewer list/detail → playback → verification. Add a remote TS-SDK-to-FastAPI auth integration test and an MCP compatibility test if MCP trace tools are included.
+- Record real capture overhead and first-load/viewer bundle impact using repository scripts; do not insert estimated demo numbers.
+
+**Exit gate:** a fresh checkout can follow the documented setup and complete the generic debugger flow; docs say what is supported, what is not, what is captured, and what leaves the machine.
+
+## Regression and release gates (must all pass)
+
+- `cd trustchain-ai && uv run pytest -q` including existing `test_trace_api.py`, `test_agent_runs.py`, `test_mcp_server.py`, `test_mcp_proxy.py`, `test_policy_simulator.py`, `test_viewer_canvas.py`, and new generic-trace/migration tests.
+- `cd packages/sdk-ts && npm test && npm run typecheck && npm run build`; run the Python SDK test/build checks if that package is approved.
+- `scripts/check_viewer_js.py`, `scripts/e2e_live.py`, existing `.forge/canvas-cdp.mjs`, and the new replay CDP harness.
+- Contract assertions: legacy decision traces preserve exact schema/canonical bytes/HMAC verification; legacy agent runs preserve approval leases, policy gates, outcomes, and chain verification; old `/runs` ETag and URL state remain; MCP tools and CLI `replay` retain existing behavior.
+- Migration gate: migrate a seeded copy of the current DB; assert no legacy row deletion/change and verify all pre-existing chains afterward.
+- Privacy/security gate: no secret in repo/log/database; no remote request without explicit narration action; redaction and size limits are tested at SDK and API boundaries.
+- Real-artifact gate: run one synthetic sample app end-to-end in the browser; confirm playback is read-only and visibly marks incomplete/unverified capture.
+
+## Rollback
+
+- Disable generic capture through its SDK opt-in/config and hide the new viewer view without touching existing routes.
+- Keep additive generic tables; do not delete or rewrite old rows. If the new schema migration fails, stop startup with an actionable error rather than attempting destructive repair.
+- Revert only new router/domain/SDK/view files in their phase commits. Preserve existing `traces`, `agent_runs`, `agent_steps`, current canvas, and user data.
+- Narration can be disabled independently by configuration; disabling it must not affect trace inspection or verification.
+
+## Forge stages
+
+- [x] Orient — read project rules, live status, existing graph report, normative PRD/docs, SDK/API/viewer/test contracts, and working-tree status. No Graphify refresh (owner opt-in).
+- [x] Plan — cross-cutting stages, acceptance, compatibility invariants, tests, rollout, and rollback recorded here.
+- [x] Plan approval — owner explicitly directed implementation to begin; PRD updated and ADR accepted.
+- [ ] Build — additive backend, passive TS/Python SDKs, and Traces playback view implemented; full doc reconciliation, Python live integration, and fresh-app onboarding remain.
+- [x] Test — full backend suite **152 passed, 3 skipped**; TS SDK **10 passed** + typecheck/build; Python SDK **4 passed** + compileall; live replay harness **12/12**. Python live integration and keyboard-only replay evidence remain.
+- [x] Check — viewer JS syntax, TS typecheck/build, Python compileall, and `git diff --check` passed. `check_viewer_js.py` still prints its `sim-presets` control-reference warning; this is the existing preset container, not a missing control.
+- [x] Verify — real FastAPI + TS SDK + Edge browser trace capture/replay/verify passed; responsive/theme checks passed, title renders correctly, settled hero contrast measured **18.41:1**, and no browser console errors. Legacy canvas CDP was not rerun in this pass.
+- [ ] Review — ADR second-opinion review applied; final compatibility/security review and legacy canvas browser evidence remain.
+- [ ] Polish — docs/onboarding and remaining acceptance gates pending.
+- [ ] Graphify — skipped per owner opt-in preference; not a blocker.
+- [x] Commit authorization — owner requested a local commit of the existing work; no push authorized.
+
+---
+
+# Forge Plan — Generic-first debugger shell and information architecture
+
+**Date:** 3 Dec 2026
+**Status:** PROPOSED — no implementation until the owner approves this phase.
+**Flow:** normal UI/product-surface phase: plan approval → build → test → check → verify → review → polish. Graphify and commit/push remain owner opt-in.
+**Deadline:** keep the 6 Dec 2026, noon-IST submission target visible; this UI phase does not waive other release gates.
+
+## Product problem
+
+The current viewer’s primary navigation and default visual language still present the synthetic loan-recovery / policy workbench as the product. The generic Traces view is additive but visually secondary. The result is a domain-specific dashboard with a generic trace inspector attached, which conflicts with the approved product goal: help developers understand their own AI application.
+
+The UI should make the generic workflow obvious without deleting or changing the existing loan, agent-run, policy, MCP, CLI, or SDK behavior.
+
+## Goal and non-goals
+
+**Goal:** a developer arriving at the viewer understands that TrustChain captures and explains AI application traces; can connect a TypeScript or Python app; can inspect and replay recorded traces; and can still reach the old loan-recovery and policy demonstrations when intentionally seeking them.
+
+**Non-goals:** new trace APIs, storage/schema changes, SDK behavior changes, provider/TTS/narration calls, model-generated decisions, policy changes, automatic sample-data writes, redesigning the existing decision canvas, or removing legacy screens/routes.
+
+## Product and navigation contract
+
+### Primary information architecture
+
+| Surface | Purpose | Content and constraints |
+|---|---|---|
+| **Traces** — default for a bare `/` | Core product surface | Project/app filters, trace list, selected trace, read-only playback, event canvas/list, event details, integrity versus capture-completeness status. Use generic terms: project, app, trace, event, span, model, retrieval, tool. Never assume RBI, borrower, case, confidence score, or policy fields exist. |
+| **Connect an app** | First-run onboarding | Short TypeScript/Python setup paths drawn from the real SDK APIs and package docs; explain local/self-hosted endpoint, session/API-token handling, metadata-only default, content opt-in/redaction, and how to return to traces. No invented zero-config promise and no generated provider key. |
+| **Examples** — collapsed secondary group | Compatibility/demo access | Preserve the synthetic loan-recovery workbench, agent-run/policy demo, outcomes, analytics, graph, rules, and audit views under clearly named subgroups. Mark loan/insurance fixtures as synthetic examples. Do not position these as required setup or the generic trace product. |
+
+Do not add a Projects management surface: the current API has a `project_id` filter but no project-list/management contract. Do not add Settings unless implementation reveals an actual user task that cannot fit the existing session controls.
+
+### Route and compatibility behavior
+
+- Bare `/` and `/?view=traces` open the generic Traces surface.
+- Explicit existing URLs keep their meaning: `?view=workbench`, `?view=runs&run=…`, calibration/analytics/graph/corpus/ledger routes, and case/tab/action/time parameters.
+- Legacy URLs that specify `case`, `tab`, or workbench simulation state without `view` must continue to resolve to the workbench; the new default applies only when no legacy intent is present.
+- Keep existing `data-view` values, IDs used by JavaScript/tests, API requests, response fields, deep-link parameters, and history/back behavior. Reparent/group existing nav controls; do not rename their route identifiers.
+- Keep the current canvas renderer and its decision/run layouts unchanged. Generic trace data remains normalized at the UI boundary only.
+
+### First-run and data honesty
+
+- Distinguish **no traces yet**, **loading**, **auth required/unauthorized**, **request error**, **trace with no events**, **partial capture**, **integrity unverified**, and **integrity verified**. Each state gives the next useful action; no blank panel, fake zero metric, or fabricated project list.
+- The primary empty state offers “Connect an app” and a documentation path. A synthetic walkthrough is optional and explicitly user-triggered; it must not auto-create records or look like a real capture. Prefer a static guided walkthrough if an honestly signed sample cannot be created without adding a new backend feature.
+- Show a `SYNTHETIC` marker only on fixture/demo data. Do not label real developer traces synthetic. Never imply integrity proves complete instrumentation or correct application behavior.
+- Keep the API token session-only and only surface it where the server requires authentication. Do not add LLM/TTS keys or calls in this phase.
+
+## Design contract
+
+- Use `docs/frontend-design.md` as the normative viewer adaptation and `docs/DESIGN.md` only for its reusable visual system. Borrow tokens, not Clay branding, copy, licensed typefaces, mascots, or illustrations. `requirements/design.md` remains behavioral guidance for legacy decision flows, not the generic product spec.
+- Let the recorded event sequence / trace canvas be the primary visual anchor. Keep surrounding chrome quiet and reduce simultaneous panels, repeated labels, and dense KPI/card blocks. Use progressive disclosure for event payloads and secondary metadata.
+- Keep the warm canvas, ink/body hierarchy, hairline borders, restrained teal, and semantically meaningful status colors. Do not add a new brand palette, gradients, decorative illustrations, repeated card grids, or heavy shadows. Use ink on saturated light colors where required by the measured contrast guidance.
+- Use the existing typography and spacing/radius scale. Target hierarchy: one page title; one primary action per state; short explanatory copy; compact but readable trace metadata.
+- Preserve visible focus, semantic buttons/links, labels, screen-reader status, reduced-motion support, 44×44 px touch targets, and measured WCAG 2.2 AA text/UI contrast. No information may be conveyed by color alone.
+- Motion is subordinate to navigation: no animation on keyboard-triggered selection or frequent controls; use short, interruptible transitions only when they clarify state or spatial change; retain existing reduced-motion behavior. No autoplay.
+
+## Proposed implementation scope and files
+
+- `trustchain-ai/app/static/viewer.html` — restructure app navigation and view hierarchy; define bare-root route behavior; add or reshape the Connect/onboarding and Examples containers; simplify Traces information density and empty/error states. Keep existing view sections and route IDs intact.
+- `trustchain-ai/tests/test_viewer_canvas.py` — add static contract assertions for generic-first navigation, trace-first default, legacy route preservation, synthetic-fixture labeling, and no loan/policy copy in the generic shell.
+- `.forge/trace-replay-cdp.mjs` — extend live checks for default route, old deep links, menu disclosure/focus, first-run and authenticated states, responsive behavior, reduced motion, console/network errors, and trace navigation. Keep `.forge/canvas-cdp.mjs` unchanged and run it against a safe seeded local server.
+- `trustchain-ai/scripts/check_viewer_js.py` — keep syntax/control-wiring coverage; only adjust its assertions if the new navigation changes actual control wiring, not to silence a legitimate warning.
+- `docs/trace-debugger-acceptance.md` — add generic-first shell/onboarding acceptance evidence and report any unverified keyboard or compatibility gate honestly.
+- `trustchain-ai/README.md`, `packages/sdk-ts/README.md`, and `packages/sdk-py/README.md` — align the viewer entry point and onboarding links/snippets with the actual supported SDK APIs; do not claim unsupported adapters or automatic discovery.
+- `current-update.md` — record approval, verified results, deferred work, and remaining release blockers after implementation.
+
+No changes are planned to `app/api/`, `app/domain/`, `schema.sql`, SDK runtime code, MCP, CLI, or `requirements/05-rbi-guidelines.json` in this phase.
+
+## Build sequence
+
+1. **Lock behavior baseline:** record current root/query routing, every legacy `data-view`/ID, viewer navigation labels, and the currently supported TS/Python SDK quickstart signatures. Confirm no uncommitted user edits will be overwritten; preserve `.forge/canvas-cdp.mjs` exactly.
+2. **Make route resolution explicit:** bare root defaults to Traces; explicit `view` wins; old case/tab/simulation-only URLs still resolve to workbench. Add tests before changing navigation.
+3. **Restructure the shell:** promote Traces and Connect; group old product surfaces under a collapsed Examples disclosure; maintain keyboard/screen-reader behavior and all legacy controls.
+4. **Simplify Traces:** establish trace list → selected trace → playback/canvas → selected event details as the primary reading order. Keep rarely needed payloads and metadata behind explicit disclosure. Avoid duplicate playback controls and redundant summary cards.
+5. **Design the first-run path:** show SDK setup guidance and privacy defaults when no traces exist; clearly separate real traces from optional synthetic examples. Do not create records on page load.
+6. **Reconcile docs and acceptance evidence:** update viewer/package quickstarts and the generic acceptance matrix only to match shipped behavior.
+7. **Run full checks and browser review:** validate both generic trace replay and existing decision/run views against the actual FastAPI viewer; review screenshots at mobile and desktop, light and dark themes.
+
+## Acceptance criteria
+
+### Product comprehension
+
+- A first-time developer can identify TrustChain’s core job as inspecting/replaying AI application traces without seeing a loan rule, borrower, case ID, or policy score as the default product concept.
+- The default route is generic Traces. Connect guidance explains the actual supported TS/Python manual instrumentation and does not promise automatic instrumentation.
+- Loan recovery is discoverable as a synthetic example, not the product identity. Fixture data remains explicitly labeled; real captured traces are not mislabeled.
+- The trace screen prioritizes sequence, current event, error navigation, and recorded details; secondary controls/metadata do not compete with that flow.
+
+### Functional and compatibility
+
+- Existing explicit viewer URLs and query-state behavior still restore the same views, cases, runs, tabs, and themes.
+- Existing `data-view` values and DOM IDs continue serving current event handlers, tests, and harnesses.
+- Existing decision traces, agent-run screens/canvas, packs, MCP, CLI, SDK gates, and API response contracts are unchanged and regression-tested.
+- Replay remains read-only: no tool/model/policy re-execution and no provider request on page load or navigation.
+- Token entry remains session-only; content capture remains opt-in/redacted; no secret is rendered, persisted, or logged by the UI.
+- Loading, empty, unauthorized, error, success, partial, and unverified states are actionable and distinct.
+
+### Accessibility, visual quality, and responsive behavior
+
+- Keyboard-only path reaches all navigation and trace controls; disclosures open/close with expected keyboard behavior; focus is visible and never trapped outside a deliberate dialog.
+- Screen-reader structure has one `<h1>`, ordered headings, meaningful labels, `aria-current`/`aria-expanded` where appropriate, and announced async/error states.
+- At 320, 768, 1024, and 1440 px, there is no horizontal page overflow; trace list, canvas, details, and onboarding remain readable; mobile navigation is operable.
+- Body text contrast ≥4.5:1, large text ≥3:1, and UI boundaries ≥3:1; status is not color-only; pointer targets meet 44×44 px.
+- Reduced-motion preference is honored; no autoplay; no animation delays keyboard navigation or frequent playback controls; no layout shift blocks interaction.
+- Browser console has zero errors and the demo path has no unexpected 4xx/5xx requests. Final screenshots are inspected rather than relying only on DOM/CSS assertions.
+
+## Test and verification plan
+
+- `cd trustchain-ai && uv run pytest -q` — existing legacy + generic API/viewer contracts.
+- `cd trustchain-ai && python scripts/check_viewer_js.py` — inline JS parse and control references.
+- `cd trustchain-ai && uv run python scripts/e2e_live.py` — existing API compatibility path, using a safe seeded local database.
+- `node .forge/trace-replay-cdp.mjs` — generic Traces navigation/selection/playback/empty/auth/responsive/theme/keyboard checks against real FastAPI.
+- `node .forge/canvas-cdp.mjs` — unchanged existing decision/run canvas regression against a safe seeded local server; never use a developer database if the harness writes records.
+- Re-run TypeScript/Python SDK tests only if onboarding snippets or package interfaces change; no dependency/toolchain additions for UI verification.
+- `git diff --check`, inspect exact route/DOM diff, manually review browser screenshots and console/network evidence, then update `docs/trace-debugger-acceptance.md` and `current-update.md`.
+
+## Rollout, risks, and rollback
+
+- **Risk — existing route assumptions:** explicit legacy URLs and case-only query URLs may be relied on by bookmarks/tests. Mitigation: route resolver regression tests before markup changes; retain old IDs/values.
+- **Risk — hiding old capabilities too aggressively:** discoverability may drop. Mitigation: keep a clear Examples group and preserve all prior screens; only change information hierarchy.
+- **Risk — synthetic versus captured data confusion:** a sample could be mistaken for an actual app trace. Mitigation: explicit fixture marker and no auto-seeding; label integrity semantics honestly.
+- **Risk — new shell adds complexity to one-file viewer:** avoid wholesale rewrite, new framework, or global CSS reset; use small scoped selectors and reuse existing state/renderers.
+- **Rollback:** restore the old default route and nav grouping while retaining the Traces view and all data/API behavior. No schema rollback, data deletion, backend migration, SDK rollback, commit, or Graphify refresh is part of this phase.
+
+## Approval gate and Forge stages
+
+**Recommended decision:** approve the generic-first hierarchy above, make bare `/` open Traces while preserving all explicit legacy links, and keep all loan/agent/policy surfaces under Examples. No new backend routes or automatic synthetic trace creation.
+
+- [x] Orient — read the operating rules, active plan, current update, PRD, source hierarchy, visual/viewer design docs, existing viewer, and interaction/accessibility skills.
+- [x] Plan — this proposal defines product contract, routes, file scope, test gates, rollback, and open risks.
+- [ ] Plan approval — waiting on explicit owner approval before UI implementation.
+- [ ] Build — deferred until approval.
+- [ ] Test — deferred until implementation; all existing legacy and generic suites remain required.
+- [ ] Check — deferred until implementation; include syntax, diff, privacy, keyboard, and contrast checks.
+- [ ] Verify — deferred until implementation; prove behavior in the live FastAPI viewer at desktop/mobile widths.
+- [ ] Review — deferred until implementation; accessibility, compatibility, and security review.
+- [ ] Polish — deferred until implementation and UI finish gate.
+- [ ] Graphify — skip unless explicitly requested by the owner.
+- [ ] Commit/push — skip unless explicitly requested by the owner.

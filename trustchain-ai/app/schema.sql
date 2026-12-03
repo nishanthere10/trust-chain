@@ -244,3 +244,42 @@ CREATE TABLE IF NOT EXISTS promoted_evals (
 );
 
 CREATE INDEX IF NOT EXISTS idx_promoted_evals_pack ON promoted_evals (pack_id, created_at);
+
+-- ---------------------------------------------- generic passive debug traces
+-- Kept separate from decision traces and policy-enforced agent runs.
+CREATE TABLE IF NOT EXISTS debug_traces (
+    trace_id        TEXT PRIMARY KEY,
+    project_id      TEXT NOT NULL,
+    idempotency_key TEXT NOT NULL,
+    manifest_json   TEXT NOT NULL,
+    manifest_hmac   TEXT NOT NULL,
+    state_json      TEXT NOT NULL,
+    state_hmac      TEXT NOT NULL,
+    event_count     INTEGER NOT NULL DEFAULT 0 CHECK (event_count >= 0),
+    head_hash       TEXT NOT NULL,
+    head_hmac       TEXT NOT NULL,
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL,
+    UNIQUE (project_id, idempotency_key)
+);
+
+CREATE INDEX IF NOT EXISTS idx_debug_traces_project_created
+    ON debug_traces (project_id, created_at DESC, trace_id DESC);
+
+CREATE TABLE IF NOT EXISTS debug_events (
+    trace_id        TEXT NOT NULL REFERENCES debug_traces (trace_id) ON DELETE CASCADE,
+    event_id        TEXT NOT NULL,
+    seq             INTEGER NOT NULL CHECK (seq > 0),
+    parent_event_id TEXT,
+    payload_json    TEXT NOT NULL,
+    prev_hash       TEXT NOT NULL,
+    hmac_sha256     TEXT NOT NULL,
+    created_at      TEXT NOT NULL,
+    PRIMARY KEY (trace_id, event_id),
+    UNIQUE (trace_id, seq),
+    FOREIGN KEY (trace_id, parent_event_id)
+        REFERENCES debug_events (trace_id, event_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_debug_events_trace_parent
+    ON debug_events (trace_id, parent_event_id, seq);

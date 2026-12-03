@@ -17,7 +17,7 @@
 | Money | integer **paise** (`₹1 = 100`) |
 | IDs | `C-####`, `B-####`, `ev_####`, `tr_YYYYMMDD_<slug>_<nnn>` |
 | Booleans | JSON `true` / `false` (DB uses 0/1) |
-| Auth | none — single-user local demo, bound to `127.0.0.1` |
+| Auth | Legacy viewer routes retain their current behavior; all `/api/v1/debug/traces` routes use `_check_admin_token`. Non-loopback and reverse-proxy/tunnel deployments require `TRUSTCHAIN_API_TOKEN`. |
 | CORS | none — viewer is same-origin |
 | Compression | none |
 | Rate limiting | none |
@@ -98,7 +98,7 @@ The PRD says "6 endpoints"; the list actually defines **7 routes** because the l
 | 7 | GET | `/api/v1/health` | Liveness + dependency status | no |
 | 8 | GET | `/api/v1/calibration` | 3-bin reliability table + persona buckets (F7) | no |
 
-No other routes. There is **no** `GET /api/v1/cases` list route (see Gap G1).
+No other legacy decision routes. The additive generic-debugger route family is defined in §14. There is **no** `GET /api/v1/cases` list route (see Gap G1).
 
 ---
 
@@ -484,8 +484,8 @@ Returns `503` only when the SQLite database cannot be opened. Ollama being down 
 | No leakage | Responses never include `TRUSTCHAIN_HMAC_KEY`, full file paths, or stack traces. |
 | Determinism | Same case + same context_time + same DB state → same decision, same conflicts, same confidence. Only `telemetry` timing varies. |
 | Validation | Pydantic v2 models; unknown fields rejected (`extra="forbid"`). |
-| Max body | 64 KB. |
-| Headers | API: `Cache-Control: no-store`. Viewer: `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`. |
+| Max body | 64 KiB based on actual received bytes for all `/api/` requests; chunked requests are bounded too. |
+| Headers | API: `Cache-Control: no-store`. Viewer: `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`. Generic debug endpoints require bearer auth when configured. |
 
 ---
 
@@ -509,3 +509,26 @@ Returns `503` only when the SQLite database cannot be opened. Ollama being down 
 | G14 | F3 says “diff < ₹10 **or** < 1 % → MINOR_DRIFT; ≥ ₹10 **or** > 1 % → BALANCE_MISMATCH”, which overlaps (a ₹5 diff can be > 1 %). | **Locked (D18):** minor only when **both** are below threshold; mismatch when **either** is at/above. The ₹5 fixture is minor. |
 | G15 | F4 names `Completeness`, `Agreement`, `Freshness`, and a “0.85 vs 0.15” disagreement penalty but never defines them. | **Locked (D19):** `../requirements/design.md §3` defines all four, the weighted-median Agreement, the TTL table and the strong-signal route. The build must not guess. |
 | G16 | Dense-only retrieval is too weak to differentiate. | **Locked (D20):** Phase A: `bm25s` + FastEmbed + RRF (k=60) top-5; V2 adds FlashRank + deterministic policy reranker after benchmark. RAGAS dev-only. `../requirements/design.md` §4. |
+
+---
+
+## 14. Generic AI debug traces (`trustchain.debug.v1`)
+
+This additive API family is independent of decision traces and policy-enforced agent runs. Contract authority: `adr/0001-domain-agnostic-debug-traces.md`. All routes use `_check_admin_token`, RFC 9457-style errors, and `Cache-Control: no-store`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/debug/traces` | Create an immutable trace manifest. Requires `Idempotency-Key` (1–80 printable ASCII chars), scoped by `project_id`; identical retries return the original trace, changed bodies return `409 IDEMPOTENCY_KEY_CONFLICT`. |
+| POST | `/api/v1/debug/traces/{trace_id}/events` | Append an ordered, atomic batch of 1–10 events. Stable event IDs make exact batch retries idempotent. |
+| POST | `/api/v1/debug/traces/{trace_id}/complete` | Close capture as `complete`, `partial`, or `failed`. |
+| GET | `/api/v1/debug/traces` | Paginated list, optional `project_id`, `limit` 1–100 and opaque `cursor`. |
+| GET | `/api/v1/debug/traces/{trace_id}` | Trace manifest/state plus event page (`after_seq`, `limit` 1–100, `next_after_seq`). |
+| GET | `/api/v1/debug/traces/{trace_id}/export` | Same cursor-based event envelope for complete client-side export; follow pages until `next_after_seq` is null. |
+| GET | `/api/v1/debug/traces/{trace_id}/verify` | Verify manifest, state, event order/parents, stored bytes, HMAC links, and head anchor. Reports capture status separately from integrity. |
+| DELETE | `/api/v1/debug/traces/{trace_id}` | Authenticated logical deletion of the entire generic trace only; never changes legacy traces/runs. |
+
+Create request fields: `project_id`, `app_name`, timezone-qualified `started_at`, optional `content_mode` (`metadata_only` default or `opt_in`), and optional object `metadata`. Event fields are versioned in ADR 0001: stable `event_id`, optional earlier `parent_event_id`, extensible `kind`, `name`, status, timestamps, measured duration/token values, optional provider/model/error/input/output, and object `attributes`. Unknown fields are rejected.
+
+Limits: 64 KiB actual request bytes; 10 events/batch; 4 KiB canonical redacted event envelope; 10,000 events/trace; 100 events/page. A limit rejection writes no partial batch and marks capture partial when a trace ID is available. No automatic retention TTL. Delete is logical, not secure filesystem erasure; operators own WAL and backup retention.
+
+Privacy: metadata-only mode drops `input`/`output`; opt-in mode retains these fields only after recursive secret redaction (including token/password/API-key, cookie/session, and authorization fields). This is not complete PII detection. All generic endpoints are authenticated using the existing shared operator token. `project_id` is not a tenant authorization boundary; do not expose this MVP to an untrusted shared network.

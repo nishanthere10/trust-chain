@@ -98,3 +98,35 @@ def test_focus_mode_chrome_pins_synthetic_badge(tmp_path, monkeypatch, rag_index
 # NOTE: contract tests for the focus-mode chrome (SYNTHETIC pill) and the
 # reduced-motion pulse kill are added in the B4/B5 commits, red-first, together
 # with the code that implements them.
+
+
+def test_generic_trace_explorer_contract(tmp_path, monkeypatch, rag_index) -> None:
+    html = _viewer_html(tmp_path, monkeypatch, rag_index)
+    assert 'id="view-traces"' in html
+    assert '<h1 class="hero-title">Recorded traces</h1>' in html
+    assert 'data-view="traces"' in html
+    assert "buildDebugTraceFlow" in html
+    assert "loadDebugTraceList" in html
+    assert "selectDebugEvent" in html
+    assert "debug-seek" in html
+    assert "debug-next-error" in html
+    assert "debug-events-more" in html
+    assert "/api/v1/debug/traces/" in html
+    assert "Playback changes the inspection view only" in html
+    assert "Integrity cannot prove every app event was instrumented" in html
+    assert 'q.set("trace", selectedDebugTraceId)' in html
+    assert 'id="debug-api-token"' in html
+
+
+def test_guided_canvas_navigation_contract(tmp_path, monkeypatch, rag_index) -> None:
+    html = _viewer_html(tmp_path, monkeypatch, rag_index)
+    assert "function syncFlowGuide" in html
+    assert "data-flow-next" in html
+    assert "data-flow-prev" in html
+    assert 'role="progressbar"' in html
+    assert 'data-node-index="${i}"' in html
+    assert '"ArrowRight","ArrowLeft","Home","End"' in html
+    assert 'const svgEl = $(".flow-canvas svg", container)' in html
+    assert 'const svg = $(".flow-canvas svg", ov)' in html
+    assert 'mobileStack = window.innerWidth <= 420' in html
+    assert 'flow-mobile-stacked' in html

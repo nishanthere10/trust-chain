@@ -2,20 +2,20 @@
 
 **Status:** normative for storage.
 **Authority:** implements `../requirements/01-prd.md` §8 and `../requirements/02-agent-prompt.md` Step 2. PRD wins on conflict.
-**Engine:** SQLite 3 via stdlib `sqlite3`. WAL mode. One file. **No ORM, no migrations.**
-**DDL file:** `app/schema.sql` (idempotent, `CREATE ... IF NOT EXISTS`).
+**Engine:** SQLite 3 via stdlib `sqlite3`. WAL mode. One file. No ORM. Legacy decision schema changes are not destructive; the generic trace tables are additive and created idempotently.
+**DDL file:** `app/schema.sql` (`CREATE ... IF NOT EXISTS`). Generic-trace contract: `adr/0001-domain-agnostic-debug-traces.md`.
 
 ---
 
 ## 1. Invariants
 
-1. Exactly **six tables**: `cases`, `evidence_items`, `consent_ledger`, `traces`, `outcomes`, `calibration_buckets`. No seventh table — derived data is computed, not stored.
+1. The six core decision tables are `cases`, `evidence_items`, `consent_ledger`, `traces`, `outcomes`, and `calibration_buckets`. Existing agent-run tables are separate; generic debugging adds only `debug_traces` and `debug_events` and never repurposes a legacy table.
 2. Money is **integer paise** (`INTEGER`). `₹1 = 100`. Never float.
 3. Timestamps are **ISO 8601 text with `+05:30`** (IST), e.g. `2026-12-02T21:00:00+05:30`.
 4. Booleans are `INTEGER` `0`/`1` with `CHECK` constraints.
 5. Structured extras live in `meta_json` (`TEXT`, valid JSON, default `'{}'`) — never as new columns mid-build.
 6. `schema.sql` is applied on every startup; `PRAGMA user_version = 1`.
-7. A schema change during 2–6 Dec means **delete the DB and reseed**. No migration scripts.
+7. `init_db` applies additive `CREATE TABLE/INDEX IF NOT EXISTS` changes idempotently. Do not delete or rewrite existing decision/run data for the generic-trace addition; migration tests verify old rows and signatures remain unchanged.
 8. IDs are opaque text: `C-####` case, `B-####` borrower, `ev_####` evidence, `tr_YYYYMMDD_<slug>_<nnn>` trace, `cs_####` consent.
 9. Every request carries `context_time`; it is converted to **IST (`+05:30`)** before any mask/conflict comparison. Stored timestamps are always IST.
 10. `traces.payload_json` is written **already canonical** (`sort_keys=True`, `separators=(",", ":")`, `ensure_ascii=False`). Verification hashes those exact stored bytes — never a re-serialisation.
@@ -271,7 +271,7 @@ A missing bucket is created lazily at `2.0 / 2.0` before the first update.
 
 ---
 
-## 5. Hash-chain contract (exact)
+## 5. Legacy decision-trace hash-chain contract (exact)
 
 ```text
 GENESIS        = "0" * 64
@@ -348,17 +348,29 @@ Every **case** row carries `data_label = 'SYNTHETIC'`. Every exported trace, the
 
 | ID | Decision | Why |
 |---|---|---|
-| S1 | Exactly 6 tables; no `source_reliability` table | PRD fixes the table list. Source weight is computed as `base(tier) − 0.05 × attributed_error_count(source)` from `outcomes`. |
+| S1 | Six core decision tables; generic traces use two additive tables | Source weight remains computed from outcomes; generic traces do not alter decision/run tables. |
 | S2 | Contact history = `evidence_items(field='contact_event')` | Keeps the 6-table contract and preserves provenance for the weekly cap. |
 | S3 | Money in paise, integer | Avoids float drift in the ₹10 / 1% delta checks. |
 | S4 | `__head__` anchor row inside `traces` | Catches deleted trailing rows without adding a seventh table or an external file. |
 | S5 | Sign payload excluding `outcome` and `integrity` | Outcome is post-decision; `verified` would be self-referential. Tamper test targets `traces.payload_json`. |
 | S6 | `calibration_buckets` keyed by `persona × final_action`; `α₀ = β₀ = 2` | Prior strength 4 as the PRD requires; no prior outcome → posterior 0.50. |
 | S7 | `outcomes.success = 1` only for `paid` | Clean binary for Beta-Binomial; `promise_broken` and `dispute_upheld` are failures. |
-| S8 | Insurance case reuses the same 6 tables with `domain = 'insurance_claim'` | Proves genericity without a second schema. |
+| S8 | Legacy insurance example reuses the core decision tables with `domain = 'insurance_claim'` | Retained as a synthetic compatibility example; the debugger itself is domain-agnostic. |
 | S9 | Verify hashes the stored `payload_json` bytes | Float re-serialisation would break a valid chain. |
 | S10 | Domain behaviour is configured by `cases.domain`, not new tables | Loan-recovery checks run for `loan_recovery`; the insurance case binds `policy_document` / `claims_adjuster_note` / `claimant_statement` and skips the loan-only mask rules. See `rubric-coverage.md` gap D9. |
 | S11 | DB booleans are 0/1; API booleans are JSON `true`/`false` | Keeps SQLite clean and the HTTP contract conventional. |
 | S12 | `outcomes` is append-only; the signed trace is never rewritten | Outcome arrives after signing by definition; the export merges it at read time. |
 | S13 | `reasoning_path.gate_result` + `refusal_rule_ids` are additive fields | F9's refusal must be visible in the signed trace; `policy_check.citation_gate_passed` alone loses the reason and the waiver citations. |
 | S14 | `C_final` is recomputed from the integer `prior` / `posterior`; never stored | Guarantees the run response, trace export, and Brier calculation agree exactly. |
+
+---
+
+## 9. Generic debug-trace storage (`trustchain.debug.v1`)
+
+The generic debugger uses only additive `debug_traces` and `debug_events` tables. The DDL is at the end of `app/schema.sql`; repeated `init_db` calls create missing tables/indexes without modifying legacy rows. `PRAGMA user_version` remains the existing legacy schema marker and is not a per-feature migration counter.
+
+`debug_traces` stores a server-issued `dt_` ID, project-scoped create idempotency key, canonical immutable manifest and HMAC, canonical mutable capture state and HMAC, event count, current event-chain head, state-bound head HMAC, and timestamps. `debug_events` stores each canonical `trustchain.debug.v1` envelope, per-trace sequence, stable event ID, optional earlier parent ID, previous HMAC, event HMAC, and creation time. Composite uniqueness and foreign keys enforce one event ID/sequence per trace and parent membership.
+
+Signing is specified byte-for-byte in `adr/0001-domain-agnostic-debug-traces.md`: strict sorted-key compact UTF-8 JSON (non-finite numbers rejected); tagged manifest/state HMACs; event signatures use the existing `sign_block` primitive with the manifest signature as genesis; the head HMAC binds both the current event head and current state signature. Append, event count, state updates, and the head anchor are updated atomically. Verification checks stored bytes, order, parent links, signatures, and truncation independently from the capture-status label.
+
+No automatic retention TTL is applied. `DELETE /api/v1/debug/traces/{trace_id}` removes the entire generic trace by logical SQLite deletion only; it does not promise secure physical erasure from WAL files, snapshots, or backups. The shared API token is not project-level authorization. See ADR 0001 for privacy defaults, limits, API contract, and operations caveats.

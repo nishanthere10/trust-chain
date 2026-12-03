@@ -166,6 +166,14 @@ export interface ChainVerification {
 }
 
 export interface TrustChainConfig {
+  debugTrace?: {
+    baseUrl: string;
+    appName: string;
+    apiToken?: string;
+    contentMode?: "metadata_only" | "opt_in";
+    metadata?: Record<string, unknown>;
+    strictCapture?: boolean;
+  };
   projectId?: string;
   pack?: string | DomainPack;
   hmacKey?: string;

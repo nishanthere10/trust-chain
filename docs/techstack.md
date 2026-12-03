@@ -1,6 +1,6 @@
 # TrustChain AI — Exact Tech Stack (Phase A: Hackathon 2–6 Dec 2026)
 
-**Status:** Locked for hackathon build. **V2 additions are documented in `trustchain-ai-updated-tech-stack.md` and are NOT part of this build.**
+**Status:** Legacy decision-engine stack remains locked for the hackathon. The approved generic debugger is an additive local/self-hosted extension; see `adr/0001-domain-agnostic-debug-traces.md`.
 
 **Authority:** Implements `../requirements/01-prd.md` §7 and `../requirements/02-agent-prompt.md` "Stack". PRD wins on conflict.
 
@@ -21,7 +21,7 @@
 | Database | **SQLite 3, stdlib `sqlite3`** | WAL mode. No ORM, no Alembic, no Postgres, no `aiosqlite`. |
 | Scorer | **Rule-based Python** (`app/domain/scorer.py`) | No ML, no training, no model artifact. |
 | Policy mask | **Deterministic Python** (`app/domain/mask.py`) | Pure functions + DB reads. No LLM. |
-| Audit ledger | **HMAC-SHA256 hash chain** (`app/domain/trace.py`) | Key from `TRUSTCHAIN_HMAC_KEY`. `head_hash` anchor row catches truncation. |
+| Audit ledgers | Legacy HMAC-SHA256 decision/agent chains plus isolated generic debug-trace chain (`app/domain/debug_trace.py`) | Key from `TRUSTCHAIN_HMAC_KEY`; generic trace uses a separate schema/domain tag and state-bound head anchor. |
 | Retrieval / RAG | **FastEmbed + bm25s + NumPy cosine + RRF** | Dense: `BAAI/bge-small-en-v1.5` (384-d). Sparse: `bm25s.BM25`. Fusion: RRF k=60. **FlashRank + policy reranker are V2 (deferred).** |
 | LLM runtime | **Ollama**, model `qwen2.5:1.5b`, JSON mode | Local `http://127.0.0.1:11434`. Never cloud. |
 | LLM HTTP client | **stdlib `urllib.request`** | Keeps runtime deps to the PRD list; `httpx` is dev-only. |
@@ -115,12 +115,12 @@ Rationale: every one of these either duplicates a stdlib/FastAPI capability, add
 | Engine | SQLite 3 via stdlib `sqlite3` |
 | Mode | WAL (`PRAGMA journal_mode = WAL`) |
 | File | `data/trustchain.db` (gitignored) |
-| Tables | `cases`, `evidence_items`, `consent_ledger`, `traces`, `outcomes`, `calibration_buckets` — **exactly 6** |
+| Tables | Six core decision tables, existing agent-run tables, and additive `debug_traces` / `debug_events` |
 | Money | Integer paise (`₹1 = 100`) |
 | Timestamps | ISO 8601 with `+05:30` (IST) |
 | Booleans | `INTEGER 0/1` with `CHECK` constraints |
 | DDL | `app/schema.sql` (idempotent `CREATE ... IF NOT EXISTS`) |
-| Migrations | **None** — schema change = delete DB + reseed |
+| Migrations | Additive `CREATE TABLE/INDEX IF NOT EXISTS`; do not rewrite or delete legacy rows for generic trace support |
 
 ---
 
@@ -142,7 +142,8 @@ Rationale: every one of these either duplicates a stdlib/FastAPI capability, add
 
 | Variable | Source | Required for |
 |---|---|---|
-| `TRUSTCHAIN_HMAC_KEY` | Environment / `.env` (gitignored) | Any decision/verify/outcome call. App starts without it; `/health` reports `hmac_key_loaded: false`. Missing → `500 HMAC_KEY_MISSING`. |
+| `TRUSTCHAIN_HMAC_KEY` | Environment / `.env` (gitignored) | Any signed decision/run/debug-trace call. App starts without it; `/health` reports `hmac_key_loaded: false`. Missing → `500 HMAC_KEY_MISSING`. |
+| `TRUSTCHAIN_API_TOKEN` | Environment / `.env` (gitignored), optional for loopback | Bearer auth for protected APIs and every generic debug-trace route; required for non-loopback/reverse-proxy deployments. Never persist it in SDK config or traces. |
 | `.env` | Created by `demo.sh` if absent | `python -c "import secrets; print(secrets.token_hex(32))"` |
 
 ---

@@ -194,6 +194,8 @@
     .icon-btn:hover{background:var(--bg-card);color:var(--ink);border-color:var(--border-soft)}
     .btn-secondary:hover{background:var(--bg-card);border-color:var(--border)}
     .btn-primary:hover{background:var(--teal-hover);border-color:var(--teal-hover)}
+    .flow-tool-btn:hover,.flow-guide button:not(:disabled):hover{background:var(--bg-card);border-color:var(--border)}
+    .flow-guide button[data-flow-next]:hover{background:var(--teal-hover);border-color:var(--teal-hover)}
   }
 
   /* ── Workspace ─────────────────────────────────────────────────────────── */
@@ -535,46 +537,88 @@
   .dag-node rect{transition:stroke-width 140ms var(--ease-out)}
   .dag-node:focus-visible rect,.dag-node.selected rect{stroke-width:2.8}
   /* ── Live Flow Canvas (trace + runs) ─────────────────────────────────── */
-  .flow-toolbar{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem}
+  .flow-toolbar{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.65rem}
   .flow-legend{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;font-size:.72rem;color:var(--muted)}
-  .flow-legend-chip{display:inline-flex;align-items:center;gap:.32rem;padding:.18rem .55rem;border:1px solid var(--border-soft);border-radius:999px;text-transform:capitalize}
-  @media (max-width:480px){
-    .flow-legend-chip .flow-lg-txt{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-  }
+  .flow-legend-chip{display:inline-flex;align-items:center;gap:.32rem;padding:.2rem .55rem;border:1px solid var(--border-soft);border-radius:999px;text-transform:capitalize;background:var(--bg-panel)}
   .flow-legend-chip.st-ok{color:var(--data-teal)}
-  .flow-legend-chip.st-warn{color:var(--ochre)}
-  .flow-legend-chip.st-blocked{color:var(--coral)}
+  .flow-legend-chip.st-warn{color:var(--body)}
+  .flow-legend-chip.st-blocked{color:var(--coral-text)}
   .flow-legend-chip.st-skipped{color:var(--muted)}
-  .flow-pane{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--r-md);min-height:380px;overflow:hidden;position:relative;margin-bottom:.75rem;background-image:radial-gradient(color-mix(in srgb,var(--border) 60%,transparent) 1px,transparent 1px);background-size:22px 22px}
+  .flow-tool-actions{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+  .flow-tool-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.45rem .7rem;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-panel);color:var(--ink);font:600 .76rem/1.2 var(--font);cursor:pointer}
+  .flow-tool-btn[aria-pressed="true"]{background:var(--bg-card);border-color:var(--accent)}
+  .flow-tool-btn:active,.flow-guide button:active{transform:scale(.98)}
+  .flow-guide{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.9rem;padding:.8rem .9rem;margin:0 0 .65rem;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-panel)}
+  .flow-guide-main{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.7rem}
+  .flow-guide-index{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-card);color:var(--accent);font:600 .72rem/1 var(--mono);font-variant-numeric:tabular-nums}
+  .flow-guide-copy{min-width:0}
+  .flow-guide-meta{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-bottom:.12rem;color:var(--muted);font-size:.68rem;font-weight:600}
+  .flow-guide-count{font-variant-numeric:tabular-nums}
+  .flow-guide-status{display:inline-flex;align-items:center;gap:.3rem;border-radius:999px;padding:.1rem .42rem;background:var(--bg-card);color:var(--body);text-transform:capitalize}
+  .flow-guide-status[hidden]{display:none}
+  .flow-guide-title{font-size:.92rem;line-height:1.25;color:var(--ink);text-wrap:balance}
+  .flow-guide-summary{margin:.12rem 0 0;color:var(--body);font-size:.76rem;line-height:1.4;max-width:58ch;overflow-wrap:anywhere}
+  .flow-guide-track{height:3px;margin-top:.48rem;border-radius:999px;background:var(--bg-strong);overflow:hidden}
+  .flow-guide-track>span{display:block;width:0;height:100%;border-radius:inherit;background:var(--accent);transition:width 180ms var(--ease-out)}
+  .flow-guide-actions{display:flex;align-items:center;justify-content:flex-end;gap:.35rem;flex-wrap:wrap}
+  .flow-guide button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;padding:.45rem .65rem;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-panel);color:var(--ink);font:600 .74rem/1.2 var(--font);cursor:pointer;transition:transform 120ms var(--ease-out),background-color 140ms ease,border-color 140ms ease}
+  .flow-guide button[data-flow-next]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+  .flow-guide button:disabled{opacity:.45;cursor:default}
+  .flow-guide button[hidden]{display:none}
+  .flow-container{min-width:0;margin-bottom:.75rem}
+  .flow-evidence-head{display:flex;justify-content:space-between;align-items:flex-end;gap:.75rem;margin:1rem 0 .45rem}
+  .flow-evidence-head h3{font-size:.92rem}
+  .flow-evidence-head p{margin:.12rem 0 0;color:var(--muted);font-size:.76rem}
+  .flow-evidence-count{color:var(--muted);white-space:nowrap}
+  .flow-viewport{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--r-md);min-height:340px;overflow:hidden;position:relative;background-image:radial-gradient(color-mix(in srgb,var(--border) 52%,transparent) 1px,transparent 1px);background-size:22px 22px}
+  .flow-canvas{height:100%}
   .flow-canvas svg{display:block;width:100%;height:auto}
   .flow-ic{width:11px;height:11px;vertical-align:-1px}
-  .flow-node{cursor:pointer;transition:transform 160ms var(--ease-out);transform-origin:84px 28px;outline:none}
-  .flow-node rect{transition:stroke-width 140ms var(--ease-out),stroke 160ms var(--ease-out);stroke:currentColor}
-  .flow-node:focus-visible rect,.flow-node.selected rect{stroke-width:2.8}
-  .flow-node.selected rect{stroke:var(--accent)}
-  .flow-node.selected{transform:scale(1.02);filter:drop-shadow(0 0 6px var(--ring))}
-  .flow-eyebrow{font-size:9px;font-weight:700;letter-spacing:.07em;fill:var(--muted)}
-  .flow-label{font-size:11px;font-weight:700;fill:var(--ink)}
-  .flow-badges text{font-size:10px}
+  .flow-node{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:center;transition:filter 160ms var(--ease-out),opacity 160ms var(--ease-out)}
+  .flow-node rect{stroke:currentColor;transition:stroke-width 140ms var(--ease-out),stroke 160ms var(--ease-out),fill 160ms var(--ease-out)}
+  .flow-node .flow-node-shell{fill:var(--bg-panel);stroke-width:1.5}
+  .flow-node:focus-visible .flow-node-shell,.flow-node.selected .flow-node-shell{stroke:var(--accent);stroke-width:2.5}
+  .flow-node.selected .flow-node-shell{fill:var(--bg-card)}
+  .flow-node.selected{filter:drop-shadow(0 2px 5px var(--ring))}
+  .flow-eyebrow{font-size:9px;font-weight:700;letter-spacing:.06em;fill:var(--muted)}
+  .flow-index{font:600 9px var(--mono);font-variant-numeric:tabular-nums;fill:var(--muted)}
+  .flow-label{font-size:13px;font-weight:700;fill:var(--ink)}
+  .flow-stage-rule{stroke:var(--border-soft);stroke-width:1}
+  .flow-status-dot{fill:currentColor}
+  .flow-status-word{font-size:9px;font-weight:650;fill:var(--body)}
+  .flow-stat{font:9px var(--mono);font-variant-numeric:tabular-nums;fill:var(--muted)}
   .flow-mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
   .flow-muted{fill:var(--muted)}
-  .flow-edge{fill:none;stroke:var(--muted);stroke-width:1.6;transition:opacity 160ms var(--ease-out)}
-  .flow-edge.influence{stroke-dasharray:4 3;opacity:.55}
+  .flow-edge{fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;transition:opacity 160ms var(--ease-out)}
+  .flow-edge.influence{stroke-dasharray:4 4;opacity:.55}
+  .flow-container:not(.show-dependencies) .flow-edge.influence{opacity:0;pointer-events:none}
+  .flow-container:not(.show-dependencies) .flow-edge.influence.ignited{opacity:1}
+  .flow-container:not(.show-dependencies) .flow-edge-label{display:none}
   .flow-edge-label{font-size:9px;fill:var(--muted)}
+  .flow-mobile-stacked .flow-edge-label{display:none}
   .st-ok{color:var(--data-teal)}
   .st-warn{color:var(--ochre)}
   .st-blocked{color:var(--coral)}
   .st-skipped{color:var(--muted)}
-  @media (hover:hover) and (pointer:fine){.flow-node:hover rect{stroke-width:2.2}}
-  .flow-canvas > *{opacity:0;animation:flowRiseIn 260ms var(--ease-out) both}
-  .flow-canvas > *:nth-child(2){animation-delay:40ms}
-  .flow-canvas > *:nth-child(3){animation-delay:70ms}
-  .flow-canvas > *:nth-child(4){animation-delay:96ms}
-  .flow-canvas > *:nth-child(5){animation-delay:118ms}
-  .flow-canvas > *:nth-child(6){animation-delay:136ms}
-  .flow-canvas > *:nth-child(7){animation-delay:154ms}
-  .flow-canvas > *:nth-child(n+8){animation-delay:170ms}
-  @keyframes flowRiseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .flow-guide .flow-guide-status{color:var(--body)}
+  @media (hover:hover) and (pointer:fine){.flow-node:hover .flow-node-shell{stroke-width:2.1}}
+  .flow-canvas > *{opacity:0;animation:flowRiseIn 240ms var(--ease-out) both}
+  .flow-canvas > *:nth-child(2){animation-delay:35ms}
+  .flow-canvas > *:nth-child(3){animation-delay:62ms}
+  .flow-canvas > *:nth-child(4){animation-delay:84ms}
+  .flow-canvas > *:nth-child(5){animation-delay:104ms}
+  .flow-canvas > *:nth-child(6){animation-delay:122ms}
+  .flow-canvas > *:nth-child(7){animation-delay:138ms}
+  .flow-canvas > *:nth-child(n+8){animation-delay:154ms}
+  @keyframes flowRiseIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  @media (max-width:640px){
+    .flow-guide{grid-template-columns:minmax(0,1fr);gap:.65rem;padding:.75rem}
+    .flow-guide-actions{justify-content:flex-start;padding-left:48px}
+    .flow-guide button{flex:1}
+    .flow-viewport{min-height:300px}
+    .flow-evidence-head{align-items:flex-start;flex-direction:column;gap:.25rem}
+  }
+  @media (max-width:480px){.flow-legend-chip .flow-lg-txt{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
   /* ── Flow Node Detail Card (popover / bottom sheet) ─────────────────────── */
   #flow-card{position:fixed;z-index:160;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-pop);max-width:340px;min-width:260px;font-size:.82rem;display:none}
   #flow-card.open{display:block;animation:fc-in 180ms var(--ease-out)}
@@ -611,11 +655,12 @@
   .canvas-focus.closing{animation:cf-out 170ms var(--ease-out) forwards}
   @keyframes cf-out{from{opacity:1}to{opacity:0}}
   body.focus-lock{overflow:hidden}
-  .canvas-focus .flow-canvas{animation:cf-scale 240ms var(--ease-drawer);transform-origin:50% 50%}
+  .canvas-focus .flow-container{display:flex;flex:1;flex-direction:column;min-height:0;margin:0;overflow:hidden}
+  .canvas-focus .flow-canvas{height:100%;animation:cf-scale 240ms var(--ease-drawer);transform-origin:50% 50%}
   @keyframes cf-scale{from{transform:scale(.97)}to{transform:scale(1)}}
-  .canvas-focus .flow-pane{flex:1;margin-bottom:0;min-height:0}
-  .canvas-focus .flow-pane svg{height:100%}
-  .canvas-focus .flow-canvas{height:100%}
+  .canvas-focus .flow-guide{flex:none}
+  .canvas-focus .flow-viewport{flex:1;min-height:0;margin-bottom:0}
+  .canvas-focus .flow-viewport svg{height:100%}
   .cf-top{display:flex;align-items:center;gap:.6rem;padding-bottom:.75rem;flex-wrap:wrap}
   .cf-id{font-size:.76rem;color:var(--muted);word-break:break-all}
   .cf-exit{margin-left:auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-sm);cursor:pointer;color:var(--muted)}
@@ -633,6 +678,49 @@
   }
   .chart-canvas-wrap{position:relative;height:240px;width:100%}
   @media (max-width:640px){.gantt-row{grid-template-columns:minmax(0,1fr)}}
+
+  /* ── Generic trace explorer ───────────────────────────────────────────── */
+  .debug-toolbar{display:flex;align-items:flex-end;gap:.65rem;flex-wrap:wrap;margin-bottom:.85rem;padding:.75rem;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-panel)}
+  .debug-toolbar .wf-col{min-width:180px;flex:1}
+  .debug-layout{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:1rem;align-items:start}
+  .debug-trace-list{padding:.45rem;display:grid;gap:.3rem;max-height:calc(100vh - 270px);overflow:auto}
+  .debug-trace-item{width:100%;min-width:0;text-align:left;padding:.7rem;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--ink);cursor:pointer;touch-action:manipulation}
+  .debug-trace-item.active{background:var(--bg-card);border-color:var(--border);box-shadow:var(--shadow-1)}
+  .debug-trace-item:hover{background:var(--bg-card)}
+  .debug-trace-item:focus-visible,.debug-event-item:focus-visible,.debug-toolbar button:focus-visible,.debug-playback button:focus-visible,.debug-playback input:focus-visible,.debug-playback select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .debug-trace-name{display:block;font-weight:650;overflow-wrap:anywhere}
+  .debug-trace-meta{display:flex;justify-content:space-between;gap:.5rem;margin-top:.35rem;color:var(--muted);font-size:.72rem}
+  .debug-trace-detail{min-width:0}
+  .debug-summary{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;flex-wrap:wrap;padding:.85rem 1rem;border-bottom:1px solid var(--border)}
+  .debug-summary h2{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
+  .debug-summary p{margin:.28rem 0 0;color:var(--muted);font-size:.78rem;overflow-wrap:anywhere}
+  .debug-badges{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center}
+  .debug-honesty{padding:.65rem .85rem;margin:.75rem;border-left:3px solid var(--ochre);background:var(--bg);color:var(--body);font-size:.76rem;line-height:1.5}
+  .debug-playback{display:grid;grid-template-columns:auto auto auto minmax(90px,1fr) auto auto auto;align-items:center;gap:.45rem;padding:.7rem .85rem;border-bottom:1px solid var(--border)}
+  .debug-playback button{min-height:38px;padding:.35rem .65rem}
+  .debug-playback input[type=range]{width:100%;accent-color:var(--teal)}
+  .debug-playback select{min-height:38px}
+  .debug-canvas{padding:.85rem .85rem .35rem;border-bottom:1px solid var(--border)}
+  .debug-canvas-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.55rem}
+  .debug-event-grid{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr);min-height:240px}
+  .debug-event-list{min-width:0;padding:.6rem;border-right:1px solid var(--border);max-height:480px;overflow:auto}
+  .debug-event-item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:.45rem;width:100%;min-height:44px;margin-bottom:.22rem;padding:.42rem .5rem;text-align:left;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--ink);cursor:pointer}
+  .debug-event-item.active{background:var(--bg-card);border-color:var(--border)}
+  .debug-event-item:hover{background:var(--bg-card)}
+  .debug-event-seq{font: .68rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+  .debug-event-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78rem;font-weight:550}
+  .debug-event-kind{font-size:.65rem;color:var(--muted);text-transform:capitalize}
+  .debug-event-detail{min-width:0;padding:.85rem}
+  .debug-event-detail h3{margin:0;font-size:.95rem;overflow-wrap:anywhere}
+  .debug-event-detail pre{max-height:220px;overflow:auto;padding:.65rem;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg);font: .72rem/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+  .debug-event-pager{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .7rem;border-top:1px solid var(--border)}
+  .debug-event-pager[hidden]{display:none}
+  .debug-event-pager button{min-height:38px}
+  .debug-empty{padding:1.5rem;text-align:center;color:var(--muted)}
+  .debug-empty strong{color:var(--ink)}
+  @media (max-width:1050px){.debug-layout{grid-template-columns:minmax(0,1fr)}.debug-trace-list{max-height:260px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:640px){.debug-trace-list{grid-template-columns:minmax(0,1fr);max-height:230px}.debug-event-grid{grid-template-columns:minmax(0,1fr)}.debug-event-list{border-right:0;border-bottom:1px solid var(--border);max-height:320px}.debug-playback{grid-template-columns:auto auto auto minmax(0,1fr)}.debug-playback select{grid-column:span 2}.debug-playback output{grid-column:span 2;text-align:right}.debug-summary{padding:.7rem}.debug-canvas{padding:.65rem .45rem}}
+
 </style>
 </head>
 <body>
@@ -663,6 +751,10 @@
           <button type="button" class="sb-item" data-view="runs" aria-label="Agent Runs">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 7 15.5 11"/><path d="M15.5 13 8.5 17"/></svg>
             <span class="sb-hide">Agent Runs</span>
+          </button>
+          <button type="button" class="sb-item" data-view="traces" aria-label="Recorded AI Traces">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m7.3 10.9 9.4-3.8M7.3 13.1l9.4 3.8"/></svg>
+            <span class="sb-hide">Recorded Traces</span>
           </button>
           <button type="button" class="sb-item" data-view="calibration" aria-label="Outcomes and Accuracy">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-7"/></svg>
@@ -721,7 +813,7 @@
         <button type="button" class="icon-btn mob-only" id="mob-menu" aria-label="Open menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
         </button>
-        <span class="syn-pill">SYNTHETIC</span>
+        <span class="syn-pill" id="global-data-label">SYNTHETIC</span>
         <span class="crumb">TrustChain <span class="crumb-hide">/ <span id="crumb-view">Workbench</span> /</span> <strong id="crumb-case">C-0001</strong></span>
       </div>
       <div class="tb-right">
@@ -805,7 +897,7 @@
               <div class="tab-indicator" id="tab-indicator"></div>
               <button type="button" class="tab-btn" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview" data-tab="overview" tabindex="0">Overview</button>
               <button type="button" class="tab-btn" role="tab" id="tab-explain" aria-selected="false" aria-controls="panel-explain" data-tab="explain" tabindex="-1">Why This Decision?</button>
-              <button type="button" class="tab-btn" role="tab" id="tab-graph" aria-selected="false" aria-controls="panel-graph" data-tab="graph" tabindex="-1">Provenance SVG</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-graph" aria-selected="false" aria-controls="panel-graph" data-tab="graph" tabindex="-1">Decision flow</button>
               <button type="button" class="tab-btn" role="tab" id="tab-ai" aria-selected="false" aria-controls="panel-ai" data-tab="ai" tabindex="-1">Rules &amp; Claim Check</button>
               <button type="button" class="tab-btn" role="tab" id="tab-audit" aria-selected="false" aria-controls="panel-audit" data-tab="audit" tabindex="-1">Audit &amp; JSON</button>
               <button type="button" class="tab-btn" role="tab" id="tab-outcome" aria-selected="false" aria-controls="panel-outcome" data-tab="outcome" tabindex="-1">Outcomes</button>
@@ -872,7 +964,48 @@
         </div>
       </section>
 
-      <!-- ── View 2: Outcomes & Accuracy ───────────────────────────────── -->
+      <!-- ── Generic AI trace debugger ─────────────────────────────────── -->
+      <section class="view" id="view-traces">
+        <div class="hero hero-idle">
+          <div class="hero-grid">
+            <div>
+              <div class="hero-head">
+                <h1 class="hero-title">Recorded traces</h1>
+                <span class="hero-pill"><span class="dot" aria-hidden="true"></span>Read-only replay</span>
+              </div>
+              <p class="hero-sub">Follow the steps your application recorded. Playback changes the inspection view only; it never calls models, tools, or policy checks.</p>
+            </div>
+            <div class="hero-metrics tnum"><div class="hero-stat"><strong id="debug-trace-count">0</strong><span>Loaded traces</span></div></div>
+          </div>
+        </div>
+        <div class="debug-toolbar" aria-label="Trace explorer controls">
+          <div class="wf-col">
+            <label for="debug-project-filter">Project ID</label>
+            <input id="debug-project-filter" class="ctrl" name="project_id" autocomplete="off" placeholder="All projects" />
+          </div>
+          <div class="wf-col">
+            <label for="debug-api-token">API token for this session</label>
+            <input id="debug-api-token" class="ctrl" type="password" name="api_token" autocomplete="off" spellcheck="false" placeholder="Only needed when the server requires it" />
+          </div>
+          <button type="button" class="btn-secondary" id="debug-traces-refresh">Refresh traces</button>
+        </div>
+        <div class="debug-layout">
+          <section class="pane" aria-label="Recorded trace list">
+            <div class="pane-head"><h2>Traces</h2><span class="mono tnum" id="debug-trace-list-count">Loading…</span></div>
+            <div class="debug-trace-list" id="debug-trace-list" aria-live="polite" aria-busy="true">
+              <div class="skeleton-stack" aria-hidden="true"><span class="skeleton" style="width:82%"></span><span class="skeleton" style="width:64%"></span></div>
+            </div>
+            <div class="debug-event-pager" id="debug-trace-pager" hidden><span class="mono" id="debug-trace-page-label"></span><button type="button" class="btn-secondary" id="debug-traces-more">Load more traces</button></div>
+          </section>
+          <section class="pane debug-trace-detail" aria-label="Selected trace playback">
+            <div id="debug-trace-detail" aria-live="polite">
+              <div class="debug-empty"><strong>Select a trace to begin</strong><p>Choose a recorded run to inspect its events, navigate the flow, and verify stored integrity.</p></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ── View 2: Outcomes & Accuracy ───────────────────────────────── --></span></h2></p>
       <section class="view" id="view-calibration">
         <div class="pane">
           <div class="pane-head"><h2>Outcomes, Accuracy &amp; Source Reliability</h2><span class="pill tnum" id="cal-kpi">Brier: –</span></div>
@@ -1085,7 +1218,10 @@
     lastReplayReport: null
   };
   // Live flow canvas state (shared by trace and runs canvases)
-  const flowState = { nodes:null, edges:[], selectedId:null, focus:false, view:null, lastAnchor:null, host:null, prevHost:null, activeFlow:null, activeKind:"trace", focusOpener:null };
+  const flowState = { nodes:null, edges:[], selectedId:null, focus:false, view:null, lastAnchor:null, host:null, prevHost:null, activeFlow:null, activeKind:"trace", focusOpener:null, showDependencies:false };
+  let selectedDebugTraceId = null, debugTraceData = null, debugVerifyData = null;
+  let debugEvents = [], debugTraceItems = [], debugTraceCursor = null, debugTraceListCursor = null, debugEventsHasMore = false;
+  let debugPlayTimer = null, debugPlaybackBusy = false, debugApiToken = "", debugTraceListRequest = 0;
 
   const shell = $("#app-shell");
   const simAction = $("#sim-action");
@@ -1152,6 +1288,7 @@
       if(pk && pk !== "all") q.set("pack", pk);
       if(selectedRunId) q.set("run", selectedRunId);
     }
+    if(state.view === "traces" && selectedDebugTraceId) q.set("trace", selectedDebugTraceId);
     history.replaceState(null, "", "?"+q.toString());
   }
 
@@ -1165,16 +1302,19 @@
     });
     $$(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+view));
     $("#crumb-view").textContent = view.charAt(0).toUpperCase()+view.slice(1);
+    $("#global-data-label").textContent = view==="traces" ? "RECORDED DATA" : "SYNTHETIC";
     shell.classList.remove("drawer-open");
     $("#mob-menu").setAttribute("aria-expanded", "false");
     syncUrl();
     if(view!=="runs" && typeof setRunsLive === "function") setRunsLive(false);
+    if(view!=="traces") stopDebugPlayback();
     if(view==="runs") loadRunsView();
     if(view==="calibration") loadCalibrationView();
     if(view==="analytics") loadAnalyticsView();
     if(view==="kuzu") loadKuzuView();
     if(view==="corpus") loadCorpusView();
     if(view==="ledger") loadLedgerView();
+    if(view==="traces") loadDebugTraceList();
   }
   $$(".sb-item[data-view]").forEach(btn=>btn.addEventListener("click", ()=>switchView(btn.dataset.view)));
 
@@ -1506,10 +1646,10 @@
     ["hmac","HMAC AUDIT","HMAC Audit Block"]
   ];
   const FLOW_INFLUENCE = [
-    ["span-evidence","span-rag"],
-    ["span-conflicts","span-mask"],
-    ["span-confidence","span-llm"],
-    ["span-mask","span-gate"]
+    ["span-evidence","span-rag","Evidence for retrieval"],
+    ["span-conflicts","span-mask","Conflict informs policy"],
+    ["span-confidence","span-llm","Confidence informs draft"],
+    ["span-mask","span-gate","Policy context for gate"]
   ];
 
   function flowStatusWord(st){ return st==="blocked"?"Blocked":st==="warn"?"Warning":st==="skipped"?"Skipped":"Cleared"; }
@@ -1558,10 +1698,38 @@
     });
     const edges = [];
     for(let i=0;i<nodes.length-1;i++) edges.push({from:nodes[i].id, to:nodes[i+1].id, kind:"main"});
-    FLOW_INFLUENCE.forEach(([f,t])=>{
-      if(nodes.some(n=>n.id===f) && nodes.some(n=>n.id===t)) edges.push({from:f, to:t, kind:"influence"});
+    FLOW_INFLUENCE.forEach(([f,t,label])=>{
+      if(nodes.some(n=>n.id===f) && nodes.some(n=>n.id===t)) edges.push({from:f, to:t, kind:"influence", label});
     });
     return {nodes, edges};
+  }
+
+  function buildDebugTraceFlow(events, integrity){
+    const visible = events.slice(0,40);
+    const idToNode = new Map(visible.map(row=>[row.event_id,`debug-event-${row.seq}`]));
+    const nodes = visible.map(row=>{
+      const event = row.event || {};
+      const st = event.status==="error" ? "blocked" : event.status==="started" ? "warn" : event.status==="skipped" ? "skipped" : "ok";
+      const attrs = event.attributes || {};
+      return {
+        id:`debug-event-${row.seq}`,
+        eventSeq:row.seq,
+        kind:String(event.kind||"event"),
+        label:String(event.name||"Unnamed event"),
+        status:st,
+        metrics:{duration_ms:event.duration_ms??null,e2e_ms:event.duration_ms??null,tokens_in:event.input_tokens??null,tokens_out:event.output_tokens??null},
+        summary:String(event.error || attrs.summary || attrs.description || ""),
+        links:{evidence:[],rules:[],conflicts:[],hmac:{block_id:String(row.hmac_sha256||"").slice(0,20),verified:!!integrity?.integrity_verified}}
+      };
+    });
+    const edges=[];
+    for(let i=0;i<nodes.length-1;i++) edges.push({from:nodes[i].id,to:nodes[i+1].id,kind:"main"});
+    visible.forEach(row=>{
+      const parent=idToNode.get(row.parent_event_id);
+      const child=idToNode.get(row.event_id);
+      if(parent && child && parent!==child) edges.push({from:parent,to:child,kind:"influence",label:"parent"});
+    });
+    return {nodes,edges};
   }
 
   function buildRunFlow(run, steps){
@@ -1606,95 +1774,223 @@
     return {nodes, edges};
   }
 
-  function layoutFlow(flow, boxW, boxH){
+  function layoutFlow(flow, boxW, boxH, kind){
     const pos = {};
-    let svgW = 820, svgH = 220;
-    if(window.dagre && dagre.graphlib){
+    let svgW = 820, svgH = 220, mobileStack = false;
+    if(kind==="trace" || kind==="debug"){
+      mobileStack = window.innerWidth <= 420;
+      const cols = mobileStack ? 1 : window.innerWidth <= 640 ? 2 : 3;
+      const pad = mobileStack ? 38 : 18, gapX = window.innerWidth <= 640 ? 24 : 30, gapY = mobileStack ? 20 : 34;
+      const rows = Math.ceil(flow.nodes.length/cols);
+      svgW = pad*2 + cols*boxW + (cols-1)*gapX;
+      svgH = pad*2 + rows*boxH + (rows-1)*gapY;
+      flow.nodes.forEach((n,i)=>{
+        const row = Math.floor(i/cols), offset = i%cols;
+        const col = row%2===0 ? offset : cols-1-offset;
+        const x = pad + col*(boxW+gapX), y = pad + row*(boxH+gapY);
+        pos[n.id] = {x, y, cx:x+boxW/2, cy:y+boxH/2};
+      });
+    }else if(window.dagre && dagre.graphlib){
       const g = new dagre.graphlib.Graph();
-      g.setGraph({rankdir:"LR", nodesep:22, ranksep:48, marginx:18, marginy:18});
+      g.setGraph({rankdir:"LR", nodesep:28, ranksep:54, marginx:22, marginy:22});
       g.setDefaultEdgeLabel(()=>({}));
       flow.nodes.forEach(n=>g.setNode(n.id, {width:boxW, height:boxH}));
       flow.edges.forEach(e=>{ if(g.hasNode(e.from) && g.hasNode(e.to)) g.setEdge(e.from, e.to); });
       dagre.layout(g);
       const gm = g.graph();
-      svgW = Math.max(640, Math.round((gm.width||760)+24));
-      svgH = Math.max(200, Math.round((gm.height||200)+20));
+      svgW = Math.max(640, Math.round((gm.width||760)+32));
+      svgH = Math.max(220, Math.round((gm.height||220)+32));
       flow.nodes.forEach(n=>{
         const gn = g.node(n.id);
         pos[n.id] = {x:gn.x-boxW/2, y:gn.y-boxH/2, cx:gn.x, cy:gn.y};
       });
     }else{
       const cols = Math.max(1, Math.ceil(Math.sqrt(flow.nodes.length)));
-      const rows = Math.ceil(flow.nodes.length/cols);
-      svgH = Math.max(200, rows*78+20);
+      const rows = Math.ceil(flow.nodes.length/cols), pad = 18, gapX = 28, gapY = 34;
+      svgW = pad*2 + cols*boxW + (cols-1)*gapX;
+      svgH = pad*2 + rows*boxH + (rows-1)*gapY;
       flow.nodes.forEach((n,i)=>{
-        const c = i%cols, r = Math.floor(i/cols);
-        const x = 14 + c*((svgW-28)/cols), y = 14 + r*78;
+        const row = Math.floor(i/cols), offset = i%cols;
+        const col = row%2===0 ? offset : cols-1-offset;
+        const x = pad + col*(boxW+gapX), y = pad + row*(boxH+gapY);
         pos[n.id] = {x, y, cx:x+boxW/2, cy:y+boxH/2};
       });
     }
-    return {pos, svgW, svgH};
+    return {pos, svgW, svgH, mobileStack};
   }
 
-  function flowNodeSvg(n, p, i, boxW, boxH){
-    const st = n.status || "ok";
-    const statusWord = flowStatusWord(st);
-    const dur = flowDurationText(n);
-    const tok = flowTokenText(n);
-    const tokX = 14 + Math.min(dur.length*6 + 8, 80);
-    return `<g transform="translate(${Math.round(p.x)},${Math.round(p.y)})" class="flow-node st-${st}" data-node-id="${esc(n.id)}" tabindex="0" role="button" aria-label="Step ${i+1}: ${esc(n.label)}. ${statusWord}. ${dur}.">
-      <rect width="${boxW}" height="${boxH}" rx="10" fill="var(--bg)" stroke-width="1.7"/>
-      <text x="10" y="17" class="flow-eyebrow">${esc(n.kind)}</text>
-      <text x="10" y="32" class="flow-label">${esc(String(n.label).slice(0,22))}</text>
-      <g transform="translate(10,43)" class="flow-badges">
-        ${flowStatusIcon(st)}
-        <text x="14" y="9" class="flow-mono">${dur}</text>
-        <text x="${tokX}" y="9" class="flow-muted">${tok}</text>
-      </g>
+  function flowNodeSvg(n, p, i, total, boxW, boxH){
+    const st = ["ok","warn","blocked","skipped"].includes(n.status) ? n.status : "ok";
+    const statusWord = flowStatusWord(st), dur = flowDurationText(n), tok = flowTokenText(n);
+    const idx = String(i+1).padStart(2,"0"), count = String(total).padStart(2,"0");
+    return `<g transform="translate(${Math.round(p.x)},${Math.round(p.y)})" class="flow-node st-${st}" data-node-id="${esc(n.id)}" data-node-index="${i}" tabindex="0" role="button" aria-label="Step ${i+1} of ${total}: ${esc(n.label)}. ${statusWord}. ${dur}.">
+      <rect class="flow-node-shell" width="${boxW}" height="${boxH}" rx="10"/>
+      <text x="12" y="19" class="flow-eyebrow">${esc(n.kind)}</text>
+      <text x="${boxW-12}" y="19" text-anchor="end" class="flow-index">${idx} / ${count}</text>
+      <text x="12" y="42" class="flow-label">${esc(String(n.label).slice(0,28))}</text>
+      <line x1="12" y1="52" x2="${boxW-12}" y2="52" class="flow-stage-rule"/>
+      <circle cx="16" cy="66" r="3.5" class="flow-status-dot"/>
+      <text x="25" y="69" class="flow-status-word">${statusWord}</text>
+      <text x="${boxW-12}" y="69" text-anchor="end" class="flow-stat">${esc(dur)}${tok!=="–"?" · "+esc(tok):""}</text>
     </g>`;
   }
 
-  function flowEdgeSvg(e, pos, boxW, boxH){
+  function flowEdgeSvg(e, pos, boxW, boxH, edgeIndex=0, mobileStack=false){
     const a = pos[e.from], b = pos[e.to];
     if(!a || !b) return "";
-    const x1 = a.cx + boxW/2, y1 = a.cy;
-    const x2 = b.cx - boxW/2, y2 = b.cy;
-    const dx = Math.max(24, Math.abs(x2-x1)*0.45);
+    const dx = b.cx-a.cx, dy = b.cy-a.cy;
+    let x1, y1, x2, y2, c1x, c1y, c2x, c2y;
+    if(mobileStack && e.kind==="influence" && Math.abs(dx)<1 && Math.abs(dy)>boxH){
+      const influenceIndex = edgeIndex - (Object.keys(pos).length-1);
+      const side = influenceIndex%2===0 ? -1 : 1;
+      const lane = 8 + Math.floor(influenceIndex/2)*6;
+      x1 = a.cx+side*boxW/2; y1 = a.cy;
+      x2 = b.cx+side*boxW/2; y2 = b.cy;
+      c1x = c2x = a.cx+side*(boxW/2+lane);
+      c1y = y1; c2y = y2;
+    }else if(Math.abs(dx)>=Math.abs(dy)){
+      const dir = dx>=0 ? 1 : -1;
+      x1 = a.cx+dir*boxW/2; y1 = a.cy;
+      x2 = b.cx-dir*boxW/2; y2 = b.cy;
+      const span = x2-x1;
+      c1x = x1+span*.42; c1y = y1;
+      c2x = x2-span*.42; c2y = y2;
+    }else{
+      const dir = dy>=0 ? 1 : -1;
+      x1 = a.cx; y1 = a.cy+dir*boxH/2;
+      x2 = b.cx; y2 = b.cy-dir*boxH/2;
+      const span = y2-y1;
+      c1x = x1; c1y = y1+span*.42;
+      c2x = x2; c2y = y2-span*.42;
+    }
     const influence = e.kind==="influence" ? " influence" : "";
-    const dash = e.kind==="influence" ? ' stroke-dasharray="4 3"' : "";
-    const lbl = e.label ? ` <text x="${(x1+x2)/2}" y="${(y1+y2)/2-6}" text-anchor="middle" class="flow-edge-label">${esc(String(e.label).slice(0,16))}</text>` : "";
-    return `<path class="flow-edge${influence}" data-flow-edge="${esc(e.from)}:${esc(e.to)}" d="M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}" fill="none" stroke-width="1.6" stroke-linecap="round"${dash}/>${lbl}`;
+    const label = e.label ? `<text x="${(x1+x2)/2}" y="${(y1+y2)/2-5}" text-anchor="middle" class="flow-edge-label">${esc(e.label)}</text>` : "";
+    return `<path class="flow-edge${influence}" data-flow-edge="${esc(e.from)}:${esc(e.to)}" d="M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}"/>${label}`;
+  }
+
+  function syncFlowGuide(container){
+    const guide = $(".flow-guide", container), flow = flowState.activeFlow;
+    if(!guide || !flow) return;
+    const total = flow.nodes.length, index = flow.nodes.findIndex(n=>n.id===flowState.selectedId);
+    const node = index>=0 ? flow.nodes[index] : null;
+    const indexEl = $("[data-flow-index]", guide), title = $("[data-flow-title]", guide);
+    const summary = $("[data-flow-summary]", guide), status = $("[data-flow-status]", guide);
+    const count = $("[data-flow-count]", guide), progress = $("[data-flow-progress]", guide);
+    const track = $("[role='progressbar']", guide), prev = $("[data-flow-prev]", guide);
+    const next = $("[data-flow-next]", guide), details = $("[data-flow-details]", guide);
+    const stepName = flowState.activeKind==="run" ? "steps" : flowState.activeKind==="debug" ? "events" : "stages";
+    count.textContent = `${total} ${stepName}`;
+    indexEl.textContent = node ? `${String(index+1).padStart(2,"0")} / ${String(total).padStart(2,"0")}` : "START";
+    title.textContent = node ? node.label : (flowState.activeKind==="run" ? "Follow this run" : "Follow the decision");
+    summary.textContent = node ? (node.summary || (flowState.activeKind==="debug" ? "Select this event to inspect its recorded fields." : "Select this stage to inspect its recorded evidence and measurements.")) : (flowState.activeKind==="run" ? "Move through the run in order, or choose any step on the map." : flowState.activeKind==="debug" ? "Move through the recorded events. Playback never re-runs application work." : "Move from evidence to the signed audit record, or choose any stage on the map.");
+    status.hidden = !node;
+    if(node){ status.textContent = flowStatusWord(node.status||"ok"); status.className = `flow-guide-status st-${node.status||"ok"}`; }
+    prev.disabled = index<=0;
+    details.hidden = !node;
+    const nextIndex = index<0 ? 0 : (index+1)%total;
+    next.textContent = index<0 ? `Start at ${flow.nodes[0]?.label||"first step"}` : (index===total-1 ? "Restart path" : "Next stage");
+    next.setAttribute("aria-label", index<0 ? `Start guided flow at ${flow.nodes[0]?.label||"first step"}` : (index===total-1 ? "Restart the flow" : `Next stage: ${flow.nodes[nextIndex]?.label||"next"}`));
+    track.setAttribute("aria-valuemax", String(total));
+    track.setAttribute("aria-valuenow", String(index<0 ? 0 : index+1));
+    progress.style.width = `${index<0 || !total ? 0 : ((index+1)/total)*100}%`;
+  }
+
+  function selectFlowNode(id, anchorEl, showDetails){
+    const node = flowState.nodes && flowState.nodes.get(id), host = flowState.host;
+    if(!node || !host) return;
+    if($("#flow-card")) closeFlowCard(false);
+    flowState.selectedId = id;
+    $$(".flow-node", host).forEach(el=>el.classList.toggle("selected", el.dataset.nodeId===id));
+    applyFlowSelection();
+    syncFlowGuide(host);
+    const index = flowState.activeFlow.nodes.findIndex(n=>n.id===id);
+    announceFlow(`Step ${index+1} of ${flowState.activeFlow.nodes.length}: ${node.label}. ${flowStatusWord(node.status||"ok")}. ${flowDurationText(node)}.`);
+    if(flowState.activeKind==="debug" && node.eventSeq) selectDebugEvent(node.eventSeq, true);
+    if(showDetails) openFlowCard(node, anchorEl);
   }
 
   function renderFlowCanvas(container, flow, opts){
-    const o = Object.assign({boxW:168, boxH:56}, opts||{});
-    const {pos, svgW, svgH} = layoutFlow(flow, o.boxW, o.boxH);
-    const edgesSvg = flow.edges.map(e=>flowEdgeSvg(e, pos, o.boxW, o.boxH)).join("");
-    const nodesSvg = flow.nodes.map((n,i)=>flowNodeSvg(n, pos[n.id], i, o.boxW, o.boxH)).join("");
+    const o = Object.assign({boxW:202, boxH:80, kind:"trace"}, opts||{});
+    if(!flow.nodes.some(n=>n.id===flowState.selectedId)) flowState.selectedId = null;
+    flowState.activeFlow = flow;
+    flowState.activeKind = o.kind;
+    const {pos, svgW, svgH, mobileStack} = layoutFlow(flow, o.boxW, o.boxH, o.kind);
+    const edgesSvg = flow.edges.map((e,i)=>flowEdgeSvg(e, pos, o.boxW, o.boxH, i, mobileStack)).join("");
+    const nodesSvg = flow.nodes.map((n,i)=>flowNodeSvg(n, pos[n.id], i, flow.nodes.length, o.boxW, o.boxH)).join("");
+    const focusId = flowState.focus ? "flow-focus-btn-focus" : (o.kind==="run" ? "flow-focus-btn-runs" : "flow-focus-btn");
+    container.classList.add("flow-container");
+    container.classList.toggle("show-dependencies", flowState.showDependencies);
+    container.classList.toggle("flow-mobile-stacked", mobileStack);
     container.innerHTML = `
-      <div class="flow-canvas">
-        <svg viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="Live decision flow canvas">${edgesSvg}${nodesSvg}</svg>
+      <div class="flow-toolbar">
+        <div class="flow-legend" aria-label="Flow status legend">
+          ${["ok","warn","blocked","skipped"].map(st=>`<span class="flow-legend-chip st-${st}">${flowStatusIcon(st)}<span class="flow-lg-txt">${st}</span></span>`).join("")}
+        </div>
+        <div class="flow-tool-actions">
+          <button type="button" class="flow-tool-btn" data-flow-dependencies aria-pressed="${flowState.showDependencies}" aria-label="Toggle related decision links">${flowLinkIcon()}<span>Related links</span></button>
+          <button type="button" class="flow-tool-btn flow-focus-btn" id="${focusId}" aria-label="Open canvas focus mode"${flowState.focus?" hidden":""}>${flowExpandIcon()}<span>Focus mode</span></button>
+        </div>
+      </div>
+      <section class="flow-guide" aria-label="Flow navigation">
+        <div class="flow-guide-main">
+          <span class="flow-guide-index mono" data-flow-index>START</span>
+          <div class="flow-guide-copy">
+            <div class="flow-guide-meta"><span class="flow-guide-count" data-flow-count></span><span class="flow-guide-status" data-flow-status hidden></span></div>
+            <h3 class="flow-guide-title" data-flow-title></h3>
+            <p class="flow-guide-summary" data-flow-summary></p>
+            <div class="flow-guide-track" role="progressbar" aria-label="Flow progress" aria-valuemin="0" aria-valuemax="${flow.nodes.length}" aria-valuenow="0"><span data-flow-progress></span></div>
+          </div>
+        </div>
+        <div class="flow-guide-actions">
+          <button type="button" data-flow-prev aria-label="Previous stage" disabled>Previous</button>
+          <button type="button" data-flow-details hidden>View details</button>
+          <button type="button" data-flow-next>Start guided flow</button>
+        </div>
+      </section>
+      <div class="flow-viewport">
+        <div class="flow-canvas">
+          <svg viewBox="0 0 ${svgW} ${svgH}" role="group" aria-label="Interactive ${o.kind==="run"?"agent run":o.kind==="debug"?"recorded trace":"decision"} flow">${edgesSvg}${nodesSvg}</svg>
+        </div>
       </div>`;
     flowState.nodes = new Map(flow.nodes.map(n=>[n.id, n]));
     flowState.edges = flow.edges;
     flowState.host = container;
-    flowState.activeFlow = flow;
-    flowState.activeKind = o.kind || "trace";
+    syncFlowGuide(container);
     $$(".flow-node", container).forEach(g=>{
-      const pick = ()=>{
-        $$(".flow-node", container).forEach(x=>x.classList.toggle("selected", x===g));
-        flowState.selectedId = g.dataset.nodeId;
-        applyFlowSelection();
-        const nd = flowState.nodes.get(g.dataset.nodeId);
-        if(nd) openFlowCard(nd, g); else closeFlowCard();
-      };
-      g.addEventListener("click", pick);
+      g.classList.toggle("selected", g.dataset.nodeId===flowState.selectedId);
+      g.addEventListener("click", ()=>selectFlowNode(g.dataset.nodeId, g, true));
       g.addEventListener("keydown", e=>{
-        if(e.key==="Enter" || e.key===" "){ e.preventDefault(); pick(); }
+        if(e.key==="Enter" || e.key===" "){ e.preventDefault(); selectFlowNode(g.dataset.nodeId, g, true); }
         else if(e.key==="Escape" && flowState.selectedId===g.dataset.nodeId){ e.preventDefault(); closeFlowCard(); }
+        else if(["ArrowRight","ArrowLeft","Home","End"].includes(e.key)){
+          const current = flowState.activeFlow.nodes.findIndex(n=>n.id===g.dataset.nodeId);
+          const target = e.key==="Home" ? 0 : e.key==="End" ? flowState.activeFlow.nodes.length-1 : current+(e.key==="ArrowRight"?1:-1);
+          const nextNode = flowState.activeFlow.nodes[target];
+          if(nextNode){ e.preventDefault(); e.stopPropagation(); selectFlowNode(nextNode.id, null, false); $(`.flow-node[data-node-index="${target}"]`, flowState.host)?.focus(); }
+        }
       });
     });
-    const svgEl = $("svg", container);
+    $("[data-flow-prev]",container).addEventListener("click",()=>{
+      const i = flow.nodes.findIndex(n=>n.id===flowState.selectedId);
+      if(i>0) selectFlowNode(flow.nodes[i-1].id, null, false);
+    });
+    $("[data-flow-next]",container).addEventListener("click",()=>{
+      const i = flow.nodes.findIndex(n=>n.id===flowState.selectedId);
+      const target = i<0 || i===flow.nodes.length-1 ? 0 : i+1;
+      if(flow.nodes[target]) selectFlowNode(flow.nodes[target].id, null, false);
+    });
+    $("[data-flow-details]",container).addEventListener("click",e=>{
+      const node = flowState.nodes.get(flowState.selectedId);
+      if(node) openFlowCard(node, e.currentTarget);
+    });
+    $("[data-flow-dependencies]",container).addEventListener("click",e=>{
+      flowState.showDependencies = !flowState.showDependencies;
+      container.classList.toggle("show-dependencies",flowState.showDependencies);
+      e.currentTarget.setAttribute("aria-pressed",String(flowState.showDependencies));
+      announceFlow(flowState.showDependencies ? "Related decision links shown." : "Related decision links hidden.");
+    });
+    $(".flow-focus-btn",container).addEventListener("click",e=>enterFocusMode(e.currentTarget));
+    const svgEl = $(".flow-canvas svg", container);
     if(svgEl){
       flowState.base = {w: svgW, h: svgH};
       flowState.view = {x:0, y:0, w: svgW, h: svgH};
@@ -1709,6 +2005,7 @@
       svgEl.addEventListener("pointermove", onFlowPointerMove);
       svgEl.addEventListener("pointerup", onFlowPointerUp);
     }
+    applyFlowSelection();
     return {svgW, svgH};
   }
 
@@ -1814,16 +2111,17 @@
     card.focus();
   }
 
-  function closeFlowCard(){
+  function closeFlowCard(restoreFocus=true){
     const card = $("#flow-card");
     if(!card) return;
     const anchor = flowState.lastAnchor;
     card.remove();
     flowState.lastAnchor = null;
-    if(anchor) try{ anchor.focus(); }catch{}
+    if(restoreFocus && anchor) try{ anchor.focus(); }catch{}
   }
 
   function flowExpandIcon(){ return `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`; }
+  function flowLinkIcon(){ return `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.2 8.5l7.6 7M18 6h-4a3 3 0 0 0-3 3v1M6 18h4a3 3 0 0 0 3-3v-1"/></svg>`; }
 
   // ── Pan / Zoom (viewBox-based; 1:1 direct manipulation) ───────────────────
   const FLOW_ZOOM_MAX = 3;
@@ -1969,20 +2267,23 @@
     flowState.focusOpener = openerBtn || null;
     document.body.classList.add("focus-lock");
     const pin = flowState.activeKind==="run" ? (selectedRunId || state.caseId || "")
+      : flowState.activeKind==="debug" ? (selectedDebugTraceId || "")
       : (state.caseId || "") + ((state.lastTrace||{}).trace_id ? " · "+(state.lastTrace||{}).trace_id : "");
+    const focusBadge=flowState.activeKind==="debug"?"RECORDED DATA":"SYNTHETIC";
+    const focusLabel=flowState.activeKind==="debug"?"Focus mode: recorded trace flow":"Focus mode: live flow canvas";
     const ov = document.createElement("div");
     ov.id = "canvas-focus";
     ov.className = "canvas-focus";
     ov.setAttribute("role", "dialog");
     ov.setAttribute("aria-modal", "true");
-    ov.setAttribute("aria-label", "Focus mode: live flow canvas");
+    ov.setAttribute("aria-label", focusLabel);
     ov.innerHTML = `
       <div class="cf-top">
-        <span class="syn-pill">SYNTHETIC</span>
+        <span class="syn-pill">${focusBadge}</span>
         <span class="mono cf-id">${esc(pin)}</span>
         <button type="button" class="cf-exit" id="cf-exit" aria-label="Exit focus mode">${flowExpandIcon()}</button>
       </div>
-      <div id="focus-canvas-host" class="flow-pane"></div>
+      <div id="focus-canvas-host" class="flow-container"></div>
       <div class="cf-controls" aria-label="Canvas zoom controls">
         <button type="button" id="cf-zoom-out" aria-label="Zoom out" disabled>−</button>
         <span class="mono" id="cf-zoom-lvl">100%</span>
@@ -2024,6 +2325,7 @@
     flowState.selectedId = null;
     $$(".flow-node.selected").forEach(x=>x.classList.remove("selected"));
     applyFlowSelection();
+    syncFlowGuide(flowState.host);
     closeFlowCard();
   }
 
@@ -2100,50 +2402,12 @@
   function renderGraphTab(d, trace){
     const ev = trace.evidence || [];
     const missing = trace.confidence?.missing_fields || [];
-    const conflicts = trace.conflicts || [];
-    const sources = Array.from(new Set(ev.map(i=>i.source+"|T"+i.trust_tier)));
-    const fields = Array.from(new Set(ev.map(i=>i.field)));
-    const rows = Math.max(sources.length, fields.length, 1);
-    const height = Math.max(155, rows * 48 + 30);
-    const srcPos = {}, fldPos = {};
-    sources.forEach((s,i)=>{ srcPos[s.split("|")[0]] = {x:15, y:36+i*46}; });
-    fields.forEach((f,i)=>{ fldPos[f] = {x:545, y:36+i*46}; });
-    const confMap = {};
-    conflicts.forEach(c=>(c.nodes||[]).forEach(n=>{ confMap[n]=c.flag; }));
-    const tCol = {1:"#1a3a3a",2:"#b8a4ed",3:"#ffb084",4:"#f5f0e0"};
-    const tTxt = {1:"#ffffff",2:"#0a0a0a",3:"#0a0a0a",4:"#0a0a0a"};
-
-    let edges="", labels="", ci=0;
-    ev.forEach(it=>{
-      const p1=srcPos[it.source], p2=fldPos[it.field];
-      if(!p1||!p2) return;
-      const isC = Boolean(confMap[it.id]);
-      edges += `<line x1="255" y1="${p1.y}" x2="545" y2="${p2.y}" stroke="${isC?"#b91c1c":"#1a3a3a"}" stroke-width="${isC?2.4:1.4}" ${isC?'stroke-dasharray="5,4"':""} opacity="0.85"/>`;
-      if(isC){
-        const t = ci++%2===0 ? 0.36 : 0.64;
-        const mx = 255 + 290*t, my = p1.y + (p2.y-p1.y)*t;
-        const bw = Math.max(76, confMap[it.id].length*6.8+14);
-        labels += `<rect x="${mx-bw/2}" y="${my-9}" width="${bw}" height="18" rx="5" fill="#fffaf0" stroke="#b91c1c"/><text x="${mx}" y="${my+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">${esc(confMap[it.id])}</text>`;
-      }
-    });
-    const srcSvg = sources.map(k=>{
-      const [s,ts]=k.split("|"), tier=Number(ts.slice(1)), p=srcPos[s];
-      return `<rect x="15" y="${p.y-16}" width="240" height="32" rx="8" fill="${tCol[tier]}" stroke="#0a0a0a" stroke-opacity="0.2"/><text x="26" y="${p.y+4}" font-size="11.5" font-weight="700" fill="${tTxt[tier]}">${esc(ts)} · ${esc(s)}</text>`;
-    }).join("");
-    const fldSvg = fields.map(f=>{
-      const p=fldPos[f];
-      return `<rect x="${p.x}" y="${p.y-16}" width="200" height="32" rx="8" fill="#fffaf0" stroke="#1a3a3a"/><text x="${p.x+10}" y="${p.y+4}" font-size="11.5" font-weight="600" fill="#0a0a0a">${esc(f)}</text>`;
-    }).join("");
-
     $("#panel-graph").innerHTML = `
-      <div class="flow-toolbar">
-        <div class="flow-legend" aria-label="Flow status legend">
-          ${["ok","warn","blocked","skipped"].map(st=>`
-            <span class="flow-legend-chip st-${st}" aria-label="Status: ${st}">${flowStatusIcon(st)}<span class="flow-lg-txt">${st}</span></span>`).join("")}
-        </div>
-        <button type="button" class="btn-secondary" id="flow-focus-btn">${flowExpandIcon()} Focus mode</button>
+      <div id="flow-canvas-host" class="flow-container"></div>
+      <div class="flow-evidence-head">
+        <div><h3>Evidence records</h3><p>Source, trust tier, verification, and fields behind this decision.</p></div>
+        <span class="flow-evidence-count mono">${ev.length} records · ${missing.length} missing fields</span>
       </div>
-      <div id="flow-canvas-host" class="flow-pane"></div>
       <table class="data-table tnum">
         <thead><tr><th scope="col">ID</th><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Source</th><th scope="col">Tier</th><th scope="col">Status</th></tr></thead>
         <tbody>
@@ -2153,7 +2417,6 @@
       </table>
     `;
     renderFlowCanvas($("#flow-canvas-host"), buildTraceFlow(trace, d.spans||[]), {kind:"trace"});
-    $("#flow-focus-btn")?.addEventListener("click", e=>enterFocusMode(e.currentTarget));
   }
 
   function renderAiTab(d, trace){
@@ -2861,6 +3124,280 @@
   }
   $("#ledger-refresh").addEventListener("click", loadLedgerView);
 
+  // ── Read-only generic trace explorer ─────────────────────────────────────
+  let debugSelectedSeq = null;
+  const debugTraceListEl = $("#debug-trace-list");
+
+  async function fetchDebugJson(url, opts={}){
+    const headers = new Headers(opts.headers||{});
+    if(debugApiToken) headers.set("Authorization",`Bearer ${debugApiToken}`);
+    const res = await fetch(url,{...opts,headers,cache:"no-store"});
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error(data.detail||data.title||`Trace request failed (${res.status})`);
+    return data;
+  }
+
+  function renderDebugTraceList(){
+    $("#debug-trace-count").textContent=String(debugTraceItems.length);
+    $("#debug-trace-list-count").textContent=`${debugTraceItems.length} loaded`;
+    if(!debugTraceItems.length){
+      debugTraceListEl.innerHTML=`<div class="debug-empty"><strong>No traces found</strong><p>Instrument a run with the passive SDK, then refresh. Playback does not re-run the application.</p></div>`;
+      return;
+    }
+    debugTraceListEl.innerHTML=debugTraceItems.map(item=>{
+      const manifest=item.manifest||{}, capture=item.state?.capture_status||"unknown";
+      return `<button type="button" class="debug-trace-item ${item.trace_id===selectedDebugTraceId?"active":""}" data-debug-trace-id="${esc(item.trace_id)}" aria-pressed="${item.trace_id===selectedDebugTraceId}">
+        <span class="debug-trace-name">${esc(manifest.app_name||"Unnamed app")}</span>
+        <span class="debug-trace-meta"><span>${esc(manifest.project_id||"no project")}</span><span>${item.event_count} events</span></span>
+        <span class="debug-trace-meta"><span>${esc(fmtDate(item.created_at))}</span><span class="pill ${capture==="complete"?"ok":capture==="partial"||capture==="failed"?"warn":""}">${esc(capture)}</span></span>
+      </button>`;
+    }).join("");
+    $$('[data-debug-trace-id]',debugTraceListEl).forEach(btn=>btn.addEventListener("click",()=>selectDebugTrace(btn.dataset.debugTraceId)));
+  }
+
+  async function loadDebugTraceList(append=false){
+    const requestId=++debugTraceListRequest;
+    if(!append){debugTraceItems=[];debugTraceListCursor=null;debugTraceListEl.setAttribute("aria-busy","true");debugTraceListEl.innerHTML=`<div class="skeleton-stack" role="status" aria-label="Loading traces"><span class="skeleton" style="width:80%"></span><span class="skeleton" style="width:62%"></span></div>`;}
+    try{
+      const params=new URLSearchParams({limit:"50"});
+      const project=$("#debug-project-filter").value.trim();
+      if(project) params.set("project_id",project);
+      if(append&&debugTraceListCursor) params.set("cursor",debugTraceListCursor);
+      const data=await fetchDebugJson(`/api/v1/debug/traces?${params}`);
+      if(requestId!==debugTraceListRequest) return;
+      debugTraceItems=debugTraceItems.concat(data.traces||[]);
+      debugTraceListCursor=data.next_cursor||null;
+      renderDebugTraceList();
+      $("#debug-trace-pager").hidden=!debugTraceListCursor;
+      $("#debug-trace-page-label").textContent=`${debugTraceItems.length} loaded`;
+      if(!append){
+        const target=selectedDebugTraceId||debugTraceItems[0]?.trace_id;
+        if(target) await selectDebugTrace(target);
+        else renderDebugTraceDetailEmpty();
+      }
+    }catch(error){
+      if(requestId!==debugTraceListRequest) return;
+      debugTraceListEl.innerHTML=`<div class="debug-empty" role="alert"><strong>Could not load traces</strong><p>${esc(error.message)}. Check the server address/token, then retry.</p><button type="button" class="btn-secondary" id="debug-traces-retry">Retry</button></div>`;
+      $("#debug-traces-retry")?.addEventListener("click",()=>loadDebugTraceList());
+      $("#debug-trace-list-count").textContent="Unavailable";
+    }finally{if(requestId===debugTraceListRequest) debugTraceListEl.removeAttribute("aria-busy");}
+  }
+
+  function renderDebugTraceDetailEmpty(){
+    $("#debug-trace-detail").innerHTML=`<div class="debug-empty"><strong>Select a trace to begin</strong><p>Choose a recorded run to inspect its events, navigate the flow, and verify stored integrity.</p></div>`;
+  }
+
+  async function selectDebugTrace(traceId){
+    stopDebugPlayback();
+    selectedDebugTraceId=traceId; debugSelectedSeq=null; debugEvents=[]; debugTraceData=null; debugVerifyData=null; debugTraceCursor=null;
+    renderDebugTraceList(); syncUrl();
+    const detail=$("#debug-trace-detail");
+    detail.setAttribute("aria-busy","true");
+    detail.innerHTML=`<div class="debug-empty" role="status">Loading recorded events…</div>`;
+    try{
+      const encoded=encodeURIComponent(traceId);
+      const [data,verification]=await Promise.all([
+        fetchDebugJson(`/api/v1/debug/traces/${encoded}?after_seq=0&limit=100`),
+        fetchDebugJson(`/api/v1/debug/traces/${encoded}/verify`).catch(error=>({integrity_verified:false,reason:error.message}))
+      ]);
+      debugTraceData=data; debugVerifyData=verification;
+      debugEvents=data.events||[]; debugTraceCursor=data.next_after_seq||null;
+      debugEventsHasMore=!!data.next_after_seq;
+      debugSelectedSeq=debugEvents[0]?.seq??null;
+      renderDebugTraceDetail();
+    }catch(error){
+      detail.innerHTML=`<div class="debug-empty" role="alert"><strong>Could not open this trace</strong><p>${esc(error.message)}. Confirm the trace still exists and that your session token can read it.</p><button type="button" class="btn-secondary" id="debug-trace-retry">Retry trace</button></div>`;
+      $("#debug-trace-retry")?.addEventListener("click",()=>selectDebugTrace(traceId));
+    }finally{detail.removeAttribute("aria-busy");}
+  }
+
+  async function loadMoreDebugEvents(){
+    if(!debugTraceData||!debugEventsHasMore||!selectedDebugTraceId) return false;
+    try{
+      const after=debugEvents.length?debugEvents[debugEvents.length-1].seq:0;
+      const page=await fetchDebugJson(`/api/v1/debug/traces/${encodeURIComponent(selectedDebugTraceId)}?after_seq=${after}&limit=100`);
+      debugEvents=debugEvents.concat(page.events||[]);
+      debugTraceCursor=page.next_after_seq||null;
+      debugEventsHasMore=!!page.next_after_seq;
+      renderDebugTraceDetail();
+      return true;
+    }catch(error){
+      $("#debug-event-load-error").textContent=`Could not load the next event page: ${error.message}`;
+      return false;
+    }
+  }
+
+  function renderDebugTraceDetail(){
+    const manifest=debugTraceData?.manifest||{}, stateData=debugTraceData?.state||{};
+    const capture=stateData.capture_status||"unknown", verified=!!debugVerifyData?.integrity_verified;
+    const eventCount=Number(debugTraceData?.event_count||0);
+    const statusClass=capture==="complete"?"ok":capture==="partial"||capture==="failed"?"warn":"";
+    const integrityLabel=verified?"Integrity verified":"Integrity not verified";
+    const visibleStart=debugSelectedSeq?Math.floor((debugSelectedSeq-1)/40)*40:0;
+    const visibleEnd=Math.min(visibleStart+40,debugEvents.length);
+    $("#debug-trace-detail").innerHTML=`
+      <div class="debug-summary">
+        <div><h2>${esc(manifest.app_name||"Recorded trace")}</h2><p>${esc(manifest.project_id||"")} · ${esc(selectedDebugTraceId)} · Started ${esc(fmtDate(manifest.started_at))}</p></div>
+        <div class="debug-badges"><span class="pill ${statusClass}">Capture ${esc(capture)}</span><span class="pill ${verified?"ok":"bad"}">${integrityLabel}</span><button type="button" class="btn-secondary" id="debug-verify">Verify again</button></div>
+      </div>
+      <p class="debug-honesty">${verified?"Stored records match their integrity signatures.":`Integrity check: ${esc(debugVerifyData?.reason||"not checked")}.`} Capture status is reported separately. Integrity cannot prove every app event was instrumented or that the application behaved correctly.</p>
+      <div class="debug-playback" aria-label="Recorded playback controls">
+        <button type="button" class="btn-secondary" id="debug-prev" aria-label="Previous recorded event" ${!debugSelectedSeq||debugSelectedSeq<=1?"disabled":""}>Previous</button>
+        <button type="button" class="btn-primary" id="debug-play" aria-pressed="false" ${eventCount?"":"disabled"}>Play</button>
+        <button type="button" class="btn-secondary" id="debug-next" aria-label="Next recorded event" ${!eventCount?"disabled":""}>Next</button>
+        <input type="range" id="debug-seek" min="1" max="${Math.max(1,eventCount)}" value="${debugSelectedSeq||1}" aria-label="Seek to recorded event" ${!eventCount?"disabled":""} />
+        <output id="debug-play-position" class="mono tnum">${debugSelectedSeq||0} / ${eventCount}</output>
+        <label class="mono" for="debug-speed">Speed</label><select class="ctrl" id="debug-speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        <button type="button" class="btn-secondary" id="debug-next-error" ${!eventCount?"disabled":""}>Next error</button>
+      </div>
+      <div class="debug-canvas">
+        <div class="debug-canvas-head"><strong>Event flow</strong><span class="mono tnum" id="debug-canvas-window">${eventCount?`Events ${visibleStart+1}–${visibleEnd} of ${eventCount}`:"No events yet"}</span><div><button type="button" class="btn-secondary" id="debug-canvas-prev" aria-label="Previous canvas event range" ${visibleStart<=0?"disabled":""}>Earlier</button> <button type="button" class="btn-secondary" id="debug-canvas-next" aria-label="Next canvas event range" ${visibleEnd>=eventCount?"disabled":""}>Later</button></div></div>
+        ${eventCount?`<div class="flow-container" id="debug-flow-canvas"></div>`:`<div class="debug-empty"><strong>No events recorded yet</strong><p>This trace may still be recording. Refresh it after the application flushes its spans.</p></div>`}
+      </div>
+      <div class="debug-event-grid">
+        <div><div class="debug-event-list" id="debug-event-list" aria-label="Recorded event list"></div><div class="debug-event-pager"><span class="mono tnum">${debugEvents.length} of ${eventCount} loaded</span><button type="button" class="btn-secondary" id="debug-events-more" ${debugEventsHasMore?"":"hidden"}>Load next 100</button></div><p id="debug-event-load-error" class="error-text" role="status"></p></div>
+        <section class="debug-event-detail" id="debug-event-detail" aria-live="polite" aria-label="Selected event details"></section>
+      </div>`;
+    renderDebugEventList();
+    renderDebugCanvas(visibleStart);
+    if(debugSelectedSeq) renderDebugEventDetails(debugSelectedSeq);
+    $("#debug-prev").addEventListener("click",()=>selectDebugEvent(debugSelectedSeq-1));
+    $("#debug-next").addEventListener("click",()=>advanceDebugEvent(1));
+    $("#debug-play").addEventListener("click",toggleDebugPlayback);
+    $("#debug-seek").addEventListener("change",e=>goToDebugEvent(Number(e.target.value)));
+    $("#debug-speed").addEventListener("change",()=>{if(debugPlayTimer) startDebugPlayback();});
+    $("#debug-next-error").addEventListener("click",jumpToNextDebugError);
+    $("#debug-events-more").addEventListener("click",loadMoreDebugEvents);
+    $("#debug-canvas-prev").addEventListener("click",()=>{debugSelectedSeq=Math.max(1,visibleStart-39);selectDebugEvent(debugSelectedSeq);});
+    $("#debug-canvas-next").addEventListener("click",()=>{debugSelectedSeq=visibleEnd+1;goToDebugEvent(debugSelectedSeq);});
+    $("#debug-verify").addEventListener("click",verifyDebugTrace);
+  }
+
+  function renderDebugEventList(){
+    const list=$("#debug-event-list");
+    if(!list) return;
+    list.innerHTML=debugEvents.map(row=>{
+      const event=row.event||{};
+      return `<button type="button" class="debug-event-item ${row.seq===debugSelectedSeq?"active":""}" data-debug-event-seq="${row.seq}" aria-pressed="${row.seq===debugSelectedSeq}">
+        <span class="debug-event-seq">${String(row.seq).padStart(3,"0")}</span><span class="debug-event-name">${esc(event.name||"Unnamed event")}</span><span class="debug-event-kind">${esc(event.kind||"event")}</span>
+      </button>`;
+    }).join("");
+    $$('[data-debug-event-seq]',list).forEach(btn=>btn.addEventListener("click",()=>selectDebugEvent(Number(btn.dataset.debugEventSeq))));
+  }
+
+  function renderDebugCanvas(startIndex=0){
+    const host=$("#debug-flow-canvas");
+    if(!host||!debugEvents.length) return;
+    const eventCount=Number(debugTraceData?.event_count||0);
+    const visibleEnd=Math.min(startIndex+40,debugEvents.length);
+    $("#debug-canvas-window").textContent=`Events ${startIndex+1}–${visibleEnd} of ${eventCount}`;
+    $("#debug-canvas-prev").disabled=startIndex<=0;
+    $("#debug-canvas-next").disabled=visibleEnd>=eventCount;
+    const windowEvents=debugEvents.slice(startIndex,startIndex+40);
+    renderFlowCanvas(host,buildDebugTraceFlow(windowEvents,debugVerifyData),{kind:"debug"});
+    const selected=windowEvents.find(row=>row.seq===debugSelectedSeq);
+    if(selected) selectFlowNode(`debug-event-${selected.seq}`,null,false);
+  }
+
+  function renderDebugEventDetails(seq){
+    const row=debugEvents.find(item=>item.seq===seq), host=$("#debug-event-detail");
+    if(!row||!host) return;
+    const event=row.event||{}, details={};
+    ["input","output","error","attributes"].forEach(key=>{if(event[key]!==undefined&&event[key]!==null) details[key]=event[key];});
+    const parent=event.parent_event_id?debugEvents.find(item=>item.event_id===event.parent_event_id):null;
+    host.innerHTML=`<div class="debug-badges"><span class="pill ${event.status==="error"?"bad":event.status==="started"?"warn":"ok"}">${esc(event.status||"unknown")}</span><span class="chip">${esc(event.kind||"event")}</span><span class="chip mono">#${row.seq}</span></div>
+      <h3 style="margin-top:.55rem">${esc(event.name||"Unnamed event")}</h3>
+      <p class="mono" style="color:var(--muted);overflow-wrap:anywhere">${esc(event.provider||"")}${event.model?` / ${esc(event.model)}`:""}${event.duration_ms!=null?` · ${Number(event.duration_ms).toFixed(2)} ms`:""}</p>
+      <p class="mono" style="color:var(--muted)">${esc(event.started_at||"")}${event.ended_at?` → ${esc(event.ended_at)}`:""}</p>
+      <p>Tokens in: ${event.input_tokens??"–"} · Tokens out: ${event.output_tokens??"–"}</p>
+      ${event.parent_event_id?`<p>Parent: ${parent?`<button type="button" class="btn-secondary" data-debug-parent="${parent.seq}">Event ${parent.seq}: ${esc(parent.event?.name||"parent")}</button>`:`<span class="mono">${esc(event.parent_event_id)}</span>`}</p>`:""}
+      ${Object.keys(details).length?`<h4>Captured fields</h4><pre>${esc(JSON.stringify(details,null,2))}</pre>`:`<p class="debug-empty">No content fields were captured for this event.</p>`}
+      <p class="mono" style="overflow-wrap:anywhere;color:var(--muted)">Event ID: ${esc(row.event_id)} · Signature: ${esc(String(row.hmac_sha256||"").slice(0,24))}…</p>`;
+    host.querySelector("[data-debug-parent]")?.addEventListener("click",e=>selectDebugEvent(Number(e.currentTarget.dataset.debugParent)));
+    $("#debug-play-position").textContent=`${seq} / ${debugTraceData.event_count}`;
+    $("#debug-seek").value=String(seq);
+    $$(".debug-event-item").forEach(item=>{
+      const active=Number(item.dataset.debugEventSeq)===seq;
+      item.classList.toggle("active",active); item.setAttribute("aria-pressed",String(active));
+    });
+  }
+
+  function selectDebugEvent(seq,fromCanvas=false){
+    const row=debugEvents.find(item=>item.seq===seq);
+    if(!row) return;
+    debugSelectedSeq=seq;
+    if(!fromCanvas){
+      const start=Math.floor((seq-1)/40)*40;
+      const inCurrentCanvas=flowState.activeKind==="debug"&&flowState.nodes?.has(`debug-event-${seq}`);
+      if(!inCurrentCanvas) renderDebugCanvas(start);
+      else selectFlowNode(`debug-event-${seq}`,null,false);
+    }
+    renderDebugEventDetails(seq);
+  }
+
+  async function goToDebugEvent(seq){
+    if(seq<1) return;
+    while(seq>debugEvents.length&&debugEventsHasMore){if(!await loadMoreDebugEvents()) return;}
+    selectDebugEvent(seq);
+  }
+
+  async function advanceDebugEvent(delta){
+    const target=(debugSelectedSeq||0)+delta;
+    if(target>Number(debugTraceData?.event_count||0)){stopDebugPlayback();return;}
+    await goToDebugEvent(target);
+  }
+
+  function toggleDebugPlayback(){
+    if(debugPlayTimer){stopDebugPlayback();return;}
+    if(!debugSelectedSeq) goToDebugEvent(1);
+    startDebugPlayback();
+  }
+
+  function startDebugPlayback(){
+    stopDebugPlayback(false);
+    const button=$("#debug-play");
+    if(!button) return;
+    button.textContent="Pause"; button.setAttribute("aria-pressed","true");
+    const tick=async()=>{
+      if(debugPlaybackBusy) return;
+      debugPlaybackBusy=true;
+      await advanceDebugEvent(1);
+      debugPlaybackBusy=false;
+      if(!debugPlayTimer) return;
+      if(debugSelectedSeq>=Number(debugTraceData?.event_count||0)){stopDebugPlayback();return;}
+      const speed=Number($("#debug-speed")?.value||1);
+      debugPlayTimer=setTimeout(tick,900/speed);
+    };
+    const speed=Number($("#debug-speed")?.value||1);
+    debugPlayTimer=setTimeout(tick,900/speed);
+  }
+
+  function stopDebugPlayback(clear=true){
+    if(clear&&debugPlayTimer) clearTimeout(debugPlayTimer);
+    debugPlayTimer=null;
+    const button=$("#debug-play");
+    if(button){button.textContent="Play";button.setAttribute("aria-pressed","false");}
+  }
+
+  function jumpToNextDebugError(){
+    const next=debugEvents.find(row=>row.seq>(debugSelectedSeq||0)&&row.event?.status==="error");
+    if(next) selectDebugEvent(next.seq);
+    else if(debugEventsHasMore) loadMoreDebugEvents().then(()=>jumpToNextDebugError());
+  }
+
+  async function verifyDebugTrace(){
+    const button=$("#debug-verify"); if(button) button.disabled=true;
+    try{
+      debugVerifyData=await fetchDebugJson(`/api/v1/debug/traces/${encodeURIComponent(selectedDebugTraceId)}/verify`);
+      renderDebugTraceDetail();
+    }catch(error){$("#debug-event-load-error").textContent=`Verification request failed: ${error.message}`;}
+    finally{if(button&&button.isConnected) button.disabled=false;}
+  }
+
+  $("#debug-api-token").addEventListener("input",e=>{debugApiToken=e.target.value;});
+  $("#debug-traces-refresh").addEventListener("click",()=>loadDebugTraceList());
+  $("#debug-traces-more").addEventListener("click",()=>loadDebugTraceList(true));
+
   // ── Multi-Step Agent Runs View (v2) ──────────────────────────────────────
   let selectedRunId = null;
 
@@ -3072,7 +3609,7 @@
         </div>
         ${approvalHtml}
         ${outcomeHtml}
-        ${steps.length ? `<div class="flow-toolbar"><button type="button" class="btn-secondary" id="flow-focus-btn-runs">${flowExpandIcon()} Focus mode</button></div><div id="run-flow-canvas" class="flow-pane"></div>` : renderRunSvg(dag)}
+        ${steps.length ? `<div id="run-flow-canvas" class="flow-container"></div>` : renderRunSvg(dag)}
         <div class="waterfall-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem">
             <strong style="font-size:.84rem">Step Execution Waterfall</strong>
@@ -3119,10 +3656,7 @@
         </div>
       `;
       const runFlowHost = $("#run-flow-canvas", body);
-      if(runFlowHost){
-        renderFlowCanvas(runFlowHost, buildRunFlow(run, steps), {kind:"run"});
-        $("#flow-focus-btn-runs", body).addEventListener("click", e=>enterFocusMode(e.currentTarget));
-      }
+      if(runFlowHost) renderFlowCanvas(runFlowHost, buildRunFlow(run, steps), {kind:"run"});
       const nodeMap = new Map((dag.nodes||[]).map(n=>[n.id, n]));
       $$(".dag-node", body).forEach(g=>{
         const pick = ()=>{
@@ -3274,6 +3808,7 @@
       }),
       {label:"View: Decision Inspector", kind:"View", run:()=>switchView("workbench")},
       {label:"View: Agent Runs", kind:"View", run:()=>switchView("runs")},
+      {label:"View: Recorded Traces", kind:"View", run:()=>switchView("traces")},
       {label:"View: Outcomes & Accuracy", kind:"View", run:()=>switchView("calibration")},
       {label:"View: Analytics & Evals", kind:"View", run:()=>switchView("analytics")},
       {label:"View: Provenance Graph", kind:"View", run:()=>switchView("kuzu")},
@@ -3336,6 +3871,7 @@
     const qv = q.get("view") || "workbench";
     if(q.get("pack") && $("#runs-pack-filter")) $("#runs-pack-filter").value = q.get("pack");
     if(q.get("run")) selectedRunId = q.get("run");
+    if(q.get("trace")) selectedDebugTraceId = q.get("trace");
     state.caseId = qc; state.tab = qt;
     const match = $(`.case-btn[data-case-id="${qc}"]`);
     if(q.get("action")) simAction.value = q.get("action");

@@ -23,21 +23,15 @@ Load the `forge` skill for every phase. Use this flow unless the task is genuine
 - Each phase ends with tests, a real-artifact verification, a code review, and an updated `current-update.md`.
 - Never edit or weaken tests to make a phase pass.
 
-## 3. Keep Graphify current
+## 3. Graphify (owner opt-in)
 
-After every code or document change:
-
-```bash
-graphify update .
-```
-
-On this Windows machine, the `graphify` on `PATH` is an older package; use:
+Do not run Graphify after each code or document change. Refresh it only when the owner explicitly asks. When asked, use the Windows binary below and read the refreshed report:
 
 ```powershell
 & "$env:USERPROFILE\.local\bin\graphify.exe" update .
 ```
 
-Then read the refreshed `graphify-out/GRAPH_REPORT.md`. A stale report is a blocker. Never hand-edit `graphify-out/`.
+Never hand-edit `graphify-out/`. A stale report is not a blocker unless the owner requested a refresh for the current task.
 
 ## 4. UI loop
 
@@ -46,7 +40,7 @@ Load `ui-ux-architect`, `frontend-ui-engineering`, `web-design-guidelines`, and 
 ## 5. Non-negotiables
 
 - `requirements/05-rbi-guidelines.json` is the only rule corpus. Never invent a rule ID.
-- All data is synthetic. Never use or imply real bank/borrower data.
+- All demo, fixture, and example data is synthetic; never use or imply real bank/borrower data. Generic SDK traces may contain developer application metadata, so default to metadata-only, redact known secrets before persistence, and require explicit opt-in for content capture.
 - Never commit a real secret. `TRUSTCHAIN_HMAC_KEY` comes from the environment.
 - The LLM writes text only; it never decides, blocks, approves, or scores.
 - Every demo number must be measured, never modelled.
@@ -54,16 +48,6 @@ Load `ui-ux-architect`, `frontend-ui-engineering`, `web-design-guidelines`, and 
 - Say “the only one of the five surveyed that closes the loop”, never “world’s first”.
 - Keep the 6 Dec 2026 deadline and the noon-IST submission target visible.
 
-## 6. Git protocol (mandatory)
+## 6. Git protocol (owner opt-in)
 
-Remote: `origin` → `https://github.com/nishanthere10/trust-chain.git`, branch `main`.
-
-- Commit **at the end of every phase**, and after any meaningful sub-step (schema change, module complete, tests green, docs milestone). Do not let work pile up uncommitted.
-- Conventional Commits: `<type>(<scope>): <subject>` — imperative mood, lowercase, ≤50 chars, no trailing period, **no AI co-author footers**.
-- Types: `feat`, `fix`, `refactor`, `perf`, `docs`, `style`, `test`, `build`, `ci`, `chore`, `revert`.
-- Subject says *what*; body (hard-wrapped at 72 chars) says *why*. Skip the body when the subject is enough.
-- One commit = one coherent change. Never mix a phase's code with its doc updates in unrelated commits.
-- Push after every commit: `git push` (main tracks `origin/main`). A phase is not done until its commit is on the remote.
-- Never commit: `data/*.db*`, `.cache/`, `.env`, real keys, `benchmark.json`/`rag_eval.json` outputs. `uv.lock` **is** committed.
-- Never rewrite pushed history (`--force`, `--amend` on pushed commits) once submission artefacts reference SHAs.
-- Keep `current-update.md §8` evidence row in the same commit as the phase it evidences.
+Do not commit or push unless the owner explicitly asks. When asked, use Conventional Commits: `<type>(<scope>): <subject>` — imperative mood, lowercase, ≤50 chars, no trailing period, no AI co-author footers. Keep one coherent change per commit and never push unless explicitly requested. Never commit `data/*.db*`, `.cache/`, `.env`, real keys, `benchmark.json`/`rag_eval.json` outputs; `uv.lock` is committed when a commit is requested. Never rewrite pushed history after submission artifacts reference SHAs.
