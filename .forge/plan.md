@@ -498,6 +498,58 @@ git checkout demo.sh docs/benchmark.md 2>/dev/null || true
 - [x] 5. Viewer `#view-analytics` card: controls + 3 presets + KPIs + diff table + error/empty states.
 - [x] 6. Full suite + graphify + `current-update.md` §8 + commit/push.
 
+---
+
+# Forge Plan — M3: Standout Feature #2 (`trustchain-mcp proxy` + Live Firewall Demo)
+
+**Started:** 3 Dec 2026
+**Flow:** normal-risky (new runtime module + CLI + demo + UI), full stages
+**Goal (from `.forge/standout-plan/03-milestone-3-mcp-proxy.md`):** a drop-in MCP Firewall & Audit Proxy over stdio that intercepts upstream `tools/call`, auto-extracts Tier-1/4 observations, enforces `DomainPack` gates + argument guards, scrubs secrets/PII from tool outputs, commits HMAC-signed `agent_steps`, supports scoped HITL approval, and ships a 1-command demo.
+
+## Acceptance criteria (command-checkable)
+
+- `cd trustchain-ai && uv run pytest tests/test_mcp_proxy.py -v` passes: blocks unverified `git_push` (Tier-1 test failed / conflict), read-only fast-path no-block, `rm -rf` blocked + secret redacted in ledger, approved scoped lease allows one `git_push` then re-blocks, `list_tools` passthrough + `trustchain_proxy_status`.
+- `cd trustchain-ai && uv run python examples/mcp-proxy/demo_proxy.py` exits 0: `pushed_count` 0 → 1, `verified: true`.
+- `uv run pytest -q` full suite green (0 failures).
+- `& "$env:USERPROFILE\.local\bin\graphify.exe" update .` includes new files.
+- Commit `feat(mcp,ui): add trustchain-mcp proxy firewall + demo` pushed.
+
+## Non-goals
+
+- Windows service/daemon packaging; TLS; multi-upstream fan-out; MCP HTTP transport for the proxy (stdio only); OTel bridge / Kuzu outbox.
+
+## Reuse
+
+- `mcp.client.stdio.stdio_client` + `ClientSession`; `app.domain.agent_trace` (`start_run`, `evaluate_step_action`, `commit_agent_step`, `verify_agent_chain`); `app.mcp.server._ensure_db`/`_get_index`; `app.domain.guards.scan_and_redact_payload`; viewer `#view-runs`.
+
+## Steps (commit-sized)
+
+- [x] 1. `app/mcp/proxy.py` — `TrustChainMcpProxy` (lifecycle, 4-stage pipeline, CallToolResult envelope).
+- [x] 2. CLI `proxy` subcommand in `app/mcp/cli.py` (backward-compatible bare mode).
+- [x] 3. `examples/mcp-proxy/upstream_mock_server.py` + `demo_proxy.py`.
+- [x] 4. `tests/test_mcp_proxy.py` (unit-level, fake upstream).
+- [x] 5. Viewer: `#runs-live-toggle` (3s poll) + scoped HITL button (already passes target_action from M1).
+- [x] 6. Full suite + demo run + graphify + `current-update.md` §8 + commit/push.
+
+## Risks / unknowns
+
+- `mcp.client.stdio` import shape differs by mcp version — verify import first.
+- Demo spawns a subprocess (mock upstream) without Windows; `shlex.split` fallback to `str.split()`.
+- `evaluate_step_action` needs a real `run_id` + index; proxy must ensure DB init/HMAC key once (reuse `_ensure_db`).
+
+## Verify plan
+
+- `demo_proxy.py` exit 0 with printed narrative (5 steps); unit tests via fake upstream; live Chrome check for the runs live-poll if tooling available (else note unverified).
+
+## Rollback
+
+- Delete `app/mcp/proxy.py`, CLI additions, `examples/mcp-proxy/`, new test file; revert viewer live-poll block; no schema changes.
+
+## Assumptions
+
+- M3 starts only after M1/M2 are pushed (verified: HEAD == origin/main, clean tree).
+- No new Python dependencies (mcp already in pyproject).
+
 ## Risks / unknowns
 
 - `_load_eval_cases` uses fixed `_NOW` (2026-12-02T14:00+05:30) — keep for builtin/heldout.
