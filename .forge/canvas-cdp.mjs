@@ -176,6 +176,48 @@ check("second Esc exits focus overlay", (await evalJs(`!document.getElementById(
 const restoredId = await evalJs(`document.activeElement && document.activeElement.id`);
 check("focus restored to opener", restoredId === "flow-focus-btn", `active=${restoredId}`);
 
+// Pan/zoom engine (focus mode)
+await evalJs(`document.querySelector('#flow-focus-btn').click()`);
+await sleep(280);
+const baseVB = await evalJs(`(()=>{const v=document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ').map(Number);return{w:v[2],h:v[3]}})()`);
+check("focus base viewBox recorded", baseVB.w >= 600, JSON.stringify(baseVB));
+await evalJs(`document.querySelector('#cf-zoom-in').click(); document.querySelector('#cf-zoom-in').click()`);
+await sleep(260);
+const zInfo = await evalJs(`(()=>{const v=document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ').map(Number);return{w:v[2],lvl:document.getElementById('cf-zoom-lvl').textContent}})()`);
+check("zoom buttons shrink viewBox", zInfo.w < baseVB.w * 0.7, `w=${zInfo.w} base=${baseVB.w}`);
+check("zoom level label updates", zInfo.lvl.includes("156"), zInfo.lvl);
+
+await evalJs(`document.querySelector('#focus-canvas-host svg').dispatchEvent(new WheelEvent('wheel',{deltaY:-100,clientX:400,clientY:300,bubbles:true,cancelable:true}))`);
+await sleep(200);
+const wheelW = await evalJs(`Number(document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ')[2])`);
+check("wheel zooms in", wheelW < zInfo.w, `w=${wheelW} prev=${zInfo.w}`);
+
+await evalJs(`Array.from({length:14},()=>document.querySelector('#cf-zoom-in').click())`);
+await sleep(300);
+const clampedW = await evalJs(`Number(document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ')[2])`);
+check("zoom clamps at 3x", clampedW >= baseVB.w / 3 - 1, `w=${clampedW} base/3=${(baseVB.w/3).toFixed(1)}`);
+
+await evalJs(`document.querySelector('#cf-zoom-reset').click()`);
+await sleep(250);
+const resetVB = await evalJs(`(()=>{const v=document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ').map(Number);return{x:v[0],y:v[1],w:v[2],h:v[3],lvl:document.getElementById('cf-zoom-lvl').textContent}})()`);
+check("reset restores base viewBox", Math.abs(resetVB.w - baseVB.w) < 1 && Math.abs(resetVB.x) < 1 && resetVB.lvl === "100%", JSON.stringify(resetVB));
+
+await evalJs(`document.querySelector('#canvas-focus').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))`);
+await sleep(120);
+const panX = await evalJs(`Number(document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ')[0])`);
+check("arrow pans the view", panX < 0, `x=${panX}`);
+
+const svgRect = await evalJs(`(()=>{const r=document.querySelector('#focus-canvas-host svg').getBoundingClientRect();return{x:r.x,y:r.y}})()`);
+await send("Input.dispatchMouseEvent", { type: "mousePressed", x: svgRect.x + 220, y: svgRect.y + 150, button: "left", buttons: 1, clickCount: 1 });
+await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: svgRect.x + 300, y: svgRect.y + 150, button: "left", buttons: 1 });
+await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: svgRect.x + 300, y: svgRect.y + 150, button: "left", buttons: 0, clickCount: 1 });
+await sleep(150);
+const dragX = await evalJs(`Number(document.querySelector('#focus-canvas-host svg').getAttribute('viewBox').split(' ')[0])`);
+check("drag pans the view", Math.abs(dragX - panX) > 20, `x=${dragX} pre=${panX}`);
+
+await evalJs(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+await sleep(180);
+
 // Mobile: card becomes a bottom sheet.
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 await sleep(250);

@@ -1674,7 +1674,20 @@
       });
     });
     const svgEl = $("svg", container);
-    if(svgEl) svgEl.addEventListener("click", e=>{ if(!e.target.closest(".flow-node")) clearFlowSelection(); });
+    if(svgEl){
+      flowState.base = {w: svgW, h: svgH};
+      flowState.view = {x:0, y:0, w: svgW, h: svgH};
+      applyViewBox(svgEl, flowState.view);
+      svgEl.addEventListener("click", e=>{
+        if(e.target.closest(".flow-node")) return;
+        if(flowState._dragMoved){ flowState._dragMoved = 0; return; }
+        clearFlowSelection();
+      });
+      svgEl.addEventListener("wheel", onFlowWheel, {passive:false});
+      svgEl.addEventListener("pointerdown", onFlowPointerDown);
+      svgEl.addEventListener("pointermove", onFlowPointerMove);
+      svgEl.addEventListener("pointerup", onFlowPointerUp);
+    }
     return {svgW, svgH};
   }
 
@@ -1784,6 +1797,115 @@
 
   function flowExpandIcon(){ return `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`; }
 
+  // ── Pan / Zoom (viewBox-based; 1:1 direct manipulation) ───────────────────
+  const FLOW_ZOOM_MAX = 3;
+  function FLOW_ZOOM_MIN(){ return window.innerWidth <= 640 ? 0.75 : 0.5; }
+
+  function applyViewBox(svg, v){
+    if(!svg || !v) return;
+    svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`);
+  }
+  function tweenViewBox(svg, from, to, ms){
+    const t0 = performance.now();
+    const pump = now=>{
+      const p = Math.min(1, (now-t0)/ms);
+      const e = 1 - Math.pow(1-p, 3);
+      applyViewBox(svg, {
+        x: from.x + (to.x-from.x)*e,
+        y: from.y + (to.y-from.y)*e,
+        w: from.w + (to.w-from.w)*e,
+        h: from.h + (to.h-from.h)*e
+      });
+      if(p < 1) requestAnimationFrame(pump);
+    };
+    requestAnimationFrame(pump);
+  }
+  function zoomLvlText(){ return Math.round(100*(flowState.base.w/flowState.view.w))+"%"; }
+
+  function onFlowWheel(e){
+    if(!flowState.focus) return;
+    e.preventDefault();
+    const svg = e.currentTarget;
+    const rect = svg.getBoundingClientRect();
+    const v = {...flowState.view};
+    const s = flowState.base.w / v.w;
+    const next = Math.min(FLOW_ZOOM_MAX, Math.max(FLOW_ZOOM_MIN(), s * (e.deltaY < 0 ? 1.1 : 1/1.1)));
+    const factor = next / s;
+    const vbX = v.x + (e.clientX - rect.left)/rect.width * v.w;
+    const vbY = v.y + (e.clientY - rect.top)/rect.height * v.h;
+    v.w /= factor; v.h /= factor;
+    v.x = vbX - (e.clientX - rect.left)/rect.width * v.w;
+    v.y = vbY - (e.clientY - rect.top)/rect.height * v.h;
+    flowState.view = v;
+    applyViewBox(svg, v);
+  }
+
+  let flowDrag = null;
+  function onFlowPointerDown(e){
+    if(!flowState.focus || e.target.closest(".flow-node")) return;
+    flowDrag = {id:e.pointerId, sx:e.clientX, sy:e.clientY, x:flowState.view.x, y:flowState.view.y, moved:0};
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function onFlowPointerMove(e){
+    if(!flowDrag || flowDrag.id!==e.pointerId) return;
+    const dx = e.clientX - flowDrag.sx, dy = e.clientY - flowDrag.sy;
+    if(Math.abs(dx)+Math.abs(dy) > 4) flowDrag.moved = 1;
+    const rect = e.currentTarget.getBoundingClientRect();
+    flowState.view.x = flowDrag.x - dx*(flowState.view.w/rect.width);
+    flowState.view.y = flowDrag.y - dy*(flowState.view.h/rect.height);
+    applyViewBox(e.currentTarget, flowState.view);
+  }
+  function onFlowPointerUp(e){
+    if(flowDrag && flowDrag.id===e.pointerId){
+      flowState._dragMoved = flowDrag.moved;
+      flowDrag = null;
+    }
+  }
+
+  function wireFlowZoomControls(ov){
+    const svg = $(".flow-canvas svg", ov);
+    const lvl = $("#cf-zoom-lvl", ov);
+    const sync = ()=> lvl.textContent = zoomLvlText();
+    const zoomBy = factor=>{
+      const v = {...flowState.view};
+      const s = flowState.base.w / v.w;
+      const next = Math.min(FLOW_ZOOM_MAX, Math.max(FLOW_ZOOM_MIN(), s*factor));
+      const f = next / s;
+      const cx = v.x + v.w/2, cy = v.y + v.h/2;
+      v.w /= f; v.h /= f;
+      v.x = cx - v.w/2; v.y = cy - v.h/2;
+      tweenViewBox(svg, flowState.view, v, 180);
+      flowState.view = v;
+      sync();
+    };
+    const pan = (dx, dy)=>{
+      const rect = svg.getBoundingClientRect();
+      const v = {...flowState.view};
+      v.x -= dx * (v.w/rect.width);
+      v.y -= dy * (v.h/rect.height);
+      flowState.view = v;
+      applyViewBox(svg, v);
+    };
+    $("#cf-zoom-in", ov).disabled = false;
+    $("#cf-zoom-out", ov).disabled = false;
+    $("#cf-zoom-reset", ov).disabled = false;
+    $("#cf-zoom-in", ov).addEventListener("click", ()=>zoomBy(1.25));
+    $("#cf-zoom-out", ov).addEventListener("click", ()=>zoomBy(1/1.25));
+    $("#cf-zoom-reset", ov).addEventListener("click", ()=>{
+      tweenViewBox(svg, flowState.view, {x:0, y:0, w:flowState.base.w, h:flowState.base.h}, 180);
+      flowState.view = {x:0, y:0, w:flowState.base.w, h:flowState.base.h};
+      sync();
+    });
+    ov.addEventListener("keydown", e=>{
+      const step = 48;
+      if(e.key==="ArrowRight"){ e.preventDefault(); pan(step, 0); }
+      else if(e.key==="ArrowLeft"){ e.preventDefault(); pan(-step, 0); }
+      else if(e.key==="ArrowDown"){ e.preventDefault(); pan(0, step); }
+      else if(e.key==="ArrowUp"){ e.preventDefault(); pan(0, -step); }
+    });
+    sync();
+  }
+
   function trapFocusIn(root, e){
     const f = $$("button,[href],input,select,textarea,[tabindex]:not([tabindex=\"-1\"])", root).filter(el=>!el.disabled);
     if(!f.length) return;
@@ -1822,6 +1944,7 @@
       <div class="cf-hint mono" aria-hidden="true">scroll · drag · Esc</div>`;
     document.body.appendChild(ov);
     renderFlowCanvas($("#focus-canvas-host", ov), flow, {kind: flowState.activeKind});
+    wireFlowZoomControls(ov);
     ov.addEventListener("keydown", e=>{
       if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); exitFocusMode(); }
       else if(e.key==="Tab") trapFocusIn(ov, e);
