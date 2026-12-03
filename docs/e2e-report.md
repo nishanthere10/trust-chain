@@ -157,3 +157,23 @@ Re-run after the premium UI + scalability pass, against a freshly seeded server.
 
 The automated pass covers rendering and the polling loop. The click-through in
 section 6 is still the right pre-submission smoke test.
+
+### 8.1 Post-review enhancement pass (Live Canvas polish)
+
+Owner feedback after the two-axis `code-review`: the canvas still reads flat and
+the live canvas code could be written much better. Polish pass landed on the
+Live Canvas surface (no behaviour/API change):
+
+| Check | Result |
+|---|---|
+| Canvas pane background | token-based dot grid (`radial-gradient` on `--border`) |
+| Node markup/geometry | single `<g class="flow-node">`, `rx=10`, no redundant wrapper groups |
+| Edge styling | round linecaps, consistent `stroke-width:1.6` |
+| Selected node | accent stroke + glow (`--ring`) |
+| Canvas entrance | `flowRiseIn` (260ms, stagger ≤7 children) |
+| Drag pan | de-duplicated `applyFlowDrag` (single apply path, rAF throttle kept) |
+| Reduced motion | entrance/transition still gated by global `prefers-reduced-motion` block |
+| Headless Edge CDP (`.forge/canvas-cdp.mjs`) | **68/68 passed** |
+| `scripts/check_viewer_js.py` | `node --check` rc=0 |
+| `tests/test_viewer_canvas.py` | **6/6 passed** |
+| `scripts/e2e_live.py` | **45/45 passed (exit 0)** |

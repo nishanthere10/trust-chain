@@ -646,4 +646,40 @@ Mini-map · per-node sparklines · live-stream animation on the 3s poll · WebSo
 
 ## Rollback
 
-Revert `viewer.html` to `d21e6ac`; delete `tests/test_viewer_canvas.py`; no schema or backend changes were made.
+Revert `viewer.html` to `d21e6ac`; delete `tests/test_viewer_canvas.py`; no schema or backend changes were made. 
+
+---
+
+# Forge Plan — Live Canvas enhancement pass (3 Dec 2026)
+
+**Started:** 3 Dec 2026 · **Flow:** normal (viewer-only polish pass)
+**Goal:** respond to post-review owner feedback ("the canvas is still shit", "the live canvas code can be written much better") with a focused polish pass on the Live Canvas surface + code cleanup, before the submission freeze.
+
+## Stages
+
+- [x] **Orient** — re-read `.forge/canvas-tasks.md`, the live canvas code in `trustchain-ai/app/static/viewer.html`, `docs/DESIGN.md` tokens.
+- [x] **Plan** — polish scope: token dot-grid canvas background, node geometry cleanup, edge caps, selected-node glow, canvas entrance animation, drag-pan de-dup.
+- [x] **Build** — CSS + JS polish edits in `trustchain-ai/app/static/viewer.html` (no behaviour/API change).
+- [x] **Test** — `check_viewer_js.py` rc 0; `pytest -q tests/test_viewer_canvas.py` 6/6; full `pytest -q` **133 passed / 3 skipped**; `e2e_live.py` **45/45**; headless Edge CDP `.forge/canvas-cdp.mjs` **68/68**.
+- [x] **Check** — no new deps, no secrets, all data still synthetic, tokens-only CSS, reduced-motion gate intact.
+- [x] **Verify** — real-artifact runs (all above) green after the edits; no behavioural change (card metrics equality, Esc precedence, pan/zoom, reduced-motion, runs collapse all re-confirmed).
+- [x] **Review** — polish-level self-review vs the already-fixed code-review findings (visual flatness + code cleanliness).
+- [x] **Graph** — `graphify.exe update .`.
+- [x] **Update** — `current-update.md` §8 row, `docs/e2e-report.md` §8.1, this file.
+
+## Acceptance checks (command-checkable)
+
+- `cd trustchain-ai && uv run python scripts/check_viewer_js.py` → rc 0.
+- `cd trustchain-ai && uv run pytest -q tests/test_viewer_canvas.py` → 6/6.
+- `cd trustchain-ai && uv run pytest -q` → 133 passed / 3 skipped (one known isolated gate timing flake passes on re-run).
+- `uv run python scripts/e2e_live.py` → 45/45.
+- `node .forge/canvas-cdp.mjs` → **68/68** passed.
+
+## Non-goals
+
+- Behaviour/API changes to the viewer beyond the polish pass.
+- New features beyond the Live Canvas scope (mini-map, sparklines, live-stream animation, WebSockets, canvas2d/WebGL, motion library).
+
+## Rollback
+
+Revert `trustchain-ai/app/static/viewer.html` to `7d2fdc8` (pre-enhancement). No backend, schema, or test changes were made.
