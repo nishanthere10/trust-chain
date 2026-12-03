@@ -205,3 +205,16 @@ def test_viewer_exposes_agent_runs_workbench(tmp_path, monkeypatch, rag_index) -
         ex_tricky = client.get("/api/v1/runs/run_'quote'_test/explain")
         assert ex_tricky.status_code == 200
 
+        # Conditional polling: unchanged run list answers 304, new data busts the ETag.
+        first = client.get("/api/v1/runs")
+        assert first.status_code == 200
+        etag = first.headers.get("etag")
+        assert etag
+        cached = client.get("/api/v1/runs", headers={"If-None-Match": etag})
+        assert cached.status_code == 304
+        assert cached.content == b""
+        client.post("/api/v1/runs", json={"run_id": "run_etag_change", "goal": "ETag invalidation"})
+        changed = client.get("/api/v1/runs", headers={"If-None-Match": etag})
+        assert changed.status_code == 200
+        assert changed.headers.get("etag") != etag
+

@@ -586,3 +586,17 @@ git checkout demo.sh docs/benchmark.md 2>/dev/null || true
 
 - User's "start the M1" = plan approval; I will still stop before final commit/push for a ship check.
 - `asyncio.to_thread` (stdlib) preferred over `anyio` if anyio import is fragile in the pinned env.
+
+## Premium UI + scalability pass (3 Dec 2026)
+
+Flow: plan -> build -> test -> check -> verify -> polish
+
+- [x] Plan: audit viewer.html against the craft floor; pick a token rewrite, lazy vendor, ETag/304, and a scalability note.
+- [x] Build: replace the <style> block with a tokenized design system (surface depth, two-level shadows, SVG icons, skeletons + empty states, press/focus/hover, themed scrollbars, reduced motion).
+- [x] Build: lazy-load Chart.js and dagre on first use (first-load transfer 432 KB -> 148 KB).
+- [x] Build: ETag/304 on GET /api/v1/runs; viewer sends If-None-Match and pauses the 3 s poll while the tab is hidden.
+- [x] Test: uv run pytest -q (127 passed, 3 skipped); scripts/check_viewer_js.py (node --check rc 0).
+- [x] Check: scripts/e2e_live.py 45/45 checks; live ETag 304 with an empty body.
+- [x] Verify: headless Edge at 1440 (light/dark) and 390 (light) - no horizontal overflow; live poll produced 304s in the server log.
+- [x] Docs: docs/scalability.md, current-update.md section 8.
+- [ ] Polish: commit + push.

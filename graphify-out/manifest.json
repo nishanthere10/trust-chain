@@ -1,8 +1,8 @@
 {
   ".forge/plan.md": {
-    "mtime": 1796289769.7249532,
-    "seen": 1796291042.4189532,
-    "ast_hash": "58fd9fae36ac1cc5ca94ca23cf5bae6c",
+    "mtime": 1796295982.6747873,
+    "seen": 1796296047.1928508,
+    "ast_hash": "ef81c1d2b69a982763e75d0a21bf4807",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "current-update.md": {
-    "mtime": 1796289548.0095172,
-    "seen": 1796291042.4205627,
-    "ast_hash": "1a0c3b45abd5d847d5e853c0a040dd8f",
+    "mtime": 1796293549.526959,
+    "seen": 1796295334.7093942,
+    "ast_hash": "749adeeb9c5a5969149ff655026970ef",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "trustchain-ai/app/static/viewer.html": {
-    "mtime": 1796289939.1191778,
-    "seen": 1796291042.427133,
-    "ast_hash": "8f672dbe599b107e4af01a5dd9b6539e",
+    "mtime": 1796295495.1718428,
+    "seen": 1796296047.202947,
+    "ast_hash": "2aed2a2fe7af28707ef2cd4936978af5",
     "semantic_hash": ""
   },
   "trustchain-ai/app/domain/confidence.py": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "trustchain-ai/app/api/routes.py": {
-    "mtime": 1796289232.8636336,
-    "seen": 1796289542.8551779,
-    "ast_hash": "9047df54852de563a487164beb5439de",
+    "mtime": 1796293201.4092,
+    "seen": 1796295334.6795082,
+    "ast_hash": "25db39d5f58808ab154c6cddb1470952",
     "semantic_hash": ""
   },
   "trustchain-ai/app/domain/outcomes.py": {
@@ -678,9 +678,9 @@
     "semantic_hash": ""
   },
   "trustchain-ai/tests/test_agent_runs.py": {
-    "mtime": 1796246982.335953,
-    "seen": 1796288077.0487275,
-    "ast_hash": "757f6d65f5f28f09b8b9c425001a6c16",
+    "mtime": 1796293410.1631637,
+    "seen": 1796295334.7007067,
+    "ast_hash": "21243e44fc14aab3ab265d4e4f99073d",
     "semantic_hash": ""
   },
   "trustchain-ai/tests/test_mcp_server.py": {
@@ -855,6 +855,36 @@
     "mtime": 1796289842.9113917,
     "seen": 1796291042.4162464,
     "ast_hash": "23ac077fe1a448b614e1de3c85424dac",
+    "semantic_hash": ""
+  },
+  "trustchain-ai/scripts/check_viewer_js.py": {
+    "mtime": 1796291923.5413775,
+    "seen": 1796295334.6991246,
+    "ast_hash": "8ac2b59f81281a3e533e1923d33c12b7",
+    "semantic_hash": ""
+  },
+  "trustchain-ai/scripts/e2e_live.py": {
+    "mtime": 1796291839.3658764,
+    "seen": 1796295334.6991303,
+    "ast_hash": "fa1148c7356de44a1aaf2d2a5d5ca81b",
+    "semantic_hash": ""
+  },
+  "docs/e2e-report.md": {
+    "mtime": 1796295996.3651023,
+    "seen": 1796296047.1960204,
+    "ast_hash": "e33d957a1a8cf22702d5ded49aea08a8",
+    "semantic_hash": ""
+  },
+  "docs/scalability.md": {
+    "mtime": 1796293456.3858652,
+    "seen": 1796295334.713476,
+    "ast_hash": "8bd3ece19058b1939f1086488b42a75e",
+    "semantic_hash": ""
+  },
+  "trustchain-ai/.forge/e2e.json": {
+    "mtime": 1796295464.6106455,
+    "seen": 1796296047.172389,
+    "ast_hash": "96ec470bd3bb8b816827cf1eb9aefd30",
     "semantic_hash": ""
   },
   "packages/sdk-ts/package-lock.json": {

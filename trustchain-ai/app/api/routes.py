@@ -1,6 +1,7 @@
 """All API routes except health and the viewer (api-design.md §3–§9)."""
 from __future__ import annotations
 
+import hashlib
 import hmac
 import http
 import json
@@ -11,7 +12,7 @@ import statistics
 import time
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -772,9 +773,19 @@ def simulate_pack_route(body: PackSimulateRequest, request: Request, conn=Depend
 
 
 @router.get("/runs")
-def get_runs_list(limit: int = Query(default=30, ge=1, le=100), conn=Depends(get_db)):
+def get_runs_list(
+    request: Request,
+    limit: int = Query(default=30, ge=1, le=100),
+    conn=Depends(get_db),
+):
     runs = list_runs(conn, limit=limit)
-    return {"runs": runs, "count": len(runs)}
+    payload = {"runs": runs, "count": len(runs)}
+    body = json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
+    etag = '"' + hashlib.blake2b(body, digest_size=12).hexdigest() + '"'
+    headers = {"ETag": etag, "Cache-Control": "no-cache"}
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers=headers)
+    return JSONResponse(payload, headers=headers)
 
 
 @router.post("/runs")

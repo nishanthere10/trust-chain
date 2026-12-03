@@ -285,6 +285,9 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 3 Dec 2026 | M3 full suite | `uv run pytest -q`: **127 passed, 3 skipped** (0 failures); `compileall -q` clean; `validate_seed.py` PASS (79 cases). |
 | 3 Dec 2026 | `graphify update .` (M3) | Rebuilt: 3038 nodes, 6362 edges, 238 communities; `app/mcp/proxy.py`, `examples/mcp-proxy/` in graph. |
 | 3 Dec 2026 | M3 deviation (recorded) | Windows nested-MCP-stdio subprocess spawning is unreliable in this environment, so `demo_proxy.py` runs the firewall pipeline in-process (deterministic, cross-platform, exit 0). The CLI `trustchain-mcp proxy --upstream-arg …` remains the real deployment path and is unit-tested (`tests/test_mcp_proxy.py`). |
+| 3 Dec 2026 | E2E harness | `scripts/e2e_live.py`: **45/45 API checks** against a live seeded server on `:8080`; `scripts/check_viewer_js.py`: inline JS `node --check` rc=0, 19/19 interactive controls bound (`sim-presets` is a container, exempt); report at `docs/e2e-report.md`. Browser click-through remains manual (no desktop browser attached to the agent harness). |
+| 3 Dec 2026 | Premium UI + scalability pass | `viewer.html` design system rebuilt: canvas/panel/inset depth, two-level shadows, inline SVG icons, skeleton + empty states, press/focus/hover states, themed scrollbars, reduced-motion support. Vendor JS lazy-loaded on first use: first-load transfer **432 KB → 148 KB (−66%)**. `/api/v1/runs` now serves a `blake2b` ETag and `304` on `If-None-Match`; live poll pauses on hidden tabs. `docs/scalability.md` records the measured baseline and the Postgres/Qdrant-server migration path. |
+| 3 Dec 2026 | UI pass tests | `uv run pytest -q`: **127 passed, 3 skipped** (0 failures); ETag assertions added to `test_agent_runs.py` (unchanged list → 304 + empty body, new run busts ETag); `check_viewer_js.py` clean. |
 
 ---
 

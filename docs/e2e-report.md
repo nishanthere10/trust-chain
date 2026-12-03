@@ -139,3 +139,20 @@ uv run python scripts/e2e_live.py        # 45 checks, exit 0 when all pass
 uv run python scripts/check_viewer_js.py $env:TEMP\opencode\viewer_scripts.js
 uv run python examples/mcp-proxy/demo_proxy.py
 ```
+
+## 8. Final UI verification (3 Dec 2026)
+
+Re-run after the premium UI + scalability pass, against a freshly seeded server.
+
+| Check | Result |
+|---|---|
+| `uv run pytest -q` | 127 passed, 3 skipped |
+| `scripts/check_viewer_js.py` | inline JS `node --check` rc 0; every control wired (`sim-presets` is a container) |
+| `scripts/e2e_live.py` | 45/45 checks, exit 0 |
+| `GET /api/v1/runs` + `If-None-Match` | 200 with ETag, then 304 with an empty body |
+| Browser live poll (`?view=runs`, Live on) | server log shows repeated `304 Not Modified` |
+| Headless Edge 1440 light/dark, 390 light | rendered; `body.scrollWidth == viewport` at 390 (no horizontal overflow) |
+| First-load transfer | 148 KB (Chart.js 201 KB + dagre 94 KB now load on first use) |
+
+The automated pass covers rendering and the polling loop. The click-through in
+section 6 is still the right pre-submission smoke test.
