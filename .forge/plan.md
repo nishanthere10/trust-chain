@@ -464,6 +464,59 @@ git checkout demo.sh docs/benchmark.md 2>/dev/null || true
 - [x] 4. Implement 1.4 MCP one-time init + async LLM + TS parity/lock; green pytest + npm.
 - [x] 5. 1.5 live benchmarks (only if provider configured) + doc sync; graphify; commit + push.
 
+---
+
+# Forge Plan — M2: Standout Feature #1 (Counterfactual Policy Simulator)
+
+**Started:** 3 Dec 2026
+**Flow:** normal (evals backend + API + UI), full stages
+**Goal (from `.forge/standout-plan/02-milestone-2-policy-simulator.md`):** deterministic, DB-read-only "Time-Travel What-If Policy Lab" over `agent_runs`/`run_outcomes`/`promoted_evals`; candidate pack patches evaluated in-memory; API `POST /api/v1/packs/simulate`; UI card in `#view-analytics` with presets + diff table.
+
+## Acceptance criteria (command-checkable)
+
+- `cd trustchain-ai && uv run pytest tests/test_policy_simulator.py -v` passes:
+  deterministic replay (deep-equal minus sim_ms), zero DB writes (row counts unchanged across 6 tables), threshold tighten catches a seeded failed run, TTL tighten surfaces `ADDED_FRICTION`, API 200/404/422, `pack_override` never registered.
+- `uv run pytest -v` full suite green (M1 118 + new).
+- `npx tsc --noEmit` + `npm test` green (if TS touched; else skip).
+- `& "$env:USERPROFILE\.local\bin\graphify.exe" update .` includes new files.
+- Commit `feat(evals,ui): add counterfactual pack policy simulator` pushed.
+
+## Non-goals
+
+- Writing sim results to disk/DB; mutating packs; UI redesign outside `#view-analytics` card.
+
+## Reuse
+
+- `pack_evals._load_eval_cases` / `_compute_ece`; `generic_eval.evaluate_observations`; `parse_pack`; `_check_admin_token`; viewer `fetchJson` + `switchView`.
+
+## Steps (commit-sized)
+
+- [x] 1. Add `pack_override` + `act_threshold_override` keyword-only params to `evaluate_observations` (clamp [50,98], monotonic guard preserved).
+- [x] 2. Implement `simulate_pack_policy(...)` in `pack_evals.py` (dataset assembly, baseline/candidate passes, metrics + changed_cases ≤50).
+- [x] 3. `PackSimulateRequest` + `POST /packs/simulate` (admin-token guarded, 404/422 mapping).
+- [x] 4. `tests/test_policy_simulator.py` (determinism, no-writes, catch/FP, status codes).
+- [x] 5. Viewer `#view-analytics` card: controls + 3 presets + KPIs + diff table + error/empty states.
+- [x] 6. Full suite + graphify + `current-update.md` §8 + commit/push.
+
+## Risks / unknowns
+
+- `_load_eval_cases` uses fixed `_NOW` (2026-12-02T14:00+05:30) — keep for builtin/heldout.
+- `conn` reads: posterior from calibration buckets, source weights, lessons — pass `conn=conn` for realism; must remain read-only.
+- Evaluating many runs could be slow if index retrieval is invoked — simulator must call `evaluate_observations` WITHOUT `index` (generic eval is RAG-free).
+
+## Verify plan
+
+- API integration via TestClient; determinism via two-call deep-equal; no-writes via table row-count snapshot; live uvicorn + Chrome panel check if available (else note unverified).
+
+## Rollback
+
+- Revert `generic_eval.py`, `pack_evals.py`, `routes.py`, `viewer.html`, new test file to pre-M2 commit; no schema changes.
+
+## Assumptions
+
+- M2 starts only after M1 review fixes are committed/pushed.
+- No new dependencies.
+
 ## Risks / unknowns
 
 - Auth change may break existing tests that relied on `Host` header → `testclient`+`PYTEST_CURRENT_TEST` exemption required; grep `tests/` for `approve`/`human_approve` first.
