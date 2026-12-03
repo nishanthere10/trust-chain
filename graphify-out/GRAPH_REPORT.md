@@ -1,7 +1,7 @@
 # Graph Report - trustchain-agent-context-pack  (2026-12-03)
 
 ## Corpus Check
-- 148 files · ~175,285 words
+- 147 files · ~172,789 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 6, .example 1, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ade72166`
+- Built from commit: `4d3dbea1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -102,7 +102,7 @@
 - Verified baseline (what the agent confirmed on 3 Dec 2026)
 - feasibleTree
 - PriorityQueue
-- get_run_trace
+- test_mcp_proxy.py
 - test_gate.py
 - .notifyPlugins
 - DraftOutput
@@ -147,7 +147,7 @@
 - pytest
 - Forge Plan — Phase 1: Repo Skeleton + Health Endpoint
 - _Prebuilt
-- Reuse
+- Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol
 - KuzuGraphStore
 - Forge Plan — Phase 4: Trace Chain (HMAC + `__head__`) + All 8 API Routes + Tamper Verify
 - Forge Plan — Phase 2: Deterministic Core
@@ -157,7 +157,7 @@
 - Forge Plan — M1: Core Hardening, Live LLM Benchmarks & Repo/Doc Sync
 - .buildOrUpdateControllers
 - Ls
-- Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol
+- Forge Plan — M2: Standout Feature #1 (Counterfactual Policy Simulator)
 - dfsFAS
 - treeDepths
 - Scalability — TrustChain AI
@@ -185,8 +185,8 @@
   issues.md → packages/sdk-ts/src/engine/localEngine.ts
 - `3.1 `evaluate_observations` overrides (generic_eval.py L402–539)` --references--> `evaluate_observations()`  [INFERRED]
   .forge/standout-plan/02-milestone-2-policy-simulator.md → trustchain-ai/app/domain/generic_eval.py
-- `4.4 Chain verification is O(steps) per call` --references--> `verify_agent_chain()`  [INFERRED]
-  docs/scalability.md → trustchain-ai/app/domain/agent_trace.py
+- `3. What shipped in this pass` --references--> `get_runs_list()`  [INFERRED]
+  docs/scalability.md → trustchain-ai/app/api/routes.py
 
 ## Import Cycles
 - None detected.
@@ -521,7 +521,7 @@ Nodes (13): createRootNode(), CycleException, doGreedyFAS(), feasibleTree(), fin
 Cohesion: 0.28
 Nodes (3): prim(), PriorityQueue, runDijkstra()
 
-### Community 148 - "get_run_trace"
+### Community 148 - "test_mcp_proxy.py"
 Cohesion: 0.27
 Nodes (10): _make_stub(), proxy_env(), _PushTracker, _run_async(), test_proxy_blocks_unverified_git_push_with_conflict(), test_proxy_destructive_shell_blocked_and_redacted(), test_proxy_lists_upstream_tools_and_status(), test_proxy_readonly_fastpath_creates_no_step() (+2 more)
 
@@ -621,9 +621,9 @@ Nodes (4): _ablation_blame(), attribute_miss(), _conflict_blame(), _stale_blame(
 Cohesion: 0.33
 Nodes (6): Acceptance checks, Acceptance checks, Forge Plan — Phase 1: Repo Skeleton + Health Endpoint, Rollback, Stages, Test command
 
-### Community 224 - "Reuse"
+### Community 224 - "Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol"
 Cohesion: 0.50
-Nodes (4): Acceptance criteria (command-checkable), Forge Plan — M2: Standout Feature #1 (Counterfactual Policy Simulator), Non-goals, Steps (commit-sized)
+Nodes (4): Acceptance checks, Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol, Rollback, Stages
 
 ### Community 225 - "KuzuGraphStore"
 Cohesion: 0.12
@@ -649,9 +649,9 @@ Nodes (5): Acceptance checks, Forge Plan — Phase 6: Seed Replay, Benchmarks, G
 Cohesion: 0.40
 Nodes (5): Acceptance criteria (each command-checkable), Forge Plan — M1: Core Hardening, Live LLM Benchmarks & Repo/Doc Sync, Non-goals, Reuse, Steps (commit-sized, each ends with a check)
 
-### Community 235 - "Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol"
+### Community 235 - "Forge Plan — M2: Standout Feature #1 (Counterfactual Policy Simulator)"
 Cohesion: 0.50
-Nodes (4): Acceptance checks, Forge Plan — Phase 0.5: grounding, Graphify, and phase protocol, Rollback, Stages
+Nodes (4): Acceptance criteria (command-checkable), Forge Plan — M2: Standout Feature #1 (Counterfactual Policy Simulator), Non-goals, Steps (commit-sized)
 
 ### Community 281 - "Scalability — TrustChain AI"
 Cohesion: 0.15
@@ -670,16 +670,16 @@ Nodes (21): 1. API-level E2E results (45/45), 2. Viewer static verification, 3. 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `v()` connect `a` to `chart.umd.min.js`, `n`, `Graph`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **What connects `ai`, `@anthropic-ai/sdk`, `@google/genai` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `dagre.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.025967540574282147 - nodes in this community are weakly interconnected._
 - **Why does `dfs()` connect `Graph` to `dagre.min.js`, `.node`, `feasibleTree`, `a`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Should `test_trace_api.py` be split into smaller, more focused modules?**
   _Cohesion score 0.11260504201680673 - nodes in this community are weakly interconnected._
-- **Why does `evaluate_observations()` connect `pack_evals.py` to `Reuse`, `app/cli.py`, `agent_trace.py`, `evaluate_observations`, `graph_store.py`, `packs.py`, `TrustChain AI — Detailed Issues, Architecture Cleanup & Upgrade Plan`, `Verified baseline (what the agent confirmed on 3 Dec 2026)`, `EvidenceGraph`, `get_conn`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+- **Why does `evaluate_observations()` connect `pack_evals.py` to `app/cli.py`, `agent_trace.py`, `evaluate_observations`, `graph_store.py`, `packs.py`, `TrustChain AI — Detailed Issues, Architecture Cleanup & Upgrade Plan`, `Forge Plan — M2: Standout Feature #1 (Counterfactual Policy Simulator)`, `Verified baseline (what the agent confirmed on 3 Dec 2026)`, `EvidenceGraph`, `get_conn`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Should `chart.umd.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.031138228487271196 - nodes in this community are weakly interconnected._

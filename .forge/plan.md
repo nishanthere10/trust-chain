@@ -599,4 +599,4 @@ Flow: plan -> build -> test -> check -> verify -> polish
 - [x] Check: scripts/e2e_live.py 45/45 checks; live ETag 304 with an empty body.
 - [x] Verify: headless Edge at 1440 (light/dark) and 390 (light) - no horizontal overflow; live poll produced 304s in the server log.
 - [x] Docs: docs/scalability.md, current-update.md section 8.
-- [ ] Polish: commit + push.
+- [x] Polish: commit + push (4d3dbea).

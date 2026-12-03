@@ -1,8 +1,8 @@
 {
   ".forge/plan.md": {
-    "mtime": 1796295982.6747873,
-    "seen": 1796296047.1928508,
-    "ast_hash": "ef81c1d2b69a982763e75d0a21bf4807",
+    "mtime": 1796296107.3862479,
+    "seen": 1796296123.3201995,
+    "ast_hash": "02b34d16d97088c258d43e02329b88d6",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -879,12 +879,6 @@
     "mtime": 1796293456.3858652,
     "seen": 1796295334.713476,
     "ast_hash": "8bd3ece19058b1939f1086488b42a75e",
-    "semantic_hash": ""
-  },
-  "trustchain-ai/.forge/e2e.json": {
-    "mtime": 1796295464.6106455,
-    "seen": 1796296047.172389,
-    "ast_hash": "96ec470bd3bb8b816827cf1eb9aefd30",
     "semantic_hash": ""
   },
   "packages/sdk-ts/package-lock.json": {
