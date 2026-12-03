@@ -429,3 +429,55 @@ git checkout demo.sh docs/benchmark.md 2>/dev/null || true
 - [x] **Verify (API/CLI/MCP)** — ran `examples/ts-coding-agent/demo.mjs` and live stdio `examples/mcp-client/demo_mcp_client.py`; **Browser visual check unverified** (Chrome DevTools remote debugging `DevToolsActivePort` not enabled on host).
 - [x] **Review & Polish** — fixed Cypher parameter binding in `graph_store.py`, regex validation in `packs.py`, `422` handling in `routes.py`, `engineUrl` scheme validation in `remoteBridge.ts`, and `viewer.html` 44px touch targets + SVG edges + async/error/empty states + URL sync.
 - [x] **Graph & Update** — `graphify update .` refreshed; `current-update.md §8` updated.
+
+---
+
+# Forge Plan — M1: Core Hardening, Live LLM Benchmarks & Repo/Doc Sync
+
+**Started:** 3 Dec 2026
+**Flow:** risky/full (`plan → build → test → check → verify → review → polish`) — auth/secrets surface; stop for approval at plan (granted by user: "start the M1") and before ship.
+**Goal (from `.forge/standout-plan/01-milestone-1-hardening.md`):** scoped single-use approval leases, `human_*` bucket precision, spoofable-`Host` auth fix (+ `/mcp` guard), MCP once-per-path DB init, non-blocking async LLM, TS regex parity + lock safety, measured benchmark/doc sync.
+
+## Acceptance criteria (each command-checkable)
+
+- `cd trustchain-ai && uv run pytest tests/test_milestone1_hardening.py -v` passes: spoofed `Host` → 401; git_push lease unblocks once then re-blocks; force_push/destructive stay blocked; outcome buckets under domain action, never `human_approve`; MCP init once per path; `/mcp` 401 on non-loopback.
+- `uv run pytest -v` → 0 failures (existing suite + new).
+- `cd packages/sdk-ts && npm test` → 0 failures (existing + new redaction/lock tests).
+- `uv run python -m compileall -q app scripts tests` and `scripts/validate_seed.py` exit 0.
+- `& "$env:USERPROFILE\.local\bin\graphify.exe" update .` includes new files.
+- Commit `fix(security,learning): scope approval leases and harden auth` (+ separate `docs` commit) pushed to `origin/main`.
+
+## Non-goals
+
+- V1→V2 DomainPack rewrite, viewer Vite split, AST taint, OTel bridge, Kuzu outbox, dep-group split (roadmap).
+- `caution_delta` decay (keep monotonic).
+
+## Reuse
+
+- `app/db.py:begin_immediate`, `app/domain/trace.py` helpers, `app/domain/trace_learning.py` as-is, existing `conftest.py` fixtures (`seeded_db`, `rag_index`), `_check_admin_token` pattern.
+
+## Steps (commit-sized, each ends with a check)
+
+- [ ] 1. Baseline: record real pytest/npm counts; write `tests/test_milestone1_hardening.py` (red).
+- [ ] 2. Implement 1.1 scoped leases (`agent_trace.py`, `generic_eval.py`, `routes.py`, `viewer.html`); green targeted tests.
+- [ ] 3. Implement 1.2 bucket precision + 1.3 auth/loopback + `/mcp` guard; green full suite.
+- [ ] 4. Implement 1.4 MCP one-time init + async LLM + TS parity/lock; green pytest + npm.
+- [ ] 5. 1.5 live benchmarks (only if provider configured) + doc sync; graphify; commit + push.
+
+## Risks / unknowns
+
+- Auth change may break existing tests that relied on `Host` header → `testclient`+`PYTEST_CURRENT_TEST` exemption required; grep `tests/` for `approve`/`human_approve` first.
+- No live LLM provider → benchmark doc gets an honest "no provider" line, no fabricated numbers.
+
+## Verify plan
+
+- Real artifact: HTTP client with spoofed `Host` against a non-loopback `client.host` (unit via TestClient + direct `_check_admin_token`); lease lifecycle via real `commit_agent_step` chain; live `uvicorn` + Chrome for viewer approve flow (if time permits; else note unverified).
+
+## Rollback
+
+- Revert `agent_trace.py`/`generic_eval.py`/`routes.py`/`main.py`/`mcp/server.py`/`full_pipeline.py`/`localEngine.ts`/`client.ts`/`viewer.html`/tests to pre-M1 commit; no schema changes were made.
+
+## Assumptions
+
+- User's "start the M1" = plan approval; I will still stop before final commit/push for a ship check.
+- `asyncio.to_thread` (stdlib) preferred over `anyio` if anyio import is fragile in the pinned env.

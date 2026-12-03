@@ -21,6 +21,7 @@
 - RSS comes from `psutil.Process().memory_info().rss`; report app and Ollama separately.
 - CPU-only, no GPU. State that explicitly.
 - Ollama not installed; template path used for all scenarios. Tokens = 0. Ollama RSS = N/A.
+- Rechecked 3 Dec 2026 (M1): no cloud key configured and Ollama daemon unreachable, so the LLM path was not live-measured on this date; the numbers above remain the measured values from 2 Dec 2026. No token/latency figures were estimated or modeled.
 
 ---
 

@@ -271,6 +271,11 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 5 Dec 2026 | Phase 8 fresh-clone | Fresh clone → `uv sync` → `seed.py` → `pytest -q` → **73 passed, 3 skipped** |
 | 5 Dec 2026 | `graphify update .` (Phase 7/8) | 1101 nodes, 1838 edges, 72 communities |
 | 3 Dec 2026 | V2 Agentic + MCP + TS SDK + Forge/UI Audit | Python `pytest -v`: **94 passed, 3 skipped**; TS `vitest`: **4 passed** (`tsc` + `tsup` ESM/CJS/DTS clean); `validate_seed.py` PASS; `compileall` + secret scan clean; fixed parameterized Cypher (`graph_store.py`), pack regex validation (`packs.py`), and `viewer.html` 44px touch targets + SVG edges + async states + URL sync (live Chrome visual check unverified: `DevToolsActivePort` not enabled). |
+| 3 Dec 2026 | M1 baseline recorded | Python `pytest -q`: **107 passed, 3 skipped** (Ollama absent) in 202s; TS `vitest`: **7 passed**. Matches plan baseline `f79757d` counts. |
+| 3 Dec 2026 | M1 hardening tests | `tests/test_milestone1_hardening.py`: **10/10 passed** — spoofed `Host` → 401; `approve_run` scoped single-use lease (git_push unblocks once, then re-blocks; force_push/destructive stay blocked); outcome buckets under domain action (never `human_approve`); MCP `_ensure_db` once per DB path; `/mcp` HTTP mount 401 on non-loopback. |
+| 3 Dec 2026 | M1 full suite | `uv run pytest -q`: **117 passed, 3 skipped** (107 baseline + 10 M1, 0 failures); `compileall -q` clean; `validate_seed.py` PASS (79 cases); TS `vitest`: **8 passed** (redaction parity bearer/SSN/Aadhaar + lockfile cleanup); `tsc --noEmit` clean. |
+| 3 Dec 2026 | M1 live LLM provider check | `available_providers()`: no cloud key configured, Ollama daemon unreachable → no live token/latency measurement possible; `docs/benchmark.md` records the honest "no provider on 3 Dec 2026" note, existing measured numbers unchanged. |
+| 3 Dec 2026 | `graphify update .` (M1) | Rebuilt: 2930 nodes, 6061 edges, 229 communities; new `test_milestone1_hardening.py` etc. in graph. |
 
 ---
 
@@ -327,7 +332,7 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 
 **TrustChain AI — SNH SpectoV 2026, Problem `SNH-AI-05`, Reg `SNH-YLVDNAQT`**
 
-### Project Status: **COMPLETE — READY FOR SUBMISSION**
+### Project Status: **IN PROGRESS (M1 hardening done; M2–M3 + submission artifacts remain)**
 
 | Phase | Description | Status | Commit |
 |-------|-------------|--------|--------|
@@ -386,4 +391,4 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 
 ---
 
-*Status: **IN PROGRESS (Dev Freeze 6 Dec 2026)** — Core engine, V2 agent runs/MCP/SDK, and V3 trace learning/eval fixes verified; live Chrome walkthrough, 2–3 scenario token/latency benchmarks, PPT, and demo video remain.*
+*Status: **IN PROGRESS — M1 hardening complete, M2/M3 in flight toward the 6 Dec 2026 freeze.** Core engine, V2 agent runs/MCP/SDK verified (117 Python + 8 TS tests green, 3 Ollama skipped); M1 scoped approval leases + auth hardening + MCP/async/TS fixes done; Counterfactual Policy Simulator (M2), MCP proxy firewall (M3), live Chrome walkthrough, 2–3 scenario token/latency benchmarks (blocked: no live provider configured), PPT, and demo video remain.*
