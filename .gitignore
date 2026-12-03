@@ -36,5 +36,8 @@ dist/
 .DS_Store
 Thumbs.db
 
+# Generated graphify output
+/graphify-out/
+
 # check_viewer_js.py extraction artifact
 viewer_scripts.js
