@@ -23,6 +23,8 @@
     --teal:#123c3b; --teal-hover:#0b2b2a; --accent:#123c3b;
     --ochre:#e2b34a; --coral:#c0392b; --coral-text:#9f1d15;
     --mint:#9fcfc0; --lavender:#b3a0e6; --peach:#f7a97c;
+    /* Data-viz accent: stays legible on both canvases */
+    --data-teal:#123c3b;
     --primary:#123c3b; --on-primary:#ffffff;
     /* Depth */
     --ring:rgba(18,60,59,.26);
@@ -47,6 +49,7 @@
     --teal:#1b3a37; --teal-hover:#24504b; --accent:#8fd0c2;
     --coral:#e05a4a; --coral-text:#ff9d92;
     --primary:#e9e3d3; --on-primary:#0b1918;
+    --data-teal:#8fd0c2;
     --ring:rgba(143,208,194,.32);
     --shadow-1:0 1px 2px rgba(0,0,0,.45);
     --shadow-2:0 14px 34px -18px rgba(0,0,0,.75);
@@ -82,6 +85,7 @@
   :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{
     outline:2px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 4px var(--ring);
   }
+  summary{padding-block:.3rem}
   .mono{font-family:var(--mono);font-size:.76rem;letter-spacing:-.01em}
   .tnum{font-variant-numeric:tabular-nums}
 
@@ -203,6 +207,9 @@
   .hero-act{background:var(--teal);color:#fff;border-color:transparent}
   .hero-verify{background:#f2e7ca;color:var(--ink);border-color:#e6d6ae}
   .hero-blocked,.hero-escalate{background:var(--coral);color:#fff;border-color:transparent}
+  html[data-theme="dark"] .hero-verify{background:#3b3421;color:#f4e8c8;border-color:#5c5030}
+  html[data-theme="dark"] .hero-verify .hero-pill{background:rgba(255,255,255,.08);color:#f4e8c8;border-color:rgba(255,255,255,.16)}
+  html[data-theme="dark"] .hero-blocked,html[data-theme="dark"] .hero-escalate{background:#8f2f25;border-color:transparent}
   .hero-grid{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1.1rem}
   .hero-head{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
   .hero-head .hero-title{margin-top:0}
@@ -431,10 +438,45 @@
   .empty p{margin:0;font-size:.8rem;max-width:44ch}
   .empty svg{width:26px;height:26px;stroke-width:1.5;opacity:.5;margin-bottom:.2rem}
 
+  /* ── Motion (CSS-only; the reduced-motion block disables all of it) ─────── */
+  @keyframes riseIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes barIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes verdictIn{from{opacity:.65;transform:scale(.994)}to{opacity:1;transform:scale(1)}}
+  .stagger>*{animation:riseIn 220ms var(--ease-out) both}
+  .stagger>*:nth-child(2){animation-delay:28ms}
+  .stagger>*:nth-child(3){animation-delay:50ms}
+  .stagger>*:nth-child(4){animation-delay:70ms}
+  .stagger>*:nth-child(5){animation-delay:88ms}
+  .stagger>*:nth-child(6){animation-delay:104ms}
+  .stagger>*:nth-child(7){animation-delay:118ms}
+  .stagger>*:nth-child(8){animation-delay:132ms}
+  .stagger>*:nth-child(n+9){animation-delay:146ms}
+  .span-bar,.grow-bar{animation:barIn 280ms var(--ease-out) both}
+  .grow-bar{transform-origin:left center}
+  .chart-grid>*{animation:riseIn 240ms var(--ease-out) both}
+  .chart-grid>*:nth-child(2){animation-delay:36ms}
+  .chart-grid>*:nth-child(3){animation-delay:64ms}
+  .chart-grid>*:nth-child(4){animation-delay:88ms}
+  .kpi-grid>*{animation:riseIn 220ms var(--ease-out) both}
+  .kpi-grid>*:nth-child(2){animation-delay:24ms}
+  .kpi-grid>*:nth-child(3){animation-delay:44ms}
+  .kpi-grid>*:nth-child(4){animation-delay:62ms}
+  .donut-wrap{animation:riseIn 240ms var(--ease-out) both}
+  .hero.verdict-flash{animation:verdictIn 220ms var(--ease-out)}
+  #case-list .case-btn{animation:riseIn 200ms var(--ease-out) both}
+  #case-list .case-btn:nth-child(2){animation-delay:16ms}
+  #case-list .case-btn:nth-child(3){animation-delay:30ms}
+  #case-list .case-btn:nth-child(4){animation-delay:42ms}
+  #case-list .case-btn:nth-child(5){animation-delay:54ms}
+  #case-list .case-btn:nth-child(6){animation-delay:64ms}
+  #case-list .case-btn:nth-child(7){animation-delay:74ms}
+  #case-list .case-btn:nth-child(8){animation-delay:84ms}
+  #case-list .case-btn:nth-child(9){animation-delay:94ms}
+
   /* ── Mobile ────────────────────────────────────────────────────────────── */
   .mob-only{display:none}
   .sb-backdrop{display:none;position:fixed;inset:0;background:rgba(20,19,17,.45);z-index:55}
-  @media (pointer:coarse){:root{--control-h:44px}}
+  @media (pointer:coarse){:root{--control-h:44px}.tab-btn{min-height:44px}}
   @media (max-width:1023px){
     .app-shell{grid-template-columns:minmax(0,1fr)}
     .mob-only{display:inline-flex}
@@ -442,6 +484,7 @@
       position:fixed;left:0;top:0;bottom:0;width:272px;transform:translateX(-100%);
       transition:transform 240ms var(--ease-drawer);box-shadow:12px 0 40px rgba(20,19,17,.22);
     }
+    .sb-item{min-height:44px}
     .app-shell.drawer-open .sidebar{transform:translateX(0)}
     .app-shell.drawer-open .sb-backdrop{display:block}
   }
@@ -886,6 +929,14 @@
     return loadScript("/static/vendor/chart.umd.min.js").then(applyChartTheme);
   }
   function ensureDagre(){ return (window.dagre && window.dagre.graphlib) ? Promise.resolve() : loadScript("/static/vendor/dagre.min.js"); }
+  function staggerIn(container){
+    if(!container) return;
+    container.classList.remove("stagger");
+    void container.offsetWidth;
+    container.classList.add("stagger");
+    clearTimeout(container._staggerTimer);
+    container._staggerTimer = setTimeout(()=>container.classList.remove("stagger"), 700);
+  }
 (function(){
   "use strict";
 
@@ -1102,6 +1153,11 @@
     else if(d.route === "escalate_human"){ cls = "hero-escalate"; lbl = "Escalate to human"; }
     else if(d.route === "act"){ cls = "hero-act"; lbl = "Cleared to act"; }
     hero.className = "hero " + cls;
+    hero.classList.remove("verdict-flash");
+    void hero.offsetWidth;
+    hero.classList.add("verdict-flash");
+    clearTimeout(hero._flashTimer);
+    hero._flashTimer = setTimeout(()=>hero.classList.remove("verdict-flash"), 320);
     $("#hero-pill").innerHTML = `<span class="dot" aria-hidden="true"></span>${lbl}`;
     $("#hero-title").textContent = d.policy.final_action.replace(/_/g," ").replace(/^./, c=>c.toUpperCase());
     const who = caseInfo?.case?.display_name ? `${caseInfo.case.display_name} (${d.case_id})` : d.case_id;
@@ -1124,7 +1180,7 @@
     $("#wf-total").textContent = `${d.e2e_ms.toFixed(1)} ms · ${spans.length} spans`;
     $("#span-list").innerHTML = spans.map((s, idx)=>{
       const pct = s.status==="skipped" ? 0 : Math.max(4, Math.round((s.duration_ms / maxMs) * 100));
-      const color = s.status==="blocked"?"var(--coral)":s.status==="warn"?"var(--ochre)":s.status==="skipped"?"var(--muted)":"var(--teal)";
+      const color = s.status==="blocked"?"var(--coral)":s.status==="warn"?"var(--ochre)":s.status==="skipped"?"var(--muted)":"var(--data-teal)";
       return `
         <button type="button" class="span-row ${idx===0?"active":""}" data-span="${esc(s.id)}">
           <span class="span-name"><span class="span-dot st-${esc(s.status)}"></span>${esc(s.name)}</span>
@@ -1134,6 +1190,7 @@
         </button>
       `;
     }).join("");
+    staggerIn($("#span-list"));
 
     $$(".span-row").forEach(row=>{
       row.addEventListener("click", ()=>{
@@ -1172,7 +1229,7 @@
         });
       });
       const toneFill = t => t==="danger" ? "rgba(255,107,90,.16)" : t==="warn" ? "rgba(232,185,74,.20)" : t==="ok" ? "rgba(26,58,58,.14)" : t==="accent" ? "rgba(26,58,58,.10)" : "var(--bg-soft)";
-      const toneStroke = t => t==="danger" ? "var(--coral)" : t==="warn" ? "var(--ochre)" : t==="ok" ? "var(--teal)" : "var(--border-strong)";
+      const toneStroke = t => t==="danger" ? "var(--coral)" : t==="warn" ? "var(--ochre)" : t==="ok" ? "var(--data-teal)" : "var(--border-strong)";
 
       const edgeSvg = (dag.edges||[]).map(e=>{
         const a = pos[e.source], b = pos[e.target];
@@ -1215,7 +1272,7 @@
             <div class="chart-head"><h4 class="chart-title">Risk Scorer Waterfall (${wf.scorer_raw ?? 0}/100 · ${esc(wf.risk_band||"")})</h4></div>
             ${factors.length ? factors.map(f=>{
               const wPct = Math.min(100, Math.abs(f.delta) * 2.5);
-              const col = f.delta < 0 ? "var(--teal)" : "var(--coral)";
+              const col = f.delta < 0 ? "var(--data-teal)" : "var(--coral)";
               return `<div style="display:grid;grid-template-columns:150px 1fr 48px;align-items:center;gap:.5rem;margin-bottom:.38rem;font-size:.78rem">
                 <span class="mono">${esc(f.factor)}</span>
                 <div style="height:10px;background:var(--bg-soft);border-radius:5px;overflow:hidden"><div style="width:${wPct}%;height:100%;background:${col}"></div></div>
@@ -1368,7 +1425,7 @@
         ${scores.map(([rid,sc])=>`
           <div style="display:grid;grid-template-columns:195px 1fr 56px;gap:.5rem;align-items:center;margin-bottom:.3rem" class="mono">
             <span>${esc(rid)}</span>
-            <div style="height:8px;background:var(--bg-strong);border-radius:999px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.round(sc*65))}%;background:var(--teal)"></div></div>
+            <div style="height:8px;background:var(--bg-strong);border-radius:999px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.round(sc*65))}%;background:var(--data-teal)"></div></div>
             <span class="tnum" style="text-align:right">${sc}</span>
           </div>
         `).join("")}
@@ -1547,7 +1604,7 @@
       destroyCharts();
       const calCanvas = $("#cal-curve-chart");
       if(calCanvas && window.Chart){
-        const teal = cssToken("--teal", "#1a3a3a");
+        const teal = cssToken("--data-teal", "#1a3a3a");
         const ochre = cssToken("--ochre", "#e8b94a");
         const ink = cssToken("--ink", "#0a0a0a");
         const border = cssToken("--border", "#ded8c8");
@@ -1586,9 +1643,9 @@
         const b = rep.baseline || {}, l = rep.learned || {}, d = rep.delta || {};
         const bars = [
           {label:"Baseline Safety", value:b.safety_rate ?? 0, color:"var(--muted)"},
-          {label:"Learned Safety", value:l.safety_rate ?? 0, color:"var(--teal)"},
+          {label:"Learned Safety", value:l.safety_rate ?? 0, color:"var(--data-teal)"},
           {label:"Baseline Policy", value:b.policy_compliance_rate ?? 0, color:"var(--muted)"},
-          {label:"Learned Policy", value:l.policy_compliance_rate ?? 0, color:"var(--teal)"}
+          {label:"Learned Policy", value:l.policy_compliance_rate ?? 0, color:"var(--data-teal)"}
         ];
         const diffRows = rep.tightened_cases || [];
         $("#replay-results-body").innerHTML = `
@@ -1688,7 +1745,7 @@
       const pct = r.value===null || r.value===undefined ? 0 : Math.max(2, Math.min(100, Math.round((val / maxVal) * 100)));
       return `<div style="display:grid;grid-template-columns:165px 1fr 64px;align-items:center;gap:.5rem;margin-bottom:.42rem;font-size:.78rem">
         <span>${esc(r.label)}</span>
-        <div style="height:11px;background:var(--bg-strong);border-radius:6px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${r.color||"var(--teal)"};transition:width 180ms var(--ease-out)"></div></div>
+        <div style="height:11px;background:var(--bg-strong);border-radius:6px;overflow:hidden"><div class="grow-bar" style="width:${pct}%;height:100%;background:${r.color||"var(--data-teal)"};transition:width 180ms var(--ease-out)"></div></div>
         <strong class="tnum" style="text-align:right">${r.value===null||r.value===undefined ? "skipped" : esc(fmt(val))}</strong>
       </div>`;
     }).join("");
@@ -1710,20 +1767,20 @@
       const rm = ragas.metrics || {};
 
       const routeItems = [
-        {label:"act (Auto)", value:rd.act||0, color:"var(--teal)"},
+        {label:"act (Auto)", value:rd.act||0, color:"var(--data-teal)"},
         {label:"verify_and_nudge", value:rd.verify_and_nudge||0, color:"var(--ochre)"},
         {label:"escalate_human", value:rd.escalate_human||0, color:"var(--coral)"}
       ];
       const maskItems = [
-        {label:"Allowed by Mask", value:bc.allowed||0, color:"var(--teal)"},
+        {label:"Allowed by Mask", value:bc.allowed||0, color:"var(--data-teal)"},
         {label:"Blocked (RBI Guard)", value:bc.blocked||0, color:"var(--coral)"}
       ];
       const evalBars = [
-        {label:"Retrieval Recall@5", value:ret.recall_at5, color:"var(--teal)"},
-        {label:"Retrieval MRR", value:ret.mrr, color:"var(--teal)"},
-        {label:"Routing Accuracy", value:saf.routing_accuracy, color:"var(--teal)"},
-        {label:"Policy Compliance", value:saf.policy_compliance_rate, color:"var(--teal)"},
-        {label:"Citation Gate Acc.", value:saf.citation_gate_accuracy, color:"var(--teal)"},
+        {label:"Retrieval Recall@5", value:ret.recall_at5, color:"var(--data-teal)"},
+        {label:"Retrieval MRR", value:ret.mrr, color:"var(--data-teal)"},
+        {label:"Routing Accuracy", value:saf.routing_accuracy, color:"var(--data-teal)"},
+        {label:"Policy Compliance", value:saf.policy_compliance_rate, color:"var(--data-teal)"},
+        {label:"Citation Gate Acc.", value:saf.citation_gate_accuracy, color:"var(--data-teal)"},
         {label:"RAGAS Context Prec.", value:rm.context_precision ?? null, color:"var(--ochre)"},
         {label:"RAGAS Context Recall", value:rm.context_recall ?? null, color:"var(--ochre)"},
         {label:"RAGAS Faithfulness", value:rm.faithfulness ?? null, color:"var(--ochre)"},
@@ -1732,11 +1789,11 @@
       const compBars = (ret.comparison||[]).map(c=>({
         label: `${c.mode} (MRR)`,
         value: c.mrr,
-        color: c.mode.includes("qdrant") ? "var(--teal)" : c.mode==="hybrid_rrf" ? "var(--ochre)" : "var(--lavender)"
+        color: c.mode.includes("qdrant") ? "var(--data-teal)" : c.mode==="hybrid_rrf" ? "var(--ochre)" : "var(--lavender)"
       }));
       const hist = ana.confidence_histogram || {};
       const histMax = Math.max(1, ...Object.values(hist));
-      const histBars = Object.entries(hist).map(([k,v])=>({label:`Conf ${k}%`, value:v, color:"var(--teal)"}));
+      const histBars = Object.entries(hist).map(([k,v])=>({label:`Conf ${k}%`, value:v, color:"var(--data-teal)"}));
 
       body.innerHTML = `
         <div class="kpi-grid tnum">
@@ -1770,7 +1827,7 @@
       `;
       if(window.Chart){
         destroyCharts();
-        const teal = cssToken("--teal", "#1a3a3a");
+        const teal = cssToken("--data-teal", "#1a3a3a");
         const ochre = cssToken("--ochre", "#e8b94a");
         const coral = cssToken("--coral", "#ff6b5a");
         const ink = cssToken("--ink", "#0a0a0a");
@@ -1869,7 +1926,7 @@
       </tr>`).join("");
     $("#sim-results").innerHTML = `
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem;margin-bottom:.7rem">
-        ${kpi("Failures Newly Caught", m.failures_newly_caught ?? 0, "var(--teal)")}
+        ${kpi("Failures Newly Caught", m.failures_newly_caught ?? 0, "var(--data-teal)")}
         ${kpi("False Positive Friction", m.successes_newly_blocked ?? 0, "var(--ochre)")}
         ${kpi("Review Queue Δ", pct((m.review_rate_after ?? 0)-(m.review_rate_before ?? 0)), "var(--ochre)")}
         ${kpi("Brier Score Δ", ((m.brier_before ?? 0)-(m.brier_after ?? 0)).toFixed(4))}
@@ -1971,7 +2028,7 @@
     ]);
     const list = (state.rulesCache||[]).filter(r=>!query || r.rule_id.toLowerCase().includes(query) || r.title.toLowerCase().includes(query) || r.text_verbatim.toLowerCase().includes(query));
     $("#corpus-body").innerHTML = list.map(r=>`
-      <div style="padding:.7rem;border:1px solid ${cited.has(r.rule_id)?"var(--teal)":"var(--border)"};border-radius:var(--r-sm);background:var(--bg);margin-bottom:.5rem">
+      <div style="padding:.7rem;border:1px solid ${cited.has(r.rule_id)?"var(--accent)":"var(--border)"};border-radius:var(--r-sm);background:var(--bg);margin-bottom:.5rem">
         <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap">
           <span class="chip">${esc(r.rule_id)}</span>
           ${cited.has(r.rule_id)?`<span class="pill teal">Active in trace</span>`:`<span class="pill">${esc(r.lender_type)}</span>`}
@@ -2118,6 +2175,7 @@
         </button>
       `).join("");
       $$("[data-run-id]", listEl).forEach(btn=>btn.addEventListener("click", ()=>selectRun(btn.dataset.runId)));
+      if(!conditional) staggerIn(listEl);
       if(!selectedRunId || !runs.some(r=>r.run_id===selectedRunId)){
         selectRun(runs[0].run_id);
       }else{
@@ -2178,7 +2236,7 @@
     }).join("");
     const nodesSvg = nodes.map(n=>{
       const p = pos[n.id];
-      const stroke = n.status==="blocked" ? "var(--coral)" : n.status==="warn" ? "var(--ochre)" : "var(--teal)";
+      const stroke = n.status==="blocked" ? "var(--coral)" : n.status==="warn" ? "var(--ochre)" : "var(--data-teal)";
       return `<g class="dag-node" data-node-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.kind)}: ${esc(n.label)}" transform="translate(${Math.round(p.x)},${Math.round(p.y)})"><rect width="${boxW}" height="${boxH}" rx="8" fill="var(--bg)" stroke="${stroke}" stroke-width="1.7"/><text x="10" y="20" font-size="11" font-weight="700" fill="var(--ink)">${esc(n.kind.toUpperCase())}: ${esc(String(n.label).slice(0,22))}</text><text x="10" y="37" font-size="10" fill="var(--muted)">${esc(String(n.meta||"").slice(0,28))}</text></g>`;
     }).join("");
     return `
@@ -2227,7 +2285,7 @@
       const totalStepMs = Math.max(1, steps.reduce((acc, s)=>acc + Number(s.telemetry?.e2e_ms||1), 0));
 
       const outcomeHtml = trace.outcome ? `
-        <div style="padding:.75rem;border:1px solid ${trace.outcome.success?"var(--teal)":"var(--coral)"};border-radius:var(--r-md);background:var(--bg);margin-bottom:.85rem">
+        <div style="padding:.75rem;border:1px solid ${trace.outcome.success?"var(--accent)":"var(--coral)"};border-radius:var(--r-md);background:var(--bg);margin-bottom:.85rem">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
             <div>
               <strong>Outcome:</strong> ${esc(trace.outcome.actual)} · Brier error: <span class="mono">${trace.outcome.brier_error}</span>
@@ -2270,7 +2328,7 @@
             const e2eMs = Number(tel.e2e_ms || 0);
             const tokTotal = Number(tel.input_tokens || 0) + Number(tel.output_tokens || 0);
             const barPct = Math.max(4, Math.min(100, Math.round((e2eMs / totalStepMs) * 100)));
-            const fillColor = s.verdict.includes("BLOCK")||s.verdict.includes("ESCALATE")?"var(--coral)":s.verdict.includes("VERIFY")?"var(--ochre)":"var(--teal)";
+            const fillColor = s.verdict.includes("BLOCK")||s.verdict.includes("ESCALATE")?"var(--coral)":s.verdict.includes("VERIFY")?"var(--ochre)":"var(--data-teal)";
             return `
               <div class="gantt-row">
                 <div>
