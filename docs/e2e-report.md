@@ -172,6 +172,7 @@ Live Canvas surface (no behaviour/API change):
 | Selected node | accent stroke + glow (`--ring`) |
 | Canvas entrance | `flowRiseIn` (260ms, stagger ≤7 children) |
 | Drag pan | de-duplicated `applyFlowDrag` (single apply path, rAF throttle kept) |
+| Detail card | status pill in header + token-total stat; `statusWord` scoping bug found by CDP harness and fixed |
 | Reduced motion | entrance/transition still gated by global `prefers-reduced-motion` block |
 | Headless Edge CDP (`.forge/canvas-cdp.mjs`) | **68/68 passed** |
 | `scripts/check_viewer_js.py` | `node --check` rc=0 |
