@@ -39,5 +39,8 @@ Thumbs.db
 # Generated graphify output
 /graphify-out/
 
+# Generated Forge browser screenshots
+/.forge/*.png
+
 # check_viewer_js.py extraction artifact
 viewer_scripts.js
