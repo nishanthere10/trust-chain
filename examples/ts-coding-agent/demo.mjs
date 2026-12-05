@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createTrustChain, traceStep } from "../../packages/sdk-ts/dist/index.js";
+import { createTrustChain, traceStep } from "../../trustchain/packages/sdk-ts/dist/index.js";
 
 const dir = mkdtempSync(join(tmpdir(), "tc-demo-"));
 const hmacKey = "0123456789abcdef".repeat(4);

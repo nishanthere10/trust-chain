@@ -1,91 +1,65 @@
-# TrustChain AI — Documentation Index
+# TrustChain AI — documentation index
 
-**Last reviewed:** 2 Dec 2026.
-**Read order for a new agent:** `../current-update.md` → `../graphify-out/GRAPH_REPORT.md` → `../requirements/00-index.md` → `../requirements/01-prd.md` → this folder.
-**Operating rules:** `../AGENTS.md` and `../current-update.md` define the Forge, Graphify, and UI loops.
+**Last reviewed:** 5 Dec 2026. **Submission target:** 6 Dec 2026, noon IST.
 
----
+## Source-of-truth hierarchy
 
-## 1. Source-of-truth hierarchy
+1. [`../requirements/01-prd.md`](../requirements/01-prd.md) — product scope and acceptance; authoritative.
+2. [`adr/0001-domain-agnostic-debug-traces.md`](adr/0001-domain-agnostic-debug-traces.md) — generic event, API, privacy, authentication, integrity, and retention contract.
+3. [`techstack.md`](techstack.md), [`schema.md`](schema.md), and [`api-design.md`](api-design.md) — implementation/runtime contracts. Legacy engine behavior remains documented for compatibility.
+4. [`frontend-design.md`](frontend-design.md) and [`DESIGN.md`](DESIGN.md) — viewer adaptation and visual reference; not behavior specifications.
+5. [`current-update.md`](../current-update.md) and [`../AGENTS.md`](../AGENTS.md) — operational state and agent workflow, not normative product requirements.
 
-1. **`../requirements/01-prd.md`** — product scope and acceptance; it wins on conflict.
-2. **`../requirements/design.md`** — legacy decision-engine behavior: D2 routing, D9 mapping, D19 confidence, D20 retrieval.
-3. **`adr/`** — approved cross-cutting decisions, including the generic trace contract; ADRs must not contradict the PRD.
-4. **`techstack.md`** — stack, dependencies, model config, env, budgets.
-5. **`schema.md`** — legacy and additive tables, DDL, hash-chain contracts.
-6. **`api-design.md`** — legacy and generic HTTP contracts, errors, endpoint map.
-7. **`frontend-design.md`** — viewer adaptation of the visual system.
-8. **`DESIGN.md`** — visual language (Clay analysis). **Not** a behaviour spec.
+`DESIGN.md` (uppercase) is visual reference. `../requirements/design.md` (lowercase) documents the legacy deterministic engine. Do not conflate them.
 
-> **Naming gotcha:** `DESIGN.md` (uppercase) is the **visual** design system. `../requirements/design.md` (lowercase, **D2, D9, D19, D20 locked**) is **behaviour**. Do not treat them as the same file.
+## Developer website
 
-### 1.1 Operational docs (not normative)
+The static product and SDK landing page is [`../index.html`](../index.html), and the browser documentation portal is [`index.html`](index.html) at `/docs/`. Portal routes use `/docs/?page=<slug>` and render original Markdown. The public portal intentionally lists **developer setup and integration docs only**; it does not expose internal planning, submission, metrics, or design records. This repository index remains the broader source-of-truth map. The agent guide is also exposed as the fixed read-only MCP resource `trustchain://docs/agent-guide`; [`../llms.txt`](../llms.txt) is a static Markdown discovery index, not an MCP endpoint. Preview and browser-check instructions are in [`../apps/trustchain-site/README.md`](../apps/trustchain-site/README.md).
 
-| File | Role |
+## Developer docs exposed in the portal
+
+- [`developer-docs.md`](developer-docs.md) — curated developer doc map.
+- [`getting-started.md`](getting-started.md) — local server and first trace quickstart.
+- [`agent-guide.md`](agent-guide.md) — agent integration and MCP setup/gotchas; available as an MCP resource.
+- [`developer-guide.md`](developer-guide.md), the Python/TypeScript SDK READMEs, [`api-design.md`](api-design.md), [`adr/0001-domain-agnostic-debug-traces.md`](adr/0001-domain-agnostic-debug-traces.md), [`schema.md`](schema.md), and [`threat-model.md`](threat-model.md) — implementation references.
+
+## Repository documentation index
+
+| Document | Purpose |
 |---|---|
-| `../current-update.md` | Live phase state, open decisions, evidence log, Forge/Graphify/UI protocol |
-| `../AGENTS.md` | Agent operating rules; read before every phase |
-| `../graphify-out/GRAPH_REPORT.md` | Existing code/doc graph summary; refresh only when the owner asks |
-| `../requirements/` | Numbered context pack: PRD, build prompt, research, RBI corpus, submission rules |
+| [`../README.md`](../README.md) | Product front door, repository layout, local run instructions |
+| [`../index.html`](../index.html) | Browser landing page with SDK setup, copyable quickstarts, and site navigation |
+| [`index.html`](index.html) | Searchable docs portal with a sidebar, article outline, and Markdown source links |
+| [`developer-guide.md`](developer-guide.md) | Integrate Python/TypeScript SDKs, custom metrics, privacy, and evaluation boundaries |
+| [`../apps/rbi-rag-chatbot/README.md`](../apps/rbi-rag-chatbot/README.md) | Fictional local RAG showcase and its model/retrieval setup |
+| [`trace-debugger-acceptance.md`](trace-debugger-acceptance.md) | Generic debugger acceptance matrix and evidence |
+| [`verification.md`](verification.md) | Test, live integration, browser evidence, and submission blockers |
+| [`benchmark.md`](benchmark.md) | Metric provenance; legacy benchmarks versus current chatbot stage evidence |
+| [`threat-model.md`](threat-model.md) | Security boundaries, residual risk, and safe deployment checklist |
+| [`qa.md`](qa.md) | Concise judge/developer questions and honest answers |
+| [`submission-checklist.md`](submission-checklist.md) | Eleven form fields, freeze gates, and outstanding owner actions |
+| [`ppt-outline.md`](ppt-outline.md) / [`video-script.md`](video-script.md) | Content plans only; actual PPT/video artifacts remain separate |
 
-These files describe **how work is done**, not **what the product must do**. The PRD is authoritative; the behavior, ADR, and implementation docs provide scoped detail.
+## Implementation and reference docs
 
----
+- [`api-design.md`](api-design.md) — legacy and generic HTTP contracts.
+- [`schema.md`](schema.md) — legacy and additive generic trace tables and signing.
+- [`techstack.md`](techstack.md) — repository runtime/dependency details; some sections describe legacy-only paths.
+- [`frontend-design.md`](frontend-design.md) — viewer tokens, interaction, accessibility.
+- [`provenance.md`](provenance.md) and [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) — AI/data/component disclosure.
+- [`scalability.md`](scalability.md) — current local storage baseline and migration considerations.
+- [`rubric-coverage.md`](rubric-coverage.md) — rubric map and compatibility scope.
+- [`trustchain-ai-updated-tech-stack.md`](trustchain-ai-updated-tech-stack.md) — post-hackathon migration reference, not current implementation.
 
-## 2. Files in this folder
+## Architecture in one paragraph
 
-| File | Status | Normative for |
-|---|---|---|
-| `techstack.md` | final for legacy engine; generic trace addendum active | runtime, deps, AI config, env, performance, reproducibility |
-| `schema.md` | final for legacy contracts; generic trace schema added | SQLite tables, DDL, hash chains, seed counts |
-| `api-design.md` | final legacy API plus generic trace routes | request/response, enums, errors, endpoint map |
-| `adr/0001-domain-agnostic-debug-traces.md` | accepted | generic trace schema, API, privacy, auth, limits, integrity, retention |
-| `trace-debugger-acceptance.md` | active | feature acceptance evidence and release status |
-| `frontend-design.md` | final | viewer tokens, timeline, states, accessibility |
-| `DESIGN.md` | reference | visual language only; not a behaviour spec |
-| `rubric-coverage.md` | audit | rubric mapping, feature matrix, AI checklist, risk register |
-| `benchmark.md` | template | measured runtime and RAG metrics; blank until measured |
-| `submission-checklist.md` | final | 11 form fields, PPT/video format, pre-submit tests, blockers |
-| `trustchain-ai-updated-tech-stack.md` | V2 reference | post-hackathon migration target |
-| `README.md` | this file | index and hierarchy |
+Python/TypeScript passive spans → local/self-hosted SQLite generic trace storage (`trustchain.debug.v1`) → paginated trace/event inspection and read-only playback → HMAC integrity verification. Metadata-only capture and secret redaction are defaults; no model/provider is called automatically. For SNH-AI-05, `examples/rbi-decision-agent/` explicitly correlates a generic SDK trace with the existing synthetic signed decision and outcome records, making evidence → decision → synthetic outcome → verified calibration inspectable in one viewer journey. The SDK remains generic and does not infer domain semantics; this caller-side bridge is an example, not automatic integration for every connected app. The isolated fictional RAG chatbot under `apps/rbi-rag-chatbot/` remains separate Python SDK compatibility evidence and depends on the public SDK/API, not TrustChain server internals. BM25, optional dense retrieval/reranking, and optional local generation are reported according to what actually ran.
 
----
+## Metric and claim boundaries
 
-## 3. The one-paragraph architecture
-
-Core product path: TypeScript/Python passive spans → local/self-hosted SQLite generic trace storage (`trustchain.debug.v1`) → paginated inspection and read-only playback → integrity verification. Metadata-only capture and secret redaction are defaults; there are no automatic provider calls. The existing deterministic loan-recovery decision pipeline remains a separate synthetic example with its own decision and agent-run HMAC chains; its routes, SDK gates, MCP, CLI, and viewer URLs are compatibility contracts. Optional narration is a later consented, separately derived text artifact.
-
----
-
-## 4. Decisions and locked defaults
-
-| ID | Decision | Default in the docs |
-|---|---|---|
-| G5 / D2 | Soft conflict routing | **Locked:** hard = `BALANCE_MISMATCH`, `DISTRESS_OVERRIDE`, or `CONFLICTING` at the same tier within Tier 1–2 (1/1 or 2/2); soft = all else; any conflict blocks `act`; soft caps at `verify_and_nudge` |
-| G8 / D10 | Calibration endpoint | Add `GET /api/v1/calibration` as route 8 (empty until outcomes) |
-| G1 / D11 | Case discovery | Viewer hardcodes the 3 demo IDs; no list route |
-| D9 | Insurance domain | **Locked** in `../requirements/design.md §0`: source-role mapping, mask no-op, seed C-0004 |
-| T9 | Clay design usage | Tokens only; no brand/assets/mascots |
-| G11 / D15 | Predicted label | `pay_within_48h` for automated contact; `no_prediction` for human review |
-| G12 / D16 | Conflict penalties | 18 / 0 / 5 / 20 / 25 by flag (proposed) |
-| G13 / D17 | TTLs + weekly cap | 24 h / 30 d / 7 d; cap 3 per 7 days (proposed) |
-| G14 / D18 | Balance-delta operator | Minor only when both below; mismatch when either at/above |
-| G15 / D19 | Confidence components | **Locked** in `../requirements/design.md` §3: Completeness, Agreement, Freshness, 0.85-vs-0.15 |
-| G16 / D20 | Retrieval stack | **Phase A locked:** `bm25s` + FastEmbed + RRF (k=60) top-5; **V2 adds** FlashRank + policy reranker after benchmark; RAGAS dev-only |
-| — | Demo shell | `demo.sh` via Git Bash or WSL |
-
----
-
-## 5. What is not here yet
-
-Measured numbers in `benchmark.md`; `ppt-outline.md`; `video-script.md`; `verification.md`; `threat-model.md`; `qa.md`; `provenance.md`. See `rubric-coverage.md` §8 for the owner of each. The submission form itself is covered by `submission-checklist.md`.
-
----
-
-## 6. Before any code
-
-0. Read `../current-update.md` and `../graphify-out/GRAPH_REPORT.md`; confirm the graph includes the current docs and a new/renamed/deleted file would trigger a rebuild.
-1. Read `../requirements/01-prd.md` §6 (12 features), §7 (architecture), §14 (timeline).
-2. Read `rubric-coverage.md` §2 and §6.
-3. All decisions are locked (D2, D9–D11, D15–D24); see `../current-update.md` §6. No sign-off remains before the skeleton.
-4. Only then start the skeleton (`app/main.py`, `schema.sql`, `seed.py`), running the Forge flow in `../AGENTS.md`.
+- TrustChain records telemetry supplied or measured by the SDK/application; it does not compute generic answer-quality evaluations.
+- Missing token/duration telemetry is unavailable, not zero. Reranker scores are not evaluation scores.
+- HMAC verifies signed stored records, not truthfulness or complete instrumentation.
+- The public RBI source corpus is real public text; chatbot interactions and all fixture/demo cases are synthetic.
+- Do not say “guaranteed compliant” or “world’s first”. The legacy five-product comparison has a narrow prescribed claim; it is not a claim against LangSmith/Langfuse or all observability products.
+- Actual PPT/PDF, video, Project ID confirmation, and repository access check remain owner/external actions. Deadline: **6 Dec 2026, noon IST**.

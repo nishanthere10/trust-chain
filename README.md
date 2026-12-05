@@ -1,85 +1,69 @@
 # TrustChain AI
 
-Self-auditing AI decision engine — **SNH SpectoV 2026**, AI track, **SNH-AI-05**.
+TrustChain is a developer-first, domain-agnostic layer for explicitly recording AI application traces, inspecting recorded events, replaying them without re-running work, and verifying stored-record integrity. The SDK is passive: it does not choose, block, approve, score, or change an application's result.
 
-Every decision carries the evidence used, the conflicts found, a calibrated confidence, the RBI rule that blocked it, a citation-gated draft, and a tamper-evident audit record — then learns from what actually happened.
+**Submission target: 6 Dec 2026, noon IST.**
 
-**The application lives in [`trustchain-ai/`](trustchain-ai/).**
+**Developer landing page:** [site source](index.html) · [local preview instructions](apps/trustchain-site/README.md). The page includes SDK quickstarts, installation status, and direct links to the Markdown documentation.
 
----
+## Repository layout
 
-## Run it
+- [`trustchain/server/`](trustchain/server/): self-hosted FastAPI trace service and viewer. Legacy decision, agent-run, MCP, CLI, and example routes remain available for compatibility.
+- [`trustchain/packages/sdk-ts/`](trustchain/packages/sdk-ts/): TypeScript SDK.
+- [`trustchain/packages/sdk-py/`](trustchain/packages/sdk-py/): Python SDK.
+- [`apps/rbi-rag-chatbot/`](apps/rbi-rag-chatbot/): independent fictional local RAG chatbot demonstrating retrieval, reranking, generation, and optional metadata-only TrustChain capture.
+- [`requirements/05-rbi-guidelines.json`](requirements/05-rbi-guidelines.json): canonical public RBI source text. The chatbot's bundled runtime copy is checked byte-for-byte against it.
+- [`docs/README.md`](docs/README.md): documentation source-of-truth hierarchy.
 
-```bash
-git clone https://github.com/nishanthere10/trust-chain
-cd trust-chain/trustchain-ai
-uv sync --frozen
-bash demo.sh
+For the SNH-AI-05 demonstration, [`examples/rbi-decision-agent/`](examples/rbi-decision-agent/) connects the synthetic decision/outcome workflow to a generic Python SDK trace using an explicit correlation ID. The SDK stays domain-agnostic and does not infer decision semantics; this is a verified example integration, not universal auto-instrumentation. The isolated RBI Q&A chatbot remains separate SDK-compatibility evidence and does not make loan decisions.
+
+## Run the TrustChain server
+
+From the repository root, in PowerShell:
+
+```powershell
+cd trustchain/server
+uv sync
+uv run trustchain serve --host 127.0.0.1 --port 8000
 ```
 
-`demo.sh` seeds 79 synthetic cases, runs the three demo beats (21:00 block, conflict, waiver refusal), records an outcome, verifies the chain, then tampers with one row to show the ledger turn red.
+Open <http://127.0.0.1:8000/>. Generic traces work without seeding legacy cases. The CLI reuses the existing local database/key during the folder transition, or creates a local development key for a fresh install. Set `TRUSTCHAIN_DB_PATH` to choose a database explicitly. The SDK quickstarts are shown under **Connect an app**.
 
-## See it
+## SNH-AI-05 walkthrough
 
-```bash
-uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
-# http://127.0.0.1:8000
+The linked decision example shows evidence/provenance, reasoning, uncertainty, conflicts, policy, the saved decision, an explicitly synthetic outcome, and a verified calibration sample-count change in one viewer journey. It preserves distinct SDK-trace and legacy-decision IDs, and navigation is read-only. Start with the [demo guide](examples/rbi-decision-agent/README.md); the [isolated RAG chatbot guide](apps/rbi-rag-chatbot/README.md) covers the separate compatibility test.
+
+## Use the SDKs
+
+Python SDK from a repository checkout:
+
+```powershell
+pip install ./trustchain/packages/sdk-py
 ```
 
-## Test it
+Then instrument only the work you want recorded:
 
-```bash
+```python
+from trustchain_debug import DebugTraceClient
+
+traces = DebugTraceClient(
+    base_url="http://127.0.0.1:8000",
+    project_id="my-app",
+    app_name="assistant",
+)
+trace = traces.start_trace(metadata={"environment": "development"})
+with trace.span(kind="model", name="answer", provider="ollama", model="qwen2.5:1.5b"):
+    answer = call_your_model()
+result = trace.finish()
+```
+
+TypeScript installation and quickstart: [`trustchain/packages/sdk-ts/README.md`](trustchain/packages/sdk-ts/README.md). As checked on 4 Dec 2026, the public npm registry returned 404 for `trustchain-ai`; use the local build/pack instructions until publication is confirmed. Both SDKs default to metadata-only capture. Trace integrity verifies stored bytes; it does not prove telemetry is truthful or that every application step was instrumented.
+
+## Verify
+
+```powershell
+cd trustchain/server
 uv run pytest -q
 ```
 
----
-
-## What is in this repo
-
-| Path | What |
-|---|---|
-| `trustchain-ai/` | The application: FastAPI, SQLite, RAG, Ollama, viewer, tests, `demo.sh` |
-| `trustchain-ai/phases/` | The 11 phase execution plans used to build it |
-| `docs/` | Normative design docs — schema, API, UI, rubric coverage, submission checklist |
-| `requirements/` | PRD, the 26-rule RBI corpus, SNH rules and problem statement |
-| `current-update.md` | Live build state and evidence log |
-| `AGENTS.md` | Agent operating rules (Forge, Graphify, UI loop, git protocol) |
-
-Start with [`docs/README.md`](docs/README.md) for the source-of-truth hierarchy.
-
----
-
-## How it works
-
-```
-evidence graph → 4 deterministic conflict checks → confidence
-(rule prior + Beta-Binomial posterior) → RBI policy mask →
-hybrid RAG (bm25s + FastEmbed + RRF) → Ollama draft behind a
-deterministic citation gate → HMAC-SHA256 trace with a __head__
-anchor → outcome feedback into calibration buckets
-```
-
-- **The LLM writes text only.** It never decides, blocks, approves, or scores.
-- **Deterministic Python decides.** Same inputs and `context_time` produce the same decision.
-- **The audit chain is authoritative.** Verification hashes the stored payload bytes and checks a `__head__` anchor, so an in-place edit or a deleted trailing row both fail.
-
-## Honest claims
-
-- **100 % synthetic data**, labelled `SYNTHETIC` everywhere. No real bank or borrower data.
-- **Compliance-by-design** — not "guaranteed compliant". The rule corpus is a curated, verbatim subset of `RBI/2026-27/223`.
-- **The only one of the five surveyed repos that closes the loop** on evidence → conflict → confidence → mask → citation-gated LLM → audit chain → outcome feedback.
-- **Every number is measured**, never modelled — see `docs/benchmark.md`.
-- **Built 2–6 Dec 2026 in this repository.** Fresh slate; no earlier codebase reused. AI coding tools disclosed on the PPT's AI checklist.
-- **Local-first & model-agnostic**: deterministic engine runs 100 % offline with zero API keys; optional online providers (Gemini, OpenAI, Anthropic, Groq, OpenRouter) or local Ollama can be plugged in without changing the deterministic decision core.
-
-## Stack
-
-Python 3.12 · uv · FastAPI · SQLite (WAL) · Qdrant · bm25s · FastEmbed (BAAI/bge-small-en-v1.5) · FlashRank · Kùzu · MCP · TypeScript SDK (`trustchain-ai`) · vanilla HTML/JS · pytest · Vitest
-
-## Roadmap (post-hackathon)
-
-`trustchain proxy` zero-code HTTP gateway · OpenTelemetry GenAI exporter · PostgreSQL + Alembic · CI/CD policy gates. See `docs/trustchain-ai-updated-tech-stack.md`.
-
-## License
-
-MIT — see [LICENSE](LICENSE). Third-party attributions in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+SDK test and build commands are documented in each package README. Demo prompts and borrower/case fixtures are synthetic; public RBI source text is real public text, not synthetic data. No real borrower or bank records are included.

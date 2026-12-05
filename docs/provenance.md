@@ -10,9 +10,11 @@
 - **Fresh slate.** No earlier codebase is reused. The PRD decision log records
   "RecoverIQ dropped; fresh slate" on 2 Dec 2026, and every document in this
   repository states the same position.
-- The evidence graph, deterministic scorer, conflict detector, confidence model,
-  RBI policy mask, hybrid retrieval, citation gate, HMAC audit chain, viewer and
-  tests under `trustchain-ai/` were written during that window.
+- The generic trace server, Python and TypeScript SDKs, viewer, and tests under
+  `trustchain/` were built during that window. The separate fictional RAG
+  reference app lives under `apps/rbi-rag-chatbot/` and uses the public Python
+  SDK/API rather than importing server internals. Legacy decision/agent examples
+  remain under `trustchain/` for compatibility.
 - **AI coding assistant used.** Implementation was AI-assisted. Every module is
   explainable from this repository: the design docs state the behaviour, the
   phase plans state the build order, and the tests state the guarantees. The PPT
@@ -32,8 +34,10 @@ the default path.
 
 ## Data
 
-All case, evidence, consent, outcome and calibration data is **synthetic** and
-labelled `SYNTHETIC`. No real bank, borrower or claimant data is used or implied.
+All case, evidence, consent, outcome, calibration, prompt, and answer fixtures
+are **synthetic** and labelled as demo data. No real bank, borrower, or claimant
+records are used or implied. The chatbot's RBI guideline corpus is real public
+source text, not synthetic data.
 
 ## Rules
 
@@ -44,8 +48,13 @@ implement a curated subset, and conflicts route to a human.
 
 ## Honest scope
 
-- Error attribution (F8) is cut from the hackathon build and scheduled for V2.
-- Brier score and the 3-bin calibration table are V2; per-outcome `brier_error`
-  is still stored because the schema requires it.
-- The HMAC signature covers the decision payload. The outcome is appended after
-  the decision and is attested by its database row, not by the signature.
+- The generic SDK records explicitly instrumented telemetry; it does not compute
+  evaluation scores, validate custom metric truth, or instrument frameworks
+  automatically.
+- Dense retrieval and live Ollama generation were unavailable in the 4 Dec
+  local verification. A separate one-query probe ran BM25 plus FlashRank; see
+  `benchmark.md` for its limits and provenance.
+- HMAC verification covers the signed stored trace state/events. It does not
+  prove truthful measurements, complete capture, or application correctness.
+- The legacy decision-engine and agent-run features remain separate, optional
+  compatibility examples; their historical metrics do not describe the chatbot.

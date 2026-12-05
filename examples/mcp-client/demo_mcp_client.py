@@ -9,7 +9,7 @@ from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-TRUSTCHAIN_DIR = Path(__file__).resolve().parents[2] / "trustchain-ai"
+TRUSTCHAIN_DIR = Path(__file__).resolve().parents[2] / "trustchain" / "server"
 
 
 async def main() -> None:

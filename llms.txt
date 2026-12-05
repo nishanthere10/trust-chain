@@ -1,0 +1,25 @@
+# TrustChain developer documentation
+
+> Source Markdown for developers integrating TrustChain SDKs, agent clients, and MCP.
+
+TrustChain captures explicitly instrumented traces for applications developers own. The generic SDK path is passive, metadata-only by default, and uses read-only playback.
+
+## Start here
+
+- [Developer docs hub](docs/developer-docs.md)
+- [Get started](docs/getting-started.md)
+- [Agent guide: TrustChain and MCP](docs/agent-guide.md)
+
+## SDKs and references
+
+- [Integration guide](docs/developer-guide.md)
+- [TypeScript SDK](trustchain/packages/sdk-ts/README.md)
+- [Python SDK](trustchain/packages/sdk-py/README.md)
+- [Trace API](docs/api-design.md)
+- [Trace event contract](docs/adr/0001-domain-agnostic-debug-traces.md)
+- [Storage schema](docs/schema.md)
+- [Security and privacy](docs/threat-model.md)
+
+## MCP resource
+
+The checked-out TrustChain MCP server exposes the agent guide as the read-only resource `trustchain://docs/agent-guide`. This file is a static discovery index; it is not an MCP endpoint.

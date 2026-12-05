@@ -74,12 +74,12 @@ The LLM only drafts reasoning text and messages, behind a deterministic citation
 9. **`citation_gate.py`** — deterministic post-generation gate, two hard checks before any message leaves the engine: (a) every ID in the model's `cited_rule_ids` must be a non-empty subset of the rule IDs RAG actually retrieved for that turn; (b) regex-scan `message_text` for unauthorized financial commitments (`waive|waiver|forgive|zero interest|settle for \d+%`) unless a Tier-1 `approved_waiver_token` exists in the evidence graph. If either fails: hard-refuse the draft, log `CITATION_GATE_REFUSED` in the trace, fall back to a pre-approved compliant template. Use Ollama's JSON structured output (`message_text`, `cited_rule_ids`, `reasoning_summary`). If Ollama is unavailable, the same gate runs over deterministic template text.
 10. **Trace viewer** — one static HTML page served by FastAPI showing, in order: decision → evidence list with sources → conflict flag → confidence meter → policy checks → trace JSON → outcome comparison. Readable by a non-technical judge, in plain words.
 
-### Step 3 — Correct rule IDs (verified against the real RBI circular — do not change them)
+### Step 3 — Keep RBI citations aligned with the canonical corpus
 
 - 9 PM call block: **`RBI/2026-27/223:454Y(4)`** (08:00–19:00 hours). Optionally also `454Z(4)`.
 - `454Y(1)` is ONLY "discuss dues with borrower/guarantor" — never cite it for the time window. (An earlier research draft cited `454Y(1)` for the 9 PM block — that was wrong.)
 - `454Y(6)` is real: avoid bereavement, medical emergencies, calamitous occasions, marriage functions.
-- Waiver-refusal citations: **`454Y(8)`** (unapproved written communication) and **`454Z(8)`** (false/misleading representation about the debt).
+- Do not cite `454Y(8)` or `454Z(8)` as waiver-authorization rules. The waiver authorization gate is an internal demo policy, recorded as `INTERNAL/WAIVER_AUTHORIZATION_REQUIRED`. Cite `454Y(8)` only for prior approval and sender details on written communication, and `454Z(8)` only for false or misleading representations about debt or consequences.
 - `454L` = 1-day notice before first visit. `454P` = call records kept 6 months.
 - The verified `data/rbi_guidelines.json` is the ONLY rule corpus. Never invent a rule ID.
 

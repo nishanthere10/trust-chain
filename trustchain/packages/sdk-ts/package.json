@@ -1,0 +1,69 @@
+{
+  "name": "trustchain-ai",
+  "version": "0.2.0",
+  "description": "Passive, domain-agnostic AI trace SDK and CLI for TypeScript applications.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./adapters": {
+      "types": "./dist/adapters/index.d.ts",
+      "import": "./dist/adapters/index.js",
+      "require": "./dist/adapters/index.cjs"
+    }
+  },
+  "bin": {
+    "trustchain-ai": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "ai-agents",
+    "llm-observability",
+    "mcp",
+    "guardrails",
+    "audit-trail",
+    "provenance",
+    "hmac",
+    "opentelemetry",
+    "trustchain"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  },
+  "peerDependencies": {
+    "ai": ">=4.0.0",
+    "openai": ">=4.0.0",
+    "@google/genai": ">=0.1.0",
+    "@anthropic-ai/sdk": ">=0.30.0",
+    "@modelcontextprotocol/sdk": ">=1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "ai": { "optional": true },
+    "openai": { "optional": true },
+    "@google/genai": { "optional": true },
+    "@anthropic-ai/sdk": { "optional": true },
+    "@modelcontextprotocol/sdk": { "optional": true }
+  }
+}

@@ -9,6 +9,14 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const URL = process.argv[2] || "http://127.0.0.1:8080/?case=C-0003&tab=graph&theme=light";
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function waitForPageCondition(expression, timeout = 5000) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    if (await evalJs(expression)) return true;
+    await sleep(16);
+  }
+  return false;
+}
 const edge = spawn(EDGE, [
   "--headless=new", "--disable-gpu",
   `--remote-debugging-port=${PORT}`,
@@ -239,9 +247,9 @@ const clampedW = await evalJs(`Number(document.querySelector('#focus-canvas-host
 check("zoom clamps at 3x", clampedW >= baseVB.w / 3 - 1, `w=${clampedW} base/3=${(baseVB.w/3).toFixed(1)}`);
 
 await evalJs(`document.querySelector('#cf-zoom-reset').click()`);
-await sleep(250);
+const resetReady = await waitForPageCondition(`(()=>{const v=document.querySelector('#focus-canvas-host .flow-canvas svg').getAttribute('viewBox').split(' ').map(Number);return Math.abs(v[2]-${baseVB.w})<1&&Math.abs(v[0])<1&&document.getElementById('cf-zoom-lvl').textContent==="100%"})()`);
 const resetVB = await evalJs(`(()=>{const v=document.querySelector('#focus-canvas-host .flow-canvas svg').getAttribute('viewBox').split(' ').map(Number);return{x:v[0],y:v[1],w:v[2],h:v[3],lvl:document.getElementById('cf-zoom-lvl').textContent}})()`);
-check("reset restores base viewBox", Math.abs(resetVB.w - baseVB.w) < 1 && Math.abs(resetVB.x) < 1 && resetVB.lvl === "100%", JSON.stringify(resetVB));
+check("reset restores base viewBox", resetReady && Math.abs(resetVB.w - baseVB.w) < 1 && Math.abs(resetVB.x) < 1 && resetVB.lvl === "100%", JSON.stringify(resetVB));
 
 await evalJs(`document.querySelector('#canvas-focus').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))`);
 await sleep(120);

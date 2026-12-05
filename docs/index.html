@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080d14">
+    <meta name="description" content="Developer docs for getting started with TrustChain, integrating SDKs, using MCP, and understanding trace data.">
+    <title>Documentation · TrustChain</title>
+    <link rel="icon" href="../apps/trustchain-site/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../apps/trustchain-site/docs-portal.css">
+    <script defer src="../apps/trustchain-site/vendor/marked.umd.js"></script>
+    <script defer src="../apps/trustchain-site/vendor/purify.min.js"></script>
+    <script defer src="../apps/trustchain-site/docs-portal.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#article">Skip to documentation</a>
+    <header class="docs-header">
+      <div class="docs-top-row">
+        <a class="docs-brand" href="../" aria-label="TrustChain home">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M8 8.5 16 16l8-7.5M8 23.5 16 16l8 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="8" cy="8.5" r="3" fill="currentColor" />
+            <circle cx="8" cy="23.5" r="3" fill="currentColor" />
+            <circle cx="24" cy="8.5" r="3" fill="currentColor" />
+            <circle cx="24" cy="23.5" r="3" fill="currentColor" />
+            <circle cx="16" cy="16" r="3.5" fill="currentColor" />
+          </svg>
+          <span>TrustChain</span><span class="docs-brand-suffix">Docs</span>
+        </a>
+        <nav class="top-links" aria-label="Main navigation">
+          <a href="../#top">Overview</a>
+          <a href="../#install">SDKs</a>
+          <a href="?page=docs-index" aria-current="page">Docs</a>
+        </nav>
+        <button class="search-trigger" id="open-search" type="button" aria-label="Search developer documentation" aria-haspopup="dialog" aria-controls="docs-search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.5" /><path d="m12.7 12.7 4 4" /></svg>
+          <span>Search developer docs</span><kbd>Ctrl K</kbd>
+        </button>
+        <a class="docs-cta" href="../#install">Get started</a>
+        <details class="top-mobile-menu">
+          <summary aria-label="Toggle navigation"><span></span><span></span><span></span></summary>
+          <nav aria-label="Mobile navigation">
+            <a href="../#top">Overview</a>
+            <a href="../#install">SDKs</a>
+            <a href="?page=docs-index">Documentation</a>
+          </nav>
+        </details>
+      </div>
+      <nav class="docs-section-nav" aria-label="Developer documentation">
+        <a href="?page=docs-index" data-doc-pages="docs-index">Developer docs</a>
+        <a href="?page=getting-started" data-doc-pages="getting-started">Get started</a>
+        <a href="?page=agent-guide" data-doc-pages="agent-guide">Agents &amp; MCP</a>
+        <a href="?page=typescript-sdk" data-doc-pages="typescript-sdk,python-sdk">SDKs</a>
+        <a href="?page=api-design" data-doc-pages="api-design,trace-contract,schema">Trace reference</a>
+        <a href="?page=threat-model" data-doc-pages="threat-model">Security</a>
+      </nav>
+    </header>
+
+    <div class="docs-layout">
+      <aside class="docs-sidebar" aria-label="Documentation navigation">
+        <details class="sidebar-disclosure" id="sidebar-disclosure" open>
+          <summary>Browse developer docs</summary>
+          <nav id="docs-navigation" class="docs-navigation" aria-label="Browse documentation">
+            <p class="sidebar-loading">Loading documentation index…</p>
+          </nav>
+        </details>
+      </aside>
+
+      <main class="article-column" id="article" tabindex="-1">
+        <div class="article-toolbar">
+          <p class="breadcrumb"><a href="?page=docs-index">Developer docs</a><span aria-hidden="true">/</span><span id="breadcrumb-current">Developer docs</span></p>
+          <div class="article-actions">
+            <button class="utility-button" id="copy-page-link" type="button" aria-label="Copy link to this documentation page">Copy link</button>
+            <a class="utility-button" id="source-link" href="README.md">View Markdown source</a>
+          </div>
+        </div>
+        <details class="mobile-toc" id="mobile-toc">
+          <summary>On this page</summary>
+          <nav id="mobile-table-of-contents" aria-label="On this page"></nav>
+        </details>
+        <p class="article-status" id="article-status" role="status" aria-live="polite">Loading documentation…</p>
+        <article class="markdown-body" id="markdown-content" aria-busy="true"></article>
+        <div class="article-error" id="article-error" hidden role="alert">
+          <h2>Couldn’t load this document</h2>
+          <p id="article-error-message">Check that the local site is being served from the repository root, then try again.</p>
+          <button class="utility-button" id="retry-document" type="button">Try again</button>
+          <a href="?page=docs-index">Browse the documentation index</a>
+        </div>
+      </main>
+
+      <aside class="toc-sidebar" aria-label="On this page">
+        <details class="toc-disclosure" id="toc-disclosure" open>
+          <summary>On this page</summary>
+          <nav id="table-of-contents" aria-label="On this page">
+            <p class="toc-empty">Headings will appear here.</p>
+          </nav>
+        </details>
+      </aside>
+    </div>
+
+    <footer class="docs-footer">
+      <a class="docs-footer-brand" href="../">TrustChain</a>
+      <p>Passive trace capture for applications you own.</p>
+      <nav aria-label="Footer navigation">
+        <a href="?page=getting-started">Get started</a>
+        <a href="?page=agent-guide">Agents &amp; MCP</a>
+        <a href="?page=typescript-sdk">TypeScript SDK</a>
+        <a href="?page=python-sdk">Python SDK</a>
+      </nav>
+      <small>Metadata-only by default · npm publication is pending</small>
+    </footer>
+
+    <dialog class="search-dialog" id="docs-search" aria-labelledby="search-title">
+      <form method="dialog" class="search-dialog-top">
+        <label id="search-title" for="docs-search-input">Search developer docs</label>
+        <button class="search-close" value="close" aria-label="Close search">Esc</button>
+      </form>
+      <div class="search-field-wrap">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.5" /><path d="m12.7 12.7 4 4" /></svg>
+        <input id="docs-search-input" name="docs-query" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" autocomplete="off" placeholder="Search setup, SDKs, APIs…" aria-describedby="search-status">
+      </div>
+      <p class="search-status" id="search-status" role="status" aria-live="polite">Search by document title or topic.</p>
+      <ul class="search-results" id="search-results" role="listbox" aria-label="Search results"></ul>
+      <p class="search-hint">Use ↑ and ↓ to move · Enter to open · Esc to close</p>
+    </dialog>
+    <div class="copy-announcement" id="copy-announcement" role="status" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

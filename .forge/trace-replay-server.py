@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-APP_ROOT = ROOT / "trustchain-ai"
+APP_ROOT = ROOT / "trustchain" / "server"
 sys.path.insert(0, str(APP_ROOT))
 os.environ["PYTEST_CURRENT_TEST"] = "trace-replay-cdp"
 os.environ["TRUSTCHAIN_HMAC_KEY"] = "0123456789abcdef0123456789abcdef"

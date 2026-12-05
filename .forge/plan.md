@@ -869,7 +869,7 @@ These decisions authorize implementation of additive generic trace functionality
 # Forge Plan — Generic-first debugger shell and information architecture
 
 **Date:** 3 Dec 2026
-**Status:** PROPOSED — no implementation until the owner approves this phase.
+**Status:** APPROVED — implementation and required UI/integration gates complete (4 Dec 2026).
 **Flow:** normal UI/product-surface phase: plan approval → build → test → check → verify → review → polish. Graphify and commit/push remain owner opt-in.
 **Deadline:** keep the 6 Dec 2026, noon-IST submission target visible; this UI phase does not waive other release gates.
 
@@ -891,7 +891,7 @@ The UI should make the generic workflow obvious without deleting or changing the
 
 | Surface | Purpose | Content and constraints |
 |---|---|---|
-| **Traces** — default for a bare `/` | Core product surface | Project/app filters, trace list, selected trace, read-only playback, event canvas/list, event details, integrity versus capture-completeness status. Use generic terms: project, app, trace, event, span, model, retrieval, tool. Never assume RBI, borrower, case, confidence score, or policy fields exist. |
+| **Traces** — default for a bare `/` | Core product surface | Project filter (API-backed), app-name filter over loaded pages, trace list, selected trace, read-only playback, event canvas/list, event details, integrity versus capture-completeness status. Be explicit that app-name search covers loaded pages only; do not invent a list/filter API. Use generic terms: project, app, trace, event, span, model, retrieval, tool. Never assume RBI, borrower, case, confidence score, or policy fields exist. |
 | **Connect an app** | First-run onboarding | Short TypeScript/Python setup paths drawn from the real SDK APIs and package docs; explain local/self-hosted endpoint, session/API-token handling, metadata-only default, content opt-in/redaction, and how to return to traces. No invented zero-config promise and no generated provider key. |
 | **Examples** — collapsed secondary group | Compatibility/demo access | Preserve the synthetic loan-recovery workbench, agent-run/policy demo, outcomes, analytics, graph, rules, and audit views under clearly named subgroups. Mark loan/insurance fixtures as synthetic examples. Do not position these as required setup or the generic trace product. |
 
@@ -972,13 +972,25 @@ No changes are planned to `app/api/`, `app/domain/`, `schema.sql`, SDK runtime c
 
 ## Test and verification plan
 
-- `cd trustchain-ai && uv run pytest -q` — existing legacy + generic API/viewer contracts.
+### UI phase checks
+
+Run these while implementing and finishing the generic-first UI. The UI phase is not complete until its UI acceptance criteria above pass against the real viewer.
+
 - `cd trustchain-ai && python scripts/check_viewer_js.py` — inline JS parse and control references.
-- `cd trustchain-ai && uv run python scripts/e2e_live.py` — existing API compatibility path, using a safe seeded local database.
-- `node .forge/trace-replay-cdp.mjs` — generic Traces navigation/selection/playback/empty/auth/responsive/theme/keyboard checks against real FastAPI.
-- `node .forge/canvas-cdp.mjs` — unchanged existing decision/run canvas regression against a safe seeded local server; never use a developer database if the harness writes records.
-- Re-run TypeScript/Python SDK tests only if onboarding snippets or package interfaces change; no dependency/toolchain additions for UI verification.
-- `git diff --check`, inspect exact route/DOM diff, manually review browser screenshots and console/network evidence, then update `docs/trace-debugger-acceptance.md` and `current-update.md`.
+- `node .forge/trace-replay-cdp.mjs` — generic Traces UI navigation, selection, playback, empty/auth states, responsive/theme behavior, and browser console checks against real FastAPI.
+- Validate the UI’s explicit legacy URL restoration and visible behavior at the required widths/themes; inspect final screenshots and console/network evidence.
+- `git diff --check`, inspect exact route/DOM diff, then update `docs/trace-debugger-acceptance.md` and `current-update.md` with UI-phase evidence.
+
+### Remaining integration and regression gate — only after UI is done
+
+Do not run or close these outstanding cross-feature gates during UI implementation. Start this gate only after the generic-first UI is implemented and passes the UI finish gate above. Run them together as the follow-up verification pass; if the UI finish gate fails, fix the UI first and defer this entire gate.
+
+- Exercise the Python SDK against live FastAPI from a synthetic app: capture → persist → list/select in viewer → inspect/replay → verify.
+- Capture keyboard-only replay evidence in the finished viewer, including navigation, event selection, playback controls, and disclosure focus behavior.
+- Run `node .forge/canvas-cdp.mjs` against a safe seeded local server to verify legacy decision/run canvas behavior; never use a developer database if the harness writes records.
+- Exercise additive schema initialization/migration on both a fresh database and a seeded pre-feature database; assert legacy rows and HMAC chains remain unchanged and verifiable.
+- Run `cd trustchain-ai && uv run pytest -q`, `cd trustchain-ai && uv run python scripts/e2e_live.py`, and the TypeScript/Python SDK unit, typecheck/build, and compile checks.
+- Record the integration/regression evidence and any remaining blockers in `docs/trace-debugger-acceptance.md` and `current-update.md`; do not mark the feature complete while any required gate is pending.
 
 ## Rollout, risks, and rollback
 
@@ -994,12 +1006,805 @@ No changes are planned to `app/api/`, `app/domain/`, `schema.sql`, SDK runtime c
 
 - [x] Orient — read the operating rules, active plan, current update, PRD, source hierarchy, visual/viewer design docs, existing viewer, and interaction/accessibility skills.
 - [x] Plan — this proposal defines product contract, routes, file scope, test gates, rollback, and open risks.
-- [ ] Plan approval — waiting on explicit owner approval before UI implementation.
-- [ ] Build — deferred until approval.
-- [ ] Test — deferred until implementation; all existing legacy and generic suites remain required.
-- [ ] Check — deferred until implementation; include syntax, diff, privacy, keyboard, and contrast checks.
-- [ ] Verify — deferred until implementation; prove behavior in the live FastAPI viewer at desktop/mobile widths.
-- [ ] Review — deferred until implementation; accessibility, compatibility, and security review.
-- [ ] Polish — deferred until implementation and UI finish gate.
-- [ ] Graphify — skip unless explicitly requested by the owner.
-- [ ] Commit/push — skip unless explicitly requested by the owner.
+- [x] Plan approval — owner authorized implementation with “start implementing the .forge/plan.md”.
+- [x] Build — generic-first UI, Connect onboarding, and generic Traces navigation implemented; legacy routes/IDs and examples retained.
+- [x] Test — UI contract, Python/TypeScript live capture, browser replay, keyboard, and disclosure checks passed.
+- [x] Check — viewer JS syntax, contrast (text and UI boundaries), responsive layout, reduced motion, API status, privacy, and `git diff --check` passed; existing `sim-presets` checker warning is a non-interactive container.
+- [x] Verify — live FastAPI viewer inspected at desktop/mobile sizes and light/dark themes; screenshots reviewed.
+- [x] Review — route compatibility, accessibility, privacy defaults, and regression surface reviewed; full Python and both SDK checks passed.
+- [x] Polish — post-UI integration/regression gate passed: Python live capture/replay, keyboard-only viewer path, seeded legacy canvas, additive-schema preservation, and broad suites.
+- [ ] Graphify — skipped per owner instruction; do not refresh unless explicitly requested.
+- [ ] Commit/push — skipped per owner instruction; do not commit unless explicitly requested.
+
+**Completion evidence (4 Dec 2026):** `.forge/trace-replay-cdp.mjs` 52/52; `uv run pytest -q` 156 passed / 3 skipped; TypeScript SDK 10 tests + typecheck + ESM/CJS/DTS build; Python SDK 4 tests + compileall; isolated live API 45/45; legacy canvas 86/86. Narration/TTS stays deferred. This closes the approved UI phase and listed regression gates, not every product or submission task.
+
+# Forge Plan — Metric honesty and generic trace canvas polish
+
+**Date:** 4 Dec 2026
+**Status:** COMPLETE — metric/UI polish and final browser/integration verification are recorded in the following phase (§1193 onward).
+**Flow:** normal UI/product-surface phase: build → test → check → verify → review → polish. Graphify and commit/push remain owner opt-in.
+
+## Goal and scope
+
+Make generic trace telemetry honest and the trace detail view easier to scan, then add safe presentation-only node arrangement. Retain synthetic examples as a collapsed secondary group; do not make them the default experience or remove legacy routes.
+
+- Distinguish a measured zero from an absent metric (`Not reported`); never coerce missing telemetry to zero.
+- Label telemetry by provenance where the UI can establish it: captured trace data versus explicitly synthetic example/fixture. Do not imply HMAC proves measurement truth or capture completeness.
+- Reduce simultaneous trace-detail controls and panels using progressive disclosure for payloads and secondary metadata, while keeping playback and event sequence clear.
+- Allow users to rearrange generic trace canvas nodes for presentation only, with reset and keyboard-accessible controls. Arrangement must not alter recorded event order, parent links, signed data, playback semantics, or legacy decision/run canvases.
+
+## Non-goals
+
+No API/schema/SDK/instrumentation changes, no new metrics or inferred values, no edits to synthetic example content unless a UI label is required, no persistence of layout changes to trace records, and no changes to legacy decision/run canvas behavior. No Graphify refresh or commit.
+
+## Proposed scope
+
+- `trustchain/server/app/static/viewer.html` — metric fallback/provenance display, trace detail disclosure, and generic canvas presentation controls.
+- `trustchain/server/tests/test_viewer_canvas.py` and existing viewer/browser harnesses — assert absent versus zero handling, synthetic/captured labeling, accessible layout controls/reset, and unchanged recorded sequence/parent links.
+- `docs/trace-debugger-acceptance.md` and `current-update.md` — record behavior and verified evidence.
+
+Confirm exact callers, fixtures, and test harnesses during implementation; preserve unrelated user changes.
+
+## Acceptance criteria
+
+- Missing duration/token telemetry is visibly “Not reported” (or an equivalent explicit unavailable state); an actual numeric zero remains `0`.
+- Synthetic fixtures/examples are unmistakably labeled synthetic; live captured traces are not. No UI copy claims integrity proves telemetry truth.
+- Trace detail keeps the event flow primary and reveals payload/secondary metadata only on request.
+- Generic trace nodes can be moved by pointer and keyboard, and reset to the default layout. These actions do not mutate event order, parent links, playback order, or trace/signature data.
+- Legacy routes and decision/run canvas behavior remain unchanged; existing generic trace replay remains read-only.
+- Required UI checks in `current-update.md §5` are rerun against the real `viewer.html`; regression tests pass.
+
+## Test and verification plan
+
+- Add focused tests for missing versus zero values and arrangement invariants before or with implementation.
+- Run `cd trustchain/server && python scripts/check_viewer_js.py`, the focused viewer tests, and `.forge/trace-replay-cdp.mjs` against the real FastAPI viewer. The CDP harness writes new `trace-replay-separation-*.png` outputs to avoid overwriting prior user screenshots.
+- Run `cd trustchain/server && uv run pytest -q`, `cd trustchain/packages/sdk-ts && npm test && npm run typecheck && npm run build`, Python SDK tests, and `.forge/canvas-cdp.mjs` for legacy regression if dependencies/environment permit.
+- Inspect the real viewer at 320/768/1440 px, test keyboard and pointer interaction, inspect console/network, and record screenshots/results in the acceptance doc and current update.
+- Run `git diff --check` and review the exact diff. Do not refresh Graphify or commit.
+
+## Rollback
+
+Revert only the viewer presentation changes and their targeted tests/docs. No stored data, schema, APIs, SDKs, or signed records are changed.
+
+## Approval gate and Forge stages
+
+- [x] Orient — reviewed the active state, existing phase plan, PRD, graph report, and operating rules.
+- [x] Plan — scope, compatibility constraints, acceptance criteria, tests, and rollback recorded above.
+- [x] Plan approval — owner requested this polish after the separation is complete.
+- [x] Build — missing/zero honesty, provenance labels, collapsed details, safe node movement/reset, keyboard alternatives, and drag-selection suppression implemented.
+- [x] Test — viewer contracts cover metrics, provenance, details, controls, and immutable event/signature data.
+- [x] Check — full server, SDK, chatbot, viewer syntax, docs/claim, and diff checks passed; known non-blocking warnings are recorded in `docs/verification.md`.
+- [x] Verify — real FastAPI viewer passed headless Edge CDP **60/60**; chatbot integration and legacy API/canvas regression passed.
+- [x] Review — scoped viewer review against bundled Web Interface Guidelines completed; drag text selection issue fixed and tested.
+- [x] Polish — acceptance/evidence/current-state docs updated; final local results and remaining submission blockers recorded.
+- [x] Graphify — skipped because the owner did not request a refresh.
+- [x] Commit/push — skipped because the owner did not request either.
+
+# Forge Plan — Isolate the local RAG showcase from TrustChain, then resume UI polish
+
+**Date:** 4 Dec 2026
+**Status:** APPROVED — owner requested the separation and confirmed the embedded RBI RAG/draft workflow as the source (4 Dec 2026).
+**Flow:** structural refactor: plan → baseline → build → test → check → verify → review → polish. Graphify and commit/push remain owner opt-in.
+**Deadline:** keep the 6 Dec 2026, noon-IST submission target visible; do not let folder moves break the submission/demo path.
+
+## Discovery and current boundary
+
+- There is no standalone chatbot app or `chat*` folder in the current repository; the owner confirmed the embedded RBI RAG/draft workflow is the source for a new fictional local chatbot.
+- `trustchain-ai/app/main.py` is one FastAPI application. It registers both the legacy decision/RAG routes and generic debug-trace routes, builds the RBI `RetrievalIndex` at startup, mounts MCP, and serves `app/static/viewer.html`.
+- `trustchain-ai/app/ai/rag.py` and `full_pipeline.py` are retrieval/policy-drafting components inside the existing decision workflow; the repository does not currently contain a separate conversational chatbot entry point.
+- The generic trace SDKs are separate under `packages/sdk-ts` and `packages/sdk-py`; the generic server/storage/viewer are currently mixed into `trustchain-ai` alongside legacy features.
+- The viewer already has a collapsed `<details id="examples-nav">` disclosure. It opens when a legacy example route is explicitly selected. Keep this behavior; no duplicate menu work is planned unless live verification finds a regression.
+- The worktree already contains user changes across `.forge/plan.md`, viewer/docs/tests/SDK READMEs, and browser harness artifacts. Preserve all of them; do not reset or overwrite them.
+
+## Goal
+
+Create a clean repository boundary between (a) one independently runnable local RBI RAG chatbot reference app and (b) TrustChain’s domain-agnostic trace product. The chatbot must use TrustChain only through its public SDK/API boundary, not import TrustChain server internals. Keep existing legacy demos reachable in the collapsed Examples dropdown while the separation is introduced.
+
+**Confirmed source and scope:** the standalone chatbot is a new local chat application built around the RBI retrieval and optional local generation capabilities currently embedded in `trustchain-ai`. It is not a move of an existing chat entrypoint (none exists). Keep the legacy decision/RAG workflow and public TrustChain contracts in the server; the chatbot uses only the public Python trace SDK/API.
+
+## Proposed target structure (subject to boundary approval)
+
+```text
+apps/
+  rbi-rag-chatbot/       # standalone local demo app; own entrypoint, deps, tests, run guide
+trustchain/
+  server/                # trace API/storage/viewer; compatibility routes preserved during this phase
+  packages/
+    sdk-ts/
+    sdk-py/
+```
+
+Existing docs, requirements, `.forge/`, and release scripts remain at repository root unless the approved path map identifies a necessary move. Do not perform a wholesale rename before tracing all references. The chatbot may depend on the public TrustChain SDK and trace API; it must not import `trustchain-ai.app.*` internals once isolated. Keep one canonical RBI rule corpus and respect its source/attribution; do not create a second divergent rule corpus.
+
+## Phase 1 — Baseline and dependency map
+
+1. [x] Confirm the exact chatbot source with the owner; define a standalone chat surface without changing decision-engine compatibility routes.
+2. [x] Record the current API paths, viewer routes/IDs, package exports, database files, corpus paths, CLI entry points, launch scripts, tests, and SDK import paths.
+3. [x] Trace all path-sensitive references: Python imports/CWD assumptions, `pyproject.toml` and `uv.lock`, TypeScript package paths, `.forge` browser/isolated test harnesses, README snippets, GitHub/demo scripts, and CI if present.
+4. [x] Capture baseline using tests' temporary databases; preserve the current modified worktree. Evidence: backend `uv run pytest -q` → 156 passed, 3 skipped; TypeScript SDK tests/typecheck/build passed; Python SDK unittest → 4 passed. No existing developer DB was used.
+5. [x] Add or identify contract tests before moving files; route IDs, response shapes, signature bytes, trace storage, and legacy SDK methods remain unchanged.
+
+## Phase 2 — Isolate the RAG chatbot reference app
+
+1. [x] Create the standalone app directory with its own entry point, app dependencies, local run instructions, tests, synthetic user prompts, and generated runtime lockfile; `uv run --locked pytest -q` passes (5 tests). It uses the public RBI rule corpus and labels it accurately; borrower/case/demo data is synthetic.
+2. [x] Give the sample app its own chat-facing request/response flow. Keep TrustChain out of the chatbot’s business logic: it records the steps the chatbot elects to instrument and never gates or changes the chat result.
+3. [x] Instrument retrieval, reranking, context assembly, generation, and deterministic citation check using the public generic SDK/API. Capture actual durations and provider-reported tokens only; missing telemetry stays missing. Metadata-only remains the default.
+4. [x] Make the chatbot runnable and testable independently of the TrustChain UI. Its only TrustChain dependency is the local public Python SDK/API plus configured server URL and, when needed, bearer token.
+5. [x] Keep current `/api/v1/decisions/*`, `/api/v1/debug/traces/*`, MCP, CLI, SDK exports, viewer URLs, and the collapsed Examples group working during extraction.
+
+## Phase 3 — Establish the TrustChain folder boundary
+
+1. [x] Move/group the generic trace server, viewer, and SDK packages under the approved `trustchain/` path after the dependency map was complete. The original TypeScript source duplicate was removed after the owner renewed approval; ignored artifacts were preserved.
+2. [x] Update imports, packaging paths, test commands, docs links, run scripts, and `.forge` harness paths for the moved tree. Both lockfiles and post-move suites are validated; moved TypeScript CLI launch snippets now target `trustchain/server`.
+3. [x] Keep legacy decision/RAG/agent-run compatibility code behind the existing collapsed Examples dropdown; regression e2e/canvas checks passed. No routes, signed records, DB tables, or SDK APIs were deleted.
+4. [x] Keep the generic trace service passive: no automatic provider calls, model scoring, policy enforcement, or chatbot reruns during replay.
+5. If the code cannot be separated without coupling the chatbot to private internals or duplicating the RBI corpus, stop and revise the boundary before moving more files.
+
+#### Resolve the TypeScript source duplicate (4 Dec 2026)
+
+- [x] Owner renewed approval to remove the original `packages/sdk-ts/src/` copy.
+- [x] Compare source trees before deletion: 14 files per tree; 13 byte-identical, and `cli.ts` differs only by the corrected moved-project paths.
+- [x] Delete only `packages/sdk-ts/src/`; preserve ignored legacy `dist/` and `node_modules/` artifacts.
+- [x] Rerun TypeScript tests (10 passed), typecheck/build, and emitted CLI checks from `trustchain/packages/sdk-ts/`.
+- [x] Final diff hygiene passed at folder separation; the approved UI polish phase was subsequently completed and is recorded below.
+
+## Phase 4 — Test, check, verify, and review the separation
+
+- [x] Focused tests: chatbot starts without importing TrustChain internals; SDK capture works against the local server; partial capture is visible; metadata-only behavior holds; existing example route compatibility remains.
+- [x] Full suites from the new paths: server `163 passed, 3 skipped`; chatbot `5 passed`; TypeScript SDK `10 passed`, typecheck/build; Python SDK `4 passed` and compileall.
+- [x] Run the generic trace replay CDP harness and legacy canvas harness against a safe local server; generic viewer `52/52`, legacy API `45/45`, legacy canvas `86/86`.
+- [x] Verify the chatbot from its own start command with a synthetic prompt: exactly six events, metadata-only manifest, no event input/output, and integrity verification succeeds using a temporary DB/key.
+- [x] `git diff --check` passes; inspect path/status changes and confirm no DB files, `.cache/`, generated benchmark/eval outputs, or `.env` were moved or added.
+- [x] Update `docs/trace-debugger-acceptance.md`, server/docs READMEs, and `current-update.md` with measured results and unavailable local model/evaluator stated honestly.
+
+## Phase 5 — Metric/UI polish follow-up (completed 4 Dec 2026)
+
+This was the follow-up to the approved **Metric honesty and generic trace canvas polish** proposal. Implementation and evidence are recorded in the next Forge phase, “Metric polish, browser verification, and submission docs” (§1193 onward).
+
+- [x] **Metric honesty:** missing token/duration telemetry renders “Not reported”; numeric zero is preserved; provenance and HMAC limitations are explicit.
+- [x] **Trace-detail hierarchy:** event flow is primary, playback controls stay compact, and payload/secondary metadata are opt-in disclosures.
+- [x] **Generic canvas arrangement:** presentation-only movement, reset, pointer and keyboard alternatives; signed events/order/parents remain unchanged. Legacy decision/run canvas behavior is preserved.
+- [x] **UI finish gate:** real `viewer.html` passed the current responsive, keyboard/focus, reduced-motion, contrast, console/network, provenance, and regression checks.
+- [x] Unique screenshots, test evidence, review notes, and updated acceptance/current-state docs recorded.
+
+## Non-goals and safety constraints
+
+- No schema/API/auth/signature contract change, destructive data move, DB migration, commit, or Graphify refresh without its own explicit approval.
+- No deletion of legacy routes/demos or repurposing of policy-engine APIs.
+- No real bank/borrower data, new RBI rule IDs, fabricated metrics, automatic LLM scoring, or claim that trace integrity proves metric truth.
+- No new runtime dependency in the core SDK solely for evaluation or chatbot UI.
+
+## Rollback
+
+Use reversible, file-preserving moves. Keep the existing server/API paths working until the moved project passes fresh-install tests. If the separated chatbot or TrustChain package fails its run/test gates, restore the prior directory layout and path references without touching databases, signed records, caches, or user changes. Do not use destructive cleanup as rollback.
+
+## Approval and open question
+
+- [x] Orient — reviewed repo structure, live state, PRD/ADR contract, current plan, and dirty-worktree status.
+- [x] Discovery — confirmed the Examples dropdown is already collapsed and found no standalone chatbot directory.
+- [x] Plan — proposed target boundaries, compatibility rules, tests, verification, rollback, and the deferred UI phase.
+- [x] Confirm chatbot source — owner confirmed the embedded RBI RAG/draft workflow in `trustchain-ai`.
+- [x] Plan approval — owner requested this separation and confirmed the source/boundary; compatibility requirements remain locked.
+- [x] Baseline — backend 156 passed / 3 skipped; TS SDK tests, typecheck, build passed; Python SDK 4 passed.
+- [x] Build / test / check / verify / review / polish — the duplicate was removed with renewed approval; post-removal TypeScript tests/build and CLI artifact checks pass. The full separation phase is closed; no additional code defect was found in review.
+- [x] Graphify — skipped because the owner did not request a refresh.
+- [x] Commit/push — skipped because the owner did not request either.
+
+# Forge Plan — Metric polish, browser verification, and submission docs
+
+**Date:** 4 Dec 2026
+**Status:** Local implementation, documentation, and final browser/integration verification complete; frozen-checkout and owner/external submission gates remain.
+**Flow:** plan → build → test → check → verify → review → polish. Graphify refresh and commit/push remain owner opt-in.
+**Scope:** Complete the previously approved metric-honesty and generic trace-canvas polish, reconcile developer/submission documentation to the actual implementation, and evaluate the fictional local chatbot → SDK → TrustChain → browser path. Do not claim unavailable model stages or external artifacts are complete.
+
+## Product and safety contract
+
+- TrustChain remains a passive, domain-agnostic recorder; SDK capture does not gate or change chatbot output.
+- Metadata-only capture remains the default; no user prompt, retrieved passage, or answer is stored in TrustChain.
+- Missing telemetry is “Not reported”; measured zero remains `0`; synthetic fixture values are clearly labeled.
+- HMAC verifies stored signed records only, not metric truth or capture completeness.
+- Trace-node arrangement is ephemeral presentation state; event order, parent IDs, playback, signed records, and legacy decision/run canvases remain unchanged.
+- Developer-added attributes are supported, but no new built-in evaluation score is inferred. Context precision/recall and answer faithfulness require labeled evaluation data or an explicitly disclosed judge.
+- Keep the 6 Dec 2026, noon-IST target visible. Do not claim PPT/video/project-ID delivery until those artifacts/answers exist.
+
+## Stages
+
+- [x] Orient — read operating rules, current state, graph report, PRD, docs index, prior UI plan, and check existing dirty worktree.
+- [x] Plan — owner directly requested this scope; acceptance, verification, compatibility, and rollback are recorded here.
+- [x] Build — missing-versus-zero display, provenance labels, collapsed event details, presentation-only node arrangement/reset, keyboard alternatives, and drag selection suppression are implemented.
+- [x] Build docs — developer/evaluation references, verification, threat model, QA, rubric, E2E report, submission form URL, and submission status reconciled to evidence.
+- [x] Test — viewer contracts pin zero/missing, provenance, disclosures, arrangement/reset, keyboard targeting, and unchanged event data.
+- [x] Check — server, Python/TypeScript SDK, chatbot tests/builds, inline/harness JS syntax, docs/link/claim review, and `git diff --check` pass; chatbot emits one upstream deprecation warning and the viewer checker retains the expected `sim-presets` container warning.
+- [x] Verify — two-process chatbot trace and actual served viewer passed headless Edge/CDP; legacy API/canvas regression passed on temporary storage.
+- [x] Review — diff and metric/claim provenance reviewed; bundled Web Interface Guidelines review completed, including a small drag-selection fix. `ui-ux-architect` and `impeccable` are not available in the installed skill set; `frontend-ui-engineering` and the bundled Web Interface Guidelines were used.
+- [x] Polish — acceptance/evidence/current-state docs updated; external blockers remain explicit and reproducible commands are documented.
+- [x] Graphify — skipped because the owner did not request refresh.
+- [x] Commit/push — skipped because the owner did not request either.
+
+## Acceptance gates
+
+1. Missing duration/token values never render as numeric zero; actual zero does.
+2. Synthetic/local fixture and recorded/live telemetry provenance are distinguishable without claiming integrity validates truth.
+3. Event flow remains primary; payload and secondary fields require explicit disclosure.
+4. Generic trace nodes move by pointer and keyboard and can be reset; the arrangement does not mutate event/order/parent/signature data or persist to server.
+5. Existing legacy APIs, SDKs, Examples dropdown, playback, and decision/run canvas regressions pass.
+6. Developer quickstarts and chatbot showcase docs describe exact currently supported instrumentation/metrics; no made-up scores or model availability.
+7. Submission checklist reflects readiness honestly; Project ID, PPT file/link, video, and repo visibility remain pending if not actually produced/confirmed.
+8. Browser e2e evidence and screenshots are recorded without overwriting existing artifacts.
+
+## Rollback
+
+Revert only this phase’s viewer, tests, scripts, and docs. No server schema, APIs, SDKs, stored DBs, signatures, HMAC keys, caches, old screenshots, or legacy demos are to be changed or deleted.
+
+# Forge Plan — TrustChain developer landing page and docs portal
+
+**Date:** 4 Dec 2026
+**Flow:** plan → build → test → check → verify → review → polish
+**Goal:** Add a polished, domain-agnostic product landing page and developer-friendly, copyable onboarding without overstating package availability or features.
+
+## Acceptance criteria
+- Responsive, keyboard-usable static website; no new framework/dependency.
+- Explain SDK → self-hosted server → read-only viewer with metadata-only defaults.
+- Show correct TypeScript/Python quickstarts and custom-attribute examples; code copies cleanly.
+- Link to relevant existing Markdown docs; docs remain authoritative/copyable in source form.
+- State the 4 Dec 2026 npm registry check returned 404; local checkout/`npm pack` is the currently supported install route.
+- No unsupported eval, auto-instrumentation, integrity-truth, or availability claims; keep submission target visible.
+
+## Design and implementation
+- **Visual system:** pine `#18332A`, paper `#F5F5EE`, leaf `#A9D59A`, forest `#396B47`, coral `#DB7965`; local serif display, system sans, system mono.
+- **Wireframe:** `[nav] → [headline + CTA | synthetic trace] → [capture flow] → [TS/Python install + snippets] → [Markdown docs]`.
+- **Review:** documentation-first, not a SaaS card grid; no decorative gradient, external font requests, or live-looking demo metrics.
+- **Caller flow:** read install status → copy SDK setup → instrument existing work → open viewer → consult API/privacy/evaluation docs.
+- **Option A (recommended):** vanilla static HTML/CSS/JS, hosted from repository root so Markdown links resolve. No build step.
+- **Option B:** React/Vite docs application; more moving parts and duplicated build/deploy workflow without an existing site stack.
+- **Reuse:** root `README.md`, `docs/developer-guide.md`, `docs/README.md`, SDK READMEs, API/ADR, chatbot README; `trustchain/packages/sdk-ts/package.json`.
+
+## Steps
+- [x] 1. Add site/docs index and copyable developer quickstarts based on verified SDK APIs.
+- [x] 2. Add responsive static landing page and lightweight copy/navigation behavior.
+- [x] 3. Run content/link/syntax checks and inspect the served page at desktop and mobile sizes.
+- [x] 4. Review claims/accessibility, update docs index and `current-update.md` with evidence.
+- [x] 5. Polish; record unavailable checks and remaining publishing/deploy actions.
+
+**Risks/assumptions:** Registry publish and deployment are external owner actions; do not publish/deploy. Serve from repository root for local review. Existing dirty worktree is unrelated and must be preserved. The user's request approves Option A and the scope above.
+
+**Test/verify:** `.forge/site-browser-check.mjs` passed 11/11 in headless Edge (HTTP Markdown links, exact copy/status, nav, 1440/768/390/320 overflow, reduced motion, no browser/API errors); key text contrast ≥4.5:1 and controls/focus ≥3:1. TypeScript SDK: 10 tests, typecheck, ESM/CJS/DTS build, and 22-file `npm pack --dry-run` passed. JS syntax and `git diff --check` passed; npm registry check returned 404.
+
+**Rollback:** remove only new site assets and revert this phase's doc-index/current-update edits.
+**Later:** publish the npm package and deploy the site only after owner approval and clean-checkout/release gates.
+
+# Forge Plan — TrustChain landing-page design polish
+
+**Date:** 5 Dec 2026
+**Flow:** build → test → check → verify → review → polish (plan stage recorded here; no approval gate for a focused visual refinement)
+**Goal:** Refine the existing static landing page so it feels more deliberate and polished without changing SDK claims, docs, or release status.
+
+## Design direction
+- Keep the distinctive pine/paper palette and documentation-first content; avoid replacing the page with a generic SaaS card template.
+- Make the trace window the visual signature: sharper hierarchy, clearer event progression, and restrained interaction detail.
+- Tighten links/buttons/code surfaces with explicit, fast transitions, press feedback, visible focus, touch-safe hover, and reduced-motion support.
+- Preserve existing page content, copy targets, Markdown URLs, npm availability disclosure, and mobile layout.
+
+## Stages and acceptance checks
+- [x] Build: make a focused CSS-only polish pass in `apps/trustchain-site/site.css`; no dependency or unnecessary page feature.
+- [x] Test: rerun the existing headless Edge site checks; 11/11 pass (copy behavior, doc links, 1440/768/390/320 widths, mobile navigation, reduced motion, and browser/network errors).
+- [x] Check: CSS diagnostics report no errors/warnings and `git diff --check` passes for the scoped files; unrelated worktree changes remain untouched.
+- [x] Verify: served the actual root page in headless Edge; all responsive widths, copy controls, mobile navigation, reduced motion, and page/network error checks pass.
+- [x] Review: visual hierarchy and interaction states reviewed; product/package/metric copy and linked documents are unchanged.
+- [x] Polish: `current-update.md` updated with evidence and residual risks; Graphify refresh and deploy/publish skipped (owner opt-in).
+
+**Rollback:** revert only the site CSS and this phase's plan/current-update notes.
+**Known risk:** Visual polish is assessed in the available headless Edge environment; no physical-device review is in scope.
+
+# Forge Plan — TrustChain website navigation and docs portal
+
+**Date:** 5 Dec 2026
+**Status:** Owner approved and implementation completed on 5 Dec 2026.
+**Flow:** plan → build → test → check → verify → review → polish.
+**Goal:** Give the landing page a complete navigation/footer and open documentation inside a first-party `/docs/` subroute with a usable, searchable, responsive reading layout.
+
+## Discovery and scope
+- The landing page is root `index.html`, styled/scripted by `apps/trustchain-site/site.css` and `site.js`; the current local preview uses Python's static server from repository root.
+- `docs/*.md`, SDK READMEs, and app README files are the existing source of truth. The landing currently links directly to raw Markdown. No Markdown renderer/router or existing docs-site dependency was found in the site folder.
+- Keep static hosting and the current start command. No deployment, npm/PyPI publication, or API/server changes.
+- The supplied docs screenshot is a reference for information architecture and reading density only. Do not copy LangChain/LangSmith brand, labels, copy, or exact visual styling.
+
+## Design contract
+**Job:** Help a developer move from product overview to a specific implementation/reference page without leaving TrustChain's site.
+
+**Visual tokens:**
+- Docs canvas `#080D14`, raised surface `#111A24`, divider `#263341`, main text `#E7EDF4`, muted text `#A4B0BE`, TrustChain leaf `#A9D59A`, link accent `#8CC8EA`.
+- System sans for navigation/body, existing system mono for code, restrained serif only on the marketing landing page. No remote font requests.
+- Compact spacing on docs chrome; wider readable line length in article; square-to-subtle 4px corners, minimal shadows, visible focus, 44px minimum interactive targets.
+
+**Desktop wireframe:**
+```text
+┌──────────────────────── TrustChain top bar: brand · section links · search · Get started ──────────────────────┐
+├──────────────────── docs section nav / active section ────────────────────────────────────────────────────────┤
+│ grouped docs sidebar │ breadcrumb · title · copy link/source │ article Markdown │ on-this-page heading links │
+│                      │                                         │                 │                           │
+└──────────────────────┴─────────────────────────────────────────┴─────────────────┴───────────────────────────┘
+                                      documentation footer
+```
+**Mobile:** keep the top bar compact; place the docs index in an accessible native disclosure/drawer, render article as one column, and make the heading outline a collapsible disclosure. Avoid horizontal scrolling except inside code blocks/tables with an accessible wrapper.
+
+**Landing-page treatment:** keep the existing pine/paper brand and trace-led hero. Upgrade the main nav into clear Overview / Docs / SDK entry points, keep the primary action explicit, and replace the single-line footer with useful grouped links (Docs, SDKs, API/privacy), project/source link, and truthful release status. Do not invent social, hosted-demo, or public GitHub links.
+
+## Proposed routing and content
+- Add `docs/index.html` as the static `/docs/` app shell. Use query routes such as `/docs/?page=developer-guide` so direct open, refresh, copy-link, and browser back/forward all work on Python's static server without rewrite configuration.
+- Maintain an explicit, slug-whitelisted catalog grouped from `docs/README.md`; each entry points to its original Markdown file, including SDK and fictional chatbot READMEs. Unknown slugs show a helpful not-found state, never a blank article or arbitrary file fetch.
+- Render source Markdown in the docs shell using a pinned local renderer and sanitizer, with license/provenance recorded in `THIRD_PARTY_NOTICES.md`. No CDN or runtime external requests. The original `.md` remains the source of truth and has a visible “View Markdown source” action.
+- Generate the right-side “On this page” links from article headings. Add copy-page-link feedback and a keyboard-accessible search over the catalog/doc text with `Ctrl/Cmd+K` and Escape; no model/API search.
+- Convert landing-page doc rows and documentation CTAs to the internal `/docs/?page=...` routes while preserving direct Markdown source links as secondary actions.
+
+## Files likely in scope
+- `index.html`, `apps/trustchain-site/site.css`, `apps/trustchain-site/site.js` — complete landing nav/footer and route links.
+- `docs/index.html` plus colocated docs portal CSS/JS and pinned local Markdown renderer/sanitizer assets — shell, route handling, sidebar, TOC, search, and markdown presentation.
+- `THIRD_PARTY_NOTICES.md`, `docs/README.md`, `apps/trustchain-site/README.md` — renderer notice, docs hierarchy, route/preview instructions.
+- `.forge/site-browser-check.mjs` (or a focused companion check) — test both the landing and docs subroute.
+- `.forge/plan.md` and `current-update.md` — checklist and evidence only.
+
+## Acceptance criteria
+- Landing page has responsive keyboard-usable global navigation and a substantial footer with working internal links.
+- Every featured docs link opens the correct article inside `/docs/`; route survives reload, supports back/forward, and has a copyable canonical URL.
+- Sidebar groups match the authoritative docs index; active page is clear; article headings render with code, tables, lists, links, and anchors; right TOC follows the selected document.
+- Search opens from its button and Ctrl/Cmd+K, returns relevant docs, is keyboard navigable, and can be dismissed with Escape.
+- Markdown source is fetched only from the fixed catalog; rendered output is sanitized; no raw arbitrary-path routing or CDN dependencies.
+- Layout works at 320, 390, 768, 1024, and 1440px with no page-level horizontal overflow; sidebar and TOC collapse accessibly on small screens.
+- Focus, contrast, reduced motion, touch targets, skip links, loading/error/not-found states, and browser console/network are checked. Product claims, metadata-only defaults, unpublished npm status, and deadline wording remain truthful.
+- Existing landing checks and relevant viewer regression checks pass; current-update records evidence. Do not refresh Graphify or deploy/publish without owner opt-in.
+
+## Stages and gates
+- [x] Plan: review current site/docs/requirements and record the design/routing contract here.
+- [x] Owner approval: confirmed the proposed query-based `/docs/?page=...` route and local renderer/sanitizer approach on 5 Dec 2026.
+- [x] Build: upgrade landing navigation/footer and add the static docs portal, preserving Markdown as source.
+- [x] Test: headless Edge browser-check passes **38/38**, covering routes, direct refresh/history, safe unknown slugs, source links, sanitization, search, navigation, copy actions, responsive behavior, contrast, and touch targets.
+- [x] Check: `node --check` passes for the browser checker and both site scripts; CSS/HTML diagnostics report no errors or warnings; scoped `git diff --check` passes (pre-existing line-ending warnings only).
+- [x] Verify: exercised the real landing and docs pages in headless Edge at desktop/tablet/mobile widths; sampled documentation text contrast is **8.84:1 minimum**, control boundaries **3.60:1 minimum**, and visible navigation/docs controls meet **44px** targets. Viewer contract, canvas, and trace-replay regressions passed without changing `viewer.html`.
+- [x] Review: used `frontend-ui-engineering` and `web-design-guidelines`; confirmed keyboard/responsive behavior and truthful claims. `ui-ux-architect` and `impeccable` are unavailable in this environment; visual direction was unchanged.
+- [x] Polish: updated the docs index, preview instructions, current state, and evidence; preserved unrelated dirty work.
+
+**Rollback:** restore only this phase's website/docs portal, local renderer assets/notices, checks, and documentation edits. Do not remove or alter Markdown source documents, SDK/server files, databases, signed records, caches, keys, or unrelated worktree changes.
+
+**Approval:** Owner approved the static `/docs/?page=<slug>` route and bundled local renderer/sanitizer on 5 Dec 2026. Implementation and listed checks are complete; no Graphify refresh, publish/deploy, or commit/push was performed.
+
+# Forge Plan — Landing and docs spacing polish
+
+**Date:** 5 Dec 2026
+**Status:** Complete — targeted website spacing and docs-shell polish verified 5 Dec 2026.
+**Flow:** plan → build → test → check → verify → review → polish.
+**Goal:** Improve the landing page’s vertical rhythm and the docs portal’s reading measure while preserving the established TrustChain visual identity, routes, behavior, and accessibility.
+
+## Design contract
+
+**Audience and job:** AI application developers should understand the product quickly on the landing page and read implementation docs comfortably without the interface competing with the content.
+
+**Palette (preserve existing tokens):** pine `#18332A`, paper `#F5F5EE`, bright paper `#FCFCF7`, leaf `#A9D59A`, docs navy `#080D14`, docs text `#E7EDF4`.
+
+**Type:** existing restrained serif remains the landing headline voice; existing system sans serves navigation and docs; Cascadia/system monospace remains for traces and code. No remote fonts or type changes.
+
+**Layout:** keep the landing hero left-aligned with its trace illustration as the single focal element; use a shared responsive section rhythm below it. Keep the docs shell as a three-column reading layout, with a slightly narrower article and consistent outer gutters.
+
+```text
+Landing:  [promise + actions, left]      [trace preview]
+          ── compact, even section spacing ──
+Docs:     [sidebar]   [article, ~780px max]   [outline]
+```
+
+**Rejected option:** uniformly shrinking all margins would flatten the landing hierarchy and make the dark docs shell feel cramped. Keep generous hero/section separation, reduce only oversized repeated section padding and article whitespace, and leave color, component shape, and motion unchanged.
+
+## Scope and acceptance
+
+- CSS-only spacing changes in `apps/trustchain-site/site.css` and `apps/trustchain-site/docs-portal.css`, plus correction of the search-shortcut and mobile-TOC labels in `docs/index.html` and a regression assertion in `.forge/site-browser-check.mjs`.
+- Establish a responsive landing section-space token (target `clamp(4rem, 6vw, 5.5rem)`) and use it consistently; preserve smaller mobile gutters and the 44px minimum target contract.
+- Use consistent docs gutters/layout gaps and cap the article measure near 780px; retain responsive breakpoints, sticky side navigation, code/table overflow, focus, contrast, and reduced motion.
+- The real landing and docs routes continue to pass browser checks at 320, 390, 768, 1024, and 1440px, including no horizontal overflow and correct route/search/copy/mobile controls.
+- No edits to `viewer.html`, API/SDK behavior, Markdown source, package publication, or deployment.
+
+## Stages
+
+- [x] Plan: inspect the existing CSS, rendered pages, current acceptance evidence, and establish the existing-color/content-aware spacing contract.
+- [x] Build: tuned landing/docs spacing and fixed the malformed search-shortcut and mobile TOC labels.
+- [x] Test: headless Edge browser suite passes **42/42**, including spacing-token, article-width, and docs-label assertions.
+- [x] Check: site script syntax, CSS/HTML diagnostics, `git diff --check`, and trailing whitespace across the 10 site text files pass; only pre-existing line-ending warnings remain.
+- [x] Verify: reviewed real landing/docs screenshots at 1440px and exercised routes, controls, and no-overflow behavior at 320/390/768/1024/1440px; mobile touch targets remain at least 44px.
+- [x] Review: preserved the pine/paper and navy palettes, readable hierarchy, responsive behavior, keyboard/focus, contrast, reduced motion, and truthful content; no viewer or API/SDK changes.
+- [x] Polish: updated this checklist and `current-update.md`, removed temporary screenshots/helper, and preserved unrelated dirty work.
+- [x] Graphify: skipped; owner did not request a refresh.
+- [x] Commit/deploy/publish: skipped; owner did not request release actions.
+
+**Rollback:** revert only the scoped CSS, docs-shell label, browser assertion, and phase-note changes; preserve all unrelated repository work.
+
+# Forge Plan — End-to-end UI findings audit
+
+**Date:** 5 Dec 2026
+**Status:** Complete — review-only; no application UI files changed.
+**Flow:** polish/review only; no build or test changes were requested.
+
+- [x] Read operating rules, current UI state, PRD, source hierarchy, and Web Interface Guidelines.
+- [x] Review landing CTA/setup flow, docs navigation/search/mobile states, and the in-app viewer’s primary/legacy surfaces.
+- [x] Separate confirmed source findings from race/device hypotheses and distinguish current browser evidence from prior recorded viewer results.
+- [x] Record the audit summary in `current-update.md`; provide prioritized Before/After recommendations to the owner.
+- [x] Preserve unrelated dirty work; no viewer/website implementation edits, Graphify refresh, commit, or deployment.
+
+# Forge Plan — Developer-only docs portal and agent guide
+
+**Date:** 5 Dec 2026
+**Status:** Developer-docs scope complete 5 Dec 2026; the broader viewer UI closeout remains open because unchanged viewer checks have unresolved results outside this docs-only scope.
+**Flow:** plan → build → test → check → verify → review → polish.
+**Goal:** Make the public docs experience developer-only, easier to follow, agent-readable, and visibly code-centric without deleting repository source documents or altering existing MCP tools/transports.
+
+## Scope
+
+- Curate the docs portal catalog, sidebar, section nav, search, and docs footer to practical developer topics only: getting started, agents/MCP, Python/TypeScript SDKs, trace API/contract/schema, and security/privacy.
+- Replace the portal's general-purpose index article with a developer documentation hub. Keep other Markdown files in the repository; they remain source-of-truth/internal references and are simply no longer surfaced as portal pages.
+- Add `docs/agent-guide.md` explaining the real MCP tools, resources, transports, setup shape, and common gotchas.
+- Expose that canonical Markdown guide as the additive MCP resource `trustchain://docs/agent-guide`; keep its URI fixed and its file path package-local (no caller-controlled file reads). Include the Markdown in wheels and test canonical-file parity, MCP discovery, and MCP reads. Do not change existing tools or transports.
+- Add a root `llms.txt` that points agents to the Markdown sources. It is a static discovery index, not an MCP endpoint or a replacement for filesystem/repository access.
+- Update only the landing page's documentation panel/footer links as needed so they do not point at removed portal routes. Leave other landing sections and viewer untouched.
+- Add dependency-free, safe syntax coloring for fenced code plus a language label, and improve key-term emphasis in the developer guide/hub/agent guide. Preserve copy fidelity.
+
+## Design contract
+
+**Audience/job:** developers integrating a local/self-hosted trace SDK and coding agents that need precise setup and MCP boundaries.
+
+**Palette:** docs ink `#080D14`, raised surface `#111A24`, code panel `#0B121B`, text `#E7EDF4`, leaf `#A9D59A`, link `#8CC8EA`. Syntax accents are semantic: lavender keywords, leaf strings, sky-blue functions, gold numbers, muted comments.
+
+**Type:** existing system sans for navigation and Markdown; existing system monospace for code. No external fonts, CDN, or new dependency.
+
+**Layout and alignment:** retain the docs portal's left-aligned three-column reader: curated sidebar, readable article, contextual outline. The memorable element is a proper code panel with a language strip and restrained syntax colors; no generic gradient/card redesign.
+
+```text
+Option A — curated reader (chosen)
+[developer topics] [article with labeled code panels] [page outline]
+
+Option B — full-width card index + detached tutorials (rejected)
+[large category tiles] [separate article route]
+```
+
+**Review against brief:** Option B would add an extra navigation step and feel like a generic docs landing template. Keep the current reader shell and reduce noise by hiding non-developer material; spend visual emphasis on readable examples and explicit MCP gotchas.
+
+## Acceptance and verification
+
+- Portal navigation/search expose only the curated developer catalog; old non-developer slugs fail safely and never fetch unlisted files. Source Markdown files are not deleted.
+- `/docs/?page=agent-guide`, `/docs/?page=developer-guide`, SDK/API pages, direct refresh, browser history, source links, and `llms.txt` resolve locally.
+- Agent guide distinguishes generic passive SDK capture from MCP agent-run tools and the stdio proxy; tool/resource/transport statements match repository implementation. `trustchain://docs/agent-guide` returns the canonical guide as Markdown over MCP.
+- Fenced Python/TypeScript/JSON/shell examples render as dark code panels with visible language labels and syntax token colors; copy returns byte-for-byte source text; inline code remains readable.
+- Markdown emphasis renders visibly; search remains keyboard-accessible; focus, reduced motion, contrast, touch targets, 320/390/768/1024/1440 widths, no page overflow, and no browser/network errors pass the site browser check.
+- No new dependencies or external runtime requests. The new MCP resource is additive, exposes one fixed non-secret developer document, and has a scoped test/review. No Graphify refresh, deployment, publication, commit, or push.
+
+## Stages
+
+- [x] Plan/discovery: read project rules, current UI state, PRD, docs hierarchy, site implementation, MCP implementation, and Web Interface Guidelines; identify existing public catalog and test assertions.
+- [x] Owner approval: confirmed this curated developer-only scope, source preservation, and the additive read-only MCP resource on 5 Dec 2026.
+- [x] Build: curate portal and landing docs links, add developer hub/agent guide/`llms.txt`, improve prose emphasis, accessible search semantics, and safe local code highlighting, then expose/package the fixed `trustchain://docs/agent-guide` resource.
+- [x] Test: update and run `.forge/site-browser-check.mjs` for the new route/catalog/content/code behavior and responsive interactions; run the focused MCP server test and build/inspect a wheel for resource discovery and content.
+- [x] Check: JavaScript syntax, CSS/HTML diagnostics, relevant source/link checks, and scoped `git diff --check`.
+- [x] Verify: exercise the actual static site in headless Edge across 320/390/768/1024/1440px; inspect code panel colors, labels, copy behavior, route/search states, and browser/network logs; verify the MCP resource returns the source guide. The separate viewer-wide gate remains open; see `current-update.md` §19.
+- [x] Review: run Web Interface Guidelines against changed UI files and apply a second opinion to the additive MCP resource/package path; review claims against source and preserve accessibility, product truth, and existing dirty work.
+- [x] Polish: update `docs/README.md`, site preview instructions if needed, and `current-update.md` with evidence and limitations; preserve 6 Dec 2026, noon IST target.
+- [x] Graphify / commit / deploy / publish: skipped — owner opt-in is required; none was requested.
+
+**Unrelated historical work:** unchecked items in older `.forge/plan.md` sections belong to prior phases and are outside this docs-only scope; this phase does not resume those tasks.
+
+**Viewer boundary:** the developer-docs deliverable is complete, but this does not close the repository-wide viewer UI checklist. The viewer CDP results and remaining gate are recorded in `current-update.md` §19; no viewer files were changed.
+
+**Risk/rollback:** this adds one read-only, fixed-URI MCP resource that reads a single packaged Markdown file; it does not expose arbitrary paths. If wheel inclusion/path behavior is unclear, keep the guide available through the portal/`llms.txt` without weakening the fixed-path boundary. Roll back only this phase's scoped docs/site/resource/test files and notes; preserve source Markdown and unrelated work.
+
+# Forge Plan — Existing RAG project compatibility proof
+
+**Date:** 5 Dec 2026
+**Status:** Owner-approved; execution authorized by “okay go for it.”
+**Flow:** plan → build → test → check → verify → review → polish.
+**Goal:** Prove the isolated Python RAG app can be instrumented by TrustChain end to end; report actual compatibility limits, capture defects, and unavailable metrics without overstating support.
+
+## Acceptance criteria
+- Build the Python SDK wheel locally, install it into a temporary isolated target, and prove the chatbot imports that wheel rather than the editable source path.
+- Run the app and TrustChain as separate processes with temporary DB/key, synthetic prompts, and metadata-only capture; run a temporary source copy outside the repository while explicitly recording whether dependencies are reused or clean-installed; never touch existing user DBs or `.env` files.
+- Inspect the persisted trace and verify its HMAC/integrity; confirm chat output is unchanged when capture is disabled, unavailable, or partial. Exercise the actual browser chat UI and ensure its trace link uses the configured server URL.
+- Exercise success, fallback, and failure paths; check event order/parents, statuses, measured telemetry, and secret/content absence.
+- Separate measured metrics, genuinely missing telemetry, quality metrics requiring a labeled dataset, and environment-limited stages. State Python/package compatibility precisely.
+- Make only evidence-driven fixes to the app, verifier, and developer docs; preserve unrelated dirty work. No Graphify refresh, publish, deploy, commit, or push.
+
+## Reuse and caller contract
+- Reuse `apps/rbi-rag-chatbot/`, `trustchain/packages/sdk-py/`, the generic trace API/viewer, and `.forge/verify-rbi-chatbot-isolation.py`.
+- Caller remains `POST /api/chat`; tracing is optional and passive, metadata-only, fail-open, and never alters the answer.
+- Use the installed local Ollama model only if already available; do not download models or call remote providers.
+
+## Steps
+- [x] 1. Baseline: chatbot 7 passed (Python 3.12 venv); Python SDK 4 passed (system Python 3.13); server generic trace/API 48 passed; existing two-process verifier passed with six metadata-only events and verified integrity. Ollama unavailable locally; no model download attempted.
+- [x] 2. Build: wheel-install the SDK in a temporary target; fix evidence-backed gaps in viewer URL, trace hierarchy, request/capture timing, partial-error trace discoverability, and malformed chatbot HTML; strengthen the isolated verifier for success, failure, fallback, auth/config, redaction, and browser chat.
+- [x] 3. Test/check: chatbot 7 passed; SDK 4 passed; server generic trace/API 48 passed; Python compilation and Node syntax checks passed; reran scoped diff/diagnostics.
+- [x] 4. Verify: `python .forge/verify-rbi-chatbot-isolation.py` passed on the latest rerun with the wheel-loaded SDK. The chatbot source ran from a temporary folder outside the repo while reusing its existing dependency environment; clean dependency installation was not verified. Verified API trace/HMAC, exact-answer fail-open cases, correct/incorrect bearer auth, and actual headless Edge chat UI/configured viewer URL. Latest single-request timings (548.448 / 97.326 / 645.966 ms) are documented as smoke observations only.
+- [x] 5. Review/polish: updated chatbot README, benchmark, QA, verification evidence, and `current-update.md`; preserved compatibility limits, missing metrics, residual risks, and the 6 Dec 2026 noon-IST target.
+
+## Risks, limits, and rollback
+- Ollama, dense retrieval, and reranking may be unavailable; do not fetch models. No labeled RAG evaluation dataset means no honest Recall@k/MRR/nDCG/faithfulness/answer-quality score.
+- Current scope proves this Python 3.12 reference integration with a locally built Python SDK wheel, not zero-config or universal framework/provider compatibility. Publishing to PyPI is out of scope; no npm package is needed.
+- Use synthetic test questions, temporary storage and a synthetic HMAC key. Roll back only this phase’s scoped app/verifier/docs edits; preserve all pre-existing work.
+
+# Forge Plan — Critical SNH-AI-05 feature audit
+
+**Date:** 5 Dec 2026
+**Goal:** Record the evidence-backed critical feature, correctness, verification, and submission gaps in `critical-issues.md` without changing product code.
+**Flow:** plan → build → test → check → verify → review → polish.
+
+## Acceptance
+- Distinguish SNH-AI-05's stated ask from the current PRD's generic-first product scope.
+- Include all prior audit findings, priorities, evidence paths, limits, and a sequenced remediation list.
+- Clearly separate previous test evidence from checks rerun for this document; do not claim stale UI/browser evidence as current.
+- Update `current-update.md`; preserve user changes and do not refresh Graphify.
+
+## Steps
+- [x] 1. Read required source docs, SNH rules, status, graph, and current workspace state.
+- [x] 2. Write the detailed audit and update live phase status.
+- [x] 3. Run documentation/link/format checks scoped to the new report and touched docs.
+- [x] 4. Verify report claims/links against cited artifacts; self-review severity and wording.
+- [x] 5. Record evidence and remaining limits in `current-update.md`; polish.
+
+## Test / verify / rollback
+- Test: 16/16 report Markdown links resolve; all 19 cited source paths exist; required audit sections are present; scoped trailing-whitespace check passes; diagnostics for the report/current-update are clean. `git diff --check` on scoped tracked docs passes; whole-worktree check still reports pre-existing trailing whitespace in prior `.forge/plan.md` content and line-ending warnings. No product tests required (documentation-only).
+- Verify: inspect the actual report and cited source links; no browser or runtime verification is implied.
+- Rollback: remove only this appended plan section, new report, and audit entry if the owner requests rollback; leave all prior edits untouched.
+- Risks: dirty working tree and source reorganization; findings are workspace snapshots, not claims about the remote checkout. Graphify is stale and owner-opt-in, so leave it unchanged.
+
+## Follow-up — SDK differentiation guidance
+- Flow: build → check → verify → polish. Test stage is documentation-only; product tests are not applicable because no product code changes are requested.
+- [x] Clarify that SDK stays as reusable audit differentiator, while the legacy synthetic decision workflow is the AI-05 proof.
+- [x] State that SDK/legacy integration must be demonstrated before claiming it; keep MCP optional and avoid last-day feature expansion.
+- [x] Update `current-update.md`; review report/status wording for overclaiming.
+
+# Forge Plan — SNH-AI-05 submission readiness and remediation
+
+**Date:** 5 Dec 2026
+**Status:** APPROVED — execution authorized by the owner on 5 Dec 2026; implementation in progress.
+**Flow:** plan → build → test → check → verify → review → polish. The final release/submission is owner-gated.
+**Deadline:** 6 Dec 2026; project target noon IST. The organizer's exact cutoff remains unconfirmed.
+**Goal:** Maximize truthful, reproducible SNH-AI-05 evidence and close or explicitly contain every finding in `critical-issues.md`. This plan cannot guarantee an award.
+
+## Direction and scope lock
+
+- Keep both the TypeScript and Python SDKs. They are the reusable, domain-agnostic audit differentiator; do not remove them or spend the remaining time on unrelated SDK features.
+- Keep the approved generic-debugger product direction. For the hackathon presentation, lead with the synthetic decision → outcome workflow as the AI-05 use case, then show the SDK as the layer that makes tracing reusable. Keep the RBI RAG chatbot as supporting existing-project compatibility evidence, not as a decision engine.
+- Do not map chatbot data into loan-decision, outcome, or accuracy panels unless the application actually emitted the corresponding semantic data. Unsupported values remain unavailable; no fabricated rules, outcomes, labels, metrics, or impact claims.
+- Use synthetic interactions/cases only. `requirements/05-rbi-guidelines.json` remains the sole RBI corpus. Never claim guaranteed compliance, universal auto-instrumentation, or an award.
+
+## Acceptance gates
+
+- Every displayed RBI ID is checked against the exact canonical clause. Unsupported controls are separated and labeled as internal/demo policy, or removed from the claimed regulatory path.
+- Runtime rule ingestion cannot mutate the canonical RBI corpus; custom-pack rules cannot claim the `RBI/` namespace unless they are in the built-in RBI pack and source-aligned.
+- The demo distinguishes signed decision records from later outcomes. Either outcomes receive append-only integrity protection with tamper tests, or the limitation is explicit everywhere and the affected audit-loop claim is narrowed. Do not call outcomes HMAC-verified unless they are.
+- Any SDK-to-decision integration claim is backed by one synthetic run with a stable correlation between the legacy decision record and generic SDK trace, and a real viewer/API inspection. Otherwise show those capabilities as related but separate.
+- The actual viewer passes its current browser/accessibility checks, including the reported contrast failure. Historical 59/60 versus 60/60 evidence is reconciled by a fresh run.
+- Benchmark/test counts used in the submission come from the exact release candidate. Unreliable p95/RSS and unmeasured RAG quality metrics are removed or labeled unavailable.
+- A clean checkout of the exact source intended for judges reproduces the documented tests without `.env`, owner databases, private keys, or ignored local artifacts.
+- Actual PPT/PDF and under-five-minute video exist, are accessible logged out, accurately match the final demo, and all required form fields/links are owner-verified.
+
+## Ordered work and gates
+
+### A. Freeze narrative and establish release baseline
+- [ ] Confirm the organizer's cutoff timezone/time and Project ID format; keep noon IST as the internal target until confirmed.
+- [x] Inspect the working tree and distinguish this phase's edits from pre-existing modifications/untracked files. Extensive pre-existing migration edits/untracked trees are present; preserve them and do not stage/revert unrelated work.
+- [x] Choose the hackathon narrative above; owner authorized execution with the generic debugger/SDKs retained and the synthetic AI-05 decision/outcome workflow leading.
+- [ ] Record/reconcile evidence for the exact frozen release candidate. Latest local active-tree evidence is server 183 passed/3 skipped, TypeScript 10 passed plus typecheck/build, Python 4 passed/compileall, chatbot 7 passed, generic viewer 60/60, and outcome viewer 5/5. The tree is not frozen or a clean checkout, so this does not close the release-candidate gate.
+
+### B. P0: canonical RBI correctness and immutability
+- [x] Audit each policy-mask, citation-gate, graph-explanation, built-in RBI pack, and counterfactual ID against `requirements/05-rbi-guidelines.json`; the supported contact-hours and visit-notice citations remain canonical.
+- [x] Replace unsupported DND, weekly-cap, grievance-freeze, and waiver-authorization attributions with `INTERNAL/...` IDs; update active and historical tests/docs to assert source-aligned meaning.
+- [x] Disable `/rules/ingest`, reject index mutation, expose defensive read-only index copies, and reject `RBI/` IDs in non-RBI packs and direct pack-index registration.
+- [x] Run focused policy/corpus/API/viewer tests and inspect real signed synthetic traces. API decision and refusal traces verify; retrieval membership is not represented as semantic entailment.
+
+### C. P1: decision/outcome audit integrity and integration proof
+
+**Implementation design (locked within the approved scope, 5 Dec 2026):** add an additive `outcome_events` HMAC chain with a separate keyed head anchor. Each event binds the existing signed decision trace ID and HMAC, the outcome/calibration inputs, server timestamp, source route, and an optional client-supplied actor assertion explicitly marked unauthenticated. No legacy decision row is rewritten. Existing outcome rows remain readable but are classified as legacy/unverified; calibration tables and buckets are recomputed only from verified outcome events, with legacy counts surfaced separately. The immutable event payload, not mutable projection/cache rows, is the authority. New schema uses `CREATE TABLE IF NOT EXISTS`; startup compatibility is verified against a copied pre-existing database. This attests to stored integrity, not outcome truth or actor identity.
+
+- [x] Additive append-only signed outcome events are bound to decision ID/HMAC, actor assertion, source, timestamp, and calibration inputs. Legacy rows remain readable and explicitly unverified. Fresh and copied pre-ledger database compatibility is covered by tests.
+- [x] Tamper tests detect modified event payloads, deleted tails, changed decision signatures, and mutable calibration-cache edits. The outcome API and viewer/calibration panel expose integrity separately from decision integrity; empty calibration is rendered as unavailable, not zero.
+- [ ] Instrument the actual legacy decision path with the generic SDK only if the same run can be correlated without inventing fields or changing decision behavior. This remains unproven; do not claim that one integrated SDK-to-outcome trace exists.
+- [x] Disclose the exact boundary: the legacy decision/outcome workflow has its own signed records; the generic SDK trace is not correlated to that decision/outcome run. HMAC attests stored integrity, not outcome truth or authenticated actor identity.
+
+### D. P1: attribution and viewer closeout
+- [x] Full PRD attribution semantics are not implemented. Keep attribution explicitly partial/heuristic, disclose the verified-evidence and counterfactual limitations, avoid root-cause claims, and defer completion; no new causal behavior is claimed in this phase.
+- [x] Fix the recorded viewer contrast defect, malformed markup, and provenance label; remove the remote font dependency in favor of a local system stack.
+- [x] Rerun the real `viewer.html` browser checks for contrast, keyboard, reduced motion, responsive widths, console/network errors, and provenance. This is separate from the marketing-site test.
+
+### E. P2: metric and evidence hygiene
+- [x] Select and document arithmetic median p50 and nearest-rank p95 (`ceil(0.95 × N)`); deterministic tests cover 1, 2, 5, and 10 observations. Application RSS is explicitly not measured.
+- [x] Withdraw historical legacy percentile values until a fresh benchmark is run. Keep chatbot one-shot timings labeled as smoke observations; no RAG answer quality claim is made without a labeled evaluation set.
+- [x] Audit the active retrieval golden labels against exact clause meaning: the current `GOLDEN_QUERIES` contains no waiver-authority gold label; no chatbot answer-quality dataset is claimed. Do not infer answer quality from retrieval scores.
+- [x] Rerun the local server, SDK, chatbot, viewer, outcome-browser, and percentile tests after implementation changes; synchronize `docs/verification.md`, `current-update.md`, `docs/benchmark.md`, and this audit to those outputs. Exact frozen-candidate/clean-checkout evidence remains open.
+- [x] Leave Graphify stale by default; refresh only with explicit owner opt-in. It is not a submission gate.
+
+### F. Submission freeze (owner-gated)
+- [ ] Review the exact release tree and produce a fresh-checkout reproduction record. Confirm all intended untracked/moved source is included; exclude DBs, `.env`, keys, caches, model files, and generated benchmark outputs.
+- [ ] Create/export the actual PPT/PDF and a sub-five-minute video with the required sections/disclosures; include only measured values and claim boundaries.
+- [ ] Owner confirms Project ID, identity fields, GitHub access, media links, and form details; test repository/PPT/video links logged out and retain submission confirmation.
+- [ ] Do not commit or push without explicit owner authorization. Do not deploy or publish packages as part of this plan.
+
+### G. Deferred after the submission deadline if not safely closed above
+- [ ] Complete full attribution semantics and outcome-chain protection if deferred; keep the limitation visible until verified.
+- [ ] Correct the percentile/RSS harness and collect fresh measurements before reusing those values.
+- [ ] Build a labeled synthetic RAG evaluation set and deterministic metrics only if the product needs chatbot quality evaluation; do not infer these from similarity/reranker scores.
+- [ ] Re-test the RAG compatibility claim from a clean external-project environment: copy app source outside the repo, create a fresh Python 3.12 environment, and install a locally built SDK wheel without the monorepo editable path. Do not publish; keep clean-install and public PyPI/npm availability unverified unless separately tested/approved.
+- [ ] Verify dense retrieval, reranking, and live generation only if their models are already locally available; do not download models under the deadline. Otherwise preserve the current “not verified” status and missing token/quality metrics.
+- [ ] Reconcile remaining documentation and release evidence. Refresh Graphify only if explicitly requested.
+
+## Critical-issues traceability (coverage is not completion)
+
+| Audit finding | Plan section | Submission treatment if still open |
+|---|---|---|
+| P0: RBI IDs do not match canonical clauses | B | Remove unsupported attribution or label as internal policy; do not claim regulatory correctness |
+| P0: canonical RBI corpus can be changed via ingest | B | Disable/allowlist before presenting corpus as canonical |
+| P0: internal controls or custom pack rules can masquerade as RBI citations | B | Namespace internal/custom controls; permit RBI IDs only for source-aligned canonical provisions |
+| P1: AI-05 narrative/product-fit gap | Direction and A/F | Lead with the synthetic decision/outcome use case; SDKs are the audit differentiator |
+| P1: outcome/calibration outside current HMAC | C | Protect and tamper-test, or explicitly disclose and narrow audit-loop claims |
+| P1: attribution is heuristic/partial | D/G | Complete to contract or label partial; no root-cause claims |
+| P1: viewer contrast, markup, provenance/font findings | D | Fix and rerun the real viewer suite; older result is not enough |
+| P1: presentation, video, Project ID, identity, access, cutoff | A/F | Owner verifies actual artifacts, links, fields, and organizer answer |
+| P1: working tree is not a reproducible release snapshot | A/F | Exact candidate must be present in the judge-accessible repo and pass fresh-checkout checks |
+| P2: legacy p95/RSS evidence is unreliable | E/G | Remove from claims until corrected and rerun; unavailable stays unavailable |
+| P2: test totals/evidence conflict | A/E | Rerun from the exact release candidate and reconcile from output |
+| P2: waiver retrieval gold labels imply unsupported clause meaning | E | Correct labels to exact source meaning before reporting retrieval quality |
+| P2: Graphify is stale | E/G | Leave untouched unless owner opts in; do not cite as current evidence |
+| RAG: dependency environment was reused; no clean consumer install | G | Keep the limitation explicit unless fresh-environment wheel install passes |
+| RAG: dense/rerank/live generation and quality metrics unavailable | E/G | No downloads or fabricated scores; verify only with available models and labels |
+| Cross-cutting: SDK cannot auto-infer every app's decisions/outcomes | Direction and A | Promise generic explicit event capture only; never imply universal zero-config panels |
+
+This table maps all findings but does not say any are fixed. The release remains blocked by any open P0 or required submission field/artifact.
+
+## High-risk approval gates
+
+- This plan itself requires owner approval before implementation. Changes to canonical policy behavior, auth/ingest, schema, HMAC/outcome handling, or public API require explicit approval at the relevant build/design gate and again before release.
+- The release/submission remains owner-controlled. Passing gates can establish readiness evidence, not predict or guarantee judging results.
+
+## Verification and rollback
+
+- Tests/checks: focused policy/corpus and outcome-tamper tests; server suite; Python and TypeScript SDK suites; chatbot suite; viewer JS syntax and browser E2E; `git diff --check`; clean-checkout reproduction; secret/artifact hygiene.
+- Real-artifact verification: perform one synthetic decision/outcome run, inspect the decision and outcome audit records, inspect the corresponding SDK trace if integrated, verify signatures, and capture the actual viewer/demo screens.
+- Roll back only changes from this approved phase. Preserve all pre-existing user work. Never delete or rewrite user data/history as a shortcut.
+
+# Forge Plan — Generated browser screenshot cleanup
+
+**Date:** 5 Dec 2026
+**Status:** Approved by the owner; cleanup-only scope.
+**Flow:** plan → build → test (not applicable: no code behavior changes) → check → verify → review → polish → commit.
+
+- [x] Owner approved deleting the 41 generated `.forge/*.png` screenshots and ignoring future screenshots.
+- [x] Delete only the generated `.forge/*.png` screenshots; preserve scripts, source, and all other worktree changes.
+- [x] Add the narrow `/.forge/*.png` ignore rule.
+- [x] Check `git diff --check` and confirm screenshots are ignored and absent.
+- [x] Review status; stage only the new ignore-rule hunk because the other changed files contain unrelated pre-existing edits.
+- [x] Commit `0352539` (`chore(repo): ignore generated forge screenshots`); do not push.
+
+**Verification:** No runtime tests are needed for deleting generated browser captures and changing ignore rules. Verify filesystem absence, `git check-ignore`, clean diff formatting, and the exact staged file list.
+
+# Forge Plan — Current SDK, decision-engine, and chatbot verification
+
+**Date:** 5 Dec 2026
+**Status:** Verification complete against the current worktree; release-candidate verification remains open.
+**Flow:** plan → build (skipped: no runtime implementation changes requested) → test → check → verify → review → polish (skipped: no behavior changes made; record the intermittent browser assertion and stale README claims). No commit is planned for this test/documentation pass.
+
+- [x] Run the current server/decision-engine test suite with a temporary synthetic HMAC key: 183 passed, 3 skipped.
+- [x] Run Python SDK tests and compile check: 4 passed; compileall passed.
+- [x] Run TypeScript SDK tests, typecheck, and build: 10 passed; typecheck/build passed.
+- [x] Run isolated RBI chatbot unit tests: 7 passed (one upstream deprecation warning).
+- [x] Run the real isolated chatbot integration: local SDK wheel imported by external-folder Python 3.12 app; 7 parent-linked metadata-only events; integrity/privacy/auth/fail-open and browser checks passed.
+- [x] Run the real legacy decision/API/browser regression path with temporary storage and signed outcome/browser flow: decision/API E2E passed; legacy canvas passed 86/86 on repeat after one timing-sensitive 85/86 run; outcome browser passed 6/6.
+- [x] Run generic trace viewer browser E2E: 60/60; `git diff --check` passed; review exact outputs and record boundaries/remaining issues.
+
+**Safety:** Use only temporary databases and synthetic credentials/data. Do not read `.env`, use repository databases, download models, edit tests to pass, publish SDKs, or refresh Graphify. Server/chatbot listeners are loopback-only and test processes must be stopped by their harnesses.
+
+**Acceptance:** Distinguish what the current SDK, decision/outcome engine, and chatbot trace integration each prove. Do not claim generic SDK traces drive decision panels unless a stable correlation is exercised and verified.
+
+# Forge Plan — SDK-linked self-auditing decision demo
+
+**Date:** 5 Dec 2026
+**Status:** IMPLEMENTED — local regression and real-browser verification complete (5 Dec 2026); exact-candidate and submission gates remain owner-only.
+**Flow:** plan → build → test → check → verify → review → polish. Submission, package publication, Graphify refresh, and commit remain separate owner gates.
+**Target:** one honest, browser-inspectable synthetic decision → signed outcome → generic SDK trace journey for SNH-AI-05. This plan cannot guarantee a judging score or award.
+
+## 1. Product decision and goal
+
+Deliver one traceable demo journey using the existing synthetic deterministic decision engine as the AI-05 use case. The developer sees the actual execution trace, opens the matching signed decision record, records an explicitly synthetic outcome, and verifies the outcome ledger/calibration. The isolated RBI Q&A chatbot stays supporting proof that the Python SDK can integrate with a separate existing app; it is not recast as a decision engine.
+
+**SNH-AI-05 problem fit: yes.** The primary demo is the self-auditing decision workflow named by the problem statement; the generic SDK is its reusable audit layer, not the decision-maker. The completed walkthrough must visibly connect evidence and provenance → reasoning and uncertainty → conflicting evidence → policy rules → decision → recorded synthetic outcome → verified calibration update. This is a direct problem-fit claim, not a claim that every PRD sub-requirement is complete: attribution remains partial/heuristic, and this phase cannot guarantee a judging result or award.
+
+Keep the platform and showcase boundaries intact:
+
+- Keep both Python and TypeScript SDKs, the generic `trustchain.debug.v1` contract, existing decision/outcome routes, and existing HMAC contracts backward-compatible.
+- Do not add RBI concepts, policy evaluation, scores, auto-inference, or decision logic to either SDK. The app explicitly supplies optional domain attributes; generic traces stay useful for other projects.
+- Treat the legacy signed decision as the source of decision evidence; the append-only outcome ledger remains the source of outcome integrity/calibration. A generic trace is a correlated execution record, not a replacement for either signed record.
+- Keep all case/outcome examples synthetic, metadata-only by default, and derived from the canonical RBI corpus only. The LLM drafts text only; it never decides or scores.
+- Do not call a one-case Brier value or synthetic outcome “accuracy,” real-world learning, borrower impact, or RBI compliance.
+
+## 2. Current baseline and architecture choice
+
+**Pre-implementation snapshot (5 Dec):** server/decision suite 183 passed/3 skipped; Python SDK 4 passed; TypeScript SDK 10 passed plus typecheck/build; chatbot 7 passed; generic viewer 60/60; signed-outcome viewer 6/6; decision API E2E passed. The chatbot wheel/API/browser integration passed with seven parent-linked metadata-only events but did not correlate to a legacy decision. The legacy canvas reset assertion was 85/86 once and 86/86 on immediate repeat. This phase subsequently added and verified the explicit decision bridge, then stabilized the reset check at 86/86 on two repeated runs (step E).
+
+**Preferred integration boundary:** add a small caller-side Python SDK demo under `examples/rbi-decision-agent/` that calls the already-existing decision and outcome APIs. Do not import the synchronous `DebugTraceClient` into the server's `async def run_decision` handler or make the server synchronously HTTP-call itself. The SDK writes over HTTP and its default `finish()` can wait for transport; self-calls there risk blocking the event loop, complicating locks/latency, and coupling the server package to its own SDK. An external caller demonstrates the public SDK the way a developer app would use it and leaves decision semantics untouched.
+
+The existing `POST /api/v1/decisions/run` response supplies a real legacy `trace_id` and measured `spans` (from `app/ai/full_pipeline.py`). The demo uses those returned values—not recreated stage labels or model-generated telemetry—to create generic SDK events. Store the legacy ID under an unambiguous attribute such as `legacy_decision_trace_id`; the SDK's generic `trace_id` remains a distinct ID. The outcome API already binds to the legacy decision ID. The viewer link uses that actual ID to load the saved signed decision and its verified outcome without rerunning the decision.
+
+## 3. Scope and likely write set
+
+- New `examples/rbi-decision-agent/` reference caller, minimal local demo UI/runner, README, and focused tests. It will use the local Python SDK package/wheel, environment-configured server URL/token, and existing HTTP endpoints; no public PyPI/npm publication.
+- `trustchain/server/app/static/viewer.html`: render a real “Open linked decision” navigation action from a generic trace with a validated `legacy_decision_trace_id`; support loading the existing signed record read-only and a return link to the generic trace. A link must never trigger a new decision run.
+- `.forge/` E2E harness: run the linked journey with temporary storage; replace the fixed-delay legacy reset assertion with a state-based wait that still asserts the exact base viewBox.
+- `docs/verification.md`, `docs/benchmark.md` only if new measured evidence is introduced, `docs/README.md`/developer guide, `trustchain/server/README.md`, `critical-issues.md`, and `current-update.md`: reconcile implementation, supported claims, test outputs, and remaining gates. Specifically remove/relabel the stale 163-test/withdrawn benchmark/RSS/retrieval claims found in the active server README.
+
+No TrustChain server public route, decision payload, generic trace schema, database schema, outcome schema, SDK source/API, or lockfile change is planned. If implementation proves one is necessary, stop at that point and ask for a separate approval before widening scope.
+
+## 4. Ordered build plan and gates
+
+### A. Lock baseline and behavior
+
+- [x] Reconfirm exact `run_decision` response/trace fields, SDK record limits/redaction/fail-open behavior, and viewer query-state behavior before coding.
+- [x] Save baseline outputs for one synthetic decision and one empty/new outcome DB; use only a temporary DB and HMAC key.
+- [x] Define normalized decision equivalence for capture-on/off comparisons. Exclude per-run IDs and measured durations, but compare decision route, policy result/rule IDs, confidence, citation gate, and response status/message.
+- [x] Confirm the test fixture has a known **synthetic** outcome label; require an explicit user action to record it. Label it as synthetic in the UI and narration; never imply a real borrower outcome.
+- [x] Revalidate every RBI ID shown by the selected fixtures against the exact text in `requirements/05-rbi-guidelines.json`; label unsupported controls as `INTERNAL/...`, and confirm the current-candidate tests reject invented or mismatched RBI citations. The P0 corrections are recorded; final-candidate review remains open.
+- [x] Configure the caller's existing `DebugTraceClient(timeout=...)` with a finite `TRUSTCHAIN_TRACE_TIMEOUT_SECONDS` (default 1 second for this demo). Test against a loopback trace endpoint that accepts then stalls; capture must become visibly partial/failed by the deadline while the decision result remains available. Do not change the public SDK contract silently; stop and request approval if the supported timeout cannot enforce this.
+
+### B. Build the Python SDK caller
+
+- [x] Create the reference caller with `DebugTraceClient` in `metadata_only` mode and configurable `TRUSTCHAIN_TRACE_URL`, `TRUSTCHAIN_API_TOKEN`, and project identity.
+- [x] Call the existing decision endpoint once. Use a root SDK span for the client-observed API request and one child event per actual returned `spans` entry, preserving returned order, duration, and status. Clearly distinguish client-observed request time from server-measured `e2e_ms`.
+- [x] Add an event containing the returned `case_id`, legacy signed `trace_id`, route/block status, and supported rule IDs. Set `legacy_decision_trace_id` from the actual API response; never substitute the generic trace ID.
+- [x] After an explicit synthetic outcome selection, call the existing outcome endpoint and verifier. Record only actual returned outcome/integrity fields in the same SDK trace, then finish it. If no outcome is supplied, finish without fabricating one; missing outcome remains unavailable.
+- [x] On SDK/auth/network failure, keep the decision/outcome API result intact, report capture `partial`/`failed`, and avoid swallowing application errors. Do not send prompt text, answer text, names, or secrets.
+- [x] Build a local Python wheel and test-install it into a fresh temporary consumer environment outside the repository. Do not publish.
+
+### C. Connect the real viewer surfaces
+
+- [x] Ensure the generic trace detail shows the recorded SDK events and a safe, keyboard-accessible link to the matching signed legacy decision.
+- [x] Implement a read-only route/state for an existing decision `trace_id`; inspect the saved API record and outcome without calling `/api/v1/decisions/run` again.
+- [x] Preserve both IDs distinctly in navigation and provide a return link to the original generic trace. Escape/validate IDs before URL construction; do not put auth tokens or outcome notes in URLs.
+- [x] In the linked decision view, show the actual saved evidence and source/provenance, reasoning path, confidence/uncertainty, conflicts, policy checks and correctly attributed rule IDs, and final decision/action. Do not reconstruct or model these fields in the demo UI.
+- [x] Show the explicitly selected **synthetic test outcome**, the outcome ledger’s server-returned integrity status, and the verified calibration bucket before/after recording with its sample count. Assert the verified count changes only for a verified ledger event; do not require rounded probabilities to move and do not call the result generalized accuracy or real-world learning.
+- [x] Keep viewer behavior honest for disabled capture, failed capture, missing outcome, legacy-unverified outcomes, and `no_prediction`/human-review decisions.
+
+### D. Prove the contract end to end
+
+- [x] Run a synthetic case through the actual caller → Python SDK → generic API and legacy decision API; assert the generic event's `legacy_decision_trace_id` equals the signed decision record ID.
+- [x] Verify generic-trace HMAC and completeness separately from decision HMAC and outcome-ledger HMAC. Verify outcome is linked to the same legacy ID and only a verified outcome affects calibration.
+- [x] Use the real browser/viewer to follow generic trace → saved decision → outcome verification/calibration → back to the generic trace. Assert no new decision is executed while navigating, and that every SNH-AI-05 stage in §1 is visible and tied to the same legacy decision ID.
+- [x] Run capture disabled, bad token, unreachable generic API, and a stalled trace endpoint that exceeds the configured timeout. Assert normalized decision results remain equivalent, decision errors still propagate, capture failures are visible, and the caller returns within the configured capture deadline.
+- [x] Assert the generic event payload contains no prompt/answer text or secrets; event counts, statuses, spans, links, and measured durations come from API/runtime values rather than fixtures hardcoded into the viewer.
+- [x] Test one policy-block path and one allowed/verify path where supported. For every displayed RBI ID, compare the associated rule text with `requirements/05-rbi-guidelines.json`; verify internal controls remain explicitly labeled as internal. Do not alter the corpus or invent rule IDs.
+- [x] Record the calibration state before and after the explicit synthetic outcome. Verify the signed outcome event is linked to the same legacy decision ID and only its verified state increments the reported sample count.
+
+### E. Regression, check, and polish
+
+- [x] Run server suite with temporary synthetic HMAC key; Python SDK tests/compile; TypeScript tests/typecheck/build; chatbot tests; generic viewer E2E; outcome browser E2E; linked-decision E2E; legacy API/canvas E2E; and `git diff --check`.
+- [x] Stabilize the known reset-zoom test using a condition-based wait, not a looser assertion. Require repeated passes for the formerly flaky assertion.
+- [x] Review SDK public API/diff to prove no breaking or domain-specific changes; inspect changed-file list and secret/artifact hygiene. (No SDK implementation/API or trace-schema changes; one stale TypeScript test expectation was corrected to assert the exact internal-control IDs applicable to its fixture.)
+- [x] Update verification/audit docs from actual output only. Keep Graphify untouched unless explicitly requested.
+
+### F. Owner-only release gates
+
+- [ ] Reproduce from a clean checkout of the exact intended source, including all moved/untracked source; ensure the sample wheel and app run without editable monorepo imports.
+- [x] Correct stale server README metrics, test totals, feature paths, and disclosure text from the verified demo. Owner must still confirm the final submission narrative.
+- [ ] Produce the required actual PPT/PDF and sub-five-minute video, confirm all eleven submission fields/Project ID with the organizer, and test repo/media links logged out.
+- [x] Owner explicitly authorized committing the current worktree and pushing to `main`.
+- [ ] Package publication, deployment, and submission remain separate owner gates; no award or perfect score is guaranteed.
+
+## 5. Acceptance criteria
+
+1. Python and TypeScript SDK implementations/APIs remain generic and unchanged; their tests/build pass. The only SDK-tree edit is a stricter TypeScript test expectation matching the fixture's two `INTERNAL/...` controls instead of an inapplicable RBI hours rule; no SDK API or trace-schema break is introduced.
+2. One browser-inspectable run links the actual generic SDK trace, actual signed decision record, and verified outcome through the real `legacy_decision_trace_id`.
+3. That same run visibly covers the SNH-AI-05 sequence: evidence/provenance, reasoning, uncertainty, conflict, policy rules, decision, synthetic recorded outcome, and verified calibration update. This makes the solution's problem fit **yes** and demonstrable; it does not claim that every original PRD sub-requirement (notably full attribution) is complete.
+4. The linked decision view is read-only and never recomputes/replays the decision as a side effect.
+5. Capture disabled, invalid-auth, unavailable, or stalled beyond the configured finite timeout leaves normalized decision behavior unchanged; capture state is visible and application errors remain intact.
+6. Metadata-only traces reveal no prompt/answer or secret. Displayed spans/timings derive from actual API responses; outcome and calibration derive only from verified signed outcome events. Missing values stay unavailable; the synthetic sample count is visible.
+7. Every displayed RBI ID matches its exact canonical corpus text, while internal policies are labeled as internal. No claim of guaranteed legal compliance is added.
+8. Synthetic cases and outcomes are identified as such; no generalized accuracy, causality, universal auto-instrumentation, or real-world impact claim is added.
+9. Full regression/browser checks are green, including a stable legacy canvas reset assertion; docs report actual results and remaining limitations.
+
+## 6. Explicit non-goals and risks
+
+- Do not convert the Q&A chatbot into a loan/credit decision-maker or imply it currently decides.
+- Do not add RBI-specific fields/logic to the SDK or make any generic app emit decision panels without explicit semantic instrumentation.
+- Do not rewrite the HMAC/outcome design, infer true outcomes, claim actor authentication, finish causal attribution, download models, claim RAG answer quality, or publish packages during this bridge.
+- Do not claim “10/10,” a win, or broad superiority to every observability product. The five-product comparison is narrow and must use its prescribed wording only.
+- Keep the positive problem-fit claim distinct from completeness: the demo is directly aligned with SNH-AI-05 when the full synthetic decision/outcome/calibration journey is shown; attribution remains partial/heuristic and must be disclosed.
+- Key risk: a sample caller plus cross-links is a verified integration pattern, not universal auto-instrumentation. If it cannot be completed and browser-verified before the cutoff, demo the decision and chatbot as separate capabilities and disclose the gap.

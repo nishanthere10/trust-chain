@@ -101,8 +101,8 @@ Transparent rules over missed EMIs, DPD, exposure, prior partial payments, conta
 Rule-based prior + Beta-Binomial posterior. `C_prior = 100 × (0.35·Completeness + 0.40·Agreement + 0.25·Freshness) − Disagreement_Penalty`. A 0.85 signal vs a 0.15 signal triggers a disagreement penalty and routes to human review — never averages to a fake 0.50. Posterior per persona-action bucket: `(α₀ + successes) / (α₀ + β₀ + total_outcomes)`, prior strength α₀ + β₀ = 4. `C_final = round(0.60·C_prior + 0.40·(100 × Beta_Posterior))`. Routing: ≥ 75 ACT; 50–74 VERIFY / NUDGE; < 50 or any conflict → ESCALATE HUMAN. Never the LLM's self-reported confidence. Reports a Brier score (mean `(p − y)²`) and a 3-bin reliability table (Low 0–50% / Medium 50–75% / High 75–100%).
 **Acceptance:** Meera's conflict case scores ~62% (medium) and routes to verify+nudge; after 20 replayed outcomes the calibration table shows prior vs posterior.
 
-### 6.5 F5 — Policy mask (RBI rules, hard blocks)
-Deterministic rules checked BEFORE any action executes: 08:00–19:00 IST window, borrower DND, weekly contact cap, 1-day pre-visit notice, automatic freeze on active grievance. The mask's decision and rule IDs are recorded in the trace.
+### 6.5 F5 — Policy mask (RBI provisions and internal controls)
+Deterministic controls run BEFORE any action executes. The supported RBI-cited checks are the 08:00–19:00 IST contact window (`454Y(4)`) and at-least-one-day notice before a first in-person visit (`454L`). Borrower DND, a weekly contact cap, and an active-grievance pause are internal product policies, recorded with `INTERNAL/...` IDs and never presented as RBI mandates. The trace preserves this distinction.
 **Acceptance:** a 21:00 call proposal returns `blocked: true` with rule `RBI/2026-27/223:454Y(4)` in under 200 ms with no LLM call.
 
 ### 6.6 F6 — Decision trace (7-key JSON + HMAC chain)
@@ -135,7 +135,7 @@ One static HTML page served by FastAPI. A timeline, in order: decision → evide
 
 ## 7. System architecture
 
-**Core debugger path:** a TypeScript/Python application explicitly records a run through passive spans → local/self-hosted generic trace storage → read-only inspection and playback → integrity verification. It does not call an LLM or a policy gate by default. Optional narration is separate and consent-gated.
+**Core debugger path:** a TypeScript/Python application explicitly records a run through passive spans → local/self-hosted generic trace storage → read-only inspection and playback → integrity verification. It does not call an LLM or a policy gate by default. Optional narration is separate and consent-gated. `apps/rbi-rag-chatbot/` is an independently runnable fictional reference app over public RBI text; it integrates only through the public Python SDK/API and is not a TrustChain server dependency.
 
 **Legacy decision-engine principle:** deterministic-first. Evidence, conflicts, confidence, policy mask, and the ledger are deterministic Python + SQLite. The LLM drafts text only — it never decides, blocks, approves, or scores.
 
@@ -160,25 +160,15 @@ One static HTML page served by FastAPI. A timeline, in order: decision → evide
 
 **Repo layout:**
 ```text
-trustchain-ai/
-├── README.md
-├── pyproject.toml
-├── demo.sh
-├── app/
-│   ├── main.py
-│   ├── db.py
-│   ├── schema.sql
-│   ├── domain/        # evidence, scorer, conflicts, confidence, mask, trace, outcomes, attribution, citation_gate
-│   ├── ai/            # ollama_client, rag
-│   ├── api/           # routes
-│   └── static/        # viewer.html
-├── data/
-│   └── rbi_guidelines.json
-├── scripts/
-│   ├── seed.py
-│   └── bench_scenarios.py
-└── tests/
-    └── test_trustchain.py
+repository/
+├── apps/rbi-rag-chatbot/       # isolated local reference app, tests, run docs, public-corpus copy
+├── trustchain/
+│   ├── server/                 # FastAPI server, viewer, legacy compatibility routes, tests
+│   └── packages/
+│       ├── sdk-ts/             # TypeScript SDK
+│       └── sdk-py/             # Python SDK
+├── requirements/               # canonical PRD, public RBI corpus, context
+└── docs/                       # API, schema, ADRs, acceptance, submission docs
 ```
 
 **API endpoints:**
@@ -201,22 +191,27 @@ trustchain-ai/
 - 9 PM call block: **`RBI/2026-27/223:454Y(4)`** (08:00–19:00). Optionally also `454Z(4)`.
 - `454Y(1)` = discuss dues ONLY with borrower/guarantor — never cite it for the time window.
 - `454Y(6)` = avoid bereavement, medical emergencies, calamitous occasions, marriage functions.
-- Waiver-refusal citations: **`454Y(8)`** + **`454Z(8)`**.
+- The waiver-authorization gate is an **internal demo policy**, recorded as `INTERNAL/WAIVER_AUTHORIZATION_REQUIRED`; it is not an RBI citation. Cite `454Y(8)` only for prior approval and sender details on written communication, and `454Z(8)` only for false or misleading representations about debt or consequences.
 - `454L` = 1-day notice before first visit. `454P` = call records kept 6 months.
 - Circular `RBI/2026-27/223` is the commercial-banks version; NBFCs use `RBI/2026-27/230`.
 
-## 9. Demo and video script (5 minutes, 3 beats + proof)
+## 9. Demo and video script (up to 5 minutes)
 
-- **Beat 1 (0:45–2:00) — The 9 PM call that never happened:** Meera, 21:00 call proposed → mask blocks it (`454Y(4)`), conflict flagged (note vs gateway), confidence 62% medium → compliant morning WhatsApp nudge + human conflict queue.
-- **Beat 2 (2:00–2:45) — Live waiver refusal:** borrower asks for 30% principal/fee waiver → citation gate refuses (`REFUSED: UNGROUNDED_WAIVER_CLAIM`), routed to a human credit officer.
-- **Beat 3 (2:45–4:00) — Outcome feedback + tamper red alert:** Meera pays via the nudge link → her persona bucket's confidence ticks up on the calibration table → edit one SQLite row via CLI → `verify_chain()` turns red and names the exact block.
-- **Proof beat (4:00–4:30) — Second domain:** the SAME engine decides one insurance claim (policy doc vs adjuster note vs claimant statement). Proves the engine is domain-generic and kills the "JSON printer for one domain" objection.
+The primary demo is a **fictional local RAG chatbot instrumented with the domain-agnostic SDK**. The legacy loan-recovery and insurance workflows remain optional synthetic examples under the collapsed Examples group; they are not the product's default story.
 
-## 10. Differentiation (why this wins #1)
+1. **Show the developer's app (0:00–1:10):** run a synthetic question through `apps/rbi-rag-chatbot/`; show the source list and current `/api/health` retrieval mode. Narrate only the stages that actually ran (BM25, optional dense, RRF, optional reranker, context assembly, optional local generation/fallback).
+2. **Show the SDK boundary (1:10–1:45):** point to explicit Python/TypeScript spans around existing work. TrustChain is a passive recorder; it does not call the provider or gate the answer. The public source text is real public RBI text; prompts and example interactions are synthetic.
+3. **Inspect the trace (1:45–2:50):** in TrustChain Traces, select the chatbot trace, inspect stage ordering, measured durations/counts and any missing telemetry. Metadata-only is the default; prompt, passages, and answer are absent.
+4. **Replay and verify (2:50–3:50):** step/play through recorded events, then verify the signed stored trace. State that replay does not re-execute work and HMAC integrity does not prove metric truth or capture completeness.
+5. **Explain evaluation limits (3:50–4:30):** no context precision/recall or answer-faithfulness score is claimed without labeled data or a disclosed judge. Developer-added metrics are custom telemetry with explicit units/provenance.
 
-**Rival gap (PPT table):** finserv-agent-audit has the chain but no conflicts, calibration, or attribution. ECR-Engine has SHAP but is static scoring with no outcome feedback. CredLens has RAG but no chain, calibration, or attribution. LoanGuard has rules but no provenance or tamper check. SealVera logs but enforces no mask and attributes no errors. TrustChain is the only one of the five surveyed that closes the full loop. Claim exactly that — never "world's first".
+Before recording, verify model availability and actual mode. The 4 Dec local verification captured a BM25-only chatbot trace; a separate one-query probe ran BM25+FlashRank. Dense retrieval and live Ollama generation were not verified. If those optional stages are enabled later, rerun the browser flow and update the evidence before describing them as active.
 
-**Three upgrades that turn a pass into #1:** (1) second-domain proof (30 sec, ~1 hour); (2) viewer quality bar — a timeline, not a JSON dump (UX is 15%); (3) one-click audit-pack export — trace + verification + calibration table, so a judge verifies without trusting us.
+## 10. Differentiation and scope
+
+TrustChain's current scope is explicit local capture, trace inspection, read-only replay, and integrity verification. It is not a feature-for-feature replacement for LangSmith or Langfuse: automatic framework instrumentation, hosted collaboration, evaluation judges, and built-in generic quality scores are not claimed. Developers can add their own measured telemetry and link offline evaluation runs through custom attributes.
+
+The five-repository comparison recorded in the legacy decision-engine survey applies only to that optional synthetic workflow. If that historical claim is used, preserve the exact wording “the only one of the five surveyed that closes the loop”; do not generalize it to all observability platforms and never say “world's first”.
 
 ## 11. Non-functional requirements
 

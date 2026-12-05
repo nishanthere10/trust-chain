@@ -38,6 +38,17 @@ Model weights are downloaded at runtime and are not committed to this repository
 
 ## Fonts and visual assets
 
-The viewer uses system font stacks only; no webfont is bundled. Colour tokens
+The viewer and website use system font stacks only; no webfont is bundled. Colour tokens
 were adapted from a public design-system analysis (`docs/DESIGN.md`); no code
 or assets are copied from it.
+
+## Browser documentation portal
+
+| Component | Version | Use | License |
+|---|---:|---|---|
+| Marked | 18.4.0 | Render repository Markdown in the static docs portal | MIT |
+| DOMPurify | 3.5.1 | Sanitize rendered documentation before insertion into the page | Apache-2.0 (dual-licensed Apache-2.0 or MPL-2.0) |
+
+The browser bundles and corresponding license texts are stored under
+`apps/trustchain-site/vendor/`. They are served locally; the documentation
+portal makes no CDN requests.

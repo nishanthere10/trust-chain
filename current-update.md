@@ -1,8 +1,8 @@
 # TrustChain AI — Current Update
 
-**Last updated:** 3 Dec 2026 · **Phase:** Approved domain-agnostic AI trace debugger implementation alongside the V2 Agentic Middleware Layer
+**Last updated:** 5 Dec 2026 · **Phase:** Approved SNH-AI-05 remediation and submission readiness
 **Deadline:** Sunday **6 Dec 2026** · **Registration:** `SNH-YLVDNAQT` · **Problem statement:** `SNH-AI-05`
-**Current status:** Phase A core and V2 agentic trust layer are implemented. The approved generic trace backend, passive TypeScript/Python SDK cores, and Traces replay view are also implemented; authenticated TypeScript-to-FastAPI browser replay is verified. Python live integration, keyboard-only/legacy-canvas browser regressions, onboarding, and remaining release gates are open.
+**Current status:** P0 RBI attribution/corpus protections and the signed outcome ledger are implemented; local server, SDK, chatbot, and browser checks pass. Generic SDK-to-decision correlation, full causal attribution, a frozen clean checkout, and owner/external submission gates remain open. See §23 for current evidence; older sections are historical snapshots.
 
 > **Read this file before every phase. Then read `graphify-out/GRAPH_REPORT.md`.**
 > If this file and a normative doc disagree, the normative doc wins (see §2). Update this file at the end of every phase.
@@ -100,9 +100,18 @@ The loop is: change → run the checks → record evidence → if any box fails,
 
 ---
 
-## 6. Current state
+## 6. Current state (latest snapshot: 5 Dec 2026)
 
-### Complete
+### Current snapshot
+
+- The featured SNH-AI-05 workflow now explicitly links a synthetic decision, the generic Python SDK trace, signed outcome, and verified calibration update. **Problem fit for this demonstrated workflow: yes.** This does not claim full PRD/F8 attribution or universal auto-instrumentation.
+- Latest local checks: server **183 passed / 3 skipped**; Python SDK **4**, linked caller **6**, TypeScript SDK **10** plus typecheck/build, chatbot **7**; generic viewer **60/60**, outcome UI **6/6**, linked decision browser **23/23**, isolated decision API **46/46**, legacy canvas **86/86 twice**. These are worktree results, not a clean-checkout/release-candidate result.
+- Python/TypeScript SDK source and public APIs remain generic and unchanged. One stale TypeScript test expectation was corrected to assert the two internal-control IDs applicable to its fixture; no RBI hours citation belongs in that daytime DND/grievance case.
+- Still open: exact-candidate clean-checkout verification; actual PPT/PDF and sub-five-minute video; Project ID/owner fields; logged-out repository/media access; organizer cutoff confirmation. Ollama/live generation and a fresh benchmark/app RSS measurement remain unavailable. Attribution is partial/heuristic.
+
+### Historical implementation baseline (early Phase A; superseded by the later evidence log)
+
+#### Historical completion notes (early Phase A)
 
 - Context pack read in order; `requirements/01-prd.md` treated as authoritative.
 - Context pack moved into `requirements/`; root now holds only `AGENTS.md` and `current-update.md` (plus `docs/`, `graphify-out/`, `.forge/`).
@@ -115,12 +124,12 @@ The loop is: change → run the checks → record evidence → if any box fails,
 - Phase 2 deterministic core: `app/domain/{evidence,scorer,conflicts,confidence,mask,pipeline}.py` and a temporary `POST /api/v1/decisions/run`. 26 tests pass. Meera returns 62 (prior 70, posterior 50), medium, `verify_and_nudge`, blocked by `454Y(4)`, scheduled next day 09:00, e2e ≈1.1 ms. C-0002 one soft `CONFLICTING` (tier_delta 3); C-0004 hard `BALANCE_MISMATCH` → `escalate_human`; naive `context_time` → 422.
 - Phase 3 retrieval + gate + LLM adapter: `app/ai/{rag,ollama_client,templates,full_pipeline}.py`, `app/domain/citation_gate.py`, corpus copied byte-identically to `data/rbi_guidelines.json`. 39 tests pass, 2 Ollama tests skip. `/health` reports `rag_mode=hybrid_rrf`, `ollama.reachable=false`. Meera skips retrieval/gate (`not_run`) and uses the template; C-0001 returns a scored top-5; the waiver refusal is proven by an injected-draft pipeline test.
 
-### Not started
+### Remaining owner/external gates
 
-- Ollama install and `qwen2.5:1.5b` pull.
-- `docs/verification.md`, `docs/threat-model.md`, `docs/qa.md`, `docs/provenance.md` (Phases 0.8/6.5/7.5); `docs/ppt-outline.md`, `docs/video-script.md` (Phase 7); measured numbers in `docs/benchmark.md`.
-- Real measured token/latency/RAM numbers.
-- GitHub repo (exists: `nishanthere10/trust-chain`; **private until Phase 8**, then public), PPT Drive link, demo video.
+- Ollama and `qwen2.5:1.5b` are unavailable in the current environment; live generation and provider token usage were not verified.
+- A fresh scenario benchmark and application RSS measurement remain open. Withdrawn historical percentile/retrieval figures must not be reused.
+- Reproduce the exact intended moved/untracked source from a clean checkout and verify the locally built wheel/app without editable monorepo imports.
+- Produce/upload the actual PPT/PDF and sub-five-minute video; confirm Project ID and owner fields; test source/media links logged out; confirm the organizer's exact cutoff.
 
 ### Decisions — all locked (Phase A scope)
 
@@ -177,7 +186,9 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 6.5 | **Verification & provenance audit**: F1–F12 evidence matrix, threat model, adversarial tests, seed validator | **DONE** (included in Phase 6) |
 | 7 | README, PPT, video script, submission package | **DONE** |
 | 7.5 | **Rehearsal & failure drills**: 8 drills, judge Q&A sheet, backup set | **DONE** (fresh-clone test passed) |
-| 8 | Freeze, fresh-clone test, submit | **DONE** (fresh clone passed all tests) |
+| 8 | Freeze, fresh-clone test, submit | **DONE for the earlier Phase A snapshot only** |
+
+This phase map is historical. Its earlier fresh-clone result does **not** verify the current moved/untracked worktree; the exact current candidate remains an owner gate.
 
 ---
 
@@ -319,11 +330,13 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 
 ---
 
-## 10. Final Submission Summary (6 Dec 2026)
+## 10. Final Submission Status (5 Dec 2026)
 
 **TrustChain AI — SNH SpectoV 2026, Problem `SNH-AI-05`, Reg `SNH-YLVDNAQT`**
 
-### Project Status: **IN PROGRESS (M1 hardening done; M2–M3 + submission artifacts remain)**
+### Project Status: **SDK-linked demo verified locally; final source freeze and submission artifacts remain**
+
+The phase table below is a historical record from the earlier baseline. Its commits and fresh-clone result do not describe the current moved/untracked candidate.
 
 | Phase | Description | Status | Commit |
 |-------|-------------|--------|--------|
@@ -337,57 +350,145 @@ Phase 2 requires four edge fixtures beyond the three PRD demo cases — `C-0006`
 | 7 | README, PPT outline, video script, benchmark.md | ✅ DONE | `85c5e4c` |
 | 8 | Fresh clone test passed (73 passed, 3 skipped) | ✅ DONE | `3b9f41c` |
 
-### Final Metrics
+### Current verified checks
 
-- **Tests:** 73 passed, 3 skipped (Ollama absent)
-- **Fresh clone:** ✅ `uv sync` → `seed.py` → `pytest -q` → **73 passed**
-- **Demo:** Full golden path runs end-to-end
-- **Benchmarks:** All measured, no modelled numbers
-  - Mask-hit p95 = 1.0 ms (budget < 200 ms)
-  - Full path p95 = 25.0 ms (budget < 6 s)
-  - Conflict+waiver p95 = 31.2 ms (budget < 6 s)
-- **RAG Eval:** Recall@5 = 1.0 (gate PASSED), MRR = 1.0, Exact = 1.0
-- **Audit chain:** HMAC-SHA256 + `__head__` anchor, 5 tamper modes detected
-- **Calibration:** 21 outcomes recorded, 5 persona/action buckets, brier_score = 0.256
+- Server suite: **183 passed, 3 skipped** with a temporary synthetic HMAC key; Ollama tests skipped because the local provider is unavailable.
+- Python SDK: **4 passed** and compileall passed. Linked caller: **6 passed**. TypeScript SDK: **10 passed**, typecheck and ESM/CJS/DTS build passed. Chatbot: **7 passed**.
+- Real-browser results: generic viewer **60/60**; outcome ledger **6/6**; SDK-linked decision/outcome journey **23/23**; isolated decision/API flow **46/46**; legacy canvas **86/86 on two repeated runs**.
+- The SDK-linked verifier built/installed a local Python wheel in a temporary consumer and checked capture-disabled, invalid-auth, unavailable-server, and stalled-server equivalence. It did not publish a package or use a repository DB/key.
+- Historical legacy benchmark timings and retrieval scores are withdrawn. App RSS, live Ollama generation, chatbot quality, and clean-checkout reproduction remain unverified.
 
 ### Deliverables
 
 | Artifact | Location |
 |----------|----------|
-| Repo (private) | `https://github.com/nishanthere10/trust-chain` |
-| README | `trustchain-ai/README.md` |
-| PPT Outline | `docs/ppt-outline.md` (12 slides, 3 min) |
-| Video Script | `docs/video-script.md` (3:00) |
-| Benchmark Report | `docs/benchmark.md` (measured numbers) |
-| Viewer | `trustchain-ai/app/static/viewer.html` (8 sections) |
-| Demo | `trustchain-ai/demo.sh` + `demo_full.py` |
-| Tests | `trustchain-ai/tests/` (76 tests, 73 passed) |
+| Server and viewer | `trustchain/server/` |
+| Generic SDKs | `trustchain/packages/sdk-py/` and `trustchain/packages/sdk-ts/` (local source; registry publication not verified) |
+| SNH-AI-05 linked demo | `examples/rbi-decision-agent/` (local SDK-linked example; synthetic only) |
+| Separate RAG compatibility app | `apps/rbi-rag-chatbot/` |
+| Verification/claims | `docs/verification.md` and `docs/benchmark.md` |
+| PPT/video | Outlines/scripts exist under `docs/`; actual exported/uploaded artifacts remain unproduced. |
+| Repository/media access | Owner must verify logged-out access against the exact frozen candidate. |
 
 ### Honesty Rules (Enforced)
 
-1. All data **synthetic**; no real bank/borrower data
-2. **compliance-by-design** — never "guaranteed compliant"
-3. **The only one of the five surveyed that closes the loop** — never "world's first"
-4. Every demo number **measured**, never modelled
-5. Say "Meera 62" — never hardcode or claim "always 62"
-6. Blank in benchmarks > fake numbers
-7. Every number reproducible with one command
+1. Demo cases and outcomes are **synthetic**; the RBI source corpus is real public text, not borrower data.
+2. Say **compliance-by-design**, never "guaranteed compliant".
+3. Use **the only one of the five surveyed that closes the loop** only for that narrow survey; never "world's first".
+4. Every number shown is measured and tied to its application/run; missing metrics remain unavailable.
+5. Do not call a one-case synthetic Brier value "accuracy" or real-world learning.
+6. Withdrawn benchmark/retrieval values must not be reused.
+7. No award or perfect score is promised.
 
 ### Submission Target
 
 - **Deadline:** 6 Dec 2026, noon IST
-- **Repo:** `https://github.com/nishanthere10/trust-chain` (private until freeze tag)
+- **Repo:** `https://github.com/nishanthere10/trust-chain` — owner must verify visibility and logged-out access for the exact candidate.
 - **Problem:** `SNH-AI-05` | **Reg:** `SNH-YLVDNAQT`
-- **Built:** 2–6 Dec 2026 in this repo
+- **Submission target:** 6 Dec 2026, noon IST; the organizer's cutoff timezone/time remains unconfirmed.
 
 ---
 
-*Status: **IN PROGRESS — M1–M3 complete; final freeze checklist + submission artifacts remain.** Core engine, V2 agent runs/MCP/SDK verified (127 Python + 8 TS tests green, 3 Ollama skipped); M1 approval leases + auth + MCP/async/TS hardening, M2 counterfactual policy simulator, M3 MCP firewall proxy + demo done. Remaining: final freeze checklist (docs/benchmark.md sync, PPT, video, fresh-clone dry run, repo hygiene) toward Sun 6 Dec noon IST submission.*
+*Current status: the additive SDK-linked SNH-AI-05 demo is locally verified; no award or perfect score is guaranteed. Remaining release blockers are the exact-source clean-checkout run, final artifact/secret review, actual PPT/video, owner/organizer fields, logged-out links, and submission.*
 
-## 11. Approved product direction — implementation in progress
+## 11. Approved product direction — implementation complete; release gates remain
 
 On 3 Dec 2026, the owner explicitly approved implementation of the domain-agnostic, developer-first AI trace debugger and directed that work begin now rather than wait for post-freeze. The normative PRD is updated to v2.0. The current loan-recovery decision engine remains a supported synthetic example and compatibility surface; its routes, traces, policy, outcomes, SDK methods, MCP tools, CLI semantics, and viewer URLs are not repurposed.
 
 **Locked defaults:** MVP SDK targets are TypeScript and Python, with a shared event contract and passive generic spans; no promise of every framework. Metadata-only capture by default; content opt-in and redacted before persistence; local/self-hosted storage; on-demand text narration only after preview and per-trace consent; provider keys environment/session-only; defer TTS. The 6 Dec 2026, noon IST submission target remains in force.
 
-The event, route, limits, retention/deletion, HMAC, privacy, and remote-auth contract is locked in `docs/adr/0001-domain-agnostic-debug-traces.md`. The additive backend, passive TypeScript/Python SDK cores, and Traces replay view are implemented. TS SDK-to-FastAPI and browser replay now pass live verification, but Python live integration, keyboard-only replay evidence, legacy canvas CDP regression, onboarding/doc reconciliation, and other release gates remain; the feature is not declared complete. A generic-first viewer shell/navigation redesign is proposed in `.forge/plan.md`; implementation awaits owner approval. The owner has also directed that commits/pushes and Graphify refreshes are opt-in; `AGENTS.md` and this protocol reflect that. The owner explicitly authorized a local commit of the existing implementation; no push or Graphify refresh is authorized.
+The event, route, limits, retention/deletion, HMAC, privacy, and remote-auth contract is locked in `docs/adr/0001-domain-agnostic-debug-traces.md`. The additive backend, passive TypeScript/Python SDK cores, and Traces replay view were implemented. The status below supersedes this historical snapshot.
+
+## 12. Folder separation and RAG compatibility baseline (4 Dec 2026)
+
+- Isolated the fictional RBI RAG chatbot under `apps/rbi-rag-chatbot/`; it depends on the public Python SDK/API and does not import TrustChain server internals.
+- Kept generic server and both SDKs under `trustchain/`. Legacy decision, agent-run, MCP, and example routes remain available for compatibility.
+- Historical pre-remediation verification: server 166 passed/3 skipped, Python SDK 4 passed, TypeScript SDK 10 passed plus typecheck/build, chatbot 7 passed. These totals are superseded by later reruns below.
+
+## 13. Generic trace UI and metric honesty (4 Dec 2026)
+
+- Generic trace viewer supports read-only replay and integrity verification, distinguishes missing telemetry from numeric zero, and labels synthetic examples.
+- Generic trace-node arrangement is presentation-only, with pointer and keyboard controls/reset; recorded event ordering, parents, and signatures do not change.
+- The prior real-browser run recorded 60/60 checks. A new run after the latest viewer edits is tracked in §23 and the verification report.
+
+## 14. Developer landing page and docs portal (4 Dec 2026)
+
+- Added the developer landing page and routed documentation portal; docs links open at `/docs/` and preserve page selection in the query route.
+- Landing page includes SDK setup paths and calls to action; documentation uses a sidebar and article navigation.
+
+## 15. Landing-page visual polish (5 Dec 2026)
+
+- Adjusted typography, spacing, responsive layout, and interaction states to give the developer landing page a distinct, consistent visual hierarchy.
+
+## 16. Website navigation and docs portal (5 Dec 2026)
+
+- Added/verified navbar, docs sidebar, footer, and developer-only docs navigation. Docs articles open as portal subroutes instead of external standalone pages.
+
+## 17. Landing and docs spacing polish (5 Dec 2026)
+
+- Tightened spacing and responsive behavior across landing and docs surfaces. Product copy remains bounded by the current SDK/API behavior; no auto-instrumentation or evaluation feature is implied.
+
+## 18. End-to-end UI findings audit (5 Dec 2026)
+
+- Audited interaction, responsive, keyboard, focus, reduced-motion, contrast, and content issues across the viewer and developer site. The product viewer remains the release-relevant artifact; marketing-site checks do not substitute for viewer evidence.
+
+## 19. Developer docs and MCP agent guide (5 Dec 2026)
+
+- Curated the public portal to developer documentation, including getting started and an agent-focused guide with MCP setup/gotchas. Added `llms.txt` for static Markdown discovery and exposed the fixed read-only guide as `trustchain://docs/agent-guide`.
+- The public docs portal intentionally excludes internal planning/submission files. MCP documentation does not make the SDK automatically discover or instrument application semantics.
+
+## 20. Critical SNH-AI-05 feature audit (5 Dec 2026)
+
+- `critical-issues.md` recorded a partial SNH-AI-05 fit and identified incorrect RBI attribution/corpus mutability (P0), weak primary narrative, unsigned outcomes, partial attribution, a 59/60 viewer contrast failure, incomplete external submission/reproducibility, unreliable legacy percentile/RSS evidence, mismatched suite totals, and stale Graphify.
+- Strategy selected: retain both SDKs and lead the hackathon presentation with the synthetic decision/outcome workflow. The generic SDK is the reusable audit layer; the RAG app is supporting compatibility evidence. Do not claim a single integrated SDK-to-decision trace until correlated and verified.
+
+## 21. Existing RAG project compatibility proof (5 Dec 2026)
+
+- Built `trustchain-ai-traces==0.1.0` as a local wheel and installed it into a temporary target. The Python 3.12 chatbot source was copied outside the repository and run with its existing dependency environment; this was not a clean dependency install or a public registry release.
+- Fixed configurable TrustChain server URL, parent/child event grouping, capture/handler timing, partial-trace ID on errors, and malformed chat markup.
+- The isolated verifier passed against temporary storage with synthetic credentials/data. It verified a seven-event parent-linked metadata-only trace, no prompt/answer capture, integrity verification, browser chat, and unchanged answer behavior when trace capture was disabled, misconfigured, or offline. BM25-only retrieval ran; live Ollama generation did not.
+- One request measured `pipeline_ms=548.448`, `trace_capture_ms=97.326`, and `request_ms=645.966`; these are single-run smoke observations only. No token, dense retrieval, live generation, or RAG answer-quality metrics are claimed. No npm/PyPI publication was performed.
+
+## 22. Submission readiness remediation plan (approved, 5 Dec 2026)
+
+- Owner approved the plan in `.forge/plan.md`: preserve both SDKs and the generic-debugger direction; use the synthetic AI-05 decision/outcome flow as the presentation lead; keep the RAG chatbot as compatibility evidence.
+- The plan maps all critical issues but does not equate coverage with completion. Final candidate evidence, release freeze, external submission actions, and organizer confirmation remain owner-controlled. No award is guaranteed.
+
+## 23. Approved SNH-AI-05 remediation closeout (5 Dec 2026)
+
+- **P0 RBI correctness and corpus protection:** complete. Unsupported DND, weekly-cap, grievance-freeze, and waiver-authorization behavior uses `INTERNAL/...` IDs. Canonical RBI IDs are checked against `requirements/05-rbi-guidelines.json`; rule ingestion/index mutation is disabled and custom packs cannot assert canonical `RBI/` IDs.
+- **Outcome integrity:** implemented as an additive append-only HMAC ledger linked to each signed decision HMAC. Events bind reported outcome/calibration inputs, timestamp, source route, and optional unauthenticated actor assertion. Decision and outcome integrity are independently verifiable. Calibration is computed from verified ledger events, not mutable cache rows. Existing pre-ledger outcomes remain readable as `legacy_unverified` and excluded. This verifies stored integrity, not outcome truth or actor identity.
+
+- **Outcome verification evidence:** 11 focused outcome/calibration API tests passed; the full server suite passed **183 tests, 3 skipped** in 98.49s with a synthetic test-only HMAC key. Fresh/copied legacy DB behavior, modified outcome payload, deleted tail, decision tampering, cache tampering, legacy labeling, and empty-calibration handling are covered. The real viewer outcome browser flow passed **6/6** on a temporary synthetic DB, including empty-state honesty, record, direct verification link, verified calibration count, mobile overflow, and browser/network errors.
+- **Viewer checks:** `scripts/check_viewer_js.py` passed (inline JavaScript syntax and control references); the real generic trace browser suite passed **60/60** after the latest viewer edits. The outcome viewer flow independently passed **6/6**, including honest empty-calibration rendering.
+- **SDK/chatbot checks:** Python SDK **4 tests** and compileall passed; TypeScript SDK **10 tests**, typecheck, ESM/CJS/DTS build passed after correcting a stale test expectation to match the P0-corrected RBI/internal IDs; chatbot suite passed **7 tests** with one upstream Starlette/httpx deprecation warning.
+- **Metrics:** benchmark code uses arithmetic median p50 and nearest-rank p95 (`ceil(0.95 × N)`); estimator suite **6 passed**, covering 1, 2, 5, and 10 observations. Historical 2 Dec legacy percentiles are withdrawn pending a fresh measured run. Application RSS remains not measured. Chatbot one-request timings are smoke observations; no labeled RAG quality evaluation exists.
+- **Still open:** SDK-to-legacy-decision correlation is unproven; attribution remains partial/heuristic and must not be described as causal root cause; exact-candidate verification and clean-checkout reproduction are pending. Active `GOLDEN_QUERIES` has no waiver-authority label; no chatbot answer-quality dataset is claimed. PPT/PDF, under-five-minute video, logged-out access, Project ID, identity fields, and organizer cutoff confirmation remain external/owner actions.
+- **Repository safety:** extensive pre-existing migration edits and untracked active source remain. Preserve them; do not stage, clean, reset, commit, push, publish, deploy, or refresh Graphify without owner authorization. No user DB, `.env`, or real key was used. Submission target remains **6 Dec 2026, noon IST**; official cutoff is unconfirmed.
+
+## 24. Generated screenshot cleanup (5 Dec 2026)
+
+- Owner approved a cleanup-only change: remove the 41 repeated/generated browser screenshots under `.forge/` and ignore future `.forge/*.png` captures.
+- `.cache/`, `.pytest_cache/`, and `.trustchain/` were already ignored and empty; no source, cache data, or migration files are included in the cleanup.
+- The screenshots were untracked local artifacts, so removing them does not create Git deletion entries. Commit `0352539` (`chore(repo): ignore generated forge screenshots`) contains only the new screenshot-ignore hunk; the phase notes and all existing source/documentation changes remain in the worktree unstaged.
+
+## 25. Pre-integration SDK, decision-engine, and chatbot verification (5 Dec snapshot; superseded by §26)
+
+- **TrustChain server/decision suite:** 183 passed, 3 skipped (186 collected) in 120.20s with a temporary synthetic HMAC key and offline model mode. No real key or repository DB was used.
+- **SDKs:** Python SDK 4 tests passed and `compileall` passed. TypeScript SDK 10 tests passed; typecheck and ESM/CJS/DTS build passed.
+- **RBI chatbot:** unit suite 7 passed (one upstream Starlette/httpx deprecation warning). The actual isolation verifier built a local wheel, copied the chatbot app outside the repo, and imported the wheel into the existing Python 3.12 app environment. Separate loopback server/chatbot processes handled a synthetic question with BM25-only retrieval and retrieval fallback. The real Edge chat UI passed; TrustChain stored seven parent-linked `metadata_only` events; HMAC verification passed; prompt/answer content was absent. Disabled capture, invalid bearer auth, and unavailable trace server left the chatbot answer unchanged. One request measured pipeline 535.199 ms, SDK capture 59.522 ms, total request 594.914 ms; these are smoke timings only. Dense retrieval, reranking, live Ollama generation, tokens, and chatbot quality remain unverified/unreported.
+- **Decision/outcome engine:** isolated legacy API E2E passed. Outcome browser flow passed 6/6 on temporary storage, including record, signed verification, verified calibration, and empty-state behavior. The legacy canvas browser first reported 85/86 because reset viewBox was sampled 1.9 px from base after a fixed 250 ms wait; immediate repeat passed 86/86. Treat this as a timing-sensitive test until stabilized, not proof that every run is clean.
+- **Generic trace viewer:** real headless Edge suite passed 60/60, covering Python trace capture/replay/integrity, keyboard/responsive/accessibility behavior, and zero vs missing telemetry.
+- **Important boundary:** these passes validate separate capabilities. The chatbot emits generic retrieval/chat telemetry; it does not emit the loan decision/outcome semantics required for Decision Inspector, outcomes, calibration, or policy-rule panels. No stable SDK-trace-to-legacy-decision correlation was demonstrated; do not present it as one integrated decision trace.
+- **Remaining issues found:** `trustchain/server/README.md` still shows withdrawn historical benchmark/RSS figures, an old `163 passed` count, and legacy retrieval scores/release-gate language not revalidated in this run. Clean-checkout verification and submission artifacts/access gates remain open. Graphify remains stale by owner rule.
+- **Scope/evidence:** tests ran against the modified local worktree, not a clean checkout. The initial legacy browser run's single reset assertion failure was not hidden; no runtime code or tests were changed. Local markdown verification docs were synchronized to this rerun.
+
+## 26. Approved SDK-linked decision demo — implemented and verified (5 Dec 2026)
+
+- **Status:** approved implementation complete and locally verified in the modified worktree. The owner has now authorized committing the current changes and pushing to `main`; package publication, deployment, submission, and Graphify refresh remain separate actions and have not been performed.
+- **SNH-AI-05 fit:** **Yes for the featured workflow.** One real browser journey shows evidence/provenance → reasoning/uncertainty/conflict/policy → saved decision → explicitly synthetic outcome → verified calibration sample-count update. This does not claim every PRD sub-requirement or full F8 attribution; attribution remains partial/heuristic.
+- **Implementation:** `examples/rbi-decision-agent/` uses the existing generic Python SDK and existing decision/outcome APIs. The actual signed decision ID is stored in `legacy_decision_trace_id`; the generic SDK trace ID remains distinct. The viewer opens saved records read-only and can return to the generic trace. The RBI Q&A chatbot remains separate compatibility evidence.
+- **Three review flags closed as gates:** (1) real Edge linked journey passed **23/23** and verified sample count **0 → 1**, labelled synthetic; (2) capture disabled, invalid token, unavailable endpoint, and stalled endpoint preserve normalized decision results; the stalled-request observation was ~279 ms under the configured per-request timeout, not a benchmark; (3) displayed `RBI/2026-27/223:454L` was matched against the canonical corpus and unsupported controls remain `INTERNAL/...`.
+- **Regression evidence:** server **183 passed / 3 skipped**; Python SDK **4** plus compileall; linked caller **6**; TypeScript SDK **10** plus typecheck/build; chatbot **7**; generic viewer **60/60**; outcome UI **6/6**; isolated decision/API **46/46**; legacy canvas **86/86 twice**. Viewer JS syntax and local Markdown links passed; `git diff --check` reported only existing line-ending warnings.
+- **Review findings fixed:** the bare `/` route now normalizes to `?view=traces`; the browser harness waits for actual selected-trace/calibration readiness; reset/pan cancels stale viewBox animation frames; a stale TypeScript test expectation was corrected to the exact internal-control IDs for its fixture. SDK implementation/API, event schema, server routes, HMAC contracts, and decision/outcome schemas were not changed.
+- **Remaining gates:** clean-checkout verification of the exact moved/untracked candidate, final artifact/secret review, actual PPT/PDF and sub-five-minute video, owner/Project ID fields, logged-out links, and organizer cutoff confirmation. No win or judge score is promised.

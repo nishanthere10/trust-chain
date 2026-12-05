@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#18332a">
+    <meta name="description" content="TrustChain is a passive, domain-agnostic trace layer for inspecting and replaying the AI work your application already performs.">
+    <title>TrustChain — trace the work behind your AI app</title>
+    <link rel="icon" href="apps/trustchain-site/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="apps/trustchain-site/site.css">
+    <script src="apps/trustchain-site/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#top" aria-label="TrustChain home">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M8 8.5 16 16l8-7.5M8 23.5 16 16l8 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="8" cy="8.5" r="3" fill="currentColor" />
+            <circle cx="8" cy="23.5" r="3" fill="currentColor" />
+            <circle cx="24" cy="8.5" r="3" fill="currentColor" />
+            <circle cx="24" cy="23.5" r="3" fill="currentColor" />
+            <circle cx="16" cy="16" r="3.5" fill="currentColor" />
+          </svg>
+          <span>TrustChain</span>
+        </a>
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <a href="#top">Overview</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#install">SDKs</a>
+          <a href="docs/?page=docs-index">Docs</a>
+        </nav>
+        <a class="header-cta" href="#install">Get started</a>
+        <details class="mobile-nav">
+          <summary aria-label="Toggle navigation"><span></span><span></span><span></span></summary>
+          <nav aria-label="Mobile navigation">
+            <a href="#top">Overview</a>
+            <a href="#how-it-works">How it works</a>
+            <a href="#install">SDKs</a>
+            <a href="docs/?page=docs-index">Docs</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot"></span> Open trace tooling for your own AI stack</p>
+          <h1 id="hero-title">See the work behind your AI app.</h1>
+          <p class="hero-lede">TrustChain is a passive, domain-agnostic trace layer. Instrument the retrieval, model, tool, and policy steps you choose, then inspect what happened without rerunning the work.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#install">Start with the SDK</a>
+            <a class="button button-quiet" href="docs/?page=developer-guide">Read the docs</a>
+          </div>
+          <ul class="hero-facts" aria-label="TrustChain at a glance">
+            <li>TypeScript and Python</li>
+            <li>Self-hosted by default</li>
+            <li>Metadata-only capture</li>
+          </ul>
+        </div>
+
+        <figure class="trace-preview" aria-labelledby="trace-caption">
+          <div class="trace-window-bar">
+            <span class="window-controls" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>Trace preview</span>
+            <span class="preview-tag">Illustrative · synthetic</span>
+          </div>
+          <div class="trace-summary">
+            <div><span class="trace-label">Project</span><strong>support-assistant</strong></div>
+            <span class="trace-state"><i></i> Recorded</span>
+          </div>
+          <div class="trace-events" aria-label="Illustrative sequence of recorded events">
+            <div class="trace-event">
+              <span class="event-rail"><i class="event-node node-green"></i></span>
+              <span class="event-copy"><strong>retrieval.search</strong><small>BM25 · completed</small></span>
+              <span class="event-kind">retrieval</span>
+            </div>
+            <div class="trace-event">
+              <span class="event-rail"><i class="event-node node-blue"></i></span>
+              <span class="event-copy"><strong>reranker.score</strong><small>cross-encoder · completed</small></span>
+              <span class="event-kind">custom span</span>
+            </div>
+            <div class="trace-event">
+              <span class="event-rail"><i class="event-node node-coral"></i></span>
+              <span class="event-copy"><strong>model.generate</strong><small>provider-reported metadata</small></span>
+              <span class="event-kind">model</span>
+            </div>
+            <div class="trace-event event-last">
+              <span class="event-rail"><i class="event-node node-ink"></i></span>
+              <span class="event-copy"><strong>response.return</strong><small>application event</small></span>
+              <span class="event-kind">custom span</span>
+            </div>
+          </div>
+          <figcaption id="trace-caption">A conceptual trace only. No live service or measured metrics are shown.</figcaption>
+        </figure>
+      </section>
+
+      <section class="trust-strip" aria-label="Product boundaries">
+        <div class="trust-strip-inner">
+          <p><span class="strip-symbol" aria-hidden="true">↳</span> Your app still owns every decision.</p>
+          <p><span class="strip-symbol" aria-hidden="true">⌁</span> Capture only the steps you instrument.</p>
+          <p><span class="strip-symbol" aria-hidden="true">⌕</span> Playback never reruns tools or models.</p>
+        </div>
+      </section>
+
+      <section class="section-wrap how-section" id="how-it-works" aria-labelledby="how-title">
+        <div class="section-heading">
+          <p class="eyebrow">A layer, not a framework</p>
+          <h2 id="how-title">Keep your stack. Add a record of the path.</h2>
+          <p>Your application calls its own retriever, model, tools, and policies. The SDK records the events you explicitly wrap and sends them to a TrustChain server you configure.</p>
+        </div>
+        <div class="flowline" aria-label="Application to trace viewer flow">
+          <article class="flow-step">
+            <span class="flow-icon" aria-hidden="true">01</span>
+            <h3>Your application</h3>
+            <p>Run your existing AI workflow as usual.</p>
+          </article>
+          <span class="flow-connector" aria-hidden="true"></span>
+          <article class="flow-step">
+            <span class="flow-icon flow-icon-accent" aria-hidden="true">02</span>
+            <h3>TrustChain SDK</h3>
+            <p>Add spans around the work you want to inspect.</p>
+          </article>
+          <span class="flow-connector" aria-hidden="true"></span>
+          <article class="flow-step">
+            <span class="flow-icon" aria-hidden="true">03</span>
+            <h3>Your trace viewer</h3>
+            <p>Step through recorded events and verify stored-record integrity.</p>
+          </article>
+        </div>
+        <p class="boundary-note"><strong>Explicit capture only.</strong> TrustChain does not automatically instrument a framework, call an AI provider, evaluate answer quality, or change your app’s result.</p>
+      </section>
+
+      <section class="install-section" id="install" aria-labelledby="install-title">
+        <div class="section-wrap">
+          <div class="section-heading install-heading">
+            <p class="eyebrow">Start locally</p>
+            <h2 id="install-title">Connect an app in a few steps.</h2>
+            <p>The server and SDK are separate pieces: run a local or self-hosted server, then point your application’s SDK at it.</p>
+          </div>
+
+          <div class="registry-note" role="status">
+            <span class="registry-mark" aria-hidden="true">i</span>
+            <p><strong>The package is not currently published on npm as <code>trustchain-ai</code>.</strong> As checked on 4 Dec 2026, the registry returned 404. You can build and install the TypeScript package from this repository today; the public install command below is a future step, not a working download link.</p>
+          </div>
+
+          <div class="install-grid">
+            <article class="install-card install-card-featured">
+              <div class="card-heading">
+                <div><span class="language-label">TypeScript</span><h3>Build the package from source</h3></div>
+                <span class="supported-pill">Supported now</span>
+              </div>
+              <p>Run from the repository root to build and pack the SDK.</p>
+              <div class="code-shell">
+                <div class="code-topline"><span>PowerShell or shell</span><button class="copy-button" type="button" data-copy="ts-build" aria-label="Copy TypeScript build commands">Copy</button></div>
+                <pre><code id="ts-build">cd trustchain/packages/sdk-ts
+npm ci
+npm run build
+npm pack</code></pre>
+              </div>
+              <p class="code-help"><code>npm pack</code> writes <code>trustchain-ai-0.2.0.tgz</code> beside the SDK. Copy the archive into your app directory, then install it:</p>
+              <div class="code-shell">
+                <div class="code-topline"><span>Run in your app directory</span><button class="copy-button" type="button" data-copy="ts-tarball-install" aria-label="Copy local TypeScript package install command">Copy</button></div>
+                <pre><code id="ts-tarball-install">npm install ./trustchain-ai-0.2.0.tgz</code></pre>
+              </div>
+              <a class="text-link" href="trustchain/packages/sdk-ts/README.md">TypeScript SDK README</a>
+            </article>
+
+            <article class="install-card">
+              <div class="card-heading">
+                <div><span class="language-label">Python</span><h3>Install from this checkout</h3></div>
+                <span class="supported-pill">Supported now</span>
+              </div>
+              <p>From the repository root:</p>
+              <div class="code-shell">
+                <div class="code-topline"><span>Shell</span><button class="copy-button" type="button" data-copy="py-install" aria-label="Copy Python install command">Copy</button></div>
+                <pre><code id="py-install">pip install ./trustchain/packages/sdk-py</code></pre>
+              </div>
+              <a class="text-link" href="trustchain/packages/sdk-py/README.md">Python SDK README</a>
+            </article>
+          </div>
+
+          <div class="server-install">
+            <div>
+              <span class="language-label">Self-hosted trace server</span>
+              <h3>Start the viewer and API</h3>
+              <p>From the repository root, run the server and open <code>http://127.0.0.1:8000/</code>.</p>
+            </div>
+            <div class="code-shell code-shell-dark">
+              <div class="code-topline"><span>PowerShell</span><button class="copy-button copy-button-dark" type="button" data-copy="server-start" aria-label="Copy server start commands">Copy</button></div>
+              <pre><code id="server-start">cd trustchain/server
+uv sync
+uv run trustchain serve --host 127.0.0.1 --port 8000</code></pre>
+            </div>
+          </div>
+
+          <details class="future-install">
+            <summary>What will the npm install command be after publication?</summary>
+            <div class="future-install-content">
+              <p>The package manifest is named <code>trustchain-ai</code>. Once publication is completed and verified, the registry install command will be:</p>
+              <div class="code-shell">
+                <div class="code-topline"><span>After public release</span><button class="copy-button" type="button" data-copy="npm-registry" aria-label="Copy future npm install command">Copy</button></div>
+                <pre><code id="npm-registry">npm install trustchain-ai</code></pre>
+              </div>
+              <p class="muted-note">Do not use this command until the package is confirmed on npm.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="section-wrap quickstart-section" aria-labelledby="quickstart-title">
+        <div class="section-heading">
+          <p class="eyebrow">Instrument what you already run</p>
+          <h2 id="quickstart-title">Your first trace.</h2>
+          <p>These examples record one existing retrieval step. Replace the function with your application code; no provider integration is required.</p>
+        </div>
+        <div class="quickstart-grid">
+          <article class="quickstart-card">
+            <div class="card-heading"><div><span class="language-label">TypeScript</span><h3>Wrap an async operation</h3></div><button class="copy-button copy-button-light" type="button" data-copy="ts-quickstart" aria-label="Copy TypeScript quickstart">Copy</button></div>
+            <div class="code-shell code-shell-dark">
+              <pre><code id="ts-quickstart">import { createTrustChain } from "trustchain-ai";
+
+const tc = createTrustChain({
+  projectId: "my-app",
+  debugTrace: {
+    baseUrl: "http://127.0.0.1:8000",
+    appName: "assistant",
+    apiToken: process.env.TRUSTCHAIN_API_TOKEN,
+  },
+});
+
+const trace = tc.startTrace({ environment: "development" });
+try {
+  await trace.span(
+    { kind: "retrieval", name: "search", attributes: { method: "bm25" } },
+    () =&gt; searchDocuments(query),
+  );
+} finally {
+  await trace.finish();
+}</code></pre>
+            </div>
+          </article>
+          <article class="quickstart-card">
+            <div class="card-heading"><div><span class="language-label">Python</span><h3>Wrap a context-managed span</h3></div><button class="copy-button copy-button-light" type="button" data-copy="py-quickstart" aria-label="Copy Python quickstart">Copy</button></div>
+            <div class="code-shell code-shell-dark">
+              <pre><code id="py-quickstart">from trustchain_debug import DebugTraceClient
+
+traces = DebugTraceClient(
+    base_url="http://127.0.0.1:8000",
+    project_id="my-app",
+    app_name="assistant",
+)
+trace = traces.start_trace(metadata={"environment": "development"})
+
+try:
+    with trace.span(
+        kind="retrieval",
+        name="search",
+        attributes={"method": "bm25"},
+    ):
+        docs = search_documents(query)
+finally:
+    trace.finish()</code></pre>
+            </div>
+          </article>
+        </div>
+        <div class="custom-metric-note">
+          <div><strong>Add your own measured attributes.</strong><p>Use explicit names and provenance; TrustChain stores them but does not infer an evaluation score.</p></div>
+          <div class="code-shell">
+            <div class="code-topline"><span>TypeScript · event attributes</span><button class="copy-button" type="button" data-copy="custom-metric" aria-label="Copy custom metric example">Copy</button></div>
+            <pre><code id="custom-metric">await trace.span(
+  {
+    kind: "retrieval",
+    name: "rerank",
+    attributes: {
+      candidate_count: candidates.length,
+      reranker: "flashrank",
+      score_provenance: "cross-encoder-output",
+    },
+  },
+  () =&gt; rerank(candidates),
+);</code></pre>
+          </div>
+        </div>
+        <p class="quickstart-footnote">The SDK records only wrapped work. Span duration is measured around the wrapped call; token counts and custom metrics are present only when your application or provider supplies them.</p>
+      </section>
+
+      <section class="capabilities-section" aria-labelledby="capabilities-title">
+        <div class="section-wrap">
+          <div class="section-heading">
+            <p class="eyebrow">Clear boundaries</p>
+            <h2 id="capabilities-title">Useful trace data. Honest limits.</h2>
+          </div>
+          <div class="capability-columns">
+            <div class="capability-column">
+              <h3><span class="capability-mark mark-yes" aria-hidden="true">+</span> What TrustChain does</h3>
+              <ul>
+                <li>Records explicitly instrumented events from Python and TypeScript.</li>
+                <li>Measures elapsed time around SDK spans.</li>
+                <li>Supports developer-defined event attributes and optional provider telemetry.</li>
+                <li>Shows captured events in read-only replay and verifies stored-record integrity.</li>
+              </ul>
+            </div>
+            <div class="capability-column capability-column-muted">
+              <h3><span class="capability-mark mark-no" aria-hidden="true">–</span> What it does not do</h3>
+              <ul>
+                <li>Automatically instrument frameworks or call model providers.</li>
+                <li>Compute generic context precision, faithfulness, or answer-quality scores.</li>
+                <li>Prove that telemetry is truthful or that every step was captured.</li>
+                <li>Change, block, or approve your application's result.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="integrity-note"><strong>Integrity is not truth.</strong> HMAC verification detects changes to stored signed records; it does not establish that reported measurements are correct or complete.</p>
+        </div>
+      </section>
+
+      <section class="section-wrap docs-section" id="docs" aria-labelledby="docs-title">
+        <div class="section-heading docs-heading">
+          <div>
+            <p class="eyebrow">Documentation</p>
+            <h2 id="docs-title">Developer docs for getting started, integrating, and tracing.</h2>
+            <p>Follow a quickstart, choose an SDK, or look up the trace contract. The portal keeps the useful developer references together; the Markdown remains the source of truth.</p>
+          </div>
+          <a class="text-link docs-index-link" href="docs/?page=docs-index">Browse developer docs</a>
+        </div>
+        <div class="docs-list">
+          <a class="doc-row" href="docs/?page=getting-started"><span class="doc-type">Start here</span><span class="doc-name">Get started</span><span class="doc-description">Run locally and capture your first explicit trace</span></a>
+          <a class="doc-row" href="docs/?page=agent-guide"><span class="doc-type">Agents</span><span class="doc-name">Agents &amp; MCP</span><span class="doc-description">Connect an agent and avoid common MCP setup gotchas</span></a>
+          <a class="doc-row" href="docs/?page=developer-guide"><span class="doc-type">Guide</span><span class="doc-name">Integration guide</span><span class="doc-description">Instrument work and record measured telemetry safely</span></a>
+          <a class="doc-row" href="docs/?page=typescript-sdk"><span class="doc-type">SDK</span><span class="doc-name">TypeScript</span><span class="doc-description">Install from the checkout and trace existing app code</span></a>
+          <a class="doc-row" href="docs/?page=python-sdk"><span class="doc-type">SDK</span><span class="doc-name">Python</span><span class="doc-description">Install from the checkout and trace existing app code</span></a>
+          <a class="doc-row" href="docs/?page=api-design"><span class="doc-type">Reference</span><span class="doc-name">Trace API</span><span class="doc-description">Routes, payloads, authentication, and limits</span></a>
+          <a class="doc-row" href="docs/?page=trace-contract"><span class="doc-type">Contract</span><span class="doc-name">Trace event contract</span><span class="doc-description">Fields, privacy defaults, signing, and retention</span></a>
+          <a class="doc-row" href="docs/?page=schema"><span class="doc-type">Storage</span><span class="doc-name">Trace schema</span><span class="doc-description">Persisted events and integrity-chain behavior</span></a>
+          <a class="doc-row" href="docs/?page=threat-model"><span class="doc-type">Security</span><span class="doc-name">Security &amp; privacy</span><span class="doc-description">Data minimization, key handling, and deployment boundaries</span></a>
+        </div>
+        <p class="docs-note">The portal lists developer guides only. Repository planning and submission records remain in the source tree, not this docs menu.</p>
+      </section>
+
+      <section class="closing-cta" aria-labelledby="closing-title">
+        <div class="section-wrap closing-inner">
+          <div><p class="eyebrow">Begin with one span</p><h2 id="closing-title">Make the path visible.</h2></div>
+          <a class="button button-primary" href="#install">Connect your app</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="section-wrap footer-main">
+        <div class="footer-about">
+          <a class="brand footer-brand" href="#top"><span class="footer-mark" aria-hidden="true">TC</span><span>TrustChain</span></a>
+          <p>Passive traces for applications you own. Metadata-only by default.</p>
+        </div>
+        <nav class="footer-group" aria-label="Documentation links">
+          <h2>Documentation</h2>
+          <a href="docs/?page=getting-started">Get started</a>
+          <a href="docs/?page=docs-index">Developer docs</a>
+          <a href="docs/?page=agent-guide">Agents &amp; MCP</a>
+        </nav>
+        <nav class="footer-group" aria-label="SDK and reference links">
+          <h2>SDKs &amp; reference</h2>
+          <a href="docs/?page=typescript-sdk">TypeScript SDK</a>
+          <a href="docs/?page=python-sdk">Python SDK</a>
+          <a href="docs/?page=api-design">Trace API</a>
+        </nav>
+        <nav class="footer-group" aria-label="Project links">
+          <h2>Project</h2>
+          <a href="docs/?page=threat-model">Security &amp; privacy</a>
+          <a href="docs/?page=schema">Trace schema</a>
+          <span class="footer-note">npm publication is pending</span>
+        </nav>
+      </div>
+      <div class="section-wrap footer-bottom">
+        <span>TrustChain · passive tracing for AI applications</span>
+        <span>Submission target: 6 Dec 2026, noon IST</span>
+      </div>
+    </footer>
+    <div class="copy-status" role="status" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

@@ -9,7 +9,7 @@
 
 ## 1. Invariants
 
-1. The six core decision tables are `cases`, `evidence_items`, `consent_ledger`, `traces`, `outcomes`, and `calibration_buckets`. Existing agent-run tables are separate; generic debugging adds only `debug_traces` and `debug_events` and never repurposes a legacy table.
+1. The legacy decision tables remain `cases`, `evidence_items`, `consent_ledger`, `traces`, `outcomes`, and `calibration_buckets`; `outcome_events` is an additive signed ledger for post-decision feedback. Existing agent-run tables are separate; generic debugging adds only `debug_traces` and `debug_events` and never repurposes a legacy table.
 2. Money is **integer paise** (`INTEGER`). `₹1 = 100`. Never float.
 3. Timestamps are **ISO 8601 text with `+05:30`** (IST), e.g. `2026-12-02T21:00:00+05:30`.
 4. Booleans are `INTEGER` `0`/`1` with `CHECK` constraints.
@@ -145,6 +145,17 @@ CREATE TABLE IF NOT EXISTS outcomes (
 
 CREATE INDEX IF NOT EXISTS idx_outcomes_case ON outcomes (case_id, recorded_at);
 
+-- ------------------------------------------ signed post-decision outcome ledger
+CREATE TABLE IF NOT EXISTS outcome_events (
+    event_id     TEXT PRIMARY KEY,
+    trace_id     TEXT UNIQUE,
+    seq          INTEGER NOT NULL UNIQUE,
+    payload_json TEXT NOT NULL,
+    prev_hash    TEXT NOT NULL,
+    hmac_sha256  TEXT NOT NULL,
+    recorded_at  TEXT NOT NULL
+);
+
 -- ----------------------------------------------------- calibration_buckets
 CREATE TABLE IF NOT EXISTS calibration_buckets (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -236,7 +247,7 @@ The hash-chained ledger. One row per decision, plus one reserved anchor row.
 **Anchor row (`seq = 0`, `trace_id = '__head__'`).** Holds `hmac_sha256 = HMAC-SHA256(key, "HEAD:" + head_hash)` where `head_hash` is the `hmac_sha256` of the highest `seq` decision block. It is updated on every append. Because the anchor is keyed, an attacker cannot silently delete the trailing block and rewrite the anchor without the key. `case_id` and `borrower_id` are `NULL` for this row.
 
 ### 4.5 `outcomes`
-Post-decision truth, one row per trace (`trace_id` is `UNIQUE`).
+Post-decision compatibility/projection row, one row per trace (`trace_id` is `UNIQUE`). New outcome content is authoritative only when a matching verified `outcome_events` record exists. Existing rows without a signed event remain readable and are labelled `legacy_unverified`.
 
 | Column | Meaning |
 |---|---|
@@ -250,10 +261,18 @@ Post-decision truth, one row per trace (`trace_id` is `UNIQUE`).
 
 `predicted` is `pay_within_48h` for automated contact traces and `no_prediction` for `human_review`; the latter cannot be scored (API returns `409 NO_PREDICTION`), so `predicted_p` is only ever written for a real forecast.
 
-Recording an outcome is **append-only** and **one-shot**: a second `POST /api/v1/outcomes` for the same `trace_id` returns `409`.
+A second `POST /api/v1/outcomes` for the same `trace_id` returns `409`. This table is a read-compatibility projection; it is not the source of calibration metrics or decision-feedback inputs.
 
-### 4.6 `calibration_buckets`
-Beta-Binomial state per **`persona × final_action`**.
+### 4.6 `outcome_events`
+
+Each accepted post-decision outcome creates one immutable event bound to the decision `trace_id` and its decision HMAC. The canonical event signs the actual label, derived success/Brier inputs, persona/action/confidence band, attribution fields, optional actor assertion, source route, timestamp, and notes. `actor_authenticated` is always `false`: a client-provided actor assertion is signed as a claim, not authenticated identity.
+
+Events have a global sequence, previous HMAC, and a keyed `__outcome_head__` anchor in the same table. Verification checks exact stored JSON bytes, sequence/link continuity, row-to-payload bindings, decision-chain validity, and the head anchor. Edits, interior/tail deletion, reordering, key mismatch, or a broken decision binding fail closed. The signed event chain proves integrity of stored records, not truthfulness of the reported outcome or completeness of instrumentation.
+
+Existing databases gain this table via `CREATE TABLE IF NOT EXISTS`; legacy outcome rows are not retroactively signed. They remain readable but are excluded from signed calibration and are counted as `legacy_unverified_outcomes`.
+
+### 4.7 `calibration_buckets`
+Legacy/agent-run Beta-Binomial summary state per **`persona × final_action`**. The legacy decision flow no longer reads this mutable table for posterior or calibration; those values are derived from verified `outcome_events`.
 
 | Column | Meaning |
 |---|---|
@@ -286,7 +305,7 @@ anchor_value   = hmac.new(KEY, b"HEAD:" + head_hash.encode("ascii"), sha256).hex
 block_hash'    = hmac.new(KEY, prev_hash.encode("ascii") + b"\n" + row.payload_json.encode("utf-8"), sha256).hexdigest()
 ```
 
-- `payload` excludes `integrity` (self-reference) and `outcome` (post-decision, mutable by design — see S5).
+- The decision `payload` excludes `integrity` (self-reference) and `outcome` (post-decision). Outcomes are separately signed in `outcome_events`; the decision chain and outcome chain have separate verification results.
 - `verify_chain()` walks `seq` ascending and checks, in order: `seq` continuity (no gaps), `prev_hash` linkage, recomputed `block_hash` over the **stored** `payload_json`.
 - It then recomputes `anchor_value` from the highest decision block and compares it to the `__head__` row. A **deleted trailing row** fails this comparison even though every remaining link is valid.
 - An empty ledger (no decision blocks) fails with `empty_chain`; a missing `__head__` row fails with `anchor_missing`; a `seq` gap fails with `seq_gap`.
@@ -317,13 +336,13 @@ The PRD calls this the "7-key trace"; literally it is **7 signed sections + a 4-
 ```
 
 - A `conflicts[]` entry is `{id, type, flag, nodes, tier_delta, severity, resolution, penalty}` — `type` is the semantic pair (e.g. `ledger_vs_note`, `balance_delta`) and `flag` is the check result (`CONFLICTING`, `PENDING_SETTLEMENT`, `MINOR_DRIFT`, `BALANCE_MISMATCH`, `DISTRESS_OVERRIDE`). The PRD uses both names; keeping both avoids overloading one field. `tier_delta` is the absolute tier gap between the conflict nodes; `severity` is `hard` or `soft` from the D2 predicate. Both are derived and stored for audit, never trusted over `route`.
-- `reasoning_path.gate_result` is `not_run` (mask blocked, no LLM), `passed`, `REFUSED: UNGROUNDED_WAIVER_CLAIM`, or `REFUSED: UNGROUNDED_RULE_ID`. `refusal_rule_ids` holds the waiver-refusal citations (`RBI/2026-27/223:454Y(8)`, `RBI/2026-27/223:454Z(8)`) when the gate refuses. This is the only place F9's refusal is visible in the signed trace.
+- `reasoning_path.gate_result` is `not_run` (mask blocked, no LLM), `passed`, `REFUSED: UNGROUNDED_WAIVER_CLAIM`, or `REFUSED: UNGROUNDED_RULE_ID`. `refusal_rule_ids` holds `INTERNAL/WAIVER_AUTHORIZATION_REQUIRED` when the gate blocks an unapproved waiver draft. This is an internal demo control, not an RBI citation, and is signed with the trace. The gate checks whether a cited ID was retrieved; it does not prove that the retrieved clause semantically supports every statement in the draft.
 - `reasoning_path.retrieval` is an optional additive subkey holding the hybrid retrieval evidence (`mode`, `sparse_top`, `dense_top`, `fused_top`, `reranked_top`, `scores`). It is signed with `reasoning_path` and never changes routing.
 - `payload_json` = the object above **minus** `integrity` and `outcome`.
-- Rule IDs in every trace array (`rule_ids`, `cited_rules`, `refusal_rule_ids`, retrieval lists) use the canonical corpus form `RBI/2026-27/223:<clause>`. Short clause names in prose are shorthand only.
-- `GET /api/v1/trace/{id}.json` merges `integrity`, the current `outcome` row, and `confidence.final` (computed, not signed) at read time.
+- RBI citations in `rule_ids`, `cited_rules`, and retrieval lists use the canonical corpus form `RBI/2026-27/223:<clause>`. `rule_ids` and `refusal_rule_ids` may also contain explicitly namespaced `INTERNAL/...` controls; these are product policies, never RBI citations. Short clause names in prose are shorthand only.
+- `GET /api/v1/trace/{id}.json` merges decision integrity, outcome values from the signed event when present (otherwise the legacy projection), outcome-integrity status, and `confidence.final` (computed, not signed) at read time.
 - `evidence[]` is a **snapshot** taken at decision time, not a live join. Editing `evidence_items` afterwards does not invalidate the trace; editing `traces.payload_json` does.
-- `outcome.brier_error` is `null` until an outcome is recorded; `integrity.verified` reflects only the signed decision block.
+- `outcome.brier_error` is `null` until an outcome is recorded. Top-level `integrity.verified` reflects only the signed decision block; `outcome.integrity` is separate. Legacy outcome rows display as unverified and do not contribute to calibration.
 
 ---
 
@@ -348,18 +367,18 @@ Every **case** row carries `data_label = 'SYNTHETIC'`. Every exported trace, the
 
 | ID | Decision | Why |
 |---|---|---|
-| S1 | Six core decision tables; generic traces use two additive tables | Source weight remains computed from outcomes; generic traces do not alter decision/run tables. |
+| S1 | Six legacy decision tables plus additive outcome and generic-trace ledgers | The outcome ledger protects post-decision feedback without rewriting legacy decision rows; generic traces do not repurpose decision/run tables. |
 | S2 | Contact history = `evidence_items(field='contact_event')` | Keeps the 6-table contract and preserves provenance for the weekly cap. |
 | S3 | Money in paise, integer | Avoids float drift in the ₹10 / 1% delta checks. |
-| S4 | `__head__` anchor row inside `traces` | Catches deleted trailing rows without adding a seventh table or an external file. |
-| S5 | Sign payload excluding `outcome` and `integrity` | Outcome is post-decision; `verified` would be self-referential. Tamper test targets `traces.payload_json`. |
-| S6 | `calibration_buckets` keyed by `persona × final_action`; `α₀ = β₀ = 2` | Prior strength 4 as the PRD requires; no prior outcome → posterior 0.50. |
+| S4 | Separate keyed head anchors in `traces` and `outcome_events` | Each append-only chain detects a deleted trailing row without rewriting the other chain. |
+| S5 | Decision payload excludes `outcome` and `integrity`; outcome records use a separate HMAC chain | Outcomes arrive post-decision and are independently verifiable; legacy outcomes without events stay explicitly unverified. |
+| S6 | Beta-Binomial summaries use `persona × final_action`; `α₀ = β₀ = 2` | Prior strength 4 as the PRD requires. Legacy decision posterior/calibration are derived from verified outcome events; old bucket rows are not trusted as those inputs. |
 | S7 | `outcomes.success = 1` only for `paid` | Clean binary for Beta-Binomial; `promise_broken` and `dispute_upheld` are failures. |
 | S8 | Legacy insurance example reuses the core decision tables with `domain = 'insurance_claim'` | Retained as a synthetic compatibility example; the debugger itself is domain-agnostic. |
 | S9 | Verify hashes the stored `payload_json` bytes | Float re-serialisation would break a valid chain. |
 | S10 | Domain behaviour is configured by `cases.domain`, not new tables | Loan-recovery checks run for `loan_recovery`; the insurance case binds `policy_document` / `claims_adjuster_note` / `claimant_statement` and skips the loan-only mask rules. See `rubric-coverage.md` gap D9. |
 | S11 | DB booleans are 0/1; API booleans are JSON `true`/`false` | Keeps SQLite clean and the HTTP contract conventional. |
-| S12 | `outcomes` is append-only; the signed trace is never rewritten | Outcome arrives after signing by definition; the export merges it at read time. |
+| S12 | Signed outcome events are append-only; the signed decision trace is never rewritten | Outcome arrives after signing and uses a separate chain; exports merge it at read time with a separate integrity status. Legacy outcome rows remain visible but excluded from calibration. |
 | S13 | `reasoning_path.gate_result` + `refusal_rule_ids` are additive fields | F9's refusal must be visible in the signed trace; `policy_check.citation_gate_passed` alone loses the reason and the waiver citations. |
 | S14 | `C_final` is recomputed from the integer `prior` / `posterior`; never stored | Guarantees the run response, trace export, and Brier calculation agree exactly. |
 

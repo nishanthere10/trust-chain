@@ -20,6 +20,16 @@ trustchain-ai/data/benchmark.json
 trustchain-ai/data/rag_eval.json
 trustchain-ai/data/eval_report.json
 trustchain-ai/.cache/
+trustchain/server/data/*.db
+trustchain/server/data/*.db-wal
+trustchain/server/data/*.db-shm
+trustchain/server/data/kuzu_db
+trustchain/server/data/kuzu_db.wal
+trustchain/server/data/qdrant_db/
+trustchain/server/data/benchmark.json
+trustchain/server/data/rag_eval.json
+trustchain/server/data/eval_report.json
+trustchain/server/.cache/
 .cache/
 .trustchain/
 backup/

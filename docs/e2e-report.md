@@ -1,6 +1,6 @@
 # TrustChain AI — End-to-End Test Report
 
-**Date:** 3 Dec 2026 · **Server:** `http://127.0.0.1:8080` (uvicorn, seeded 79-case DB, `TRUSTCHAIN_HMAC_KEY` env, API token unset → loopback admin)
+**Legacy run:** 3 Dec 2026 · **Legacy server:** `http://127.0.0.1:8080` (uvicorn, seeded 79-case DB, synthetic `TRUSTCHAIN_HMAC_KEY`, API token unset → loopback admin). The current generic viewer rerun is recorded in §9.
 **Automated harness:** `scripts/e2e_live.py` (API-level E2E) + `scripts/check_viewer_js.py` (viewer static JS checks) + `examples/mcp-proxy/demo_proxy.py` (M3 firewall demo)
 
 ## Summary
@@ -10,7 +10,7 @@
 | API-level E2E (all features) | 45 | **45** | 0 |
 | Viewer static JS (syntax + control wiring) | node --check + 19 controls | pass | 0 |
 | M3 firewall demo | 5-step narrative | DEMO PASSED | 0 |
-| Browser click-through | — | unverified (no desktop browser attached to harness) | — |
+| Browser click-through | — | generic Traces/Connect flow **60/60** in headless Edge (see §9); full legacy workbench walkthrough remains manual | — |
 
 ## 1. API-level E2E results (45/45)
 
@@ -105,7 +105,7 @@
 
 | # | Item | Severity | Action |
 |---|---|---|---|
-| 1 | **Browser click-through unverified** — no desktop browser attached to the agent harness, so literal clicking of every button was not automated. API endpoints behind every button are covered (45/45) and viewer JS is syntax-wired checked. | Medium | Run the manual walkthrough (below) on a machine with Chrome; re-run report if failures appear. |
+| 1 | **Full legacy workbench click-through not automated.** Its API paths are covered (45/45) and the legacy canvas is browser-tested (86/86); the current generic Traces/Connect flow has a separate headless Edge E2E in §9. | Medium | Run the full legacy manual walkthrough (below) before submission if those compatibility screens will be demonstrated. |
 | 2 | `POST /mcp` 307 → `/mcp/` | Low (by design) | Document canonical path in `docs/api-design.md` or README; ensure SDK/tests use `engineUrl` + `/mcp/`. |
 | 3 | Rule-count assertions must tolerate ingested rules | Low | Keep harness assertions at ≥26. |
 | 4 | Trace/outcome E2E accumulates state across reruns (bucket n grows, duplicates 409) | Low | Re-seed DB before formal runs (`uv run python scripts/seed.py`). |
@@ -113,8 +113,8 @@
 
 ## 6. Manual browser walkthrough (when a browser is available)
 
-```bash
-cd trustchain-ai
+```powershell
+cd trustchain/server
 $env:TRUSTCHAIN_HMAC_KEY="0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 uv run uvicorn app.main:app --port 8080
 # open http://127.0.0.1:8080/?view=workbench
@@ -131,8 +131,8 @@ uv run uvicorn app.main:app --port 8080
 
 ## 7. How to re-run
 
-```bash
-cd trustchain-ai
+```powershell
+cd trustchain/server
 uv run python scripts/seed.py            # reset data
 # start server as above
 uv run python scripts/e2e_live.py        # 45 checks, exit 0 when all pass
@@ -178,3 +178,23 @@ Live Canvas surface (no behaviour/API change):
 | `scripts/check_viewer_js.py` | `node --check` rc=0 |
 | `tests/test_viewer_canvas.py` | **6/6 passed** |
 | `scripts/e2e_live.py` | **45/45 passed (exit 0)** |
+
+## 9. Final generic trace UI and integration rerun (4 Dec 2026)
+
+This is the current generic-product evidence, separate from the historical legacy workbench results above. All runs used synthetic traces/questions, temporary databases, and synthetic keys; the owner’s database and `.env` were not opened.
+
+| Check | Result |
+|---|---|
+| Full TrustChain server suite | `uv run --locked pytest -q` — **166 passed, 3 skipped** (Ollama unavailable) |
+| Python SDK | **4 passed**; `compileall` passed |
+| TypeScript SDK | **10 passed**; typecheck and ESM/CJS/DTS build passed |
+| Chatbot tests | **7 passed**; upstream Starlette/httpx deprecation warning only |
+| Generic viewer, real FastAPI + headless Edge | `.forge/trace-replay-cdp.mjs` — **60/60 passed** after final CSS/test changes |
+| Viewer contract tests / syntax | **15/15 passed**; inline JS `node --check` passed; the existing `sim-presets` container warning is expected |
+| Metric honesty and layout | Numeric zero stays zero; missing duration/tokens render “Not reported”; fixture provenance is visible; pointer and keyboard arrangement/reset are presentation-only and leave signed event bytes/order/parents unchanged |
+| Accessibility/responsive browser checks | Keyboard playback/navigation/disclosures, focus handling, reduced motion, no overflow at 320/768/1024/1440, AA text contrast (Traces min 5.17:1 light / 6.02:1 dark; Connect min 5.49:1 light / 6.67:1 dark), zero JS console errors, no unexpected authenticated API errors |
+| Screenshot artifacts | Unique timestamped run set preserved and visually reviewed: `.forge/trace-replay-polish-2026-12-03T22-59-03-311Z-{preview,traces-dark,connect-mobile,connect-dark}.png` |
+| Chatbot → SDK/API → trace | `.forge/verify-rbi-chatbot-isolation.py` — BM25-only, **6 metadata-only events**, no input/output content, `integrity_verified=true`, missing token/context metrics null |
+| Legacy regression | `.forge/isolated-regression.py` under the locked server environment — API **45/45**, legacy canvas **86/86** |
+
+The chatbot run is integration/privacy evidence, not a live-generation or quality benchmark. Dense retrieval and Ollama generation remain unverified; the FlashRank timing elsewhere in this report's current benchmark docs is a single-query smoke observation, not p50/p95.
