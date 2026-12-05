@@ -13,7 +13,7 @@ AT_21 = "2026-12-02T21:00:00+05:30"
 
 
 def test_corpus_is_byte_identical() -> None:
-    source = PROJECT_ROOT.parent.parent / "requirements" / "05-rbi-guidelines.json"
+    source = PROJECT_ROOT.parent.parent / "data" / "rbi_guidelines.json"
     copy = PROJECT_ROOT / "data" / "rbi_guidelines.json"
     assert copy.read_bytes() == source.read_bytes()
 

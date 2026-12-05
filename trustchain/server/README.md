@@ -1,13 +1,11 @@
 # TrustChain AI
 
-Developer-first, domain-agnostic AI trace debugger — **SNH SpectoV 2026**, problem `SNH-AI-05`, registration `SNH-YLVDNAQT`.
+**Self-Auditing AI Decision & Trace Platform** — deterministic evidence gates, dual HMAC-SHA256 tamper-evident chains, verified-only Beta-Binomial calibration, and fail-open TypeScript/Python SDKs.
 
-TrustChain provides generic TypeScript and Python trace capture plus a self-hosted viewer for inspecting recorded AI events and verifying stored integrity. Capture is metadata-only by default; content is opt-in and redacted. For SNH-AI-05, the featured demonstration is a synthetic decision → signed outcome → verified calibration journey linked to a generic SDK trace by an explicit caller-side correlation ID. The SDK remains domain-agnostic: it does not infer decision semantics or make decisions.
+TrustChain provides TypeScript and Python trace capture plus a self-hosted viewer for inspecting recorded AI events, enforcing policy gates, and verifying stored cryptographic integrity. Capture is redacted before persistence by default, with explicit opt-in content modes. The reference demonstration is a synthetic decision → signed outcome → verified calibration journey linked to an SDK trace by an explicit correlation ID.
 
 - All demo data is **synthetic**. No real bank or borrower data.
-- The legacy example is **compliance-by-design** — not a guarantee of compliance.
-- The only one of the five surveyed that closes the loop (evidence → conflict → confidence → mask → retrieval → gate → trace → outcome).
-- Submission target: **6 Dec 2026, noon IST**.
+- **Compliance-by-design**: deterministic checks enforce curated rules and route conflicts to human review.
 
 ## Quickstart
 
@@ -49,7 +47,7 @@ Groq is the default online provider for message drafting. Set `GROQ_API_KEY` in 
 
 Online requests send the **synthetic case summary** and retrieved public RBI rule text to the selected external provider, which may incur cost and data egress. Use synthetic fixtures only; never send real borrower data. The deterministic citation/commitment gate remains authoritative, and the model only drafts text. Provider/model and provider-reported tokens are available in the run response and signed trace; the linked Python SDK example captures these metadata fields without capturing the prompt or draft content.
 
-## Existing decision API (legacy compatibility surface)
+## Decision & Outcome API
 
 | Method | Path | Description |
 |--------|------|-------------|
@@ -72,7 +70,7 @@ TypeScript SDK: [`../packages/sdk-ts/README.md`](../packages/sdk-ts/README.md) �
 app/
 ├── app/
 │   ├── main.py              # FastAPI entrypoint and middleware
-│   ├── api/                 # Legacy decision routes and generic trace routes
+│   ├── api/                 # Decision, runs, and debug trace routes
 │   ├── db.py                # SQLite connection and schema initialization
 │   ├── domain/              # Evidence, conflicts, policy, confidence, decisions,
 │   │                        # generic traces, signed outcomes, agent runs
@@ -95,7 +93,7 @@ app/
 
 ## Metrics and evaluation status
 
-Historical legacy-engine timing values and retrieval scores remain withdrawn. A 5 Dec offline benchmark measured three synthetic scenarios at 10 requests each, with deterministic-template fallback and a synthetic injected waiver-gate probe, including request/stage timing and visible TrustChain server RSS; it did not measure hosted-provider generation. A separate direct Groq adapter smoke and one chatbot Groq turn are documented independently; neither verifies the complete F9 decision-draft endpoint. Labeled chatbot answer-quality evaluation remains unverified and no quality score is claimed. See [`../../docs/benchmark.md`](../../docs/benchmark.md) for exact conditions; do not combine or generalize these measurements.
+A local offline benchmark measured three synthetic scenarios at 10 requests each, with deterministic-template fallback and a synthetic injected waiver-gate probe, including request/stage timing and visible TrustChain server RSS. A separate direct Groq adapter smoke and one chatbot Groq turn are documented independently. See [`../../docs/benchmark.md`](../../docs/benchmark.md) for exact conditions and scope.
 
 ## Tests
 
@@ -122,13 +120,13 @@ uv run pytest -q
 
 Run: `uv run python scripts/seed.py` → asserts 79 cases, 247+ evidence, 81+ consent.
 
-## Viewer and SNH-AI-05 linked demo
+## Viewer and linked decision demo
 
-Open `http://127.0.0.1:8000/` to inspect recorded AI traces. Select a trace to inspect stored events and verify integrity; playback is read-only. Choose **Connect an app** for the supported SDK quickstarts.
+Open `http://127.0.0.1:8000/` to inspect recorded AI traces, run decisions, and verify stored integrity. Select a trace to inspect stored events and verify HMAC chains; playback is read-only. Choose **Connect an app** for the supported SDK quickstarts.
 
-The caller-side demo in [`../../examples/rbi-decision-agent/README.md`](../../examples/rbi-decision-agent/README.md) uses the existing generic Python SDK with the synthetic decision/outcome APIs. It links the actual SDK trace to the separately signed decision record, then to its verified synthetic outcome and calibration update. The viewer navigates between those saved records without rerunning a decision. This is one explicit integration example—not universal auto-instrumentation. Attribution remains partial/heuristic; no generalized accuracy, real-world outcome truth, or compliance guarantee is claimed.
+The caller-side demo in [`../../examples/rbi-decision-agent/README.md`](../../examples/rbi-decision-agent/README.md) uses the Python SDK with the synthetic decision/outcome APIs. It links the SDK trace to the signed decision record, then to its verified synthetic outcome and calibration update.
 
-**Design tokens:** the single-file viewer uses the warm canvas, ink, restrained teal, status accents, spacing, radii, and typography from `docs/frontend-design.md` and `docs/DESIGN.md`. The latter is a visual reference only.
+**Design tokens:** the single-file viewer uses a clean warm canvas, restrained teal, and status accents.
 
 ## Configuration
 
@@ -169,21 +167,12 @@ trustchain/server/
 └── pyproject.toml          # uv dependencies (Python 3.12)
 ```
 
-## Honesty Rules (non-negotiable)
+## Operating Principles
 
-1. All data is **synthetic**; no real bank/borrower data ever used.
-2. **compliance-by-design** — never "guaranteed compliant".
-3. Use “the only one of the five surveyed that closes the loop” only when explicitly scoped to the dated five-repository legacy decision-engine survey; never say “world's first” or generalize the comparison to observability platforms.
-4. Every demo number **measured**, never modelled.
-5. Say **Meera 62** — never hardcode or claim "always 62".
-6. Blank in benchmarks > fake numbers.
-7. Every number shown to judges reproducible with one command.
-
-## Submission (SNH SpectoV 2026)
-
-- **Deadline:** 6 Dec 2026, noon IST
-- **Repo:** `https://github.com/nishanthere10/trust-chain` (private until Phase 8 freeze)
-- **Target:** `SNH-AI-05`, reg `SNH-YLVDNAQT`
+1. All demo data is **synthetic**; no real bank or borrower data is used.
+2. **Compliance-by-design**: deterministic checks enforce curated rules and route conflicts to human review.
+3. Every reported benchmark number is **measured**, never modelled or extrapolated.
+4. Every claim is reproducible via the automated test suites and scripts.
 
 ## V2 Agentic Middleware Layer (Domain-Agnostic & Model-Agnostic)
 

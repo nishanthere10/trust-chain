@@ -39,7 +39,7 @@ This file distinguishes automated contract checks, live local integration, brows
 
 ## F9 live-path boundary
 
-The focused provider/gate tests and a direct synthetic Groq adapter smoke are recorded above. The smoke did not exercise the complete decision endpoint, retrieval-to-draft flow, citation/commitment gate, and signed trace as one live request. The separately recorded Groq chatbot turn is a different application and cannot verify SNH F9. Therefore, end-to-end live F9 remains **unverified**; no new provider call was made during this readiness phase.
+The focused provider/gate tests and a direct synthetic Groq adapter smoke are recorded above. The smoke did not exercise the complete decision endpoint, retrieval-to-draft flow, citation/commitment gate, and signed trace as one live request. The separately recorded Groq chatbot turn is a different application and cannot verify F9. Therefore, end-to-end live F9 remains **unverified**; no new provider call was made during this readiness phase.
 
 ## SDK-linked decision demo verified
 

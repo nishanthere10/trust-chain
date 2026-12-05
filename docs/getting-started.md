@@ -27,7 +27,7 @@ From the repository root, in a second terminal:
 python -m pip install ./trustchain/packages/sdk-py
 ```
 
-For TypeScript, build and pack the local SDK from `trustchain/packages/sdk-ts`; the [TypeScript SDK README](../trustchain/packages/sdk-ts/README.md) has the exact steps. The last recorded npm registry check for `trustchain-ai` returned 404 on 4 Dec 2026; recheck before relying on a public install.
+For TypeScript, build and pack the local SDK from `trustchain/packages/sdk-ts`; the [TypeScript SDK README](../trustchain/packages/sdk-ts/README.md) has the exact steps.
 
 ## 3. Wrap one operation
 

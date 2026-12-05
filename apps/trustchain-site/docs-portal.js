@@ -8,7 +8,7 @@ const catalog = [
   { id: "api-design", title: "Trace API", group: "Trace reference", description: "HTTP routes, payloads, authentication, and request limits.", source: "api-design.md" },
   { id: "trace-contract", title: "Trace event contract", group: "Trace reference", description: "Event fields, privacy defaults, signing, and retention.", source: "adr/0001-domain-agnostic-debug-traces.md" },
   { id: "schema", title: "Storage schema", group: "Trace reference", description: "Persisted trace records and integrity-chain behavior.", source: "schema.md" },
-  { id: "rbi-rag-chatbot", title: "Local RAG example", group: "Examples", description: "A fictional local app showing optional retrieval and model stages.", source: "../apps/rbi-rag-chatbot/README.md" },
+  { id: "rbi-rag-chatbot", title: "Local RAG example", group: "Examples", description: "Interactive RBI compliance RAG app instrumented with the TrustChain Python SDK.", source: "../apps/rbi-rag-chatbot/README.md" },
   { id: "linked-decision-example", title: "Linked decision example", group: "Examples", description: "Run and inspect the explicitly linked synthetic decision/outcome journey.", source: "../examples/rbi-decision-agent/README.md" },
   { id: "threat-model", title: "Security & privacy", group: "Security", description: "Data minimization, redaction limits, keys, and deployment boundaries.", source: "threat-model.md" }
 ];

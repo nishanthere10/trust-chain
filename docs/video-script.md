@@ -33,7 +33,7 @@
   2. Hover over the 4 steps inside `.trace-preview` (`Evidence and provenance` → `Saved decision` → `Synthetic outcome` → `Calibration verified`) to show the live inspector panel updating.
   3. Scroll briefly past the trust strip, then click **`Open Workbench`** (primary teal button in `.hero-actions`), which navigates to `http://127.0.0.1:8010/workbench`.
 - **What to Say:**
-  > “Hi, I'm presenting **TrustChain** for SNH-AI-05. When an AI app retrieves documents, calls a model, or triggers tools, developers usually only see the final output—not the exact path or whether the stored audit trail was tampered with. TrustChain is a lightweight, self-hosted tracing and verification layer for TypeScript and Python apps. Your app keeps full control; TrustChain passively records the steps you wrap, metadata-only by default.”
+  > “Hi, I'm presenting **TrustChain**. When an AI app retrieves documents, calls a model, or triggers tools, developers usually only see the final output—not the exact path or whether the stored audit trail was tampered with. TrustChain is a self-hosted tracing, policy-gating, and cryptographic verification layer for TypeScript and Python apps. Your app keeps full control while TrustChain records each wrapped step into an HMAC-SHA256 hash chain with built-in PII redaction.”
 
 ---
 
@@ -69,7 +69,7 @@
   1. Show the **Linked Decision** badge connecting the generic SDK trace ID to the signed decision record.
   2. In **Audit & Rules** (`/calibration`), point to the **Outcome Calibration** chart (`#cal-curve-chart`) and the signed vs legacy-unverified counts.
 - **What to Say:**
-  > “For SNH-AI-05, applications can also explicitly link a generic trace to a signed decision and a later outcome. In **Audit & Rules**, calibration curves are computed strictly from cryptographically verified outcome records—older unverified records are shown separately and excluded.”
+  > “Applications can also explicitly link a generic trace to a signed decision and a later outcome. In **Audit & Rules**, calibration curves are computed strictly from cryptographically verified outcome records—older unverified records are shown separately and excluded.”
 
 ---
 

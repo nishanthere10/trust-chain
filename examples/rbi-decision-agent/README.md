@@ -1,9 +1,9 @@
 # SDK-linked decision demo
 
-This small caller demonstrates the existing Python SDK against TrustChain's
-synthetic decision and outcome APIs. It is an integration example, not a new
-SDK feature: the caller explicitly links the returned legacy decision ID to a
-generic SDK trace. The RBI Q&A chatbot remains a separate compatibility demo.
+This caller demonstrates the Python SDK against TrustChain's
+synthetic decision and outcome APIs. It links the returned decision ID to a
+structured SDK trace so you can audit evidence, policy gates, and signed outcomes
+together. The RBI Q&A chatbot lives alongside it as a separate interactive demo.
 
 **Use a disposable local database only.** The decision endpoint appends a
 signed record; `--synthetic-outcome` explicitly appends an outcome and changes
@@ -34,7 +34,7 @@ python demo.py --case-id C-0006 --action in_person_visit --context-time 2026-12-
 
 The label is a **synthetic test outcome**, not an observed payment. Omit
 `--synthetic-outcome` to leave the outcome unavailable. The runner prints the
-legacy decision ID and generic SDK trace ID separately, plus the capture state.
+decision ID and SDK trace ID separately, plus the capture state.
 
 ### Environment
 

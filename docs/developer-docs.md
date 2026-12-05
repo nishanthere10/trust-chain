@@ -22,7 +22,7 @@ TrustChain adds **explicit trace capture** to work your application already perf
 
 ## The linked decision example
 
-For the SNH-AI-05 demonstration, [`examples/rbi-decision-agent/`](../examples/rbi-decision-agent/README.md) explicitly correlates a generic Python SDK trace with an existing synthetic signed decision and outcome. One viewer journey connects evidence and provenance to the saved decision, the explicitly synthetic outcome, and verified calibration. This is a **caller-side example integration**; the SDK does not infer domain semantics or link arbitrary applications automatically. The isolated [RBI RAG chatbot](../apps/rbi-rag-chatbot/README.md) is a separate SDK compatibility example and does not make decisions.
+[`examples/rbi-decision-agent/`](../examples/rbi-decision-agent/README.md) explicitly correlates a Python SDK trace with a synthetic signed decision and outcome. One viewer journey connects evidence and provenance to the saved decision, the synthetic outcome, and verified calibration. The isolated [RBI RAG chatbot](../apps/rbi-rag-chatbot/README.md) is a separate SDK compatibility example for retrieval and drafting.
 
 ## Important boundaries
 
@@ -31,4 +31,4 @@ For the SNH-AI-05 demonstration, [`examples/rbi-decision-agent/`](../examples/rb
 - **Not a policy decision-maker:** the generic trace SDK does not block, approve, score, or alter application results. Separate agent-run policy APIs are a different integration.
 - **Measurements stay honest:** omit unavailable values instead of writing `0`; give custom values clear names, units, and provenance.
 - **Review attributes before capture:** metadata and attributes are developer-supplied and can contain sensitive content even when content capture is disabled.
-- **Registry status:** install SDKs from this repository checkout. The last npm check returned 404 for `trustchain-ai` on 4 Dec 2026; PyPI availability has not been verified.
+- **Self-hosted source packages:** install SDKs directly from this repository checkout.

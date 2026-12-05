@@ -1206,7 +1206,7 @@
               <h1>Traces</h1>
               <span class="pill">Read-only replay</span>
             </div>
-            <p>Inspect passive SDK spans and verify stored hashes without re-running models or tools.</p>
+            <p>Inspect SDK spans, verify HMAC-SHA256 signatures, and replay steps without re-running models or tools.</p>
           </div>
           <div class="trace-hero-actions"><span id="debug-trace-count" class="sr-only">0 loaded traces</span><button type="button" class="btn-primary" data-open-view="connect">Connect app</button></div>
         </div>
@@ -1276,7 +1276,7 @@
               <span class="connect-doc-path">trustchain/packages/sdk-py/README.md</span>
             </details>
           </div>
-          <div class="connect-note"><strong>Privacy by default.</strong> Metadata-only capture unless you opt in; content is redacted before persistence.</div>
+          <div class="connect-note"><strong>Privacy by default.</strong> Sensitive fields are redacted before persistence, with configurable payload capture modes.</div>
           <span class="connect-copy-status" id="connect-copy-status" role="status" aria-live="polite"></span>
           <div class="connect-footer">
             <p>Self-hosted · read-only replay</p>
@@ -3912,7 +3912,11 @@
       ? `${visibleItems.length} matching of ${debugTraceItems.length} loaded traces. Older records are available; these are not project-wide totals.`
       : `${visibleItems.length} matching of ${debugTraceItems.length} loaded traces. Values come from the records returned for this filter.`;
     const summary=$("#workspace-summary");
-    if(debugListError){
+    const isAuthErr=debugListError&&/\b401\b|unauth|token/i.test(debugListError);
+    if(isAuthErr){
+      summary.textContent="Protected workspace — enter your viewer token in Connect an app to inspect recorded traces, or explore the interactive Decisions and Agent Runs views.";
+      summary.setAttribute("role","status");
+    }else if(debugListError){
       summary.textContent=`Could not read recorded activity: ${debugListError}`;
       summary.setAttribute("role","alert");
     }else if(visibleItems.length){
@@ -3932,7 +3936,9 @@
     }
 
     const activity=$("#workspace-activity");
-    if(debugListError){
+    if(isAuthErr){
+      activity.innerHTML=`<div class="debug-empty" role="status"><strong>Protected Trace Workspace</strong><p>This server requires a bearer token to read trace records. Enter your token in Connect an app, or explore the live Decisions &amp; Calibration demo.</p><div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn-primary" data-open-view="connect">Connect</button><button type="button" class="btn-secondary" data-open-view="workbench">Open Decisions</button></div></div>`;
+    }else if(debugListError){
       activity.innerHTML=`<div class="debug-empty" role="alert"><strong>Activity is unavailable</strong><p>${esc(debugListError)}. Check the server and viewer token from Connect an app.</p><button type="button" class="btn-secondary" data-open-view="connect">Check connection</button></div>`;
     }else if(!visibleItems.length){
       const message=hasRecords?"Try clearing a filter or loading older traces.":"Send one real SDK trace to create this project workspace.";
@@ -3971,7 +3977,10 @@
     const filtersActive=$("#debug-app-filter").value.trim()||$("#debug-capture-filter").value||$("#debug-since-filter").value;
     $("#debug-trace-count").textContent=String(visibleItems.length);
     $("#debug-trace-list-count").textContent=filtersActive?`${visibleItems.length} of ${debugTraceItems.length} shown`:`${debugTraceItems.length} loaded`;
-    if(debugListError){
+    const isAuthErr=debugListError&&/\b401\b|unauth|token/i.test(debugListError);
+    if(isAuthErr){
+      debugTraceListEl.innerHTML=`<div class="debug-empty" role="status"><strong>Protected Trace Workspace</strong><p>Enter your viewer token in Connect an app to load traces, or open Decisions.</p><div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn-primary" data-open-view="connect">Connect</button><button type="button" class="btn-secondary" data-open-view="workbench">Open Decisions</button></div></div>`;
+    }else if(debugListError){
       debugTraceListEl.innerHTML=`<div class="debug-empty" role="alert"><strong>Could not load traces</strong><p>${esc(debugListError)}. Check the server and viewer token, then retry.</p><button type="button" class="btn-secondary" id="debug-traces-retry">Retry</button></div>`;
       $("#debug-traces-retry")?.addEventListener("click",()=>loadDebugTraceList());
     }else if(!debugTraceItems.length){

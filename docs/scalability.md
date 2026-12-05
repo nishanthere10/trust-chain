@@ -14,7 +14,7 @@ this machine, not modelled.
 | UI | single `viewer.html`, no build step | static file + fetch |
 | MCP | in-process proxy (`app/mcp/proxy.py`) | one upstream session per proxy |
 
-This is the right shape for a hackathon: zero infrastructure, one command to run,
+This is the right shape for a local-first deployment: zero infrastructure, one command to run,
 and the audit trail is a real HMAC chain rather than a log line. It is **not** a
 horizontally scalable deployment yet. The limits below are explicit so nobody
 discovers them in a demo.

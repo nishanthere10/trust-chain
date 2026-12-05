@@ -1,6 +1,6 @@
 # Threat model — local TrustChain trace capture
 
-**Scope:** generic `trustchain.debug.v1` traces, Python/TypeScript SDKs, local viewer, and the fictional RBI RAG reference app. This is a single-operator local/self-hosted MVP threat model, not a third-party security certification.
+**Scope:** generic `trustchain.debug.v1` traces, Python/TypeScript SDKs, local viewer, and the interactive RBI RAG reference app. This is a single-operator local/self-hosted MVP threat model, not a third-party security certification.
 
 ## Assets
 

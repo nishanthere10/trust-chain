@@ -213,7 +213,7 @@ def record_outcome_event(
 
 
 def make_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Capture one synthetic SNH-AI-05 decision journey")
+    parser = argparse.ArgumentParser(description="Capture one synthetic RBI decision journey")
     parser.add_argument("--case-id", default=DEFAULT_CASE)
     parser.add_argument("--action", default=DEFAULT_ACTION)
     parser.add_argument("--context-time", default=DEFAULT_CONTEXT_TIME)
@@ -244,7 +244,7 @@ def run_demo(args: argparse.Namespace) -> dict:
                 app_name="rbi-decision-agent",
                 api_token=trace_token,
                 content_mode="metadata_only",
-                metadata={"synthetic": True, "scenario": "snh-ai-05-decision-demo", "case_id": args.case_id},
+                metadata={"synthetic": True, "scenario": "rbi-decision-demo", "case_id": args.case_id},
                 timeout=capture_timeout,
             )
             handle = client.start_trace()

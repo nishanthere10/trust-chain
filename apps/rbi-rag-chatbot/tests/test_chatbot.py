@@ -85,7 +85,7 @@ def fake_generation(question: str, history: list[dict], hits: list[dict]) -> Gen
 
 
 def test_corpus_copy_matches_the_canonical_public_source() -> None:
-    canonical = REPO_ROOT / "requirements" / "05-rbi-guidelines.json"
+    canonical = REPO_ROOT / "data" / "rbi_guidelines.json"
     assert CORPUS_PATH.read_bytes() == canonical.read_bytes()
 
 
@@ -126,7 +126,7 @@ def test_chat_api_returns_measured_metrics_sources_and_metadata_only_trace() -> 
     assert result["trace"]["trace_id"] == "trace-test-1"
     assert result["trace"]["viewer_url"] == "http://127.0.0.1:8000/"
     assert page.status_code == 200
-    assert "Fictional demo" in page.text
+    assert "Sample demo" in page.text
     assert 'id="chat-form"' in page.text
     assert "</script> form" not in page.text
     captured = json.dumps(client.trace.events)

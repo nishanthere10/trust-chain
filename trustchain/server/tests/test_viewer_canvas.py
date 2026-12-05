@@ -193,7 +193,7 @@ def test_connect_guidance_matches_supported_sdk_surface(tmp_path, monkeypatch, r
     assert 'from trustchain_debug import DebugTraceClient' in html
     assert 'trace = traces.start_trace()' in html
     assert 'capture = trace.finish()' in html
-    assert "Metadata-only capture" in html
+    assert "Privacy by default" in html
     assert "redacted before persistence" in html
 
 

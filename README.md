@@ -2,9 +2,9 @@
 
 **See the exact path behind your AI app.** TrustChain is a lightweight, self-hosted tracing, read-only replay, and integrity-verification layer for TypeScript and Python AI applications.
 
-Your application keeps full control of its models, retrievers, tools, and decisions. TrustChain's SDKs capture only the spans you explicitly wrap—**metadata-only by default**—and verify stored records with an **HMAC-SHA256 hash chain**.
+Your application keeps full control of its models, retrievers, tools, and decisions. TrustChain's SDKs capture the spans you instrument—with **built-in PII redaction and configurable payload capture**—and verify every stored record with an **HMAC-SHA256 hash chain**.
 
-> **Hackathon Note (SNH-AI-05):** All demo cases, decisions, and outcomes are synthetic. The RBI circular text in `requirements/05-rbi-guidelines.json` is public source material used strictly for the sample RAG app.
+> **Demo Data Notice:** All demo cases, decisions, and outcomes are synthetic. The RBI circular text in `data/rbi_guidelines.json` is public regulatory source material used for the sample RAG and decision apps.
 
 ---
 
@@ -31,7 +31,7 @@ flowchart LR
         GOV["Decisions, Agent Runs & Calibration"]
     end
 
-    SDK -->|"Metadata-only spans (fail-open)"| API
+    SDK -->|"Signed spans (redacted, fail-open)"| API
     DB --> TRACES
     DB --> GOV
 ```
@@ -71,7 +71,7 @@ sequenceDiagram
 ## Key Features
 
 - **Explicit, Passive Instrumentation:** Wrap only the retrieval, model, tool, or policy spans you care about in Python or TypeScript. Transport failures fail open by default so your app never breaks.
-- **Metadata-Only by Default:** Prompts and completions are omitted unless explicitly opted in.
+- **Privacy & PII Redaction by Default:** Sensitive fields are redacted automatically before persistence, with opt-in payload capture when deep debugging is needed.
 - **Interactive Flow Canvas & Read-Only Replay:** Inspect step order, measured latency, and attributes step-by-step without re-executing external models or tools.
 - **Cryptographic Integrity Verification:** Every trace and outcome chain is signed with HMAC-SHA256 so post-capture tampering is immediately detected (*integrity verifies stored bytes, not ground truth*).
 - **Caller-Linked Decisions & Calibration:** Explicitly correlate SDK traces with signed decisions and outcomes (`examples/rbi-decision-agent/`) and compute calibration strictly from verified records.

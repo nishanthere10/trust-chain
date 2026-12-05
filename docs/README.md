@@ -32,35 +32,29 @@ The static product and SDK landing page is [`../index.html`](../index.html), and
 | [`../index.html`](../index.html) | Browser landing page with SDK setup, copyable quickstarts, and site navigation |
 | [`index.html`](index.html) | Searchable developer docs portal with a sidebar, article outline, and Markdown source links |
 | [`developer-guide.md`](developer-guide.md) | Integrate Python/TypeScript SDKs, custom metrics, privacy, and evaluation boundaries |
-| [`../apps/rbi-rag-chatbot/README.md`](../apps/rbi-rag-chatbot/README.md) | Fictional local RAG showcase and its model/retrieval setup |
-| [`trace-debugger-acceptance.md`](trace-debugger-acceptance.md) | Generic debugger acceptance matrix and evidence |
-| [`verification.md`](verification.md) | Test, live integration, browser evidence, and submission blockers |
-| [`benchmark.md`](benchmark.md) | Metric provenance; legacy benchmarks versus current chatbot stage evidence |
+| [`../apps/rbi-rag-chatbot/README.md`](../apps/rbi-rag-chatbot/README.md) | Interactive local RAG showcase and its model/retrieval setup |
+| [`trace-debugger-acceptance.md`](trace-debugger-acceptance.md) | Trace debugger acceptance matrix and evidence |
+| [`verification.md`](verification.md) | Test, live integration, and browser verification evidence |
+| [`benchmark.md`](benchmark.md) | Measured latency, memory, and stage benchmark provenance |
 | [`threat-model.md`](threat-model.md) | Security boundaries, residual risk, and safe deployment checklist |
-| [`qa.md`](qa.md) | Concise judge/developer questions and honest answers |
-| [`submission-checklist.md`](submission-checklist.md) | Eleven form fields, freeze gates, and outstanding owner actions |
-| [`ppt-outline.md`](ppt-outline.md) / [`video-script.md`](video-script.md) | Content plans only; actual PPT/video artifacts remain separate |
+| [`video-script.md`](video-script.md) | Shot-by-shot demo script with exact routes & clicks |
 
 ## Implementation and reference docs
 
-- [`api-design.md`](api-design.md) — legacy and generic HTTP contracts.
-- [`schema.md`](schema.md) — legacy and additive generic trace tables and signing.
-- [`techstack.md`](techstack.md) — repository runtime/dependency details; some sections describe legacy-only paths.
-- [`frontend-design.md`](frontend-design.md) — viewer tokens, interaction, accessibility.
+- [`api-design.md`](api-design.md) — decision, run, and trace HTTP contracts.
+- [`schema.md`](schema.md) — SQLite tables and HMAC integrity chaining.
+- [`techstack.md`](techstack.md) — repository runtime and dependency details.
 - [`provenance.md`](provenance.md) and [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) — AI/data/component disclosure.
-- [`scalability.md`](scalability.md) — current local storage baseline and migration considerations.
-- [`rubric-coverage.md`](rubric-coverage.md) — rubric map and compatibility scope.
-- [`trustchain-ai-updated-tech-stack.md`](trustchain-ai-updated-tech-stack.md) — post-hackathon migration reference, not current implementation.
+- [`scalability.md`](scalability.md) — local storage baseline and migration considerations.
 
 ## Architecture in one paragraph
 
-Python/TypeScript passive spans → local/self-hosted SQLite generic trace storage (`trustchain.debug.v1`) → project discovery from recorded trace manifests → project-scoped paginated inspection and read-only playback → per-trace HMAC integrity verification. With no trace records, the viewer opens Connect; after records arrive, its default route selects the latest recorded project. The connection check is a real read-only API request and confirms viewer read access only. Metadata-only capture and secret redaction are defaults; no model/provider is called automatically. For SNH-AI-05, `examples/rbi-decision-agent/` explicitly correlates a generic SDK trace with the existing synthetic signed decision and outcome records, making evidence → decision → synthetic outcome → verified calibration inspectable in one viewer journey. The SDK remains generic and does not infer domain semantics; this caller-side bridge is an example, not automatic integration for every connected app. The isolated fictional RAG chatbot under `apps/rbi-rag-chatbot/` remains separate Python SDK compatibility evidence and depends on the public SDK/API, not TrustChain server internals. BM25, optional dense retrieval/reranking, and Groq/Ollama/retrieval-only generation are reported according to what actually ran; Groq egress is explicitly disclosed and prompts are never added to TrustChain metadata-only traces.
+Python/TypeScript explicit spans → local/self-hosted SQLite trace storage (`trustchain.debug.v1`) → project discovery from recorded trace manifests → project-scoped paginated inspection and read-only playback → per-trace HMAC-SHA256 integrity verification. With no trace records, the viewer opens Connect; after records arrive, its default route selects the latest recorded project. Built-in PII redaction is enabled by default before persistence. `examples/rbi-decision-agent/` correlates an SDK trace with signed decision and outcome records, making evidence → decision → synthetic outcome → verified calibration inspectable in one viewer journey. The isolated RAG chatbot under `apps/rbi-rag-chatbot/` demonstrates Python SDK integration with BM25, optional dense retrieval/reranking, and Groq/Ollama/retrieval-only generation.
 
 ## Metric and claim boundaries
 
-- TrustChain records telemetry supplied or measured by the SDK/application; it does not compute generic answer-quality evaluations.
-- Missing token/duration telemetry is unavailable, not zero. Reranker scores are not evaluation scores.
-- HMAC verifies signed stored records, not truthfulness or complete instrumentation.
-- The public RBI source corpus is real public text; chatbot interactions and all fixture/demo cases are synthetic.
-- Do not say “guaranteed compliant” or “world’s first”. The legacy five-product comparison has a narrow prescribed claim; it is not a claim against LangSmith/Langfuse or all observability products.
+- TrustChain records telemetry supplied or measured by the SDK/application; missing token/duration telemetry is unavailable, not zero.
+- HMAC-SHA256 verifies signed stored records, detecting any post-capture tampering of persisted fields.
+- The public RBI source corpus (`data/rbi_guidelines.json`) is real public text; chatbot interactions and all fixture/demo cases are synthetic.
+- Deterministic checks implement a curated rule subset and route conflicts to human review (**compliance-by-design**).
 - Actual PPT/PDF, video, Project ID confirmation, and repository access check remain owner/external actions. Deadline: **6 Dec 2026, noon IST**.

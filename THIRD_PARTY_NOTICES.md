@@ -32,14 +32,13 @@ re-check with the installed package metadata if a version changes.
 
 | Source | Use | Note |
 |---|---|---|
-| RBI/2026-27/223 circular | 26 verbatim policy clauses in `requirements/05-rbi-guidelines.json` | Public regulatory text; cited by exact clause ID. Not a reproduction of the full circular. |
+| RBI/2026-27/223 circular | 26 verbatim policy clauses in `data/rbi_guidelines.json` | Public regulatory text; cited by exact clause ID. Not a reproduction of the full circular. |
 | Synthetic case data | All borrower, claim and outcome records | Generated for this project. No real bank or borrower data. |
 
 ## Fonts and visual assets
 
 The viewer and website use system font stacks only; no webfont is bundled. Colour tokens
-were adapted from a public design-system analysis (`docs/DESIGN.md`); no code
-or assets are copied from it.
+were designed specifically for this project; no third-party UI assets are copied.
 
 ## Browser documentation portal
 

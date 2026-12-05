@@ -60,7 +60,7 @@ def _prompt(question: str, history: list[dict[str, str]], hits: list[dict[str, A
         "You answer questions about a public RBI circular using only the supplied passages. "
         "Cite factual claims with the exact rule ID in square brackets, such as [RBI/2026-27/223:454Y(4)]. "
         "If the passages do not answer the question, say so. Do not invent rules, borrower facts, or legal advice. "
-        "This is a fictional local demo, not a real financial service.\n\n"
+        "This is a synthetic local demo, not a real financial service.\n\n"
         f"RETRIEVED PASSAGES:\n{context}"
     )
     messages = [{"role": "system", "content": system}]

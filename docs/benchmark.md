@@ -66,7 +66,7 @@ For a separate multi-sample Groq timing run, use `scripts/bench_scenarios.py --r
 
 A 2 Dec 2026 legacy benchmark run used the deterministic template path because Ollama was unavailable. Its percentile implementation selected the upper-middle sample for p50 and used a floor-index for p95; neither matches the estimator now selected below. **The historical timing values are withdrawn and must not be quoted as valid p50/p95 results.** They do not measure the RBI chatbot or generic SDK. The benchmark now uses arithmetic median for p50 and nearest-rank p95 (`ceil(0.95 × N)`); deterministic estimator tests cover sample counts 1, 2, 5, and 10. Application RSS remains **not measured** for that historical run (`app_rss_mb` was null); the separate F1–F12 offline run above measured server RSS. Do not use this legacy run for performance claims.
 
-## 2. Fictional RBI chatbot: integration and stage evidence
+## 2. Interactive RBI chatbot: integration and stage evidence
 
 ### Two-process integration run
 

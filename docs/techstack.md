@@ -1,10 +1,8 @@
-# TrustChain AI — Exact Tech Stack (Phase A: Hackathon 2–6 Dec 2026)
+# TrustChain AI — Tech Stack
 
-**Status:** This document records the legacy Phase A implementation stack. Current F9 provider selection is Groq online by default, with optional local Ollama and deterministic fallback; see the PRD §§6.9–7 and the current configuration below. The generic debugger is an additive local/self-hosted extension; see `adr/0001-domain-agnostic-debug-traces.md`.
+**Status:** This document records the runtime implementation stack. Default F9 provider selection is Groq online when configured, with optional local Ollama and deterministic fallback. The generic debugger is an additive local/self-hosted extension; see `adr/0001-domain-agnostic-debug-traces.md`.
 
-**Authority:** Implements `../requirements/01-prd.md` §7 and `../requirements/02-agent-prompt.md` "Stack". PRD wins on conflict.
-
-**Companions:** `schema.md` (storage) · `api-design.md` (HTTP) · `frontend-design.md` (viewer) · `DESIGN.md` (visual language) · `../requirements/design.md` (behaviour; D2/D9/D19/D20 locked).
+**Companions:** `schema.md` (storage) · `api-design.md` (HTTP).
 
 ---
 

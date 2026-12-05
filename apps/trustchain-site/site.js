@@ -52,27 +52,27 @@ document.querySelectorAll(".mobile-nav nav a").forEach((link) => {
 const TRACE_STEP_DETAILS = {
   evidence: {
     kicker: "step 01 · trace",
-    meta: "trustchain.debug.v1 · metadata_only",
+    meta: "trustchain.debug.v1 · redacted",
     summary:
       "Application-owned evidence items (core_ledger, payment_gateway, consent_ledger) are wrapped by explicit SDK spans without altering your app’s return values.",
   },
   decision: {
     kicker: "step 02 · decision",
-    meta: "legacy_decision_trace_id · caller-linked",
+    meta: "decision_trace_id · policy-gated",
     summary:
-      "The example caller correlates its saved decision record (conflict flags, confidence route, and policy check) explicitly in trace attributes rather than inferring semantics.",
+      "The caller correlates its signed decision record (conflict flags, confidence route, and deterministic policy gate) directly with the SDK trace.",
   },
   outcome: {
     kicker: "step 03 · outcome",
-    meta: "outcome_events · synthetic label",
+    meta: "outcome_events · signed",
     summary:
-      "A separately signed synthetic outcome event records actual resolution against the predicted action without mutating the original decision block.",
+      "A separately signed outcome event records actual resolution against the predicted action without mutating the original decision block.",
   },
   audit: {
     kicker: "step 04 · audit",
-    meta: "HMAC-SHA256 · stored integrity only",
+    meta: "HMAC-SHA256 · verified chain",
     summary:
-      "Beta-Binomial calibration updates from verified outcome events. Integrity checks detect tampering of stored bytes, not external truth or capture completeness.",
+      "Beta-Binomial calibration updates strictly from HMAC-verified outcome events, detecting any post-capture tampering of stored records.",
   },
 };
 

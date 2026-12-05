@@ -42,7 +42,7 @@ Product scope is defined by `requirements/01-prd.md` §6.0. The event, API, priv
 
 The counts in this historical folder-move snapshot are superseded by the final local rerun in §22 above.
 
-- Standalone chatbot: `apps/rbi-rag-chatbot/uv.lock` generated and checked; final `uv run --locked pytest -q` — **7 passed** (with an upstream Starlette/httpx deprecation warning). The bundled public RBI corpus passed byte-for-byte parity against `requirements/05-rbi-guidelines.json`.
+- Standalone chatbot: `apps/rbi-rag-chatbot/uv.lock` generated and checked; final `uv run --locked pytest -q` — **7 passed** (with an upstream Starlette/httpx deprecation warning). The bundled public RBI corpus passed byte-for-byte parity against `data/rbi_guidelines.json`.
 - TrustChain server final rerun: `uv run --locked pytest -q` — **166 passed, 3 skipped**; inline viewer JavaScript syntax passed. The checker retains its existing non-interactive `sim-presets` reference warning.
 - After the duplicate-source removal, TypeScript SDK checks from `trustchain/packages/sdk-ts/`: **10 passed**, typecheck and ESM/CJS/DTS build passed. The emitted CLI MCP config and offline `up` fallback both reference `trustchain/server`. Python SDK: **4 passed**.
 - Real two-process flow: `.forge/verify-rbi-chatbot-isolation.py` started the documented TrustChain CLI and chatbot commands with a temporary SQLite DB and synthetic HMAC key. A synthetic prompt produced exactly **6 events**; the trace manifest reported `metadata_only`, every event omitted `input` and `output`, and integrity verification returned `true`. Retrieval used BM25-only; unavailable token counts and context precision remained `null`.

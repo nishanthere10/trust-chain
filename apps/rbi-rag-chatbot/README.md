@@ -1,9 +1,9 @@
 # RBI Field Notes — isolated local RAG chatbot
 
-A fictional chat application that demonstrates a retrieval workflow over the repository's public RBI guideline text. The app and retrieval pipeline run locally; generation can use Groq (cloud), Ollama (local), or retrieval-only fallback. It lives outside the TrustChain server and does not import TrustChain server modules. Its only TrustChain integration is the public Python trace SDK, configured to send metadata-only events to the generic trace API.
+An interactive compliance RAG application that demonstrates a retrieval workflow over the repository's public RBI guideline text. The app and retrieval pipeline run locally; generation can use Groq (cloud), Ollama (local), or retrieval-only fallback. It lives outside the TrustChain server and does not import TrustChain server modules. Its TrustChain integration uses the public Python trace SDK to send redacted span telemetry to the trace API.
 
 - User prompts and answers are synthetic demo interactions; do not use borrower or customer data.
-- The RBI rule text is sourced from the public corpus at `requirements/05-rbi-guidelines.json`; the app's bundled copy is checked byte-for-byte against it. The legal source text itself is **not synthetic**.
+- The RBI rule text is sourced from the public corpus at `data/rbi_guidelines.json`; the app's bundled copy is checked byte-for-byte against it. The legal source text itself is **not synthetic**.
 - Provider mode defaults to `auto`: Groq is preferred when `GROQ_API_KEY` is configured; otherwise Ollama is tried. If configured providers fail, the app returns a clearly labeled retrieval-only answer. You can force `groq` or `ollama`.
 - Groq sends the question, recent conversation history, and retrieved public passages to the external provider. Use synthetic prompts only; never send borrower/customer data. API keys are read from the process environment and are not included in TrustChain traces or API responses.
 - This is a retrieval demo, not legal or financial advice and not a compliance decision system.
@@ -55,7 +55,7 @@ The UI reports stage durations measured with `time.perf_counter()`, candidate co
 
 TrustChain events contain an application-level `chat_request` parent and child stage events, with measured pipeline duration, retrieval mode, candidate counts, provider/model identifiers, provider attempts/fallback reason, and provider-reported token counts when available. Retrieval-only responses record `answer_generation` as skipped with an explicit reason; they are not model runs. The SDK's default `metadata_only` mode means prompts, passage text, and answers are not sent to TrustChain. Do not turn on content capture for real or sensitive data.
 
-This chatbot's trace is generic RAG telemetry, not SNH-AI-05 F1–F12 decision evidence. The separate synthetic **Decision Inspector**, **Outcomes & Accuracy**, and related audit surfaces live in the TrustChain viewer under **Examples**. The chatbot links there when trace capture is available; decision/outcome fields are never fabricated in RAG events. TrustChain records telemetry supplied or measured by the app; it does not decide or evaluate chatbot answer quality.
+This chatbot's trace captures RAG stage telemetry. The separate **Decision Inspector**, **Outcomes & Accuracy**, and related audit surfaces live in the TrustChain viewer. The chatbot links there when trace capture is available. TrustChain records telemetry supplied or measured by the app; it does not evaluate chatbot answer quality.
 
 Developers can add their own numeric or categorical telemetry as SDK event `attributes`; choose an explicit unit and provenance, and omit a value when it was not measured. For example, pass `attributes={"reranker": "flashrank", "candidate_count": len(candidates)}` to `trace.record(...)` around the relevant work. Do not call a similarity score a precision or accuracy metric. The current verified state and measured values are documented separately in [`../../docs/benchmark.md`](../../docs/benchmark.md); the one-query reranker probe is not a p50/p95 benchmark.
 

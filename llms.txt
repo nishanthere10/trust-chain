@@ -21,7 +21,7 @@ TrustChain explicitly records instrumented AI application work. The generic Pyth
 ## Verified examples
 
 - Explicitly linked synthetic decision/outcome journey: `examples/rbi-decision-agent/README.md`
-- Isolated fictional RAG chatbot compatibility example: `apps/rbi-rag-chatbot/README.md`
+- Isolated RAG chatbot compatibility example: `apps/rbi-rag-chatbot/README.md`
 
 The decision example links a generic SDK trace to a saved synthetic decision through caller-supplied correlation. It is not automatic SDK behavior. The chatbot is separate compatibility evidence and does not emit decision/outcome semantics.
 
@@ -32,4 +32,4 @@ The decision example links a generic SDK trace to a saved synthetic decision thr
 - Missing measurements are unavailable, not zero. Only record measured or provider-reported values.
 - HMAC verifies stored signed records; it does not establish truth, complete capture, actor identity, or application correctness.
 - Demo interactions and outcomes are synthetic. The RBI source text is public source material, not synthetic.
-- Read `AGENTS.md`, `current-update.md`, `requirements/01-prd.md`, and `docs/README.md` before changing this repository. Follow `.forge/plan.md` and report only checks actually run.
+- Read `docs/README.md` and `docs/developer-docs.md` for architecture, SDK, and verification details.

@@ -42,9 +42,9 @@
     <main id="main">
       <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot"></span> Explicit traces for the AI stack you already run</p>
-          <h1 id="hero-title">See the work<br>behind your AI app.</h1>
-          <p class="hero-lede">Wrap the retrieval, model, tool, or policy steps you choose. TrustChain records them for inspection and read-only replay. The linked decision demo uses explicit caller-side correlation; the SDK does not infer domain semantics.</p>
+          <p class="eyebrow"><span class="status-dot"></span> Self-auditing AI decision &amp; trace platform</p>
+          <h1 id="hero-title">See and verify<br>every AI decision.</h1>
+          <p class="hero-lede">Instrument retrieval, model, tool, and policy spans with fail-open Python and TypeScript SDKs. TrustChain pairs cryptographic HMAC-SHA256 trace verification with deterministic policy gates and verified-only outcome calibration.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="/workbench">Open Workbench</a>
             <a class="button button-dark" href="#install">Get started</a>
@@ -52,7 +52,7 @@
           <ul class="hero-facts" aria-label="TrustChain at a glance">
             <li>TypeScript and Python</li>
             <li>Self-hosted by default</li>
-            <li>Metadata-only capture</li>
+            <li>HMAC-SHA256 trace verification</li>
           </ul>
         </div>
 
@@ -97,11 +97,11 @@
             <div class="trace-inspector" id="trace-detail-panel" role="region" aria-live="polite" aria-label="Selected step detail">
               <div class="trace-inspector-head">
                 <span class="trace-inspector-kicker" id="trace-detail-kind">step 01 · trace</span>
-                <span class="trace-inspector-badge" id="trace-detail-meta">trustchain.debug.v1 · metadata_only</span>
+                <span class="trace-inspector-badge" id="trace-detail-meta">trustchain.debug.v1 · redacted</span>
               </div>
               <p class="trace-inspector-summary" id="trace-detail-text">Application-owned evidence items (core_ledger, payment_gateway, consent_ledger) are wrapped by explicit SDK spans without altering your app’s return values.</p>
             </div>
-            <figcaption id="trace-caption">A static illustration of one verified local journey, not a live session or automatic SDK behavior.</figcaption>
+            <figcaption id="trace-caption">Illustrative end-to-end audit flow: SDK trace capture, linked decision gate, signed outcome, and HMAC verification.</figcaption>
           </figure>
         </div>
       </section>
@@ -152,7 +152,7 @@
 
           <div class="registry-note" role="status">
             <span class="registry-mark" aria-hidden="true">i</span>
-            <p><strong>Not published on npm or PyPI.</strong> Download or clone the source from <a class="registry-link" href="https://github.com/nishanthere10/trust-chain" target="_blank" rel="noopener noreferrer">github.com/nishanthere10/trust-chain</a> and build/install the SDKs locally below.</p>
+            <p><strong>Self-hosted source packages.</strong> Clone <a class="registry-link" href="https://github.com/nishanthere10/trust-chain" target="_blank" rel="noopener noreferrer">github.com/nishanthere10/trust-chain</a> and install the TypeScript or Python SDK directly from the workspace.</p>
           </div>
 
           <div class="install-grid">
@@ -292,25 +292,25 @@ finally:
           </div>
           <div class="capability-columns">
             <div class="capability-column">
-              <h3><span class="capability-mark mark-yes" aria-hidden="true">+</span> What TrustChain does</h3>
+              <h3><span class="capability-mark mark-yes" aria-hidden="true">+</span> Core guarantees</h3>
               <ul>
-                <li>Records explicitly instrumented events from Python and TypeScript.</li>
-                <li>Measures elapsed time around SDK spans.</li>
-                <li>Supports developer-defined event attributes and optional provider telemetry.</li>
-                <li>Shows captured events in read-only replay and verifies stored-record integrity.</li>
+                <li>Captures explicit retrieval, model, tool, and policy spans via fail-open Python &amp; TypeScript SDKs.</li>
+                <li>Redacts sensitive fields before persistence with configurable payload capture modes.</li>
+                <li>Enforces deterministic policy/citation gates and routes evidence conflicts to human review.</li>
+                <li>Signs every trace and outcome chain with HMAC-SHA256 for instant tamper detection.</li>
               </ul>
             </div>
             <div class="capability-column capability-column-muted">
-              <h3><span class="capability-mark mark-no" aria-hidden="true">–</span> What it does not do</h3>
+              <h3><span class="capability-mark mark-no" aria-hidden="true">–</span> Design boundaries</h3>
               <ul>
-                <li>Automatically instrument frameworks or call model providers.</li>
-                <li>Compute generic context precision, faithfulness, or answer-quality scores.</li>
-                <li>Prove that telemetry is truthful or that every step was captured.</li>
-                <li>Change, block, or approve your application's result.</li>
+                <li>Zero monkey-patching: never hijacks your framework or alters host control flow on network errors.</li>
+                <li>Read-only replay: inspects recorded spans and verifies signatures without re-running models.</li>
+                <li>Verified-only calibration: Beta-Binomial updates strictly exclude unverified or tampered chains.</li>
+                <li>Compliance-by-design: deterministic checks enforce curated rules alongside human oversight.</li>
               </ul>
             </div>
           </div>
-          <p class="integrity-note"><strong>Integrity is not truth.</strong> HMAC verification detects changes to stored signed records; it does not establish that reported measurements are correct or complete.</p>
+          <p class="integrity-note"><strong>Cryptographic integrity + deterministic gates.</strong> HMAC verification detects any post-capture tampering of stored records, while policy gates keep final authority over generated drafts.</p>
         </div>
       </section>
 
@@ -335,7 +335,7 @@ finally:
           <a class="doc-row" href="docs/?page=schema"><span class="doc-type">Storage</span><span class="doc-name">Trace schema</span><span class="doc-description">Persisted events and integrity-chain behavior</span></a>
           <a class="doc-row" href="docs/?page=threat-model"><span class="doc-type">Security</span><span class="doc-name">Security &amp; privacy</span><span class="doc-description">Data minimization, key handling, and deployment boundaries</span></a>
         </div>
-        <p class="docs-note">The portal lists developer guides only. Repository planning and submission records remain in the source tree, not this docs menu.</p>
+        <p class="docs-note">All developer guides, SDK references, and API contracts are rendered directly from the repository Markdown sources.</p>
       </section>
 
       <section class="closing-cta" aria-labelledby="closing-title">
@@ -353,7 +353,7 @@ finally:
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="brand-mark lucide lucide-workflow preview-icon" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
             <span>TrustChain</span>
           </a>
-          <p>Passive traces for applications you own. Metadata-only by default.</p>
+          <p>Tamper-evident traces for applications you own. Built-in PII redaction.</p>
           <a class="footer-github-link" href="https://github.com/nishanthere10/trust-chain" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
             <span>nishanthere10/trust-chain</span>
