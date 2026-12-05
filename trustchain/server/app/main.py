@@ -166,8 +166,10 @@ app.include_router(debug_router)
 app.add_middleware(ApiBodyLimitMiddleware, max_bytes=MAX_BODY_BYTES)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 if SITE_DIR.is_dir():
+    app.mount("/apps/trustchain-site", StaticFiles(directory=str(SITE_DIR)), name="site_assets_root")
     app.mount("/site/apps/trustchain-site", StaticFiles(directory=str(SITE_DIR)), name="site_assets")
 if DOCS_DIR.is_dir():
+    app.mount("/docs", StaticFiles(directory=str(DOCS_DIR), html=True), name="site_docs_root")
     app.mount("/site/docs", StaticFiles(directory=str(DOCS_DIR), html=True), name="site_docs")
 if (REPO_ROOT / "index.html").is_file():
     @app.get("/site/", include_in_schema=False)
@@ -185,7 +187,9 @@ for _doc_rel in (
             def _serve_doc():
                 return FileResponse(target, media_type="text/markdown; charset=utf-8")
             return _serve_doc
-        app.get(f"/site/{_doc_rel}", include_in_schema=False)(_make_doc_route())
+        _doc_handler = _make_doc_route()
+        app.get(f"/{_doc_rel}", include_in_schema=False)(_doc_handler)
+        app.get(f"/site/{_doc_rel}", include_in_schema=False)(_doc_handler)
 
 
 async def _mcp_asgi_mount(scope, receive, send):
@@ -214,6 +218,9 @@ async def api_guard(request: Request, call_next):
     response = await call_next(request)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
     return response
 
 
@@ -275,8 +282,7 @@ def health() -> dict:
     }
 
 
-@app.get("/", response_class=FileResponse, include_in_schema=False)
-def viewer() -> FileResponse:
+def _viewer_response() -> FileResponse:
     return FileResponse(
         STATIC_DIR / "viewer.html",
         media_type="text/html; charset=utf-8",
@@ -285,3 +291,18 @@ def viewer() -> FileResponse:
             "Referrer-Policy": "no-referrer",
         },
     )
+
+
+@app.get("/", response_class=FileResponse, include_in_schema=False)
+def root_page(view: str | None = None, trace: str | None = None) -> FileResponse:
+    # Deep trace/workbench links (?view=... or ?trace=...) open the viewer directly.
+    if view is not None or trace is not None:
+        return _viewer_response()
+    landing = REPO_ROOT / "index.html"
+    if landing.is_file():
+        return FileResponse(landing, media_type="text/html; charset=utf-8")
+    return _viewer_response()
+
+
+for _wb_route in ("/workbench", "/traces", "/decisions", "/runs", "/calibration", "/connect"):
+    app.get(_wb_route, response_class=FileResponse, include_in_schema=False)(_viewer_response)

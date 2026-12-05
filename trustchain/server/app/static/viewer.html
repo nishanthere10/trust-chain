@@ -939,7 +939,7 @@
 
   <aside class="sidebar" id="workspace-sidebar" aria-label="Workspace navigation">
     <div class="sb-head">
-      <a class="sb-brand" href="/site/" aria-label="Back to TrustChain landing page" title="Go to TrustChain landing page">
+      <a class="sb-brand" href="/" aria-label="Back to TrustChain landing page" title="Go to TrustChain landing page">
         <div class="sb-logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a4d4c5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></div>
         <span class="sb-title sb-hide">TrustChain AI</span>
       </a>
@@ -977,7 +977,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           <span class="sb-hide">Connect</span>
         </button>
-        <a class="sb-item" href="/site/docs/?page=docs-index" aria-label="Docs">
+        <a class="sb-item" href="/docs/?page=docs-index" aria-label="Docs">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
           <span class="sb-hide">Docs</span>
         </a>
@@ -1474,9 +1474,9 @@
   }
   function ensureChart(){
     if(window.Chart){ applyChartTheme(); return Promise.resolve(); }
-    return loadScript("/static/vendor/chart.umd.min.js").then(applyChartTheme);
+    return loadScript("/static/libs/chart.umd.min.js").then(applyChartTheme);
   }
-  function ensureDagre(){ return (window.dagre && window.dagre.graphlib) ? Promise.resolve() : loadScript("/static/vendor/dagre.min.js"); }
+  function ensureDagre(){ return (window.dagre && window.dagre.graphlib) ? Promise.resolve() : loadScript("/static/libs/dagre.min.js"); }
   function staggerIn(container){
     if(!container) return;
     container.classList.remove("stagger");
@@ -4842,7 +4842,7 @@
       {label:"View: Audit & Rules — Evaluations", kind:"View", run:()=>switchView("analytics")},
       {label:"View: Audit & Rules — Lineage Graph", kind:"View", run:()=>switchView("kuzu")},
       {label:"View: Connect", kind:"View", run:()=>switchView("connect")},
-      {label:"View: Docs", kind:"View", run:()=>{location.href="/site/docs/?page=docs-index";}},
+      {label:"View: Docs", kind:"View", run:()=>{location.href="/docs/?page=docs-index";}},
       {label:"Toggle Light / Dark Theme", kind:"Theme", run:toggleTheme}
     ];
   }
@@ -4936,7 +4936,10 @@
     const requestedTab=q.get("tab")||"overview";
     const legacyWorkbenchIntent=["case","tab","action","time","redteam"].some(key=>q.has(key));
     const requestedView=q.get("view");
-    const inferredView=q.has("trace")?"traces":(q.has("run")||q.has("pack")?"runs":(q.has("project_id")?"overview":(legacyWorkbenchIntent?"workbench":"overview")));
+    const pathSlug=location.pathname.replace(/\/+$/,"").split("/").pop()||"";
+    const pathViewMap={traces:"traces",decisions:"workbench",runs:"runs",calibration:"calibration",audit:"calibration",connect:"connect"};
+    const pathView=pathViewMap[pathSlug]||null;
+    const inferredView=q.has("trace")?"traces":(q.has("run")||q.has("pack")?"runs":(q.has("project_id")?"overview":(legacyWorkbenchIntent?"workbench":(pathView||"overview"))));
     const knownViews=new Set($$(".view").map(view=>view.id.replace(/^view-/,"")));
     const qv=q.has("decision_trace")?"workbench":(knownViews.has(requestedView)?requestedView:inferredView);
     const wasLinked=Boolean(state.linkedDecisionTraceId);
@@ -4946,7 +4949,7 @@
     const caseOption=caseOpts.find(o=>o.value===caseId);
     const validTabs=new Set($$(".tab-btn").map(button=>button.dataset.tab));
 
-    const firstRun=!requestedView&&!q.has("trace")&&!q.has("project_id")&&!q.has("run")&&!q.has("pack")&&!legacyWorkbenchIntent&&!q.has("decision_trace");
+    const firstRun=!requestedView&&!pathView&&!q.has("trace")&&!q.has("project_id")&&!q.has("run")&&!q.has("pack")&&!legacyWorkbenchIntent&&!q.has("decision_trace");
     autoSelectRecentProject=firstRun;
     autoRouteEmptyToConnect=firstRun;
     if(q.get("pack")&&$("#runs-pack-filter")) $("#runs-pack-filter").value=q.get("pack");

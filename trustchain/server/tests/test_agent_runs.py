@@ -180,7 +180,7 @@ def test_viewer_exposes_agent_runs_workbench(tmp_path, monkeypatch, rag_index) -
     app_db.init_db(db_path)
 
     with TestClient(app_main.app, raise_server_exceptions=True) as client:
-        html = client.get("/").text
+        html = client.get("/workbench").text
         assert 'id="view-runs"' in html
         assert "Agent Runs" in html
         assert "dag-arrow" in html

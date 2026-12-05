@@ -370,8 +370,13 @@
       label.textContent = `${trace.capture_status}${trace.error ? ` · ${trace.error}` : ""}`;
       target.append(label);
       if (trace.trace_id && trace.viewer_url) {
+        const baseViewer = trace.viewer_url.replace(/\/+$/, "");
+        const traceUrl = new URL(`${baseViewer}/workbench`);
+        traceUrl.searchParams.set("view", "traces");
+        traceUrl.searchParams.set("trace", trace.trace_id);
+        traceUrl.searchParams.set("project_id", "rbi-rag-chatbot-demo");
         const link = document.createElement("a");
-        link.href = trace.viewer_url;
+        link.href = traceUrl.href;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = `Open trace in TrustChain (${trace.trace_id})`;

@@ -39,7 +39,7 @@ def _viewer_html(tmp_path, monkeypatch, rag_index) -> str:
     monkeypatch.setattr(app_main, "RetrievalIndex", lambda: _Prebuilt(rag_index))
     app_db.init_db(db_path)
     with TestClient(app_main.app) as client:
-        return client.get("/").text
+        return client.get("/workbench").text
 
 
 def test_viewer_ships_flow_canvas_renderer(tmp_path, monkeypatch, rag_index) -> None:
@@ -261,6 +261,32 @@ def test_generic_trace_arrangement_is_accessible_and_ephemeral(tmp_path, monkeyp
     assert "not saved to the trace" in html
     move_impl = html.split("function moveDebugNodeTo", 1)[1].split("\n  function", 1)[0]
     assert "fetch(" not in move_impl
+
+
+def test_clean_root_landing_and_libs_routes(tmp_path, monkeypatch, rag_index) -> None:
+    db_path = tmp_path / "routes.db"
+    monkeypatch.setattr(app_db, "DB_PATH", db_path)
+    monkeypatch.setenv("TRUSTCHAIN_HMAC_KEY", TEST_KEY)
+    monkeypatch.setattr(app_main, "RetrievalIndex", lambda: _Prebuilt(rag_index))
+    app_db.init_db(db_path)
+    with TestClient(app_main.app) as client:
+        landing = client.get("/")
+        assert landing.status_code == 200
+        assert 'id="hero-title"' in landing.text
+        assert 'href="/workbench"' in landing.text
+        for path in (
+            "/workbench",
+            "/traces",
+            "/runs",
+            "/calibration",
+            "/connect",
+            "/docs/",
+            "/apps/trustchain-site/libs/marked.umd.js",
+            "/apps/trustchain-site/libs/purify.min.js",
+            "/static/libs/chart.umd.min.js",
+            "/static/libs/dagre.min.js",
+        ):
+            assert client.get(path).status_code == 200, path
 
 
 def test_generic_trace_details_and_advanced_playback_start_collapsed(tmp_path, monkeypatch, rag_index) -> None:

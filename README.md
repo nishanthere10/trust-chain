@@ -26,8 +26,8 @@ flowchart LR
     end
 
     subgraph UI["Developer & Governance Surfaces"]
-        LAND["Landing & Docs (/site/, /site/docs/)"]
-        TRACES["Trace Debugger & Flow Canvas (/?view=traces)"]
+        LAND["Landing & Docs (/, /docs/)"]
+        TRACES["Trace Debugger & Flow Canvas (/traces)"]
         GOV["Decisions, Agent Runs & Calibration"]
     end
 
@@ -90,9 +90,9 @@ uv run trustchain serve --host 127.0.0.1 --port 8010 --seed-demo
 ```
 
 Open:
-- **Workbench UI:** <http://127.0.0.1:8010/>
-- **Landing Page:** <http://127.0.0.1:8010/site/>
-- **Developer Docs Portal:** <http://127.0.0.1:8010/site/docs/>
+- **Landing Page:** <http://127.0.0.1:8010/>
+- **Workbench UI:** <http://127.0.0.1:8010/workbench>
+- **Developer Docs Portal:** <http://127.0.0.1:8010/docs/>
 
 ### 2. Install an SDK from Source
 

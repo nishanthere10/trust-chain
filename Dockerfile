@@ -19,6 +19,7 @@ COPY . /app
 WORKDIR /app/trustchain/server
 RUN uv sync --no-dev --frozen \
     && mkdir -p /app/trustchain/server/data /app/trustchain/server/.cache \
+    && TRUSTCHAIN_DB_PATH=/app/trustchain/server/data/trustchain.db uv run --no-sync python scripts/seed.py \
     && uv run --no-sync python -c "from app.ai.rag import RetrievalIndex; idx = RetrievalIndex(); idx.build(); idx.close()"
 
 ENV PORT=8000 \
