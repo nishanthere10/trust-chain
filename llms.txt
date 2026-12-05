@@ -1,6 +1,6 @@
-# TrustChain developer documentation for agents
+# Docket developer documentation for agents
 
-TrustChain explicitly records instrumented AI application work. The generic Python and TypeScript SDKs are passive and metadata-only by default. Playback is read-only. The SDK does not infer uninstrumented events, decision semantics, or answer-quality scores.
+Docket explicitly records instrumented AI application work. The generic Python and TypeScript SDKs are passive and metadata-only by default. Playback is read-only. The SDK does not infer uninstrumented events, decision semantics, or answer-quality scores.
 
 ## Start here
 
@@ -14,9 +14,9 @@ TrustChain explicitly records instrumented AI application work. The generic Pyth
 ## Agent and MCP setup
 
 - Agent/MCP integration guide: `docs/agent-guide.md`
-- The TrustChain MCP server exposes the same guide as the fixed read-only resource `trustchain://docs/agent-guide`.
+- The Docket MCP server exposes the same guide as the fixed read-only resource `trustchain://docs/agent-guide`.
 - `llms.txt` is this static discovery index. It is not an MCP endpoint or a general file-reading API.
-- Generic SDK tracing, TrustChain agent-run MCP tools, and `trustchain-mcp proxy` are separate integration paths; do not imply one invokes another.
+- Generic SDK tracing, Docket agent-run MCP tools, and `trustchain-mcp proxy` are separate integration paths; do not imply one invokes another.
 
 ## Verified examples
 

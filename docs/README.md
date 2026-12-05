@@ -1,4 +1,4 @@
-# TrustChain AI — documentation index
+# Docket — documentation index
 
 **Last reviewed:** 5 Dec 2026. **Submission target:** 6 Dec 2026, noon IST. Final readiness reconciliation distinguishes the offline F1–F12 benchmark, the direct Groq adapter smoke, and the separate chatbot smoke; the full live F9 decision path remains unverified.
 
@@ -53,7 +53,7 @@ Python/TypeScript explicit spans → local/self-hosted SQLite trace storage (`tr
 
 ## Metric and claim boundaries
 
-- TrustChain records telemetry supplied or measured by the SDK/application; missing token/duration telemetry is unavailable, not zero.
+- Docket records telemetry supplied or measured by the SDK/application; missing token/duration telemetry is unavailable, not zero.
 - HMAC-SHA256 verifies signed stored records, detecting any post-capture tampering of persisted fields.
 - The public RBI source corpus (`data/rbi_guidelines.json`) is real public text; chatbot interactions and all fixture/demo cases are synthetic.
 - Deterministic checks implement a curated rule subset and route conflicts to human review (**compliance-by-design**).

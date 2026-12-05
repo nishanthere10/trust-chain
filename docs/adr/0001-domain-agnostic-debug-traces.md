@@ -7,9 +7,9 @@
 
 ## Context
 
-TrustChain's current decision traces (`trustchain.v1`) and policy-enforced agent runs (`trustchain.agent.v2`) are useful domain-specific products, but neither is a passive, domain-agnostic debugger. The new path must capture what an existing AI application did without asking TrustChain to decide, gate, or rerun it. Existing routes, schemas, signed bytes, SDK methods, MCP tools, CLI semantics, viewer URLs, and outcomes remain compatibility contracts.
+Docket's current decision traces (`trustchain.v1`) and policy-enforced agent runs (`trustchain.agent.v2`) are useful domain-specific products, but neither is a passive, domain-agnostic debugger. The new path must capture what an existing AI application did without asking Docket to decide, gate, or rerun it. Existing routes, schemas, signed bytes, SDK methods, MCP tools, CLI semantics, viewer URLs, and outcomes remain compatibility contracts.
 
-The product direction is approved: TrustChain's primary product is a developer-first AI trace debugger; the existing loan-recovery decision engine remains an optional synthetic example/domain pack. The delivery schedule is moved from post-freeze to active implementation by the owner's instruction. Keep the 6 Dec 2026, noon-IST submission target visible and do not claim that the new feature has passed submission gates until it has.
+The product direction is approved: Docket's primary product is a developer-first AI trace debugger; the existing loan-recovery decision engine remains an optional synthetic example/domain pack. The delivery schedule is moved from post-freeze to active implementation by the owner's instruction. Keep the 6 Dec 2026, noon-IST submission target visible and do not claim that the new feature has passed submission gates until it has.
 
 ## Decisions
 
@@ -76,6 +76,6 @@ The service uses the existing `TRUSTCHAIN_HMAC_KEY` environment secret and Pytho
 ## Alternatives considered
 
 - **Repurpose policy-enforced agent runs:** rejected because passive observation must not invoke gates or alter existing records.
-- **Use a third-party observability backend as the source of truth:** rejected for MVP because it adds network/privacy/runtime dependencies and does not provide TrustChain's local integrity contract.
+- **Use a third-party observability backend as the source of truth:** rejected for MVP because it adds network/privacy/runtime dependencies and does not provide Docket's local integrity contract.
 - **Re-execute recorded workflows during playback:** rejected because it can repeat side effects and cannot guarantee the same environment.
 - **Automatic cloud narration or TTS:** rejected; narration is optional, derived, externally consented text only in a later increment.

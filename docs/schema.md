@@ -1,4 +1,4 @@
-# TrustChain AI — Database Schema
+# Docket — Database Schema
 
 **Status:** normative for storage.
 **Authority:** implements `../requirements/01-prd.md` §8 and `../requirements/02-agent-prompt.md` Step 2. PRD wins on conflict.
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS evidence_items (
     source       TEXT NOT NULL,
     trust_tier   INTEGER NOT NULL CHECK (trust_tier BETWEEN 1 AND 4),
     ts           TEXT NOT NULL,                 -- when the fact was true at source
-    ingested_at  TEXT NOT NULL,                 -- when TrustChain read it
+    ingested_at  TEXT NOT NULL,                 -- when Docket read it
     is_verified  INTEGER NOT NULL DEFAULT 0 CHECK (is_verified IN (0, 1)),
     meta_json    TEXT NOT NULL DEFAULT '{}'     -- e.g. {"ledger_sync_ts": "...", "ttl_hours": 24}
 );

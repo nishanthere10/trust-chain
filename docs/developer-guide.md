@@ -1,10 +1,10 @@
-# Integration guide — add TrustChain to an AI app
+# Integration guide — add Docket to an AI app
 
-**TrustChain is a passive trace layer.** Your application still calls its own retriever, model, tools, and policy code; you add explicit trace/span calls around work you already perform. TrustChain records those events for inspection and **read-only replay**. It does not auto-instrument frameworks, call providers, rerun work, evaluate answer quality, or change application decisions.
+**Docket is a passive trace layer.** Your application still calls its own retriever, model, tools, and policy code; you add explicit trace/span calls around work you already perform. Docket records those events for inspection and **read-only replay**. It does not auto-instrument frameworks, call providers, rerun work, evaluate answer quality, or change application decisions.
 
 **Start here:** follow [Get started](getting-started.md) for local setup. The supported SDKs are **Python** and **TypeScript**. Read the [trace event contract](adr/0001-domain-agnostic-debug-traces.md) before relying on stored fields. The [isolated RAG chatbot](../apps/rbi-rag-chatbot/README.md) is compatibility evidence; the [linked decision example](../examples/rbi-decision-agent/README.md) shows the explicit caller-side correlation used for the featured synthetic decision journey.
 
-## 1. Start a local TrustChain server
+## 1. Start a local Docket server
 
 From the repository root, in one terminal:
 
@@ -26,7 +26,7 @@ The SDKs are available in this repository. The last recorded check, `npm view tr
 
 ### Python
 
-From the TrustChain repository root:
+From the Docket repository root:
 
 ```powershell
 pip install ./trustchain/packages/sdk-py
@@ -109,7 +109,7 @@ The example's outcome label is explicitly synthetic. Its signed ledger verifies 
 
 ## 5. Add your own metrics safely
 
-TrustChain's generic event contract has common telemetry fields, not a universal set of AI-evaluation scores. Record **custom, measured values** under `attributes`, with clear names and units:
+Docket's generic event contract has common telemetry fields, not a universal set of AI-evaluation scores. Record **custom, measured values** under `attributes`, with clear names and units:
 
 ```python
 trace.record(
@@ -129,7 +129,7 @@ trace.record(
 Guidelines:
 
 - Durations from `span()` are measured by the SDK around the wrapped call. If you pass a duration to `record()`, measure it in your application.
-- Token counts are optional. Populate them only from provider-reported usage or an explicitly named tokenizer measurement. TrustChain does not infer tokens from text.
+- Token counts are optional. Populate them only from provider-reported usage or an explicitly named tokenizer measurement. Docket does not infer tokens from text.
 - Counts, cache hits, queue depth, retry counts, and application-specific scores are user instrumentation. Include units/provenance where ambiguity is possible.
 - Omit unavailable values; do not serialize a missing value as `0`. Numeric zero means the measurement was actually zero.
 - Do not put prompts, retrieved passages, answers, credentials, or personal data in attributes. Metadata-only mode omits event `input`/`output`, but developer-provided attributes are still data you choose to send.
@@ -140,9 +140,9 @@ The viewer can present event order, status, measured duration/token telemetry, p
 
 For trustworthy RAG evaluation, build a versioned offline dataset with query-level relevance labels and expected answers/citations. Compute retrieval metrics such as Recall@k, MRR, or nDCG from the labels. Context precision/recall require relevant-context judgments. Faithfulness and answer relevance require a disclosed evaluator/judge plus human spot checks. Keep evaluator version, dataset version, sample count, and limitations with the result. Do not call similarity/reranker scores “precision”, “recall”, “faithfulness”, “confidence”, or “accuracy”. The legacy RBI golden-set script measures the legacy pipeline only; it is not a chatbot score.
 
-If you want to make an evaluation run inspectable, record its run ID and aggregate results as explicitly named custom attributes/events. Keep the raw evaluation dataset and sensitive content outside TrustChain unless you have separately reviewed and opted into that data flow.
+If you want to make an evaluation run inspectable, record its run ID and aggregate results as explicitly named custom attributes/events. Keep the raw evaluation dataset and sensitive content outside Docket unless you have separately reviewed and opted into that data flow.
 
-### Evaluation-platform references (not current TrustChain features)
+### Evaluation-platform references (not current Docket features)
 
 LangSmith and Langfuse document useful evaluation workflows:
 
@@ -155,18 +155,18 @@ A practical metric set for an application is split by evidence type:
 - **Retrieval evaluation:** Recall@k, MRR, and nDCG require a versioned query-to-relevant-document set. Context precision/recall require relevance judgments for retrieved context.
 - **Answer evaluation:** correctness, relevance, groundedness/faithfulness, citation quality, abstention, and safety need explicit criteria and references, human review, or a disclosed evaluator/judge. Calibrate judge outputs against human labels and retain sample size and evaluator/dataset versions.
 
-Those platforms are references for a future evaluation workflow, not a feature-equivalence claim. TrustChain currently provides explicit trace capture, read-only replay, integrity verification, and developer-defined attributes; it does not provide their dataset management, experiment runner, online evaluators, judge, score analytics, or regression dashboard. Do not add a quality number to a trace unless its definition, provenance, and evaluation evidence are recorded.
+Those platforms are references for a future evaluation workflow, not a feature-equivalence claim. Docket currently provides explicit trace capture, read-only replay, integrity verification, and developer-defined attributes; it does not provide their dataset management, experiment runner, online evaluators, judge, score analytics, or regression dashboard. Do not add a quality number to a trace unless its definition, provenance, and evaluation evidence are recorded.
 
 ## 7. Capture privacy, integrity, and replay
 
 - **`metadata_only` is the default.** Content capture requires explicit `opt_in`; known secret-like keys and common bearer/API-key strings are redacted before persistence. This is not comprehensive PII detection.
-- The SDK sends data only to the TrustChain endpoint you configure; it makes no LLM/provider calls.
+- The SDK sends data only to the Docket endpoint you configure; it makes no LLM/provider calls.
 - Trace verification checks signed stored records, sequence/parent consistency, and the signed head state. It does not prove telemetry truth, completeness of instrumentation, or correctness of your application.
 - Playback is read-only and never reruns a model, tool, or policy.
 - The service is a local/self-hosted, single-operator MVP, not a multi-tenant authorization boundary. See the [threat model](threat-model.md).
 
 ## 8. RBI RAG chatbot reference
 
-The isolated [`apps/rbi-rag-chatbot/`](../apps/rbi-rag-chatbot/) app is an interactive local RAG showcase, not a required SDK dependency. It supports Groq cloud generation, local Ollama, or retrieval-only fallback (`RBI_CHATBOT_PROVIDER=auto|groq|ollama`). Its available stages can include BM25, optional FastEmbed dense retrieval, RRF, optional FlashRank reranking, context assembly, and generation. Optional stages are read from `retrieval_mode`, `stage_methods`, stage reasons, and nullable metrics—not inferred from the diagram. The app sends only stage metadata and measured values to the Python SDK; prompts, passage text, answers, and provider credentials are not sent to TrustChain by default.
+The isolated [`apps/rbi-rag-chatbot/`](../apps/rbi-rag-chatbot/) app is an interactive local RAG showcase, not a required SDK dependency. It supports Groq cloud generation, local Ollama, or retrieval-only fallback (`RBI_CHATBOT_PROVIDER=auto|groq|ollama`). Its available stages can include BM25, optional FastEmbed dense retrieval, RRF, optional FlashRank reranking, context assembly, and generation. Optional stages are read from `retrieval_mode`, `stage_methods`, stage reasons, and nullable metrics—not inferred from the diagram. The app sends only stage metadata and measured values to the Python SDK; prompts, passage text, answers, and provider credentials are not sent to Docket by default.
 
 When Groq is selected, the question, recent history, and retrieved public passages are sent to the external provider. Use synthetic inputs only. The latest isolated verification intentionally forced Ollama unavailable and Groq off, so it proved retrieval fallback, metadata-only traces, browser integration, and integrity—not a live model response or chatbot quality. Provider usage remains null unless returned by the provider. See the chatbot README and benchmark notes for setup and exact evidence.

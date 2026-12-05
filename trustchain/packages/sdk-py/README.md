@@ -1,6 +1,6 @@
-# TrustChain AI passive trace SDK for Python
+# Docket passive trace SDK for Python
 
-This small package records explicit, domain-agnostic spans to a self-hosted TrustChain debug-trace API. It does not run policy checks or re-execute work. Network writes happen only when `flush()` or `finish()` is called; capture failures are fail-open by default.
+This small package records explicit, domain-agnostic spans to a self-hosted Docket debug-trace API. It does not run policy checks or re-execute work. Network writes happen only when `flush()` or `finish()` is called; capture failures are fail-open by default.
 
 ## Install from this repository
 
@@ -35,4 +35,4 @@ This SDK uses Python's standard library only. It does not persist API tokens or 
 
 See [`../../../docs/developer-guide.md`](../../../docs/developer-guide.md) for TypeScript/Python integration patterns, custom metric provenance, evaluation boundaries, and privacy guidance.
 
-Open the TrustChain viewer at `http://127.0.0.1:8000/`. With no generic traces, it opens **Connect an app**; after events arrive, it opens the latest recorded project workspace. The connection check confirms viewer read access only, not SDK write credentials. If the server requires a token, enter it in the viewer for the current session or configure the app’s bearer token in its environment.
+Open the Docket viewer at `http://127.0.0.1:8000/`. With no generic traces, it opens **Connect an app**; after events arrive, it opens the latest recorded project workspace. The connection check confirms viewer read access only, not SDK write credentials. If the server requires a token, enter it in the viewer for the current session or configure the app’s bearer token in its environment.

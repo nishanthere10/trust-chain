@@ -1,12 +1,12 @@
 # Developer docs
 
-TrustChain adds **explicit trace capture** to work your application already performs. The SDK records instrumented events for inspection and **read-only replay**; your app still owns model, tool, and policy behavior.
+Docket adds **explicit trace capture** to work your application already performs. The SDK records instrumented events for inspection and **read-only replay**; your app still owns model, tool, and policy behavior.
 
 ## Choose a path
 
 | If you want to… | Start with… |
 |---|---|
-| Run TrustChain locally and capture a first trace | [Get started](getting-started.md) |
+| Run Docket locally and capture a first trace | [Get started](getting-started.md) |
 | Connect a coding agent or MCP client | [Agents & MCP](agent-guide.md) |
 | Add trace calls to an existing app | [Integration guide](developer-guide.md) |
 | Use TypeScript or Python | [TypeScript SDK](../trustchain/packages/sdk-ts/README.md) · [Python SDK](../trustchain/packages/sdk-py/README.md) |
@@ -26,7 +26,7 @@ TrustChain adds **explicit trace capture** to work your application already perf
 
 ## Important boundaries
 
-- **Not an evaluator:** TrustChain does not calculate generic answer-quality scores.
+- **Not an evaluator:** Docket does not calculate generic answer-quality scores.
 - **Not an automatic observer:** only instrumented work is recorded; framework-wide auto-instrumentation is not included.
 - **Not a policy decision-maker:** the generic trace SDK does not block, approve, score, or alter application results. Separate agent-run policy APIs are a different integration.
 - **Measurements stay honest:** omit unavailable values instead of writing `0`; give custom values clear names, units, and provenance.

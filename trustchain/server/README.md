@@ -1,8 +1,8 @@
-# TrustChain AI
+# Docket
 
 **Self-Auditing AI Decision & Trace Platform** — deterministic evidence gates, dual HMAC-SHA256 tamper-evident chains, verified-only Beta-Binomial calibration, and fail-open TypeScript/Python SDKs.
 
-TrustChain provides TypeScript and Python trace capture plus a self-hosted viewer for inspecting recorded AI events, enforcing policy gates, and verifying stored cryptographic integrity. Capture is redacted before persistence by default, with explicit opt-in content modes. The reference demonstration is a synthetic decision → signed outcome → verified calibration journey linked to an SDK trace by an explicit correlation ID.
+Docket provides TypeScript and Python trace capture plus a self-hosted viewer for inspecting recorded AI events, enforcing policy gates, and verifying stored cryptographic integrity. Capture is redacted before persistence by default, with explicit opt-in content modes. The reference demonstration is a synthetic decision → signed outcome → verified calibration journey linked to an SDK trace by an explicit correlation ID.
 
 - All demo data is **synthetic**. No real bank or borrower data.
 - **Compliance-by-design**: deterministic checks enforce curated rules and route conflicts to human review.
@@ -93,7 +93,7 @@ app/
 
 ## Metrics and evaluation status
 
-A local offline benchmark measured three synthetic scenarios at 10 requests each, with deterministic-template fallback and a synthetic injected waiver-gate probe, including request/stage timing and visible TrustChain server RSS. A separate direct Groq adapter smoke and one chatbot Groq turn are documented independently. See [`../../docs/benchmark.md`](../../docs/benchmark.md) for exact conditions and scope.
+A local offline benchmark measured three synthetic scenarios at 10 requests each, with deterministic-template fallback and a synthetic injected waiver-gate probe, including request/stage timing and visible Docket server RSS. A separate direct Groq adapter smoke and one chatbot Groq turn are documented independently. See [`../../docs/benchmark.md`](../../docs/benchmark.md) for exact conditions and scope.
 
 ## Tests
 
@@ -176,7 +176,7 @@ trustchain/server/
 
 ## V2 Agentic Middleware Layer (Domain-Agnostic & Model-Agnostic)
 
-TrustChain AI also runs as a universal agentic trust layer across **online and local LLMs** (`Gemini`, `OpenAI`, `Anthropic`, `Groq`, `OpenRouter`, `Ollama`, or deterministic fallback) and **any project domain** via declarative packs (`packs/generic_agent.json`, `packs/coding_agent.json`, `packs/rbi_loan_recovery.json`, `packs/insurance_claim.json`):
+Docket also runs as a universal agentic trust layer across **online and local LLMs** (`Gemini`, `OpenAI`, `Anthropic`, `Groq`, `OpenRouter`, `Ollama`, or deterministic fallback) and **any project domain** via declarative packs (`packs/generic_agent.json`, `packs/coding_agent.json`, `packs/rbi_loan_recovery.json`, `packs/insurance_claim.json`):
 
 - **Multi-Step Runs API:** `/api/v1/runs`, `/api/v1/runs/{id}/evidence`, `/api/v1/runs/{id}/evaluate`, `/api/v1/runs/{id}/steps`, `/api/v1/runs/{id}/verify`, `/api/v1/runs/{id}/explain`, `/api/v1/runs/{id}/outcome`, `/api/v1/packs`
 - **MCP Server (`stdio` + Streamable HTTP `/mcp`):** `uv run trustchain-mcp --transport stdio` (or `--transport streamable-http`)

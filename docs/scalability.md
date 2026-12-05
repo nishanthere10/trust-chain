@@ -1,4 +1,4 @@
-# Scalability — TrustChain AI
+# Scalability — Docket
 
 Status: current as of the M3 freeze (3 Dec 2026). Every number here is measured on
 this machine, not modelled.

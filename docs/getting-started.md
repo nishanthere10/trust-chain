@@ -1,4 +1,4 @@
-# Get started with TrustChain
+# Get started with Docket
 
 Add **explicit traces** around work your application already performs. The SDK is passive: it records instrumented events for inspection and **read-only replay**; it does not call your model, rerun tools, or change your app’s result.
 

@@ -6,7 +6,7 @@
 
 A fresh local run measured the three synthetic decision scenarios at 10 requests each using `scripts/bench_scenarios.py`. It used a temporary seeded database (79 synthetic cases), a temporary synthetic HMAC key, `HF_HUB_OFFLINE=1`, no provider API keys, and an unreachable loopback Ollama endpoint. Health reported `qdrant_hybrid_reranked`. The third scenario uses **C-0002**, asserts one detected conflict, and injects a synthetic waiver draft that the deterministic gate refuses. The benchmark's `--require-groq` guard was also checked and refused before making any decision request because no cloud provider was configured. **This run did not measure Groq generation, Groq token usage, or a hosted provider.**
 
-| Scenario | Observed provider/model | Pipeline p50/p95 ms | Request p50/p95 ms | Provider tokens in/out | TrustChain server RSS peak |
+| Scenario | Observed provider/model | Pipeline p50/p95 ms | Request p50/p95 ms | Provider tokens in/out | Docket server RSS peak |
 |---|---|---:|---:|---:|---:|
 | 21:00 call block | `deterministic_template` | 0.8 / 1.5 | 52.3 / 88.6 | 0 / 0 (no provider call) | 529.7 MB |
 | Morning nudge | `deterministic_template` | 1105.1 / 1131.2 | 1146.6 / 1218.2 | 0 / 0 (no provider call) | 557.1 MB |
@@ -38,11 +38,11 @@ Headless Edge submitted exactly one synthetic question — “What are the permi
 | `request_ms` | 1240.642 ms | Full chatbot request handler |
 | Provider usage | 642 in / 88 out tokens | Groq response usage fields |
 
-TrustChain captured seven parent-linked events in a fresh temporary database. The trace was `metadata_only`, complete, and HMAC integrity verification returned true; the synthetic question and answer were not persisted as event input/output content. The trace ID was `dt_08138fbbeb7f195d27f8efa640bd6add`. Headless Edge rendered 16 metric rows with no browser exceptions. Temporary processes and storage were stopped/removed after verification. This is one live integration smoke, not a performance benchmark or answer-quality evaluation; it does not measure F1–F12 decision evidence, chatbot accuracy, or general Groq latency.
+Docket captured seven parent-linked events in a fresh temporary database. The trace was `metadata_only`, complete, and HMAC integrity verification returned true; the synthetic question and answer were not persisted as event input/output content. The trace ID was `dt_08138fbbeb7f195d27f8efa640bd6add`. Headless Edge rendered 16 metric rows with no browser exceptions. Temporary processes and storage were stopped/removed after verification. This is one live integration smoke, not a performance benchmark or answer-quality evaluation; it does not measure F1–F12 decision evidence, chatbot accuracy, or general Groq latency.
 
 ### Latest isolated owner-session rerun (5 Dec 2026)
 
-A second, separate headless Edge run submitted exactly one identical synthetic question through a fresh loopback TrustChain server and Groq-configured chatbot. The previous documented ports were no longer listening, so this run used a new temporary database and process-memory HMAC key without modifying the older session directory. The chatbot used `RBI_CHATBOT_PROVIDER=groq`, requested `qwen/qwen3.8-27b`, BM25-only retrieval, and dense retrieval/reranking explicitly disabled. Groq returned `generation_status=ok`, actual provider/model `groq` / `qwen/qwen3.8-27b`, **642 input / 88 output tokens**, and the app assembled **5 public RBI passages**. The synthetic question and passages were sent to Groq; no borrower/customer data was used.
+A second, separate headless Edge run submitted exactly one identical synthetic question through a fresh loopback Docket server and Groq-configured chatbot. The previous documented ports were no longer listening, so this run used a new temporary database and process-memory HMAC key without modifying the older session directory. The chatbot used `RBI_CHATBOT_PROVIDER=groq`, requested `qwen/qwen3.8-27b`, BM25-only retrieval, and dense retrieval/reranking explicitly disabled. Groq returned `generation_status=ok`, actual provider/model `groq` / `qwen/qwen3.8-27b`, **642 input / 88 output tokens**, and the app assembled **5 public RBI passages**. The synthetic question and passages were sent to Groq; no borrower/customer data was used.
 
 | Measurement | Observed value | Boundary |
 |---|---:|---|
@@ -56,7 +56,7 @@ A second, separate headless Edge run submitted exactly one identical synthetic q
 | `request_ms` | 977.048 ms | Full chatbot request handler |
 | Provider usage | 642 input / 88 output tokens | Reported by Groq |
 
-The complete trace `dt_09e292a2722014dbabc69f9f3d39fb3d` contained seven events in `metadata_only` mode, and HMAC verification returned `integrity_verified=true`. The synthetic question and any non-empty prompt/answer/input/output content were absent from stored events. Headless Edge rendered 16 metric rows with no browser exceptions; the default browser was opened for the chatbot and viewer, and the isolated services were left running for owner inspection. The generated HMAC key exists only in the TrustChain process and is lost at shutdown, so integrity can be rechecked only while this server stays running. This remains a one-request smoke, not a stable performance or answer-quality benchmark and not F1–F12 live decision-path evidence.
+The complete trace `dt_09e292a2722014dbabc69f9f3d39fb3d` contained seven events in `metadata_only` mode, and HMAC verification returned `integrity_verified=true`. The synthetic question and any non-empty prompt/answer/input/output content were absent from stored events. Headless Edge rendered 16 metric rows with no browser exceptions; the default browser was opened for the chatbot and viewer, and the isolated services were left running for owner inspection. The generated HMAC key exists only in the Docket process and is lost at shutdown, so integrity can be rechecked only while this server stays running. This remains a one-request smoke, not a stable performance or answer-quality benchmark and not F1–F12 live decision-path evidence.
 
 For this run, `context_precision` remains `null` with status `unmeasured_no_labeled_relevance_judgments`: a successful LLM call does not produce relevance labels. Answer accuracy and faithfulness also remain unmeasured; they need a labeled evaluation set or a disclosed judge. `generation_status=ok` means the provider returned a response, not that the answer is correct. The skipped dense/reranking stages were a deliberate run configuration, not unreported timings.
 
@@ -70,13 +70,13 @@ A 2 Dec 2026 legacy benchmark run used the deterministic template path because O
 
 ### Two-process integration run
 
-On 5 Dec, the isolated verifier built the SDK wheel locally, installed it into a temporary target, and proved the Python 3.12 chatbot imported that wheel instead of the editable source. It copied the chatbot source to a temporary folder outside the repository and ran it there, reusing the chatbot's existing dependency environment; this was not a clean dependency installation. It started the chatbot and TrustChain as separate processes with a temporary database/key, synthetic bearer token/question, BM25-only retrieval, and an unavailable local Ollama endpoint. It verified:
+On 5 Dec, the isolated verifier built the SDK wheel locally, installed it into a temporary target, and proved the Python 3.12 chatbot imported that wheel instead of the editable source. It copied the chatbot source to a temporary folder outside the repository and ran it there, reusing the chatbot's existing dependency environment; this was not a clean dependency installation. It started the chatbot and Docket as separate processes with a temporary database/key, synthetic bearer token/question, BM25-only retrieval, and an unavailable local Ollama endpoint. It verified:
 
 - the chatbot returned the same retrieval-only answer when capture succeeded, was disabled, used an invalid bearer token, or targeted an unavailable server;
-- TrustChain captured a complete **seven-event** trace (`chat_request` parent plus six stage events) in `metadata_only` mode;
+- Docket captured a complete **seven-event** trace (`chat_request` parent plus six stage events) in `metadata_only` mode;
 - no event contained `input` or `output`; the prompt and answer were absent from the trace;
 - correct bearer authentication worked and integrity verification returned `true`;
-- the actual browser chat flow completed and linked to the configured, non-default TrustChain port;
+- the actual browser chat flow completed and linked to the configured, non-default Docket port;
 - provider token counts and `context_precision` remained `null`.
 
 An earlier verifier run measured one synthetic request at `pipeline_ms=550.672`, `trace_capture_ms=48.487`, and `request_ms=599.335`. The question was “What are the permitted contact hours in the RBI circular?” BM25-only retrieval returned five passages; the answer quoted the public source stating 08:00–19:00 hours and cited `RBI/2026-27/223:454Y(4)` (among four other retrieved IDs). Ollama was deliberately unreachable, so this was a retrieval-only response: no LLM provider/model ran, token counts were unavailable, and `context_precision` was null. Dense retrieval and reranking were skipped. These are one-run smoke observations, not p50/p95 or a stable latency benchmark. This is integration/security evidence, not a chatbot quality benchmark.
@@ -106,7 +106,7 @@ These are one query's in-process timings after model initialization. They exclud
 - `context_precision` is `null`. No labeled query-document dataset, expected answer set, or disclosed judge was used for chatbot evaluation.
 - No chatbot Recall@k, MRR, nDCG, faithfulness, answer relevance, or accuracy score is claimed. The legacy server's golden set is not a substitute for an evaluation of this chatbot.
 
-## 3. What TrustChain records versus evaluates
+## 3. What Docket records versus evaluates
 
 | Signal | Source | What it means |
 |---|---|---|
@@ -115,10 +115,10 @@ These are one query's in-process timings after model initialization. They exclud
 | Input/output token counts | Provider or application usage metadata | Optional and provider-reported/explicitly measured; missing stays absent. |
 | Candidate counts and retrieval mode | Chatbot implementation | Counts and active method for that run, not relevance or answer quality. |
 | Similarity/reranker score | Retriever/reranker | Ranking signal only, not precision, recall, faithfulness, or confidence. |
-| Context precision/recall, faithfulness, answer relevance | Labeled offline evaluation and/or disclosed judge | Not computed by the generic TrustChain SDK/viewer. |
-| Integrity status | TrustChain HMAC verification | Stored signed bytes and chain checks; not telemetry truth or capture completeness. |
+| Context precision/recall, faithfulness, answer relevance | Labeled offline evaluation and/or disclosed judge | Not computed by the generic Docket SDK/viewer. |
+| Integrity status | Docket HMAC verification | Stored signed bytes and chain checks; not telemetry truth or capture completeness. |
 
-Developers may attach custom `attributes` with a metric name, unit, measurement boundary, and provenance. TrustChain does not independently validate their values.
+Developers may attach custom `attributes` with a metric name, unit, measurement boundary, and provenance. Docket does not independently validate their values.
 
 ## 4. Reproduction
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" id="meta-theme-color" content="#fffaf0">
-<title>TrustChain AI — Decision &amp; Trace Workbench</title>
+<title>Docket — Decision &amp; Trace Workbench</title>
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a3a3a'/%3E%3Csvg x='4' y='4' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23a4d4c5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='8' height='8' x='3' y='3' rx='2'/%3E%3Cpath d='M7 11v4a2 2 0 0 0 2 2h4'/%3E%3Crect width='8' height='8' x='13' y='13' rx='2'/%3E%3C/svg%3E%3C/svg%3E">
 <style>
@@ -939,9 +939,9 @@
 
   <aside class="sidebar" id="workspace-sidebar" aria-label="Workspace navigation">
     <div class="sb-head">
-      <a class="sb-brand" href="/" aria-label="Back to TrustChain landing page" title="Go to TrustChain landing page">
+      <a class="sb-brand" href="/" aria-label="Back to Docket landing page" title="Go to Docket landing page">
         <div class="sb-logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a4d4c5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></div>
-        <span class="sb-title sb-hide">TrustChain AI</span>
+        <span class="sb-title sb-hide">Docket</span>
       </a>
       <button type="button" class="icon-btn" id="sb-collapse" aria-label="Toggle sidebar" aria-expanded="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>
@@ -992,7 +992,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
         </button>
         <span class="syn-pill" id="global-data-label" hidden>Sample</span>
-        <span class="crumb">TrustChain <span class="crumb-hide">/ <span id="crumb-view">Overview</span> /</span> <strong id="crumb-case">All projects</strong></span>
+        <span class="crumb">Docket <span class="crumb-hide">/ <span id="crumb-view">Overview</span> /</span> <strong id="crumb-case">All projects</strong></span>
       </div>
       <div class="tb-right">
         <button type="button" class="icon-btn" id="cmd-open" aria-label="Search views and examples">
@@ -1251,7 +1251,7 @@
         <div class="connect-view">
           <div class="connect-heading">
             <h1>Connect</h1>
-            <p>Instrument Python or TypeScript steps to stream spans into TrustChain.</p>
+            <p>Instrument Python or TypeScript steps to stream spans into Docket.</p>
           </div>
           <div class="connect-setup-controls" aria-label="Project connection settings">
             <div class="wf-col"><label for="connect-project-id">Project ID</label><input id="connect-project-id" class="ctrl" maxlength="120" value="my-app" autocomplete="off" /></div>
@@ -4090,7 +4090,7 @@
     const project=JSON.stringify($("#connect-project-id").value.trim()||"my-app");
     const app=JSON.stringify($("#connect-app-name").value.trim()||"assistant");
     const base=JSON.stringify(location.origin);
-    $("#connect-ts-code").textContent=`# From the TrustChain checkout\ncd trustchain/packages/sdk-ts\nnpm ci\nnpm run build\n\n# In your app, install the checkout path\nnpm install /path/to/checkout/trustchain/packages/sdk-ts\n\nimport { createTrustChain } from "trustchain-ai";\n\nconst tc = createTrustChain({\n  projectId: ${project},\n  debugTrace: {\n    baseUrl: ${base},\n    appName: ${app},\n    apiToken: process.env.TRUSTCHAIN_API_TOKEN,\n  },\n});\n\nconst trace = tc.startTrace();\nconst answer = await trace.span(\n  { kind: "model", name: "answer" },\n  () => callYourModel(),\n);\nconst capture = await trace.finish();\nconsole.log(capture.traceId, capture.captureStatus);`;
+    $("#connect-ts-code").textContent=`# From the Docket checkout\ncd trustchain/packages/sdk-ts\nnpm ci\nnpm run build\n\n# In your app, install the checkout path\nnpm install /path/to/checkout/trustchain/packages/sdk-ts\n\nimport { createTrustChain } from "trustchain-ai";\n\nconst tc = createTrustChain({\n  projectId: ${project},\n  debugTrace: {\n    baseUrl: ${base},\n    appName: ${app},\n    apiToken: process.env.TRUSTCHAIN_API_TOKEN,\n  },\n});\n\nconst trace = tc.startTrace();\nconst answer = await trace.span(\n  { kind: "model", name: "answer" },\n  () => callYourModel(),\n);\nconst capture = await trace.finish();\nconsole.log(capture.traceId, capture.captureStatus);`;
     $("#connect-py-code").textContent=`pip install ./trustchain/packages/sdk-py\n\nimport os\nfrom trustchain_debug import DebugTraceClient\n\ntraces = DebugTraceClient(\n    base_url=${base},\n    project_id=${project},\n    app_name=${app},\n    api_token=os.getenv("TRUSTCHAIN_API_TOKEN"),\n)\ntrace = traces.start_trace()\n\nwith trace.span(kind="model", name="answer"):\n    answer = call_your_model()\n\ncapture = trace.finish()\nprint(capture.trace_id, capture.capture_status)`;
   }
 

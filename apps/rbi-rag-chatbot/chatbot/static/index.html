@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Sample RAG App · TrustChain SDK Demo</title>
+  <title>Sample RAG App · Docket SDK Demo</title>
   <style>
     :root {
       color-scheme: light;
@@ -160,7 +160,7 @@
       <div class="brand-mark" aria-hidden="true">TC</div>
       <div>
         <div class="brand-name">Sample RAG App</div>
-        <div class="brand-caption">Instrumented with TrustChain Python SDK</div>
+        <div class="brand-caption">Instrumented with Docket Python SDK</div>
       </div>
     </div>
     <div class="public-label">Sample demo · RBI compliance RAG</div>
@@ -169,9 +169,9 @@
     <section class="intro" aria-labelledby="page-title">
       <div>
         <h1 id="page-title">Ask a question, inspect the trace.</h1>
-        <p>1. Ask a question &rarr; 2. App runs retrieval &amp; generation &rarr; 3. Open the captured span trace in TrustChain.</p>
+        <p>1. Ask a question &rarr; 2. App runs retrieval &amp; generation &rarr; 3. Open the captured span trace in Docket.</p>
       </div>
-      <div class="privacy-note">Built-in PII redaction: raw prompts stay in this browser tab while verified trace telemetry goes to TrustChain.</div>
+      <div class="privacy-note">Built-in PII redaction: raw prompts stay in this browser tab while verified trace telemetry goes to Docket.</div>
     </section>
 
     <div class="workspace">
@@ -219,7 +219,7 @@
             <div class="stage-row"><dt>Citation check</dt><dd>Not reported</dd></div>
             <div class="stage-row"><dt>Context precision</dt><dd>Not measured</dd></div>
             <div class="stage-row"><dt>Pipeline total</dt><dd>Not reported</dd></div>
-            <div class="stage-row"><dt>TrustChain capture</dt><dd>Not reported</dd></div>
+            <div class="stage-row"><dt>Docket capture</dt><dd>Not reported</dd></div>
             <div class="stage-row"><dt>Request total</dt><dd>Not reported</dd></div>
             <div class="stage-row"><dt>Provider tokens</dt><dd>Not reported</dd></div>
           </dl>
@@ -230,8 +230,8 @@
           <ul id="source-list" class="source-list"><li class="empty-sources">Sources will appear after a question.</li></ul>
         </section>
         <section class="inspector-section" aria-labelledby="trace-title">
-          <h2 id="trace-title">TrustChain capture</h2>
-          <p class="metric-footnote">Each question creates one trace in TrustChain with ordered retrieval and model spans.</p>
+          <h2 id="trace-title">Docket capture</h2>
+          <p class="metric-footnote">Each question creates one trace in Docket with ordered retrieval and model spans.</p>
           <p id="trace-status" class="trace-status">Off until TRUSTCHAIN_TRACE_URL is configured.</p>
         </section>
       </aside>
@@ -286,7 +286,7 @@
         ["Citation check", metrics.citation_check || "Not reported"],
         ["Context precision", metrics.context_precision == null ? "Not measured · no labeled relevance judgments" : metrics.context_precision],
         ["Pipeline total", metrics.pipeline_ms],
-        ["TrustChain capture", metrics.trace_capture_ms],
+        ["Docket capture", metrics.trace_capture_ms],
         ["Request total", metrics.request_ms],
         ["Provider tokens", metrics.input_tokens == null && metrics.output_tokens == null ? "Not reported by provider" : `${metrics.input_tokens ?? "—"} in / ${metrics.output_tokens ?? "—"} out`],
       ];
@@ -379,7 +379,7 @@
         link.href = traceUrl.href;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.textContent = `Open trace in TrustChain (${trace.trace_id})`;
+        link.textContent = `Open trace in Docket (${trace.trace_id})`;
         link.style.cssText = "display:inline-flex;align-items:center;margin-top:8px;padding:7px 12px;border-radius:10px;background:#1a3a3a;color:#fffaf0;font-weight:600;font-size:12px;text-decoration:none;";
         target.append(document.createElement("br"), link);
       } else if (trace.capture_status === "disabled") {

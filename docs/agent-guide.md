@@ -1,21 +1,21 @@
-# Agent guide: TrustChain and MCP
+# Agent guide: Docket and MCP
 
-This guide is for coding agents and developers integrating TrustChain. A connected TrustChain MCP server exposes this same fixed guide as the read-only resource **`trustchain://docs/agent-guide`**. It is not a file browser. [`llms.txt`](../llms.txt) is a static Markdown discovery index, not an MCP endpoint.
+This guide is for coding agents and developers integrating Docket. A connected Docket MCP server exposes this same fixed guide as the read-only resource **`trustchain://docs/agent-guide`**. It is not a file browser. [`llms.txt`](../llms.txt) is a static Markdown discovery index, not an MCP endpoint.
 
 ## Choose the right integration
 
 | Goal | Use | What it does |
 |---|---|---|
 | Inspect steps in an existing AI app | Python or TypeScript SDK | Explicitly records instrumented spans; passive and metadata-only by default |
-| Track an agent run and evaluate a proposed action | TrustChain MCP tools | Separate run/evidence/policy/commit/outcome workflow |
+| Track an agent run and evaluate a proposed action | Docket MCP tools | Separate run/evidence/policy/commit/outcome workflow |
 | Inspect an upstream stdio MCP server through a proxy | `trustchain-mcp proxy` | Wraps another MCP server; not required for SDK capture |
-| Read general repository documentation | Checked-in Markdown or a filesystem/docs MCP | The TrustChain MCP server exposes only its named resources, not all of `/docs/` |
+| Read general repository documentation | Checked-in Markdown or a filesystem/docs MCP | The Docket MCP server exposes only its named resources, not all of `/docs/` |
 
 **Do not combine these paths by assumption.** An SDK trace does not start an agent run, call a policy gate, or infer decision semantics. The generic SDK is passive; it does not call a model or change the host application's result.
 
 ## Read the agent resource
 
-When connected to the TrustChain MCP server, read the fixed resource URI `trustchain://docs/agent-guide`. For local setup details, use the checked-in [Get started guide](getting-started.md), [SDK integration guide](developer-guide.md), and the SDK-specific READMEs.
+When connected to the Docket MCP server, read the fixed resource URI `trustchain://docs/agent-guide`. For local setup details, use the checked-in [Get started guide](getting-started.md), [SDK integration guide](developer-guide.md), and the SDK-specific READMEs.
 
 ## Connect to the local MCP server
 
@@ -84,11 +84,11 @@ uv run --project ./trustchain/server trustchain-mcp proxy --upstream-arg python 
 - **Working directory matters.** Agent-run tools resolve `.trustchain/pack.json` and the development HMAC key relative to the MCP process working directory. Set the client’s working directory deliberately for the project you intend to operate on.
 - **Keep secrets out of configuration files.** Supply `TRUSTCHAIN_HMAC_KEY` and API tokens through the process environment or a secret manager. Never commit real keys or include them in observations, attributes, or screenshots.
 - **Stdio is a protocol stream.** Use `stdio` when the MCP client spawns a local process. Use the HTTP endpoint only when you intentionally configure Streamable HTTP.
-- **The docs portal is not an MCP server.** `/docs/` is a static website. The TrustChain MCP server exposes the named resources above, not arbitrary Markdown paths.
+- **The docs portal is not an MCP server.** `/docs/` is a static website. The Docket MCP server exposes the named resources above, not arbitrary Markdown paths.
 - **Minimize content.** Metadata-only is the default, but attributes are still developer-supplied data and can contain sensitive content. Review them before sending.
 - **Integrity has limits.** HMAC checks stored signed bytes; it does not prove telemetry truthfulness, capture completeness, actor identity, or application correctness.
 - **Treat examples as examples.** Decision cases, chatbot interactions, and outcome labels are synthetic. The RBI source text is public source material, not synthetic.
 
-## When changing TrustChain itself
+## When changing Docket itself
 
 Read `AGENTS.md`, `current-update.md`, `requirements/01-prd.md`, and `docs/README.md` first. Follow `.forge/plan.md`, preserve existing work, keep `TRUSTCHAIN_HMAC_KEY` in the environment, and report only checks you actually ran.

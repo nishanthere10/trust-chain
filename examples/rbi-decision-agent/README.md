@@ -1,6 +1,6 @@
 # SDK-linked decision demo
 
-This caller demonstrates the Python SDK against TrustChain's
+This caller demonstrates the Python SDK against Docket's
 synthetic decision and outcome APIs. It links the returned decision ID to a
 structured SDK trace so you can audit evidence, policy gates, and signed outcomes
 together. The RBI Q&A chatbot lives alongside it as a separate interactive demo.
@@ -12,7 +12,7 @@ or real borrower data. Every case and outcome in this example is synthetic.
 
 ## Run it locally
 
-Start an isolated, seeded TrustChain server in one terminal. From
+Start an isolated, seeded Docket server in one terminal. From
 `trustchain/server/`, configure a temporary database and the HMAC key through
 your shell environment, then run:
 

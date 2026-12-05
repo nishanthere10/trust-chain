@@ -1,4 +1,4 @@
-# TrustChain website
+# Docket website
 
 A static landing page and curated developer docs portal. The landing page is at the repository root (`index.html`); the documentation shell is `docs/index.html`, and their CSS/JavaScript plus local Markdown renderer assets live here. The portal renders selected Markdown sources instead of copying their contents, so repository docs remain authoritative while planning, submission, and internal reference material stays out of the public docs menu. The agent integration guide is also available to connected MCP clients at `trustchain://docs/agent-guide`; root `llms.txt` is a static discovery index, not an MCP server.
 

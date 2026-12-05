@@ -1,4 +1,4 @@
-# TrustChain AI — Tech Stack
+# Docket — Tech Stack
 
 **Status:** This document records the runtime implementation stack. Default F9 provider selection is Groq online when configured, with optional local Ollama and deterministic fallback. The generic debugger is an additive local/self-hosted extension; see `adr/0001-domain-agnostic-debug-traces.md`.
 
@@ -59,7 +59,7 @@ Declared in `pyproject.toml`; resolved versions frozen in `uv.lock`.
 
 Rationale: every one of these either duplicates a stdlib/FastAPI capability, adds a second source of truth, or drags in a model/toolchain the 4-day budget cannot absorb.
 
-> Transitive exception: `uvicorn[standard]` pulls `python-dotenv` and `pyyaml`. They may appear in `uv.lock` but are **not** imported by TrustChain code. The app reads `os.environ` only; `demo.sh` sources `.env` before launching. `ragas` may pull `pandas`, `datasets`, and an LLM-client helper. They may appear in `uv.lock` but are **not** imported by TrustChain runtime code. `ragas` is imported only by `scripts/eval_rag.py`.
+> Transitive exception: `uvicorn[standard]` pulls `python-dotenv` and `pyyaml`. They may appear in `uv.lock` but are **not** imported by Docket code. The app reads `os.environ` only; `demo.sh` sources `.env` before launching. `ragas` may pull `pandas`, `datasets`, and an LLM-client helper. They may appear in `uv.lock` but are **not** imported by Docket runtime code. `ragas` is imported only by `scripts/eval_rag.py`.
 
 ---
 

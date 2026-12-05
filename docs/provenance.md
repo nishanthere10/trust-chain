@@ -1,6 +1,6 @@
 # Provenance and Disclosure
 
-**Project:** TrustChain AI — Self-Auditing AI Decision & Trace Platform.
+**Project:** Docket — Self-Auditing AI Decision & Trace Platform.
 
 ## Architecture Overview
 

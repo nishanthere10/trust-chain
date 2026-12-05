@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-TrustChain AI is MIT-licensed (see [LICENSE](LICENSE)). It uses the following
+Docket is MIT-licensed (see [LICENSE](LICENSE)). It uses the following
 third-party components. Each entry names the license published by the project;
 re-check with the installed package metadata if a version changes.
 

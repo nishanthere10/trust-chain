@@ -1,4 +1,4 @@
-# TrustChain AI — Video Presentation & Recording Script
+# Docket — Video Presentation & Recording Script
 
 **Target length:** 4:15 (strictly under 5 minutes) · **Resolution:** `1536×702` (or 1080p browser capture) · **Submission target:** 6 Dec 2026, noon IST.
 
@@ -6,12 +6,12 @@
 
 ## Pre-Recording Checklist (Do Before Pressing Record)
 
-1. Start the TrustChain server with a clean seeded database on port `8010`:
+1. Start the Docket server with a clean seeded database on port `8010`:
    ```powershell
    cd trustchain/server
    uv run trustchain serve --host 127.0.0.1 --port 8010 --db ./data/trustchain-live.db --seed-demo
    ```
-2. Start the Sample RAG App on port `8090` pointing at TrustChain:
+2. Start the Sample RAG App on port `8090` pointing at Docket:
    ```powershell
    cd apps/rbi-rag-chatbot
    $env:TRUSTCHAIN_TRACE_URL = "http://127.0.0.1:8010"
@@ -33,19 +33,19 @@
   2. Hover over the 4 steps inside `.trace-preview` (`Evidence and provenance` → `Saved decision` → `Synthetic outcome` → `Calibration verified`) to show the live inspector panel updating.
   3. Scroll briefly past the trust strip, then click **`Open Workbench`** (primary teal button in `.hero-actions`), which navigates to `http://127.0.0.1:8010/workbench`.
 - **What to Say:**
-  > “Hi, I'm presenting **TrustChain**. When an AI app retrieves documents, calls a model, or triggers tools, developers usually only see the final output—not the exact path or whether the stored audit trail was tampered with. TrustChain is a self-hosted tracing, policy-gating, and cryptographic verification layer for TypeScript and Python apps. Your app keeps full control while TrustChain records each wrapped step into an HMAC-SHA256 hash chain with built-in PII redaction.”
+  > “Hi, I'm presenting **Docket**. When an AI app retrieves documents, calls a model, or triggers tools, developers usually only see the final output—not the exact path or whether the stored audit trail was tampered with. Docket is a self-hosted tracing, policy-gating, and cryptographic verification layer for TypeScript and Python apps. Your app keeps full control while Docket records each wrapped step into an HMAC-SHA256 hash chain with built-in PII redaction.”
 
 ---
 
 ### Scene 2 (0:30 – 1:25) · Live Sample RAG App -> Passive SDK Capture
 - **Route:** Switch to **Tab 2** (`http://127.0.0.1:8090/`)
 - **Exact Actions:**
-  1. Point briefly to the 3-step subtitle (`1. Ask a question -> 2. App retrieves & answers -> 3. Open the captured span trace in TrustChain`).
+  1. Point briefly to the 3-step subtitle (`1. Ask a question -> 2. App retrieves & answers -> 3. Open the captured span trace in Docket`).
   2. Click the first suggestion button: **`When may a recovery agent contact someone?`** (inside `.suggestions`).
   3. Wait for the answer and **Retrieved passages** to appear.
-  4. Point to the **Pipeline this turn** telemetry on the right, then click the teal **`Open trace in TrustChain (...)`** button inside `#trace-status`.
+  4. Point to the **Pipeline this turn** telemetry on the right, then click the teal **`Open trace in Docket (...)`** button inside `#trace-status`.
 - **What to Say:**
-  > “Here is a real local RAG app wired with five lines of the TrustChain Python SDK. When I ask a question, the app runs its own retrieval and answer pipeline normally. TrustChain never blocks or alters the response—instead, it passively records ordered spans (`retrieval`, `rerank`, `generation`) with measured latency, and gives us a direct link to inspect that exact trace.”
+  > “Here is a real local RAG app wired with five lines of the Docket Python SDK. When I ask a question, the app runs its own retrieval and answer pipeline normally. Docket never blocks or alters the response—instead, it passively records ordered spans (`retrieval`, `rerank`, `generation`) with measured latency, and gives us a direct link to inspect that exact trace.”
 
 ---
 
@@ -91,4 +91,4 @@
   2. Click **`Copy TypeScript`** (or **`Copy Python`**) to trigger the bottom-right dark toast (`TypeScript setup copied.`).
   3. Click **`Docs`** in the sidebar to briefly show `/docs/?page=docs-index` (and click `TypeScript SDK` or `Trace API`).
 - **What to Say:**
-  > “Any developer can connect an existing TypeScript or Python app in under five minutes using the snippets in **Connect**, and full API, schema, and security docs are built right into the portal. That’s TrustChain—explicit, verifiable visibility into what your AI app actually did. Thank you.”
+  > “Any developer can connect an existing TypeScript or Python app in under five minutes using the snippets in **Connect**, and full API, schema, and security docs are built right into the portal. That’s Docket—explicit, verifiable visibility into what your AI app actually did. Thank you.”

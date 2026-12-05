@@ -1,4 +1,4 @@
-# TrustChain AI — API Design
+# Docket — API Design
 
 **Status:** normative for the HTTP contract.
 **Authority:** implements `../requirements/01-prd.md` §6.6/§7 and `../requirements/02-agent-prompt.md` "API endpoints". PRD wins on conflict.

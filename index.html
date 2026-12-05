@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#1a3a3a">
-    <meta name="description" content="Explicitly trace AI application work, inspect saved events, replay them read-only, and verify stored-record integrity with TrustChain.">
-    <title>TrustChain — trace the work behind your AI app</title>
+    <meta name="description" content="Explicitly trace AI application work, inspect saved events, replay them read-only, and verify stored-record integrity with Docket.">
+    <title>Docket — trace the work behind your AI app</title>
     <link rel="icon" href="apps/trustchain-site/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="apps/trustchain-site/site.css">
     <script src="apps/trustchain-site/site.js" defer></script>
@@ -14,9 +14,9 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="header-inner">
-        <a class="brand" href="#top" aria-label="TrustChain home">
+        <a class="brand" href="#top" aria-label="Docket home">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="brand-mark lucide lucide-workflow preview-icon" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
-          <span>TrustChain</span>
+          <span>Docket</span>
         </a>
         <nav class="desktop-nav" aria-label="Main navigation">
           <a href="#top">Overview</a>
@@ -44,12 +44,12 @@
         <div class="hero-copy">
           <p class="eyebrow"><span class="status-dot"></span> Self-auditing AI decision &amp; trace platform</p>
           <h1 id="hero-title">See and verify<br>every AI decision.</h1>
-          <p class="hero-lede">Instrument retrieval, model, tool, and policy spans with fail-open Python and TypeScript SDKs. TrustChain pairs cryptographic HMAC-SHA256 trace verification with deterministic policy gates and verified-only outcome calibration.</p>
+          <p class="hero-lede">Instrument retrieval, model, tool, and policy spans with fail-open Python and TypeScript SDKs. Docket pairs cryptographic HMAC-SHA256 trace verification with deterministic policy gates and verified-only outcome calibration.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="/workbench">Open Workbench</a>
             <a class="button button-dark" href="#install">Get started</a>
           </div>
-          <ul class="hero-facts" aria-label="TrustChain at a glance">
+          <ul class="hero-facts" aria-label="Docket at a glance">
             <li>TypeScript and Python</li>
             <li>Self-hosted by default</li>
             <li>HMAC-SHA256 trace verification</li>
@@ -118,7 +118,7 @@
         <div class="section-heading">
           <p class="eyebrow">A layer, not a framework</p>
           <h2 id="how-title">Keep your stack. Add a record of the path.</h2>
-          <p>Your application calls its own retriever, model, tools, and policies. The SDK records the events you explicitly wrap and sends them to a TrustChain server you configure.</p>
+          <p>Your application calls its own retriever, model, tools, and policies. The SDK records the events you explicitly wrap and sends them to a Docket server you configure.</p>
         </div>
         <div class="flowline" aria-label="Application to trace viewer flow">
           <article class="flow-step">
@@ -129,7 +129,7 @@
           <span class="flow-connector" aria-hidden="true"></span>
           <article class="flow-step">
             <span class="flow-icon flow-icon-accent" aria-hidden="true">02</span>
-            <h3>TrustChain SDK</h3>
+            <h3>Docket SDK</h3>
             <p>Add spans around the work you want to inspect.</p>
           </article>
           <span class="flow-connector" aria-hidden="true"></span>
@@ -139,7 +139,7 @@
             <p>Step through recorded events and verify stored-record integrity.</p>
           </article>
         </div>
-        <p class="boundary-note"><strong>Explicit capture only.</strong> TrustChain does not automatically instrument a framework, call an AI provider, evaluate answer quality, or change your app’s result.</p>
+        <p class="boundary-note"><strong>Explicit capture only.</strong> Docket does not automatically instrument a framework, call an AI provider, evaluate answer quality, or change your app’s result.</p>
       </section>
 
       <section class="install-section" id="install" aria-labelledby="install-title">
@@ -264,7 +264,7 @@ finally:
           </article>
         </div>
         <div class="custom-metric-note">
-          <div><strong>Add your own measured attributes.</strong><p>Use explicit names and provenance; TrustChain stores them but does not infer an evaluation score.</p></div>
+          <div><strong>Add your own measured attributes.</strong><p>Use explicit names and provenance; Docket stores them but does not infer an evaluation score.</p></div>
           <div class="code-shell">
             <div class="code-topline"><span>TypeScript · event attributes</span><button class="copy-button" type="button" data-copy="custom-metric" aria-label="Copy custom metric example">Copy</button></div>
             <pre><code id="custom-metric">await trace.span(
@@ -351,7 +351,7 @@ finally:
         <div class="footer-about">
           <a class="brand footer-brand" href="#top">
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="brand-mark lucide lucide-workflow preview-icon" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
-            <span>TrustChain</span>
+            <span>Docket</span>
           </a>
           <p>Tamper-evident traces for applications you own. Built-in PII redaction.</p>
           <a class="footer-github-link" href="https://github.com/nishanthere10/trust-chain" target="_blank" rel="noopener noreferrer">
@@ -380,7 +380,7 @@ finally:
         </nav>
       </div>
       <div class="section-wrap footer-bottom">
-        <span>TrustChain · passive tracing for AI applications</span>
+        <span>Docket · passive tracing for AI applications</span>
         <span>Submission target: 6 Dec 2026, noon IST</span>
       </div>
     </footer>

@@ -1,18 +1,18 @@
-# Threat model — local TrustChain trace capture
+# Threat model — local Docket trace capture
 
 **Scope:** generic `trustchain.debug.v1` traces, Python/TypeScript SDKs, local viewer, and the interactive RBI RAG reference app. This is a single-operator local/self-hosted MVP threat model, not a third-party security certification.
 
 ## Assets
 
 - Application prompts, retrieved documents, generated answers, tool inputs/outputs, and developer metadata.
-- TrustChain trace manifests, ordered events, capture status, HMAC key, database, WAL files, backups, and API token.
+- Docket trace manifests, ordered events, capture status, HMAC key, database, WAL files, backups, and API token.
 - Application availability and behavior: trace transport must not normally block or change the host application's result.
 
 ## Trust boundaries and actors
 
 - The developer chooses which code is instrumented and which metadata/attributes to send.
-- SDK → TrustChain API is an explicit network boundary. The SDK uses the configured endpoint and never contacts a model provider.
-- TrustChain process, local SQLite files, HMAC key, and backup media are operator-controlled.
+- SDK → Docket API is an explicit network boundary. The SDK uses the configured endpoint and never contacts a model provider.
+- Docket process, local SQLite files, HMAC key, and backup media are operator-controlled.
 - The shared API token is operator authentication; project/app IDs are labels, **not tenant authorization boundaries**.
 - The browser viewer displays recorded data and does not rerun application work.
 
@@ -30,7 +30,7 @@
 | Whole-database rollback | Signed state/head detects many partial rollback/truncation cases. | Replacing the entire database and matching anchor with an older snapshot cannot be detected without an external trusted anchor. |
 | Delete leaves physical remnants | Authenticated delete removes generic trace rows logically. | SQLite WAL, filesystem snapshots, and backups may retain bytes. Define volume/WAL checkpoint and backup-retention procedures. |
 | Cross-user/project access | Single-operator deployment and shared bearer token. | Multi-tenant isolation is not implemented. Do not use this MVP as an untrusted shared SaaS service. |
-| Evaluation metric is misrepresented | Missing metrics are shown as “Not reported”; custom attributes are app-supplied. | TrustChain cannot validate an application metric's unit, provenance, or evaluation design. Record provenance and retain reproducible evaluation data separately. |
+| Evaluation metric is misrepresented | Missing metrics are shown as “Not reported”; custom attributes are app-supplied. | Docket cannot validate an application metric's unit, provenance, or evaluation design. Record provenance and retain reproducible evaluation data separately. |
 
 ## Safe deployment checklist
 

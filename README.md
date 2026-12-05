@@ -1,8 +1,8 @@
-# TrustChain AI
+# Docket
 
-**See the exact path behind your AI app.** TrustChain is a lightweight, self-hosted tracing, read-only replay, and integrity-verification layer for TypeScript and Python AI applications.
+**See the exact path behind your AI app.** Docket is a lightweight, self-hosted tracing, read-only replay, and integrity-verification layer for TypeScript and Python AI applications.
 
-Your application keeps full control of its models, retrievers, tools, and decisions. TrustChain's SDKs capture the spans you instrument—with **built-in PII redaction and configurable payload capture**—and verify every stored record with an **HMAC-SHA256 hash chain**.
+Your application keeps full control of its models, retrievers, tools, and decisions. Docket's SDKs capture the spans you instrument—with **built-in PII redaction and configurable payload capture**—and verify every stored record with an **HMAC-SHA256 hash chain**.
 
 > **Demo Data Notice:** All demo cases, decisions, and outcomes are synthetic. The RBI circular text in `data/rbi_guidelines.json` is public regulatory source material used for the sample RAG and decision apps.
 
@@ -14,11 +14,11 @@ Your application keeps full control of its models, retrievers, tools, and decisi
 flowchart LR
     subgraph App["Your AI Application"]
         RAG["RAG / LLM / Tool Calls"]
-        SDK["TrustChain SDK (TypeScript / Python)"]
+        SDK["Docket SDK (TypeScript / Python)"]
         RAG -->|"trace.span(...)"| SDK
     end
 
-    subgraph Server["TrustChain Server (FastAPI)"]
+    subgraph Server["Docket Server (FastAPI)"]
         API["Trace & Verification API (/api/v1)"]
         HMAC["HMAC-SHA256 Hash Chain"]
         DB[("SQLite Store")]
@@ -41,7 +41,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     participant App as AI App + SDK
-    participant API as TrustChain API
+    participant API as Docket API
     participant Store as SQLite + HMAC Chain
     participant UI as Trace Debugger UI
 
@@ -81,7 +81,7 @@ sequenceDiagram
 
 ## Quickstart
 
-### 1. Start the TrustChain Server
+### 1. Start the Docket Server
 
 ```powershell
 cd trustchain/server
@@ -141,7 +141,7 @@ $env:TRUSTCHAIN_TRACE_URL = "http://127.0.0.1:8010"
 uv run uvicorn chatbot.main:app --host 127.0.0.1 --port 8090
 ```
 
-Open <http://127.0.0.1:8090/>, ask a question, and click **Open trace in TrustChain**.
+Open <http://127.0.0.1:8090/>, ask a question, and click **Open trace in Docket**.
 
 ---
 
@@ -166,7 +166,7 @@ Open <http://127.0.0.1:8090/>, ask a question, and click **Open trace in TrustCh
 | [`trustchain/server/`](trustchain/server/) | FastAPI server, SQLite/HMAC storage, and Trace Workbench UI |
 | [`trustchain/packages/sdk-py/`](trustchain/packages/sdk-py/) | Python passive tracing SDK |
 | [`trustchain/packages/sdk-ts/`](trustchain/packages/sdk-ts/) | TypeScript passive tracing SDK & CLI |
-| [`apps/rbi-rag-chatbot/`](apps/rbi-rag-chatbot/) | Sample local RAG app instrumented with TrustChain |
+| [`apps/rbi-rag-chatbot/`](apps/rbi-rag-chatbot/) | Sample local RAG app instrumented with Docket |
 | [`examples/rbi-decision-agent/`](examples/rbi-decision-agent/) | Synthetic linked decision-to-outcome walkthrough |
 | [`apps/trustchain-site/`](apps/trustchain-site/) | Landing page and docs portal assets |
 | [`docs/`](docs/) | Markdown documentation and portal |
