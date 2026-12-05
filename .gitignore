@@ -54,3 +54,15 @@ Thumbs.db
 
 # check_viewer_js.py extraction artifact
 viewer_scripts.js
+
+# Agent & IDE harnesses / internal scratch notes
+.agents/
+.claude/
+.gemini/
+skills-lock.json
+AGENTS.md
+.forge/
+critical-issues.md
+issues.md
+simple.md
+current-update.md

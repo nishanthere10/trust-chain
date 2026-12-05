@@ -79,6 +79,7 @@ def test_asgi_loader_finds_legacy_env_file(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.chdir(server_root)
     monkeypatch.setattr(main, "SERVER_ROOT", server_root)
     monkeypatch.setattr(main, "LEGACY_ENV_PATH", legacy_env)
+    monkeypatch.setenv("TRUSTCHAIN_HMAC_KEY", "placeholder-for-restore")
     monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
     monkeypatch.delenv("TRUSTCHAIN_HMAC_KEY", raising=False)
 
@@ -96,6 +97,7 @@ def test_cli_loads_legacy_env_key_without_printing_it(monkeypatch, tmp_path: Pat
     monkeypatch.chdir(server_root)
     monkeypatch.setattr("app.cli.PROJECT_ROOT", server_root)
     monkeypatch.setattr("app.cli.LEGACY_ENV_PATH", legacy_env)
+    monkeypatch.setenv("TRUSTCHAIN_HMAC_KEY", "placeholder-for-restore")
     monkeypatch.delenv("TRUSTCHAIN_HMAC_KEY", raising=False)
 
     source = ensure_dev_hmac_key(tmp_path / ".trustchain")

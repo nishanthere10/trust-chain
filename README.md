@@ -1,69 +1,183 @@
 # TrustChain AI
 
-TrustChain is a developer-first, domain-agnostic layer for explicitly recording AI application traces, inspecting recorded events, replaying them without re-running work, and verifying stored-record integrity. The SDK is passive: it does not choose, block, approve, score, or change an application's result.
+**See the exact path behind your AI app.** TrustChain is a lightweight, self-hosted tracing, read-only replay, and integrity-verification layer for TypeScript and Python AI applications.
 
-**Submission target: 6 Dec 2026, noon IST.**
+Your application keeps full control of its models, retrievers, tools, and decisions. TrustChain's SDKs capture only the spans you explicitly wrap—**metadata-only by default**—and verify stored records with an **HMAC-SHA256 hash chain**.
 
-**Developer landing page:** [site source](index.html) · [local preview instructions](apps/trustchain-site/README.md). The page includes SDK quickstarts, installation status, and direct links to the Markdown documentation.
+> **Hackathon Note (SNH-AI-05):** All demo cases, decisions, and outcomes are synthetic. The RBI circular text in `requirements/05-rbi-guidelines.json` is public source material used strictly for the sample RAG app.
 
-## Repository layout
+---
 
-- [`trustchain/server/`](trustchain/server/): self-hosted FastAPI trace service and viewer. Legacy decision, agent-run, MCP, CLI, and example routes remain available for compatibility.
-- [`trustchain/packages/sdk-ts/`](trustchain/packages/sdk-ts/): TypeScript SDK.
-- [`trustchain/packages/sdk-py/`](trustchain/packages/sdk-py/): Python SDK.
-- [`apps/rbi-rag-chatbot/`](apps/rbi-rag-chatbot/): independent fictional local RAG chatbot demonstrating retrieval, reranking, generation, and optional metadata-only TrustChain capture.
-- [`requirements/05-rbi-guidelines.json`](requirements/05-rbi-guidelines.json): canonical public RBI source text. The chatbot's bundled runtime copy is checked byte-for-byte against it.
-- [`docs/README.md`](docs/README.md): documentation source-of-truth hierarchy.
+## Architecture
 
-For the SNH-AI-05 demonstration, [`examples/rbi-decision-agent/`](examples/rbi-decision-agent/) connects the synthetic decision/outcome workflow to a generic Python SDK trace using an explicit correlation ID. The SDK stays domain-agnostic and does not infer decision semantics; this is a verified example integration, not universal auto-instrumentation. The isolated RBI Q&A chatbot remains separate SDK-compatibility evidence and does not make loan decisions.
+```mermaid
+flowchart LR
+    subgraph App["Your AI Application"]
+        RAG["RAG / LLM / Tool Calls"]
+        SDK["TrustChain SDK (TypeScript / Python)"]
+        RAG -->|"trace.span(...)"| SDK
+    end
 
-## Run the TrustChain server
+    subgraph Server["TrustChain Server (FastAPI)"]
+        API["Trace & Verification API (/api/v1)"]
+        HMAC["HMAC-SHA256 Hash Chain"]
+        DB[("SQLite Store")]
+        API --> HMAC --> DB
+    end
 
-From the repository root, in PowerShell:
+    subgraph UI["Developer & Governance Surfaces"]
+        LAND["Landing & Docs (/site/, /site/docs/)"]
+        TRACES["Trace Debugger & Flow Canvas (/?view=traces)"]
+        GOV["Decisions, Agent Runs & Calibration"]
+    end
+
+    SDK -->|"Metadata-only spans (fail-open)"| API
+    DB --> TRACES
+    DB --> GOV
+```
+
+## Trace & Verification Flow
+
+```mermaid
+sequenceDiagram
+    participant App as AI App + SDK
+    participant API as TrustChain API
+    participant Store as SQLite + HMAC Chain
+    participant UI as Trace Debugger UI
+
+    App->>App: Execute retrieval / model / tool step
+    App->>API: POST span metadata (start/finish, latency, attributes)
+    API->>Store: Append event & sign HMAC-SHA256 chain link
+    UI->>API: Load trace & open interactive Flow Canvas
+    UI->>UI: Read-only step playback (never reruns models/tools)
+    UI->>API: Verify integrity
+    API-->>UI: Hash-chain verification status (verified / tampered)
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| **Backend API** | Python 3.12, FastAPI, Uvicorn, `uv` |
+| **Storage & Integrity** | SQLite (WAL mode), HMAC-SHA256 chained event records |
+| **Developer SDKs** | Python (`trustchain-debug`), TypeScript (`trustchain-ai`) |
+| **Workbench & Docs UI** | Vanilla HTML/CSS/JS, interactive SVG Flow Canvas, Chart.js, Marked + DOMPurify |
+| **Sample RAG App** | FastAPI, BM25S sparse search + optional FlashRank / Groq / Ollama (`apps/rbi-rag-chatbot`) |
+
+---
+
+## Key Features
+
+- **Explicit, Passive Instrumentation:** Wrap only the retrieval, model, tool, or policy spans you care about in Python or TypeScript. Transport failures fail open by default so your app never breaks.
+- **Metadata-Only by Default:** Prompts and completions are omitted unless explicitly opted in.
+- **Interactive Flow Canvas & Read-Only Replay:** Inspect step order, measured latency, and attributes step-by-step without re-executing external models or tools.
+- **Cryptographic Integrity Verification:** Every trace and outcome chain is signed with HMAC-SHA256 so post-capture tampering is immediately detected (*integrity verifies stored bytes, not ground truth*).
+- **Caller-Linked Decisions & Calibration:** Explicitly correlate SDK traces with signed decisions and outcomes (`examples/rbi-decision-agent/`) and compute calibration strictly from verified records.
+- **Policy-Gated Agent Runs:** Inspect multi-step tool executions with rule packs and human approve/reject scoped leases.
+
+---
+
+## Quickstart
+
+### 1. Start the TrustChain Server
 
 ```powershell
 cd trustchain/server
 uv sync
-uv run trustchain serve --host 127.0.0.1 --port 8000
+uv run trustchain serve --host 127.0.0.1 --port 8010 --seed-demo
 ```
 
-Open <http://127.0.0.1:8000/>. Generic traces work without seeding legacy cases. The CLI reuses the existing local database/key during the folder transition, or creates a local development key for a fresh install. Set `TRUSTCHAIN_DB_PATH` to choose a database explicitly. The SDK quickstarts are shown under **Connect an app**.
+Open:
+- **Workbench UI:** <http://127.0.0.1:8010/>
+- **Landing Page:** <http://127.0.0.1:8010/site/>
+- **Developer Docs Portal:** <http://127.0.0.1:8010/site/docs/>
 
-## SNH-AI-05 walkthrough
+### 2. Install an SDK from Source
 
-The linked decision example shows evidence/provenance, reasoning, uncertainty, conflicts, policy, the saved decision, an explicitly synthetic outcome, and a verified calibration sample-count change in one viewer journey. It preserves distinct SDK-trace and legacy-decision IDs, and navigation is read-only. Start with the [demo guide](examples/rbi-decision-agent/README.md); the [isolated RAG chatbot guide](apps/rbi-rag-chatbot/README.md) covers the separate compatibility test.
-
-## Use the SDKs
-
-Python SDK from a repository checkout:
-
+**Python:**
 ```powershell
 pip install ./trustchain/packages/sdk-py
 ```
 
-Then instrument only the work you want recorded:
+**TypeScript:**
+```powershell
+cd trustchain/packages/sdk-ts
+npm ci
+npm run build
+npm pack
+# Install the generated trustchain-ai-0.2.0.tgz in your app
+```
+
+### 3. Instrument Your App
 
 ```python
 from trustchain_debug import DebugTraceClient
 
 traces = DebugTraceClient(
-    base_url="http://127.0.0.1:8000",
+    base_url="http://127.0.0.1:8010",
     project_id="my-app",
     app_name="assistant",
 )
 trace = traces.start_trace(metadata={"environment": "development"})
-with trace.span(kind="model", name="answer", provider="ollama", model="qwen2.5:1.5b"):
-    answer = call_your_model()
-result = trace.finish()
+
+try:
+    with trace.span(kind="model", name="answer"):
+        answer = call_your_model()
+finally:
+    capture = trace.finish()
+
+print(capture.trace_id, capture.capture_status)
 ```
 
-TypeScript installation and quickstart: [`trustchain/packages/sdk-ts/README.md`](trustchain/packages/sdk-ts/README.md). As checked on 4 Dec 2026, the public npm registry returned 404 for `trustchain-ai`; use the local build/pack instructions until publication is confirmed. Both SDKs default to metadata-only capture. Trace integrity verifies stored bytes; it does not prove telemetry is truthful or that every application step was instrumented.
+See the [TypeScript SDK README](trustchain/packages/sdk-ts/README.md) for the async TypeScript equivalent.
 
-## Verify
+### 4. Run the Sample RAG App (Optional)
 
 ```powershell
-cd trustchain/server
-uv run pytest -q
+cd apps/rbi-rag-chatbot
+$env:TRUSTCHAIN_TRACE_URL = "http://127.0.0.1:8010"
+uv run uvicorn chatbot.main:app --host 127.0.0.1 --port 8090
 ```
 
-SDK test and build commands are documented in each package README. Demo prompts and borrower/case fixtures are synthetic; public RBI source text is real public text, not synthetic data. No real borrower or bank records are included.
+Open <http://127.0.0.1:8090/>, ask a question, and click **Open trace in TrustChain**.
+
+---
+
+## Documentation
+
+| Guide | Description |
+|---|---|
+| [Getting Started](docs/getting-started.md) | Local server setup and first trace capture |
+| [Developer Guide](docs/developer-guide.md) | Safe instrumentation, attributes, and redaction |
+| [Trace API Reference](docs/api-design.md) | HTTP routes, payloads, tokens, and limits |
+| [Storage Schema](docs/schema.md) | SQLite schema and HMAC chain structure |
+| [Security & Privacy](docs/threat-model.md) | Threat model, redaction, and deployment boundaries |
+| [Agents & MCP](docs/agent-guide.md) | MCP resource (`trustchain://docs/agent-guide`) and agent setup |
+| [Video Recording Script](docs/video-script.md) | Shot-by-shot demo script with exact routes & clicks |
+
+---
+
+## Repository Map
+
+| Path | Purpose |
+|---|---|
+| [`trustchain/server/`](trustchain/server/) | FastAPI server, SQLite/HMAC storage, and Trace Workbench UI |
+| [`trustchain/packages/sdk-py/`](trustchain/packages/sdk-py/) | Python passive tracing SDK |
+| [`trustchain/packages/sdk-ts/`](trustchain/packages/sdk-ts/) | TypeScript passive tracing SDK & CLI |
+| [`apps/rbi-rag-chatbot/`](apps/rbi-rag-chatbot/) | Sample local RAG app instrumented with TrustChain |
+| [`examples/rbi-decision-agent/`](examples/rbi-decision-agent/) | Synthetic linked decision-to-outcome walkthrough |
+| [`apps/trustchain-site/`](apps/trustchain-site/) | Landing page and docs portal assets |
+| [`docs/`](docs/) | Markdown documentation and portal |
+
+---
+
+## Verification
+
+```powershell
+cd trustchain/server; uv run pytest -q
+cd ../../apps/rbi-rag-chatbot; uv run pytest -q
+cd ../../examples/rbi-decision-agent; uv run pytest -q
+cd ../../trustchain/packages/sdk-ts; npm test
+```

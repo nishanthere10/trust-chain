@@ -15,7 +15,7 @@ This checklist records readiness, not a claim that external submission has happe
 | 5 | Mobile | Use registered number | Owner entry required |
 | 6 | Problem Statement | SNH-AI-05; paste exact official text from `../requirements/07-snh-problem-statements.md` | Ready to copy; verify form wording |
 | 7 | Proposed Solution | Use the draft below; owner review | Draft |
-| 8 | Technologies Used | Python/FastAPI, SQLite, HMAC-SHA256, Python + TypeScript passive SDKs, vanilla HTML/JS; chatbot BM25/RRF, optional FastEmbed/FlashRank/Ollama only if actually run | Draft; align to recorded demo |
+| 8 | Technologies Used | Python/FastAPI, SQLite, HMAC-SHA256, Python + TypeScript passive SDKs, vanilla HTML/JS; chatbot BM25/RRF, optional FastEmbed/FlashRank, Groq/Ollama only if actually active in the recording | Draft; align to recorded demo |
 | 9 | PPT | Export `ppt-outline.md` into the required PDF/PPT and upload with view access | **Not produced/uploaded** |
 | 10 | GitHub repository | `https://github.com/nishanthere10/trust-chain` | URL known; current visibility/judge access not verified |
 | 11 | Demo video | Record from `video-script.md`, upload, test link | **Not recorded/uploaded** |

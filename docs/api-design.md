@@ -112,7 +112,7 @@ Fixed order — each stage is deterministic except stage 5:
 2. Conflict detector (4 checks) → `conflicts[]`.
 3. Confidence engine → `confidence{prior, posterior, band, missing_fields, route}`.
 4. Policy mask → `policy_check{blocked, final_action, rule_ids[]}`. If blocked, **skip stage 5** and use the compliant template.
-5. RAG retrieve → Ollama JSON draft → citation gate. Failure → `CITATION_GATE_REFUSED` + template.
+5. RAG retrieve → selected-provider JSON draft (Groq is the default online provider; Ollama remains selectable) → deterministic citation gate. Provider failure uses the deterministic template; gate refusal records its refusal result and also uses the template.
 6. Build trace payload → HMAC block → insert `traces` row → update `__head__` anchor.
 
 **Citation gate (deterministic, before any message leaves):**
@@ -162,7 +162,8 @@ The LLM never decides, blocks, approves, scores, or sets confidence.
   },
   "citation_gate_passed": true,
   "citation_gate_result": "passed",
-  "e2e_ms": 182.4,
+  "e2e_ms": 0.0,
+  "telemetry": {"provider": "groq", "model": "configured-model", "prompt_tokens": null, "completion_tokens": null, "e2e_ms": 0.0},
   "trace_url": "/api/v1/trace/tr_20261202_c1042_001.json"
 }
 ```
@@ -181,7 +182,8 @@ The LLM never decides, blocks, approves, scores, or sets confidence.
 | `policy.rule_ids` | string[] | rule IDs from the 26-rule corpus only |
 | `citation_gate_passed` | bool | `true` when no LLM was called (template path) or the gate passed |
 | `citation_gate_result` | enum | `not_run`, `passed`, `REFUSED: UNGROUNDED_WAIVER_CLAIM`, `REFUSED: UNGROUNDED_RULE_ID`. Mirrors `reasoning_path.gate_result` in the trace. |
-| `e2e_ms` | float | measured, `time.perf_counter()` |
+| `e2e_ms` | float | measured with `time.perf_counter()`; pipeline time excludes the separate signing span |
+| `telemetry` | object | provider, model, nullable provider-reported prompt/completion tokens, and measured pipeline time; additive on the run response |
 | `trace_url` | string | relative URL of the export |
 
 **`final` is derivable, not a second source of truth.** The signed trace stores `prior` and `posterior`; every read recomputes `final` with the same function. `predicted_p = final / 100` when an outcome is recorded.
@@ -195,7 +197,7 @@ The LLM never decides, blocks, approves, scores, or sets confidence.
 - No `outcomes` row.
 
 ### Budget
-Mask-hit path **< 200 ms**, zero Ollama calls. Full LLM path **< 6 s**.
+Policy-mask path: zero provider calls and the existing `< 200 ms` acceptance. Full provider-path latency is measured by provider/model and environment; there is no unverified fixed latency promise.
 
 ---
 
@@ -220,7 +222,7 @@ Returns the stored trace with `integrity` and the current `outcome` merged at re
   "policy_check": {"proposed_action": "outbound_call", "blocked": true, "final_action": "whatsapp_message", "rule_ids": ["RBI/2026-27/223:454Y(4)"], "citation_gate_passed": true},
   "reasoning_path": {"scorer_reason_codes": ["2_missed_emis", "prior_partial_pay"], "llm_summary": "...", "cited_rules": ["RBI/2026-27/223:454Y(4)"], "gate_result": "passed", "refusal_rule_ids": [], "retrieval": {"mode": "hybrid_rrf", "sparse_top": ["RBI/2026-27/223:454Y(4)", "RBI/2026-27/223:454Y(8)"], "dense_top": ["RBI/2026-27/223:454Y(4)", "RBI/2026-27/223:454Y(6)"], "fused_top": ["RBI/2026-27/223:454Y(4)", "RBI/2026-27/223:454Y(8)", "RBI/2026-27/223:454Y(6)"], "reranked_top": ["RBI/2026-27/223:454Y(4)", "RBI/2026-27/223:454Y(8)", "RBI/2026-27/223:454Y(6)"], "scores": {"RBI/2026-27/223:454Y(4)": 0.91}}},
   "outcome": {"predicted": "pay_within_48h", "actual": null, "brier_error": null, "attributed_node": null},
-  "telemetry": {"model": "qwen2.5:1.5b", "prompt_tokens": 412, "completion_tokens": 58, "e2e_ms": 4180.0},
+  "telemetry": {"provider": "groq", "model": "configured-model", "prompt_tokens": null, "completion_tokens": null, "e2e_ms": 0.0},
   "integrity": {"prev_hash": "a9f1…", "hmac_sha256": "8c3e…", "verified": true}
 }
 ```
@@ -461,6 +463,8 @@ Serves `app/static/viewer.html` with `Content-Type: text/html; charset=utf-8`.
   "schema_version": "trustchain.v1",
   "hmac_key_loaded": true,
   "ollama": {"reachable": true, "model": "qwen2.5:1.5b"},
+  "cloud_llm": {"configured": true, "provider": "groq", "model": "configured-model"},
+  "providers": [{"provider": "groq", "mode": "online", "model": "configured-model", "ready": true}],
   "rag_mode": "hybrid_rrf",
   "time": "2026-12-02T21:30:00+05:30"
 }
@@ -472,9 +476,11 @@ Serves `app/static/viewer.html` with `Content-Type: text/html; charset=utf-8`.
 | `db` | `ok` / `error` |
 | `hmac_key_loaded` | never returns the key |
 | `ollama.reachable` | probe with 1 s timeout; `degraded` does **not** fail the request |
+| `cloud_llm` | selected configured cloud provider/model; never returns credentials |
+| `providers` | configured online providers, local Ollama readiness, and deterministic-template availability |
 | `rag_mode` | `hybrid_rrf`, `bm25_only`, `keyword_only` |
 
-Returns `503` only when the SQLite database cannot be opened. Ollama being down is not fatal — the template path is a supported mode.
+Returns `503` only when the SQLite database cannot be opened. A provider being down is not fatal; the deterministic template path remains available. A Groq request sends the synthetic case summary and retrieved public rule text outside the local process; do not use real borrower data on this path.
 
 ---
 

@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.ai.ollama_client import MODEL as OLLAMA_MODEL
-from app.ai.ollama_client import cloud_model_name, is_cloud_configured, is_ollama_reachable
+from app.ai.ollama_client import cloud_model_name, cloud_provider_name, is_cloud_configured, is_ollama_reachable
 from app.ai.providers import available_providers
 from app.ai.rag import RetrievalIndex
 from app.api.debug_routes import router as debug_router
@@ -33,6 +33,9 @@ LOGGER = logging.getLogger(__name__)
 
 IST = timezone(timedelta(hours=5, minutes=30))
 SERVER_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = SERVER_ROOT.parent.parent
+DOCS_DIR = REPO_ROOT / "docs"
+SITE_DIR = REPO_ROOT / "apps" / "trustchain-site"
 LEGACY_ENV_PATH = SERVER_ROOT.parent.parent / "trustchain-ai" / ".env"
 STATIC_DIR = Path(__file__).parent / "static"
 SCHEMA_VERSION = "trustchain.v1"
@@ -162,6 +165,27 @@ app.include_router(router)
 app.include_router(debug_router)
 app.add_middleware(ApiBodyLimitMiddleware, max_bytes=MAX_BODY_BYTES)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+if SITE_DIR.is_dir():
+    app.mount("/site/apps/trustchain-site", StaticFiles(directory=str(SITE_DIR)), name="site_assets")
+if DOCS_DIR.is_dir():
+    app.mount("/site/docs", StaticFiles(directory=str(DOCS_DIR), html=True), name="site_docs")
+if (REPO_ROOT / "index.html").is_file():
+    @app.get("/site/", include_in_schema=False)
+    def site_home():
+        return FileResponse(REPO_ROOT / "index.html")
+for _doc_rel in (
+    "trustchain/packages/sdk-ts/README.md",
+    "trustchain/packages/sdk-py/README.md",
+    "apps/rbi-rag-chatbot/README.md",
+    "examples/rbi-decision-agent/README.md",
+):
+    _doc_file = REPO_ROOT / _doc_rel
+    if _doc_file.is_file():
+        def _make_doc_route(target: Path = _doc_file):
+            def _serve_doc():
+                return FileResponse(target, media_type="text/markdown; charset=utf-8")
+            return _serve_doc
+        app.get(f"/site/{_doc_rel}", include_in_schema=False)(_make_doc_route())
 
 
 async def _mcp_asgi_mount(scope, receive, send):
@@ -239,7 +263,11 @@ def health() -> dict:
         "schema_version": SCHEMA_VERSION,
         "hmac_key_loaded": bool(os.environ.get("TRUSTCHAIN_HMAC_KEY")),
         "ollama": {"reachable": is_ollama_reachable(), "model": OLLAMA_MODEL},
-        "cloud_llm": {"configured": is_cloud_configured(), "model": cloud_model_name()},
+        "cloud_llm": {
+            "configured": is_cloud_configured(),
+            "provider": cloud_provider_name(),
+            "model": cloud_model_name(),
+        },
         "providers": available_providers(),
         "rag_mode": rag_mode,
         "kuzu_graph": kuzu_stats,

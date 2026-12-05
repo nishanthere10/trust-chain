@@ -37,13 +37,24 @@ The current primary product remains the generic trace debugger. The synthetic le
 | G7 | Local chatbot integration uses public SDK/API only | Isolated two-process verifier with temporary DB/key | Verified in BM25-only mode |
 | G8 | Documentation states metrics, model, integrity, and submission limitations accurately | Developer guide, benchmark, threat model, QA, checklist, verification report | Updated for outcome ledger and estimator; external/frozen-candidate gates remain |
 
-The original PRD F1–F12 engine features are retained under **Examples** as the separate synthetic AI-05 workflow. Its later outcomes are now written to an append-only HMAC ledger linked to the signed decision, independently verifiable, and used as the source for calibration. Pre-ledger outcomes remain readable but unverified and excluded from calibration. The SDK does not infer or create decision/outcome semantics. See `requirements/design.md` and the legacy API/schema docs for the workflow's behavior.
+The original PRD F1–F12 engine features remain a separate synthetic AI-05 workflow under **Examples**; they do not change generic SDK semantics. New outcomes are appended to an independently verifiable HMAC ledger linked to the signed decision, and only verified events feed calibration and source reliability. Pre-ledger outcomes remain readable but unverified and excluded. Current phase traceability is below; local regression evidence and blockers are detailed in [`verification.md`](verification.md).
 
 ---
 
 ## 3. Original SNH-AI-05 requirement mapping (legacy compatibility scope)
 
-The original eleven SNH-AI-05 requirements are mapped to the separate synthetic legacy decision-engine workflow. New outcomes are appended to the signed outcome ledger and verified before affecting calibration; pre-ledger outcomes remain explicitly unverified and excluded. Execution evidence is in the server tests and `docs/verification.md`; error attribution remains partial/deferred. These requirements do not describe generic SDK behavior, and the generic product must not claim to make decisions, estimate confidence, or learn outcomes.
+| PRD feature | Current implementation/evidence | Status and limit |
+|---|---|---|
+| F1–F2 Evidence + deterministic scorer | Existing seeded synthetic cases, evidence graph, scorer reasons, server tests | Legacy decision workflow only; no ML claim |
+| F3–F5 Conflicts, confidence, policy mask | Deterministic engine and focused policy/conflict tests | Only canonical RBI IDs in `requirements/05-rbi-guidelines.json`; internal controls remain `INTERNAL/...` |
+| F6–F7 Signed decision + outcome feedback | Separate decision and outcome HMAC chains; verified-only calibration; API/browser evidence in `verification.md` | HMAC verifies stored integrity, not outcome truth or actor identity |
+| F8 Error attribution | Conflict → stale → one-pass deterministic scorer ablation; attribution and tie-break unit/API tests | Heuristic, not causal proof; source reliability uses verified signed outcomes only |
+| F9 Draft + citation gate | Groq is the selected online provider; deterministic citation/commitment gate and template fallback are implemented and covered by focused tests. One direct provider-adapter smoke returned model `qwen/qwen3.8-27b` and 73/72 provider-reported tokens. | The full `POST /api/v1/decisions/run` Groq draft path remains unverified. The adapter smoke and separate chatbot call are not F9 end-to-end evidence; Ollama remains optional local. |
+| F10 Viewer | Read-only linked decision/outcome surfaces and generic trace viewer | Keep IDs and signatures separate; caller-side correlation is explicit, not automatic SDK behavior |
+| F11 Synthetic cases | 50 base + 9 fixtures + 20 replay cases | Synthetic only; seed/replay checks remain the source for counts |
+| F12 Bench + delivery | Three offline synthetic scenarios, 10 requests each, with measured request/stage p50/p95 and TrustChain server RSS; see `benchmark.md` | 10/10 requests succeeded per scenario. This is not a hosted-provider benchmark; exact-candidate clean-checkout reproduction remains open |
+
+These requirements describe the separate synthetic legacy decision-engine workflow. They do not describe generic SDK behavior, and the generic product must not claim to make decisions, estimate confidence, or learn outcomes.
 
 
 ---
@@ -52,12 +63,12 @@ The original eleven SNH-AI-05 requirements are mapped to the separate synthetic 
 
 | Checklist item | Current verified statement | Source |
 |---|---|---|
-| Models used | BM25 active in the two-process run. Separate smoke probe used FlashRank `ms-marco-TinyBERT-L-2-v2`; FastEmbed BGE-small and Ollama were unavailable. | `benchmark.md` |
-| Provider | Ollama command unavailable; no live generation was measured. | `verification.md` |
-| Dataset | Real public RBI text corpus; synthetic demo question and answer fixtures; no real customer/borrower data. | Chatbot README |
+| Chatbot models/stages | The app supports Groq, local Ollama, and retrieval fallback. Latest isolated two-process run forced Groq off and Ollama unavailable: BM25/RRF ran; dense/reranking were disabled; no model ran. The earlier separate FlashRank probe is not this run. | `benchmark.md`, chatbot README |
+| Decision F9 provider | Groq is the selected online provider; Ollama is optional local. A direct adapter smoke succeeded, but the full decision-draft endpoint path is unverified. | `verification.md`, `benchmark.md`, server README |
+| Dataset | Real public RBI text corpus; synthetic decision/chat inputs; no real customer/borrower data. | Chatbot README |
 | Fine-tuning / training | None claimed. | `provenance.md` |
-| Token usage | `null` in the integrated chatbot run; no live provider usage returned. | `benchmark.md` |
-| Latency / memory | One reranker query measured only; not p50/p95. No current chatbot RAM benchmark. | `benchmark.md` |
+| Token usage | Separate evidence only: offline chatbot run had `null`; one chatbot Groq turn returned 642/88; direct decision-provider adapter smoke returned 73/72. Neither proves full F9 endpoint behavior or is a benchmark. | `benchmark.md` |
+| Latency / memory | F1–F12 offline run measured three synthetic scenarios at 10 requests each, including stage/request percentiles and TrustChain server RSS; it did not measure hosted-provider performance. The one reranker query is not p50/p95. | `benchmark.md` |
 | Embeddings / vector DB | Dense retrieval unavailable in the isolated cache; no vector DB in this chatbot path. | Chatbot README, `benchmark.md` |
 | RAG / agent / multimodal | BM25 + RRF in integration; optional FlashRank observed separately. No chatbot quality evaluation or multimodal flow claimed. | `benchmark.md` |
 | Generic SDK | Explicit Python/TypeScript spans and user-provided attributes; no built-in generic RAG/answer evaluator. | `developer-guide.md` |
@@ -94,7 +105,7 @@ This is a dated survey snapshot comparing five repositories against the optional
 | D5 | Exactly 6 tables | PRD §8. Contact history as evidence rows; source weight computed from outcomes. `schema §1`. | **LOCKED** |
 | D6 | Integer paise, ISO IST timestamps | Avoids float drift in the ₹10/1 % checks. `schema §1`. | **LOCKED** |
 | D7 | `sqlite3` stdlib, no ORM, no migrations | PRD §7. `techstack §1`. | **LOCKED** |
-| D8 | Ollama JSON mode first; templates last | PRD §7/§3; 30-min box. Ollama API confirms `format: "json"`, `prompt_eval_count`, `eval_count`. | **LOCKED** |
+| D8 | Groq default online draft; Ollama optional local; deterministic template fallback | PRD §6.9; provider adapter validates JSON and preserves missing usage as unavailable. A direct synthetic Groq adapter smoke is recorded; it does not verify the full F9 decision endpoint. | **LOCKED** |
 | D9 | Insurance case via `domain = 'insurance_claim'`, mask no-op | PRD wants one second-domain case; the 4 checks are loan-specific. **Locked 2 Dec** in `design.md §0`: source-role mapping (`policy_document`→ledger, `claims_adjuster_note`→note, `claimant_statement`→self-report), mask no-op, seed case C-0004. | **LOCKED** |
 | D10 | Add `GET /api/v1/calibration` | F7/Beat 3 need the table; the PRD endpoint list omits it. `api-design §8` (route 8). **Locked 2 Dec.** | **LOCKED** |
 | D11 | Viewer hardcodes the demo case IDs | No `GET /cases` list in the PRD; adding one is a 9th route. **Locked 2 Dec:** 5 buttons `C-0001`..`C-0005`. | **LOCKED** |
@@ -118,7 +129,7 @@ The legacy engine's routing, confidence, retrieval, and policy constants are spe
 
 | Risk | Impact | Mitigation / current state |
 |---|---|---|
-| Optional model stages unavailable on demo machine | A diagram could be mistaken for a live run | Read `/api/health` and stage telemetry; narrate only active stages. Current dense and Ollama paths are unverified. |
+| F9 live decision path not verified end to end | An adapter or chatbot smoke could be mistaken for a full decision run | The direct provider-adapter smoke and separate chatbot call are recorded separately; neither verifies the full F9 decision endpoint. Read `/api/v1/health` and decision telemetry; dense chatbot retrieval remains unverified. |
 | Missing telemetry appears as a real zero | Credibility and debugging errors | Viewer displays “Not reported”; zero-vs-missing browser regression passes. |
 | Ranking score mistaken for quality | Unsupported evaluation claim | Keep labels/judges separate; no chatbot quality score is claimed. |
 | Prompt/answer accidentally captured | Privacy risk | Metadata-only SDK default; integration check confirms no event input/output. Attributes still require review. |
@@ -135,7 +146,7 @@ The legacy engine's routing, confidence, retrieval, and policy constants are spe
 |---|---|---|
 | `developer-guide.md` | Present; final SDK and evaluation boundaries reviewed | Keep aligned if the public package release changes |
 | `verification.md`, `threat-model.md`, `qa.md` | Present; final local test and evidence results recorded | Re-run only if code changes before freeze |
-| `benchmark.md` | Historical legacy data separated from chatbot evidence | Do not present one-query smoke timings as percentiles |
+| `benchmark.md` | Historical legacy data separated from chatbot and F1–F12 decision-path evidence; current offline run and separate one-call provider smokes are recorded | Do not combine the offline decision benchmark, adapter smoke, and chatbot smoke into one result |
 | `ppt-outline.md`, `video-script.md` | Updated to decision/outcome-first narrative with SDK and chatbot boundaries | Produce/export actual files and test links |
 | `submission-checklist.md` | Owner/external blockers identified | Project ID, identity fields, repo visibility, upload links |
 | `provenance.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE` | Present | Verify final packaged distribution |

@@ -679,6 +679,8 @@ def test_redteam_adversarial_draft_refused_and_signed(api: Api) -> None:
     )
     assert response.status_code == 200, response.text
     data = response.json()
+    assert data["telemetry"]["provider"] == "redteam_probe"
+    assert data["telemetry"]["prompt_tokens"] == 0
     assert data["citation_gate_passed"] is False
     assert data["citation_gate_result"] == "REFUSED: UNGROUNDED_WAIVER_CLAIM"
     assert data["policy"]["final_action"] == "human_review"
@@ -701,16 +703,19 @@ def test_outcome_miss_attributes_and_updates_source_reliability(api: Api) -> Non
     assert out.status_code == 200, out.text
     body = out.json()
     assert body["success"] is False
-    assert body["attribution"]["reason"] in ("conflict", "stale", "ablation")
-    assert body["attribution"]["attributed_node"] is not None
+    assert body["attribution"]["reason"] == "conflict"
+    attributed_node = body["attribution"]["attributed_node"]
+    assert attributed_node is not None
 
     exported = api.client.get(f"/api/v1/trace/{trace_id}.json").json()
-    assert exported["outcome"]["attributed_node"] == body["attribution"]["attributed_node"]
+    assert exported["outcome"]["attributed_node"] == attributed_node
+    evidence = {item["id"]: item for item in exported["evidence"]}
+    blamed = evidence[attributed_node]
+    assert blamed["trust_tier"] in (3, 4)
+    assert blamed["is_verified"] is False
 
     cal = api.client.get("/api/v1/calibration").json()
-    assert "source_reliability" in cal
-    if body["attribution"]["reason"] == "conflict":
-        assert len(cal["source_reliability"]) >= 1
+    assert cal["source_reliability"][blamed["source"]] == 0.9
 
 
 def test_run_returns_spans_and_workbench_routes(api: Api) -> None:

@@ -114,11 +114,11 @@ After the real outcome is known (paid / promise broken / dispute upheld), record
 **Acceptance:** feeding Meera's morning payment visibly moves her persona bucket's confidence up on the calibration table.
 
 ### 6.8 F8 — Error attribution (~40 lines)
-When an outcome misses the prediction: (a) a node already in `conflicts[]` from an unverified Tier-3/4 source gets primary blame; (b) a node older than its freshness TTL is tagged `STALE_SIGNAL`; (c) otherwise a 1-pass counterfactual ablation on the rule-based scorer — flip each rule input, name the single input whose change shifts the prediction most toward the actual outcome. Log `attributed_node` and decrement that source's reliability weight.
+When an outcome misses the prediction: (a) a conflicting evidence node from an unverified Tier-3/4 source gets priority; (b) otherwise, a node older than its field freshness TTL is tagged `STALE_SIGNAL`; (c) otherwise, perform one-pass counterfactual ablation on the deterministic scorer and choose the input whose neutralization shifts the prediction most toward the actual outcome. Resolve ties deterministically. Log `attributed_node` and the reason. Source reliability is derived from verified signed outcome events for the attributed evidence source; scorer-input attributions do not identify or penalize a source. Attribution is a heuristic, not causal proof.
 **Acceptance:** a wrong prediction names one `attributed_node` in its trace.
 
 ### 6.9 F9 — Citation gate + message drafting
-Ollama `qwen2.5:1.5b` in JSON mode returns `{message_text, cited_rule_ids, reasoning_summary}`. Then two deterministic checks before any message leaves: (a) every cited ID must be a non-empty subset of the rule IDs RAG actually retrieved for that turn; (b) regex-scan for unauthorized financial commitments (`waive|waiver|forgive|zero interest|settle for \d+%`) unless a Tier-1 `approved_waiver_token` exists in the evidence graph. Fail either → hard-refuse, log `CITATION_GATE_REFUSED`, fall back to a pre-approved compliant template.
+Groq is the selected online provider for the SNH-AI-05 draft path (`GROQ_API_KEY`; optional model override `TRUSTCHAIN_CLOUD_MODEL`). In JSON mode it returns `{message_text, cited_rule_ids, reasoning_summary}`. The selected provider is configurable with `TRUSTCHAIN_LLM_PROVIDER`; Ollama remains an optional local provider. Before any message leaves, deterministic checks require (a) every cited ID to be a non-empty subset of the rule IDs RAG actually retrieved for that turn and (b) no unauthorized financial commitment (including `waive|waiver|forgive|zero interest` (including “interest rate will be zero percent”), `settle for 30%`, numeric or worded percentages such as `30 percent` / `thirty percent` / `per cent`, reducing or offering/applying/giving/granting a percentage reduction or discount, or accepting a stated percentage of the balance/amount/dues/principal) unless a Tier-1 `approved_waiver_token` exists in the evidence graph. Fail either → hard-refuse, log `CITATION_GATE_REFUSED`, and use the pre-approved compliant template; waiver claims route to human review. Provider/model and provider-reported token usage are recorded; missing usage remains unavailable, not zero. Provider failure uses the deterministic template without changing the deterministic decision. External-provider requests may contain synthetic case summaries and retrieved public rule text; never send real borrower data.
 **Acceptance:** a 30% waiver request gets `REFUSED: UNGROUNDED_WAIVER_CLAIM` in < 2 ms of gate time, routed to a human credit officer.
 
 ### 6.10 F10 — Trace viewer (the entire frontend)
@@ -126,11 +126,11 @@ One static HTML page served by FastAPI. A timeline, in order: decision → evide
 **Acceptance:** a judge follows the whole Meera story on one screen without explanation.
 
 ### 6.11 F11 — Demo data
-`scripts/seed.py` generates: 50 base cases + 3 hand-built demo cases (clean / conflict / night-call Meera) + 20 replay cases with KNOWN outcomes (paid / no response / promise broken / dispute upheld) across borrower personas. All labelled clearly as a synthetic test set. No real bank data anywhere.
+`scripts/seed.py` generates 50 base cases + 9 hand-built synthetic fixtures (clean, conflict, after-hours, insurance, waiver, drift, settlement-lag, distress, and consent cases) + 20 replay cases with synthetic known outcomes (paid / no response / promise broken / dispute upheld) across personas. All are labelled synthetic; no real borrower or bank data is used.
 **Acceptance:** `seed` builds all of it; the 20-case replay produces a non-empty calibration table.
 
 ### 6.12 F12 — Benchmark, delivery, tests
-`scripts/bench_scenarios.py` logs exact tokens (Ollama response), per-stage `time.perf_counter()`, and `psutil` RSS across 3 scenarios: (1) 9 PM block — no LLM, expect ~0.18 s; (2) morning nudge — expect ~4 s; (3) conflict + waiver — expect ~4.7 s. Cap `max_tokens` so worst case stays under 6 s. `demo.sh` runs the whole golden path in one command. README in plain words: the loop, run in 3 commands, honest claims, and the line "100% built 2–6 Dec 2026 in this repo." 6 tests: conflict flagged, night call blocked, waiver refused, trace exports + verifies, tamper turns ledger red, outcome moves confidence.
+`scripts/bench_scenarios.py` records provider/model, provider-reported token usage, measured request and per-stage timings, and TrustChain server RSS when the process can be identified. Run three synthetic scenarios: (1) after-hours policy block with no LLM call; (2) morning nudge through Groq when configured; (3) conflict + waiver/gate path. Do not pre-fill expected latency, token, or memory values. Bound generated output with a provider-supported token limit; hosted-provider memory is unavailable. `demo.sh` runs the synthetic golden path. Focused tests cover conflict, policy block, refusal, trace export/integrity, tamper detection, outcome calibration, attribution precedence, and provider usage/fallback.
 **Acceptance:** real measured numbers go into the PPT (no modelled numbers survive); `demo.sh` runs end to end; `pytest` passes.
 
 ## 7. System architecture
@@ -153,7 +153,7 @@ One static HTML page served by FastAPI. A timeline, in order: decision → evide
 | Policy mask | Deterministic rules |
 | Audit ledger | HMAC-SHA256 hash chain + `head_hash` anchor (key from env var) |
 | RAG / rules | Hybrid retrieval over `data/rbi_guidelines.json` (26 verified RBI rules): FastEmbed dense + `bm25s` sparse + reciprocal rank fusion; FlashRank cross-encoder + deterministic policy reranker; keyword fallback if a model download fails |
-| LLM | Ollama + `qwen2.5:1.5b`, JSON mode (primary); llama-cpp-python + GBNF (fallback); deterministic templates (last fallback) |
+| LLM | Groq is the selected online provider; optional local Ollama; deterministic template fallback. Provider preference is controlled by `TRUSTCHAIN_LLM_PROVIDER`; `TRUSTCHAIN_CLOUD_MODEL` overrides the online model. The LLM drafts text only and never decides or scores. |
 | Frontend | One static HTML file served by FastAPI |
 | Tests | pytest, 6 core tests + retrieval tests |
 | Repo | New public GitHub repo `trustchain-ai`, fresh commits 2–6 Dec |
@@ -222,7 +222,7 @@ The five-repository comparison recorded in the legacy decision-engine survey app
 
 ## 12. Originality and disclosure
 
-100% built 2–6 Dec 2026 in the `trustchain-ai` repo — no prior codebase reused, no disclosure of reused foundation needed. AI tools (coding agent) used with disclosure; the builder can explain every implementation. Third-party tech disclosed on the PPT's AI checklist: model (Qwen2.5-1.5B), provider (Ollama, local), dataset (synthetic, labelled), RAG (FastEmbed over verified RBI rules), no fine-tuning.
+100% built 2–6 Dec 2026 in the `trustchain-ai` repo — no prior codebase reused, no disclosure of reused foundation needed. AI tools (coding agent) used with disclosure; the builder can explain every implementation. The PPT AI checklist must name only the provider/model active in the final recording. Groq is the selected online provider for F9; Ollama is optional local. Identify the public RBI rule corpus and synthetic demo inputs separately; no fine-tuning is claimed. Keep the direct provider-adapter smoke distinct from the separate chatbot call and from end-to-end F9 verification.
 
 ## 13. Grading (official SNH rules, verified live 2 Dec 2026)
 
@@ -259,8 +259,9 @@ Technical Implementation **25%**, Innovation & Originality **20%**, Problem Solv
 | 2 Dec 02:01 | **RecoverIQ dropped; fresh slate** | Cleaner originality, simpler build (no monorepo trim); costs ~1 day of reused code. |
 | 2 Dec 02:01 | Rule-based scorer, not LightGBM | Training on synthetic data is fake ML; transparent rules are defensible. |
 | 2 Dec 02:01 | SQLite via stdlib `sqlite3`, no ORM | Schema is 6 tables; an ORM costs more time than it saves. |
-| 2 Dec 02:01 | Ollama primary (30-min box); llama.cpp+GBNF fallback; templates last | Gate enforces citations, not the grammar; Ollama installs fastest on Windows. |
+| 2 Dec 02:01 | Ollama primary (30-min box); llama.cpp+GBNF fallback; templates last | Initial provider plan; superseded by the 5 Dec provider direction below. |
 | 2 Dec 02:01 | HMAC-SHA256 chain, key from env | Per the research; fresh slate has no SHA-256 constraint to keep. |
+| 5 Dec | Groq selected online for F9; Ollama optional local; deterministic template fallback | Provider direction aligned with the implemented configuration. The direct adapter smoke is not full end-to-end F9 verification. |
 | 2 Dec 02:01 | Rule ID corrected: `454Y(4)` not `454Y(1)` | Verified against the primary RBI circular text. |
 | 2 Dec 02:05 | Original demo domain is loan recovery | Retained as a synthetic example and compatibility surface; not the generic product's required domain. |
 | 3 Dec | Product direction is domain-agnostic AI trace debugger | Explicit passive SDK capture, recorded interactive replay, integrity verification, local/self-hosted default, and optional consented narration; see `docs/adr/0001-domain-agnostic-debug-traces.md`. Existing decision and agent-run contracts remain unchanged. |

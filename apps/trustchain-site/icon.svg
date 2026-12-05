@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#18332a"/>
-  <path d="M8 8.5 16 16l8-7.5M8 23.5 16 16l8 7.5" fill="none" stroke="#a9d59a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <g fill="#a9d59a"><circle cx="8" cy="8.5" r="2.7"/><circle cx="8" cy="23.5" r="2.7"/><circle cx="24" cy="8.5" r="2.7"/><circle cx="24" cy="23.5" r="2.7"/><circle cx="16" cy="16" r="3.1"/></g>
+  <rect width="32" height="32" rx="7" fill="#1a3a3a"/>
+  <svg x="4" y="4" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a4d4c5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-workflow preview-icon">
+    <rect width="8" height="8" x="3" y="3" rx="2"/>
+    <path d="M7 11v4a2 2 0 0 0 2 2h4"/>
+    <rect width="8" height="8" x="13" y="13" rx="2"/>
+  </svg>
 </svg>

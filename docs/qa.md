@@ -16,7 +16,7 @@ It is a fictional, local reference app over the public RBI text. It demonstrates
 
 ## 4. Which pipeline stages actually ran?
 
-The 5 Dec isolated two-process run used BM25-only retrieval and the retrieval fallback, then verified a seven-event parent-linked metadata-only trace from a locally built Python SDK wheel. Dense retrieval and reranking were disabled for this offline check; Ollama was unavailable, so live generation did not run. A separate one-query probe previously ran BM25 plus FlashRank. Check current `retrieval_mode` and per-stage status in the app rather than assuming every optional stage ran.
+The 5 Dec offline two-process run used BM25-only retrieval and retrieval fallback, then verified a seven-event parent-linked metadata-only trace from a locally built Python SDK wheel. Dense retrieval and reranking were disabled for that run. A separate one-turn Groq chatbot smoke is also recorded, as is a single direct decision-provider adapter smoke; neither is a quality benchmark, and neither verifies the full F9 decision endpoint. Check the active `retrieval_mode`, provider, and per-stage status before narrating a live run.
 
 ## 5. Are tokens, latency, or quality scores invented?
 

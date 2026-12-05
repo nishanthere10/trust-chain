@@ -1,6 +1,6 @@
 # TrustChain AI — Exact Tech Stack (Phase A: Hackathon 2–6 Dec 2026)
 
-**Status:** Legacy decision-engine stack remains locked for the hackathon. The approved generic debugger is an additive local/self-hosted extension; see `adr/0001-domain-agnostic-debug-traces.md`.
+**Status:** This document records the legacy Phase A implementation stack. Current F9 provider selection is Groq online by default, with optional local Ollama and deterministic fallback; see the PRD §§6.9–7 and the current configuration below. The generic debugger is an additive local/self-hosted extension; see `adr/0001-domain-agnostic-debug-traces.md`.
 
 **Authority:** Implements `../requirements/01-prd.md` §7 and `../requirements/02-agent-prompt.md` "Stack". PRD wins on conflict.
 
@@ -23,7 +23,7 @@
 | Policy mask | **Deterministic Python** (`app/domain/mask.py`) | Pure functions + DB reads. No LLM. |
 | Audit ledgers | Legacy HMAC-SHA256 decision/agent chains plus isolated generic debug-trace chain (`app/domain/debug_trace.py`) | Key from `TRUSTCHAIN_HMAC_KEY`; generic trace uses a separate schema/domain tag and state-bound head anchor. |
 | Retrieval / RAG | **FastEmbed + bm25s + NumPy cosine + RRF** | Dense: `BAAI/bge-small-en-v1.5` (384-d). Sparse: `bm25s.BM25`. Fusion: RRF k=60. **FlashRank + policy reranker are V2 (deferred).** |
-| LLM runtime | **Ollama**, model `qwen2.5:1.5b`, JSON mode | Local `http://127.0.0.1:11434`. Never cloud. |
+| LLM runtime | **Groq online provider selected by default**; optional local Ollama; deterministic template fallback | F9 is text drafting only. `TRUSTCHAIN_LLM_PROVIDER` selects the provider and `TRUSTCHAIN_CLOUD_MODEL` overrides the online model. Groq sends synthetic case summaries and retrieved public rule text externally; never use real borrower data. |
 | LLM HTTP client | **stdlib `urllib.request`** | Keeps runtime deps to the PRD list; `httpx` is dev-only. |
 | Frontend | **One static HTML file** (`app/static/viewer.html`) | Vanilla JS + inline CSS. No React/Vue/Svelte, no build step, no CDN. Visual system: `DESIGN.md`, adapted in `frontend-design.md`. |
 | Tests | **pytest** + FastAPI `TestClient` | One file `tests/test_trustchain.py`. 6 core tests + retrieval tests. |
@@ -97,14 +97,14 @@ Rationale: every one of these either duplicates a stdlib/FastAPI capability, add
 
 | Item | Value |
 |---|---|
-| Runtime | Ollama at `http://127.0.0.1:11434` |
-| Model | `qwen2.5:1.5b` (primary); deterministic template fallback if Ollama unavailable |
+| Runtime | Groq online by default when configured; local Ollama is optional |
+| Model | Selected from provider configuration; the observed Groq smoke used `qwen/qwen3.8-27b`. Deterministic template fallback remains available. |
 | Mode | JSON mode (`format: "json"`), schema derived from Pydantic `CitationGateOutput` |
 | Deterministic options | `temperature=0`, `seed=42`, `num_predict=80`, `top_p=0.9` |
 | Timeout | 20 s connect + 20 s read |
 | Output contract | exactly `{"message_text": str, "cited_rule_ids": [str], "reasoning_summary": str}` |
 | Citation gate | (1) every `cited_rule_id` ∈ retrieved rule IDs for this turn; (2) regex `waive|waiver|forgive|zero interest|settle for \d+%` refused unless Tier-1 `approved_waiver_token` in evidence |
-| Fallback | Deterministic template (pre-approved compliant message) if Ollama fails or gate refuses |
+| Fallback | Deterministic template if the selected provider fails or the citation/commitment gate refuses |
 
 ---
 
@@ -188,14 +188,14 @@ bash demo.sh              # seed → clean → conflict → 21:00 block → tamp
 |---|---|---|
 | T1 | Python **3.12**, not the host's 3.13 | PRD pins 3.12; avoids pre-release typing/`asyncio` drift. |
 | T2 | `sqlite3` stdlib, no ORM | 6 tables; an ORM costs more than it saves. |
-| T3 | Ollama over stdlib `urllib`, not `requests` | Keeps runtime deps to the PRD's five. |
+| T3 | Provider HTTP calls use stdlib `urllib`; Ollama remains an optional local provider | Keeps runtime dependencies minimal while supporting configured online and local providers. |
 | T4 | `httpx` dev-only | Required by `TestClient`, must not leak into runtime. |
 | T5 | No CDN / external assets in the viewer | The "nothing leaves the laptop" claim must be literally true. |
 | T6 | Deterministic LLM options (`temperature=0`, `seed=42`) | Reproducible demos; the gate, not sampling, is the safety layer. |
 | T7 | `BAAI/bge-small-en-v1.5` as the FastEmbed model | Smallest strong English model; CPU-friendly; 384-d. |
 | T8 | `demo.sh` is bash; Windows runs it via Git Bash/WSL | One command as the PRD requires; document the shell in README. |
 | T9 | Borrow `DESIGN.md` tokens, **not** Clay brand/assets | `DESIGN.md` is a third-party design analysis. No Clay logo, name, mascots, or commissioned 3D claymation; no flat-vector imitation. Cream/saturated-card language only. |
-| T10 | Ollama `format: "json"` first; schema object optional | PRD says JSON mode. A JSON schema is a tightening, not a new dependency. |
+| T10 | Provider response is validated against the structured draft schema; Ollama uses JSON mode | The deterministic citation/commitment gate remains authoritative regardless of provider. |
 | T11 | Verify the HMAC over the **stored** `payload_json` bytes | Re-serialising floats (`e2e_ms`) on read can change the bytes and break a valid chain. Hash what was written. |
 | T12 | Hybrid retrieval: `bm25s` + FastEmbed + RRF (Phase A); FlashRank + policy reranker (V2) | 26 rules need exact clause recall and semantic recall. Phase A ships RRF; V2 adds reranker after benchmark comparison. |
 | T13 | RAGAS is **dev-only** | Standard RAG metrics are useful evidence, but LLM-as-judge must never touch the decision path or the demo runtime. |

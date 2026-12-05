@@ -43,7 +43,13 @@ class DemoContractTests(unittest.TestCase):
             "policy_check": decision["policy"],
             "confidence": decision["confidence"],
             "reasoning_path": {"gate_result": "not_run"},
-            "telemetry": {"e2e_ms": 18.25},
+            "telemetry": {
+                "provider": "groq",
+                "model": "llama-test-model",
+                "prompt_tokens": 12,
+                "completion_tokens": 8,
+                "e2e_ms": 18.25,
+            },
             "integrity": {"verified": True},
         }
 
@@ -54,6 +60,10 @@ class DemoContractTests(unittest.TestCase):
         self.assertTrue(attrs["legacy_decision_hmac_verified"])
         self.assertFalse(attrs["citation_gate_passed"])
         self.assertEqual(attrs["citation_gate_result"], "not_run")
+        self.assertEqual(attrs["llm_provider"], "groq")
+        self.assertEqual(attrs["llm_model"], "llama-test-model")
+        self.assertEqual(attrs["llm_prompt_tokens"], 12)
+        self.assertEqual(attrs["llm_completion_tokens"], 8)
         self.assertNotIn("draft_message", attrs)
         self.assertNotIn("borrower_name", attrs)
 
@@ -66,6 +76,7 @@ class DemoContractTests(unittest.TestCase):
             "confidence": {"prior": 60, "posterior": 50, "final": 56, "band": "medium"},
             "spans": [
                 {"id": "conflicts", "name": "Conflict checks", "group": "deterministic", "status": "warn", "summary": "CONFLICTING", "duration_ms": 0.25},
+                {"id": "llm", "name": "LLM draft", "group": "ai", "status": "ok", "summary": "groq/model (12/8 tok)", "duration_ms": 9.0, "provider": "groq", "model": "model", "input_tokens": 12, "output_tokens": 8},
                 {"id": "gate", "name": "Citation gate", "group": "policy", "status": "skipped", "summary": "not_run", "duration_ms": 0.0},
             ],
         }
@@ -77,12 +88,14 @@ class DemoContractTests(unittest.TestCase):
             ApiResponse({}, 200, 42.5, "2026-12-02T10:00:00Z", "2026-12-02T10:00:00.042Z"),
         )
 
-        self.assertEqual([event["name"] for event in handle.events], ["Decision API result", "Conflict checks", "Citation gate"])
+        self.assertEqual([event["name"] for event in handle.events], ["Decision API result", "Conflict checks", "LLM draft", "Citation gate"])
         self.assertEqual(handle.events[1]["parent_event_id"], root_id)
         self.assertEqual(handle.events[1]["status"], "ok")
         self.assertEqual(handle.events[1]["attributes"]["decision_status"], "warn")
         self.assertEqual(handle.events[1]["duration_ms"], 0.25)
-        self.assertEqual(handle.events[2]["status"], "skipped")
+        self.assertEqual(handle.events[2]["attributes"]["provider"], "groq")
+        self.assertEqual(handle.events[2]["attributes"]["input_tokens"], 12)
+        self.assertEqual(handle.events[3]["status"], "skipped")
         self.assertEqual(handle.events[0]["attributes"]["legacy_decision_trace_id"], decision["trace_id"])
         self.assertEqual(handle.events[0]["attributes"]["decision_api_status"], 200)
 

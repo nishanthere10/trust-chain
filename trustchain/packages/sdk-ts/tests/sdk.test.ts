@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   GENESIS,
   anchorValue,
@@ -29,6 +29,7 @@ function makeTempDir(): string {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   while (tempDirs.length) {
     const dir = tempDirs.pop()!;
     rmSync(dir, { recursive: true, force: true });
@@ -272,6 +273,8 @@ describe("TrustChain TS SDK (Option A Hybrid)", () => {
   });
 
   it("enforces local RBI declarative masks, secret redaction, and shadow mode", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-02T08:30:00Z"));
     const dir = makeTempDir();
     const rbiPackPath = resolve(__dirname, "../../../server/packs/rbi_loan_recovery.json");
     const tcShadow = createTrustChain({

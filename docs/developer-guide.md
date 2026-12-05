@@ -2,7 +2,7 @@
 
 **TrustChain is a passive trace layer.** Your application still calls its own retriever, model, tools, and policy code; you add explicit trace/span calls around work you already perform. TrustChain records those events for inspection and **read-only replay**. It does not auto-instrument frameworks, call providers, rerun work, evaluate answer quality, or change application decisions.
 
-**Start here:** follow [Get started](getting-started.md) for local setup. The supported SDKs are **Python** and **TypeScript**. The event/API contract is in [`adr/0001-domain-agnostic-debug-traces.md`](adr/0001-domain-agnostic-debug-traces.md). The local reference integration is [`../apps/rbi-rag-chatbot/README.md`](../apps/rbi-rag-chatbot/README.md).
+**Start here:** follow [Get started](getting-started.md) for local setup. The supported SDKs are **Python** and **TypeScript**. Read the [trace event contract](adr/0001-domain-agnostic-debug-traces.md) before relying on stored fields. The [isolated RAG chatbot](../apps/rbi-rag-chatbot/README.md) is compatibility evidence; the [linked decision example](../examples/rbi-decision-agent/README.md) shows the explicit caller-side correlation used for the featured synthetic decision journey.
 
 ## 1. Start a local TrustChain server
 
@@ -14,11 +14,15 @@ uv sync
 uv run trustchain serve --host 127.0.0.1 --port 8000
 ```
 
-Open <http://127.0.0.1:8000/>. Generic traces do not require seeding the legacy examples. For non-loopback or reverse-proxy access, configure `TRUSTCHAIN_API_TOKEN`, restrict network access, and follow the auth guidance in the ADR. Use a secret generated locally through the environment; never put an HMAC key in source, trace metadata, or screenshots.
+Open <http://127.0.0.1:8000/>. Generic traces do not require seeding the legacy examples. With no trace records, the viewer starts at **Connect an app**. Once the server has received trace events, the default route opens the most recently active project workspace; the project selector is populated from observed trace records and scopes generic trace queries. The connection check performs a real, read-only request to the trace API: a success confirms viewer read access, not SDK write credentials, capture completeness, or that your app has sent an event. Trace counts describe loaded API results; they are not hidden project-wide aggregates.
+
+Decision, outcome, evaluation, source-provenance, and policy views remain unavailable for a generic project until it emits the required explicit, versioned semantic data. Generic span names and ordering are not interpreted as decisions, causal edges, evaluation scores, or policy rules. Existing domain-specific examples remain separate and visibly synthetic.
+
+For non-loopback or reverse-proxy access, configure `TRUSTCHAIN_API_TOKEN`, restrict network access, and follow the auth guidance in the ADR. Use a secret generated locally through the environment; never put an HMAC key in source, trace metadata, or screenshots.
 
 ## 2. Install the SDK from this checkout
 
-The SDKs are available in this repository. As checked on 4 Dec 2026, `npm view trustchain-ai version` returned registry 404; the **TypeScript package is not published under that public npm name**. **Public PyPI publication has not been checked.** Do not assume either package resolves from a public registry; use the checkout workflows below.
+The SDKs are available in this repository. The last recorded check, `npm view trustchain-ai version` on 4 Dec 2026, returned 404. Recheck before relying on a public npm install. **PyPI publication has not been verified.** Use the checkout workflows below unless registry availability has been confirmed.
 
 ### Python
 
@@ -97,7 +101,13 @@ console.log(capture.traceId, capture.captureStatus);
 
 `span()` returns the wrapped result and rethrows the same application error. Network writes are buffered until `flush()` or `finish()`. Capture failures fail open by default; use strict capture only if your host application intentionally wants telemetry failure to fail the request.
 
-## 4. Add your own metrics safely
+## 4. Link application decision semantics explicitly
+
+A generic SDK trace does not infer that an operation is a loan decision, policy result, or outcome. If your application needs those records joined, create the semantic link in application code and retain the identifiers separately. The [synthetic decision example](../examples/rbi-decision-agent/README.md) stores the actual decision ID in `legacy_decision_trace_id`; it is distinct from the generic SDK trace ID. This is a worked example, not automatic behavior for other apps.
+
+The example's outcome label is explicitly synthetic. Its signed ledger verifies stored integrity, not whether an outcome is true, who reported it, or whether the underlying instrumentation is complete.
+
+## 5. Add your own metrics safely
 
 TrustChain's generic event contract has common telemetry fields, not a universal set of AI-evaluation scores. Record **custom, measured values** under `attributes`, with clear names and units:
 
@@ -124,7 +134,7 @@ Guidelines:
 - Omit unavailable values; do not serialize a missing value as `0`. Numeric zero means the measurement was actually zero.
 - Do not put prompts, retrieved passages, answers, credentials, or personal data in attributes. Metadata-only mode omits event `input`/`output`, but developer-provided attributes are still data you choose to send.
 
-## 5. Metrics are not evaluations
+## 6. Metrics are not evaluations
 
 The viewer can present event order, status, measured duration/token telemetry, provider/model identifiers, and custom attributes. It does **not** currently compute generic RAG or answer-quality scores.
 
@@ -147,7 +157,7 @@ A practical metric set for an application is split by evidence type:
 
 Those platforms are references for a future evaluation workflow, not a feature-equivalence claim. TrustChain currently provides explicit trace capture, read-only replay, integrity verification, and developer-defined attributes; it does not provide their dataset management, experiment runner, online evaluators, judge, score analytics, or regression dashboard. Do not add a quality number to a trace unless its definition, provenance, and evaluation evidence are recorded.
 
-## 6. Capture privacy, integrity, and replay
+## 7. Capture privacy, integrity, and replay
 
 - **`metadata_only` is the default.** Content capture requires explicit `opt_in`; known secret-like keys and common bearer/API-key strings are redacted before persistence. This is not comprehensive PII detection.
 - The SDK sends data only to the TrustChain endpoint you configure; it makes no LLM/provider calls.
@@ -155,8 +165,8 @@ Those platforms are references for a future evaluation workflow, not a feature-e
 - Playback is read-only and never reruns a model, tool, or policy.
 - The service is a local/self-hosted, single-operator MVP, not a multi-tenant authorization boundary. See the [threat model](threat-model.md).
 
-## 7. RBI RAG chatbot reference
+## 8. RBI RAG chatbot reference
 
-The isolated [`apps/rbi-rag-chatbot/`](../apps/rbi-rag-chatbot/) app is a fictional local showcase, not a required SDK dependency. Its available stages can include BM25, optional FastEmbed dense retrieval, RRF, optional FlashRank reranking, context assembly, and optional Ollama generation. Optional stages can be absent and must be read from the response's `retrieval_mode`, `stage_methods`, and nullable metrics—not inferred from the diagram. The app sends stage metadata and measured values through the Python SDK; prompts, passage text, and answers are not sent by default.
+The isolated [`apps/rbi-rag-chatbot/`](../apps/rbi-rag-chatbot/) app is a fictional local RAG showcase, not a required SDK dependency. It supports Groq cloud generation, local Ollama, or retrieval-only fallback (`RBI_CHATBOT_PROVIDER=auto|groq|ollama`). Its available stages can include BM25, optional FastEmbed dense retrieval, RRF, optional FlashRank reranking, context assembly, and generation. Optional stages are read from `retrieval_mode`, `stage_methods`, stage reasons, and nullable metrics—not inferred from the diagram. The app sends only stage metadata and measured values to the Python SDK; prompts, passage text, answers, and provider credentials are not sent to TrustChain by default.
 
-Follow its README for setup and current machine-specific model availability. The current validation did not establish a live Ollama generation path or dense retrieval; do not present those as measured until you rerun them locally.
+When Groq is selected, the question, recent history, and retrieved public passages are sent to the external provider. Use synthetic inputs only. The latest isolated verification intentionally forced Ollama unavailable and Groq off, so it proved retrieval fallback, metadata-only traces, browser integration, and integrity—not a live model response or chatbot quality. Provider usage remains null unless returned by the provider. See the chatbot README and benchmark notes for setup and exact evidence.

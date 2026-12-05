@@ -35,6 +35,7 @@ def record_pipeline(
     timings = retrieval["stage_durations_ms"]
     counts = retrieval["candidate_counts"]
     methods = retrieval.get("stage_methods", {})
+    stage_reasons = retrieval.get("stage_reasons", {})
     trace.record(
         event_id=root_event_id,
         kind="application",
@@ -65,6 +66,7 @@ def record_pipeline(
                 "retrieval_mode": retrieval["mode"],
                 "method": methods.get(stage) or methods.get("fusion"),
                 "candidate_count": counts.get(count_for[stage], 0),
+                "not_run_reason": stage_reasons.get(stage) if duration is None else None,
             },
         )
     trace.record(
@@ -72,14 +74,21 @@ def record_pipeline(
         name="context_assembly",
         parent_event_id=root_event_id,
         status="ok" if counts["reranked"] else "skipped",
-        attributes={"context_document_count": counts["reranked"]},
+        attributes={
+            "context_document_count": counts["reranked"],
+            "not_run_reason": "no_retrieved_passages" if not counts["reranked"] else None,
+        },
     )
     trace.record(
         kind="model" if generation.provider else "generation",
         name="answer_generation",
         parent_event_id=root_event_id,
-        status="ok" if generation.status not in ("no_context",) else "skipped",
-        duration_ms=generation.duration_ms,
+        status="ok" if generation.provider else "skipped",
+        duration_ms=(
+            generation.duration_ms
+            if generation.provider and len(generation.provider_attempts) == 1
+            else None
+        ),
         provider=generation.provider,
         model=generation.model,
         input_tokens=generation.input_tokens,
@@ -87,5 +96,9 @@ def record_pipeline(
         attributes={
             "generation_status": generation.status,
             "citation_check": generation.citation_check,
+            "fallback_reason": generation.fallback_reason,
+            "provider_attempts": list(generation.provider_attempts),
+            "provider_attempt_ms": generation.duration_ms,
+            "not_run_reason": generation.fallback_reason if not generation.provider else None,
         },
     )

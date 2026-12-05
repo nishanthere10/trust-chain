@@ -17,6 +17,7 @@ from typing import Any
 from pydantic import BaseModel
 
 DEFAULT_OLLAMA_MODEL = os.environ.get("TRUSTCHAIN_OLLAMA_MODEL", "qwen2.5:1.5b")
+
 OLLAMA_URL = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
 
 
@@ -33,10 +34,21 @@ class DraftOutput(BaseModel):
 @dataclass
 class DraftResponse:
     draft: DraftOutput
-    prompt_tokens: int
-    completion_tokens: int
+    prompt_tokens: int | None
+    completion_tokens: int | None
     model: str
     provider: str = "unknown"
+
+
+def _usage_count(usage: dict[str, Any], field: str) -> int | None:
+    if not isinstance(usage, dict):
+        return None
+    value = usage.get(field)
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+        return value
+    if isinstance(value, str) and value.isdecimal():
+        return int(value)
+    return None
 
 
 def strip_json_fences(raw: str) -> str:
@@ -90,8 +102,12 @@ def resolve_cloud_provider(
             "gpt-4o-mini",
         ),
     ]
-    if preferred_provider:
+    if preferred_provider is None:
+        preferred_provider = os.environ.get("TRUSTCHAIN_LLM_PROVIDER", "groq").strip().lower()
+    if preferred_provider != "ollama":
         candidates = sorted(candidates, key=lambda c: 0 if c[0] == preferred_provider else 1)
+    else:
+        candidates = []
 
     for kind, env_var, base_url, default_model in candidates:
         key = os.environ.get(env_var, "").strip()
@@ -175,8 +191,8 @@ def _call_cloud(
         try:
             text = data["candidates"][0]["content"]["parts"][0]["text"]
             usage = data.get("usageMetadata", {})
-            in_tok = int(usage.get("promptTokenCount", 0))
-            out_tok = int(usage.get("candidatesTokenCount", 0))
+            in_tok = _usage_count(usage, "promptTokenCount")
+            out_tok = _usage_count(usage, "candidatesTokenCount")
         except (KeyError, IndexError, TypeError) as exc:
             raise ProviderUnavailable(f"Unexpected Gemini payload: {exc}") from exc
     elif kind == "anthropic":
@@ -194,8 +210,8 @@ def _call_cloud(
         try:
             text = data["content"][0]["text"]
             usage = data.get("usage", {})
-            in_tok = int(usage.get("input_tokens", 0))
-            out_tok = int(usage.get("output_tokens", 0))
+            in_tok = _usage_count(usage, "input_tokens")
+            out_tok = _usage_count(usage, "output_tokens")
         except (KeyError, IndexError, TypeError) as exc:
             raise ProviderUnavailable(f"Unexpected Anthropic payload: {exc}") from exc
     else:
@@ -205,6 +221,7 @@ def _call_cloud(
             {
                 "model": model,
                 "temperature": 0,
+                "max_tokens": 160,
                 "response_format": {"type": "json_object"},
                 "messages": [{"role": "user", "content": prompt}],
             },
@@ -213,8 +230,8 @@ def _call_cloud(
         try:
             text = data["choices"][0]["message"]["content"]
             usage = data.get("usage", {})
-            in_tok = int(usage.get("prompt_tokens", 0))
-            out_tok = int(usage.get("completion_tokens", 0))
+            in_tok = _usage_count(usage, "prompt_tokens")
+            out_tok = _usage_count(usage, "completion_tokens")
         except (KeyError, IndexError, TypeError) as exc:
             raise ProviderUnavailable(f"Unexpected OpenAI-compatible payload: {exc}") from exc
 
@@ -251,8 +268,8 @@ def _call_ollama(prompt: str, model: str = DEFAULT_OLLAMA_MODEL) -> DraftRespons
 
     return DraftResponse(
         draft=parsed,
-        prompt_tokens=int(data.get("prompt_eval_count", 0)),
-        completion_tokens=int(data.get("eval_count", 0)),
+        prompt_tokens=_usage_count(data, "prompt_eval_count"),
+        completion_tokens=_usage_count(data, "eval_count"),
         model=model,
         provider="ollama",
     )

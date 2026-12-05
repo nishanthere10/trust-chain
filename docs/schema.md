@@ -330,17 +330,19 @@ The PRD calls this the "7-key trace"; literally it is **7 signed sections + a 4-
   "policy_check": {"proposed_action": "", "blocked": false, "final_action": "", "rule_ids": [], "citation_gate_passed": true},
   "reasoning_path": {"scorer_reason_codes": [], "llm_summary": "", "cited_rules": [], "gate_result": "not_run", "refusal_rule_ids": [], "retrieval": {"mode": "hybrid_rrf_flashrank_policy", "sparse_top": [], "dense_top": [], "fused_top": [], "reranked_top": [], "scores": {}}},
   "outcome": {"predicted": "", "actual": null, "brier_error": null, "attributed_node": null},
-  "telemetry": {"model": "", "prompt_tokens": 0, "completion_tokens": 0, "e2e_ms": 0},
+  "telemetry": {"provider": "deterministic_template", "model": "deterministic_template", "prompt_tokens": 0, "completion_tokens": 0, "e2e_ms": 0},
   "integrity": {"prev_hash": "", "hmac_sha256": "", "verified": true}
 }
 ```
+
+The values in this shape example are structural placeholders, not benchmark results. Provider token counts are provider-reported: missing usage is `null`; `0` means no provider call occurred. `provider` names the actual selected/attempted provider and `model` names the model that produced the draft (or `deterministic_template` when no draft model produced one).
 
 - A `conflicts[]` entry is `{id, type, flag, nodes, tier_delta, severity, resolution, penalty}` — `type` is the semantic pair (e.g. `ledger_vs_note`, `balance_delta`) and `flag` is the check result (`CONFLICTING`, `PENDING_SETTLEMENT`, `MINOR_DRIFT`, `BALANCE_MISMATCH`, `DISTRESS_OVERRIDE`). The PRD uses both names; keeping both avoids overloading one field. `tier_delta` is the absolute tier gap between the conflict nodes; `severity` is `hard` or `soft` from the D2 predicate. Both are derived and stored for audit, never trusted over `route`.
 - `reasoning_path.gate_result` is `not_run` (mask blocked, no LLM), `passed`, `REFUSED: UNGROUNDED_WAIVER_CLAIM`, or `REFUSED: UNGROUNDED_RULE_ID`. `refusal_rule_ids` holds `INTERNAL/WAIVER_AUTHORIZATION_REQUIRED` when the gate blocks an unapproved waiver draft. This is an internal demo control, not an RBI citation, and is signed with the trace. The gate checks whether a cited ID was retrieved; it does not prove that the retrieved clause semantically supports every statement in the draft.
 - `reasoning_path.retrieval` is an optional additive subkey holding the hybrid retrieval evidence (`mode`, `sparse_top`, `dense_top`, `fused_top`, `reranked_top`, `scores`). It is signed with `reasoning_path` and never changes routing.
 - `payload_json` = the object above **minus** `integrity` and `outcome`.
 - RBI citations in `rule_ids`, `cited_rules`, and retrieval lists use the canonical corpus form `RBI/2026-27/223:<clause>`. `rule_ids` and `refusal_rule_ids` may also contain explicitly namespaced `INTERNAL/...` controls; these are product policies, never RBI citations. Short clause names in prose are shorthand only.
-- `GET /api/v1/trace/{id}.json` merges decision integrity, outcome values from the signed event when present (otherwise the legacy projection), outcome-integrity status, and `confidence.final` (computed, not signed) at read time.
+- `GET /api/v1/trace/{id}.json` merges decision integrity, outcome values and attribution reason from the signed event when present (otherwise the legacy projection), outcome-integrity status, and `confidence.final` (computed, not signed) at read time.
 - `evidence[]` is a **snapshot** taken at decision time, not a live join. Editing `evidence_items` afterwards does not invalidate the trace; editing `traces.payload_json` does.
 - `outcome.brier_error` is `null` until an outcome is recorded. Top-level `integrity.verified` reflects only the signed decision block; `outcome.integrity` is separate. Legacy outcome rows display as unverified and do not contribute to calibration.
 

@@ -47,7 +47,7 @@ console.log(answer, capture.traceId, capture.captureStatus);
 
 `span()` returns the wrapped function's value and rethrows the same application error. Network writes are buffered until `flush()` or `finish()`; capture failures are fail-open by default and reported in the result. Set `strictCapture: true` only when capture failure should fail the host operation. `finish()` is terminal for that trace handle. Known secret-like fields and common API-key/bearer strings are redacted before buffering; this is not comprehensive PII detection. The API token is sent as a bearer header and is never persisted by the SDK.
 
-Open the TrustChain viewer at `http://127.0.0.1:8000/` to inspect recorded traces; the default page is Traces, and **Connect an app** shows this setup flow. If the server requires a token, enter it in the viewer for the current session or configure the app’s bearer token in its environment.
+Open the TrustChain viewer at `http://127.0.0.1:8000/`. With no generic traces, it opens **Connect an app**; after events arrive, it opens the latest recorded project workspace. The connection check confirms viewer read access only, not SDK write credentials. If the server requires a token, enter it in the viewer for the current session or configure the app’s bearer token in its environment.
 
 The passive `startTrace()` path is separate from the policy-enforcing `startRun()` APIs below.
 

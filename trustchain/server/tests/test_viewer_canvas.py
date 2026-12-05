@@ -10,9 +10,10 @@ the canvas honest and accessible:
 - the flow pulse is killed under prefers-reduced-motion.
 """
 
+from fastapi.testclient import TestClient
+
 import app.db as app_db
 import app.main as app_main
-from fastapi.testclient import TestClient
 
 TEST_KEY = "0123456789abcdef0123456789abcdef"
 
@@ -103,7 +104,7 @@ def test_focus_mode_chrome_pins_synthetic_badge(tmp_path, monkeypatch, rag_index
 def test_generic_trace_explorer_contract(tmp_path, monkeypatch, rag_index) -> None:
     html = _viewer_html(tmp_path, monkeypatch, rag_index)
     assert 'id="view-traces"' in html
-    assert '<h1 class="hero-title">Recorded traces</h1>' in html
+    assert '<h1>Traces</h1>' in html
     assert 'data-view="traces"' in html
     assert "buildDebugTraceFlow" in html
     assert "loadDebugTraceList" in html
@@ -112,21 +113,20 @@ def test_generic_trace_explorer_contract(tmp_path, monkeypatch, rag_index) -> No
     assert "debug-next-error" in html
     assert "debug-events-more" in html
     assert "/api/v1/debug/traces/" in html
-    assert "Playback changes this view only" in html
-    assert "it never reruns a model, tool, or policy" in html
-    assert "Integrity cannot prove every app event was instrumented" in html
+    assert "Read-only replay" in html
+    assert "without re-running models or tools" in html
     assert 'q.set("trace", selectedDebugTraceId)' in html
     assert 'id="debug-api-token"' in html
     assert 'id="debug-app-filter"' in html
     assert 'aria-describedby="debug-app-filter-help"' in html
-    assert 'const visibleItems=debugTraceItems.filter' in html
+    assert 'const visibleItems=visibleDebugTraceItems()' in html
     assert 'q.set("app", app)' in html
-    assert "No loaded traces match this app" in html
+    assert "No loaded traces match these filters" in html
 
 
 def test_canonical_rule_lookup_is_read_only(tmp_path, monkeypatch, rag_index) -> None:
     html = _viewer_html(tmp_path, monkeypatch, rag_index)
-    assert "read-only view of the canonical RBI corpus" in html
+    assert "Read-only canonical rule index" in html
     assert 'id="ingest-rule-form"' not in html
     assert '/api/v1/rules/ingest' not in html
 
@@ -149,17 +149,21 @@ def test_generic_first_navigation_preserves_example_routes(tmp_path, monkeypatch
     html = _viewer_html(tmp_path, monkeypatch, rag_index)
     workspace = html.split('<nav class="sb-nav" aria-label="Workspace">', 1)[1].split("</nav>", 1)[0]
 
-    assert workspace.index('data-view="traces"') < workspace.index('data-view="connect"')
-    assert 'class="sb-item active" data-view="traces"' in workspace
-    assert 'class="view active" id="view-traces"' in html
-    assert 'data-view="workbench"' not in workspace
-    assert '<details class="sb-disclosure" id="examples-nav">' in html
-    assert 'id="examples-nav" open' not in html
+    assert (
+        workspace.index('data-view="overview"')
+        < workspace.index('data-view="traces"')
+        < workspace.index('data-view="workbench"')
+        < workspace.index('data-view="runs"')
+        < workspace.index('data-view="calibration"')
+        < workspace.index('data-view="connect"')
+    )
+    assert 'class="sb-item active" data-view="overview"' in workspace
+    assert 'class="view active" id="view-overview"' in html
+    assert 'sidebar.querySelector(\'.sb-item[aria-current="page"]\')?.focus()' in html
+    assert 'id="examples-nav"' not in html
     for view in ("workbench", "runs", "calibration", "analytics", "kuzu", "corpus", "ledger"):
-        assert f'data-view="{view}"' in html
         assert f'id="view-{view}"' in html
-    assert 'id="case-list"' in html
-    assert 'id="edge-list"' in html
+    assert 'id="case-select"' in html
 
 
 def test_generic_root_default_and_legacy_route_contract(tmp_path, monkeypatch, rag_index) -> None:
@@ -180,19 +184,46 @@ def test_generic_root_default_and_legacy_route_contract(tmp_path, monkeypatch, r
 def test_connect_guidance_matches_supported_sdk_surface(tmp_path, monkeypatch, rag_index) -> None:
     html = _viewer_html(tmp_path, monkeypatch, rag_index)
     assert 'id="view-connect"' in html
-    assert "Registry publication is not verified" in html
     assert "npm run build" in html
     assert 'npm install /path/to/checkout/trustchain/packages/sdk-ts' in html
     assert 'import { createTrustChain } from "trustchain-ai"' in html
     assert 'tc.startTrace()' in html
-    assert 'await trace.finish()' in html
+    assert 'const capture = await trace.finish()' in html
     assert 'pip install ./trustchain/packages/sdk-py' in html
     assert 'from trustchain_debug import DebugTraceClient' in html
     assert 'trace = traces.start_trace()' in html
-    assert 'trace.finish()' in html
-    assert "does not discover or instrument frameworks automatically" in html
-    assert "metadata-only" in html
+    assert 'capture = trace.finish()' in html
+    assert "Metadata-only capture" in html
     assert "redacted before persistence" in html
+
+
+def test_product_first_workspace_uses_observed_projects_and_honest_capabilities(tmp_path, monkeypatch, rag_index) -> None:
+    html = _viewer_html(tmp_path, monkeypatch, rag_index)
+    workspace = html.split('<nav class="sb-nav" aria-label="Workspace">', 1)[1].split("</nav>", 1)[0]
+    assert 'id="workspace-project-bar"' in html
+    assert 'id="debug-project-filter"' in html
+    assert 'function rememberProjects(items)' in html
+    assert 'GET /api/v1/debug/traces' not in html
+    assert 'fetchDebugJson("/api/v1/debug/traces?limit=100")' in html
+    assert 'id="cap-traces-state"' in html
+    assert 'id="cap-integrity-state"' in html
+    assert 'id="debug-capture-filter"' in html
+    assert 'id="debug-since-filter"' in html
+    assert 'q.set("project_id", debugProjectId)' in html
+    assert 'function visibleDebugTraceItems()' in html
+    assert 'data-view="overview"' in workspace
+
+
+def test_connect_check_is_real_read_only_and_does_not_claim_app_capture(tmp_path, monkeypatch, rag_index) -> None:
+    html = _viewer_html(tmp_path, monkeypatch, rag_index)
+    assert 'id="connect-check"' in html
+    assert 'async function checkConnect()' in html
+    assert 'fetchDebugJson(`/api/v1/debug/traces?${params}`)' in html
+    assert "The check did not create one" in html
+    assert "does not verify the app's SDK write credentials" in html
+    assert 'id="connect-open-latest"' in html
+    assert 'id="connect-project-id"' in html
+    assert 'id="connect-app-name"' in html
 
 
 def test_generic_trace_shell_has_no_loan_fixture_identity(tmp_path, monkeypatch, rag_index) -> None:
@@ -212,8 +243,7 @@ def test_generic_trace_metrics_and_provenance_are_honest(tmp_path, monkeypatch, 
     assert 'Number(tel.input_tokens || 0)' not in html
     assert 'duration_ms:0.1' not in html
     assert "Not reported" in html
-    assert "application’s instrumentation" in html
-    assert "SYNTHETIC EXAMPLE" in html
+    assert "Sample" in html
 
 
 def test_generic_trace_arrangement_is_accessible_and_ephemeral(tmp_path, monkeypatch, rag_index) -> None:
@@ -235,6 +265,6 @@ def test_generic_trace_arrangement_is_accessible_and_ephemeral(tmp_path, monkeyp
 
 def test_generic_trace_details_and_advanced_playback_start_collapsed(tmp_path, monkeypatch, rag_index) -> None:
     html = _viewer_html(tmp_path, monkeypatch, rag_index)
-    assert '<details class="debug-playback-more"><summary>More playback</summary>' in html
+    assert '<details class="debug-playback-more"><summary>Playback tools</summary>' in html
     assert '<details class="debug-event-extra"><summary>Captured payload &amp; secondary metadata</summary>' in html
     assert 'id="debug-next-error"' in html

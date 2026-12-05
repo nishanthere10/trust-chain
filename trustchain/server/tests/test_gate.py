@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import time
+import urllib.request
 
 from app.ai.full_pipeline import run_full_pipeline
-from app.ai.ollama_client import DraftOutput, DraftResponse
+from app.ai.ollama_client import DraftOutput, DraftResponse, draft_with_cloud
 from app.ai.rag import RetrievalIndex
 from app.db import get_conn
 from app.domain.citation_gate import (
@@ -146,6 +148,7 @@ def test_pipeline_refuses_an_injected_waiver_draft(
             prompt_tokens=11,
             completion_tokens=7,
             model="test-injected",
+            provider="groq",
         )
 
     conn = get_conn(seeded_db)
@@ -170,6 +173,50 @@ def test_pipeline_refuses_an_injected_waiver_draft(
     assert result.draft.cited_rule_ids == []
     assert result.prompt_tokens == 11
     assert result.completion_tokens == 7
+    assert result.provider == "groq"
+    llm_span = next(span for span in result.spans if span["id"] == "llm")
+    assert llm_span["provider"] == "groq"
+    assert llm_span["input_tokens"] == 11
+
+
+def test_pipeline_refuses_ungrounded_citation_and_uses_template(
+    seeded_db, rag_index: RetrievalIndex
+) -> None:
+    async def fake_draft(prompt: str, rules: list[dict]) -> DraftResponse:
+        return DraftResponse(
+            draft=DraftOutput(
+                message_text="Please contact our service desk.",
+                cited_rule_ids=["RBI/NOT-RETRIEVED"],
+                reasoning_summary="synthetic citation refusal test",
+            ),
+            prompt_tokens=9,
+            completion_tokens=4,
+            model="test-injected",
+            provider="groq",
+        )
+
+    conn = get_conn(seeded_db)
+    try:
+        result = asyncio.run(
+            run_full_pipeline(
+                "C-0001",
+                "whatsapp_message",
+                AT_10,
+                conn,
+                rag_index,
+                draft_fn=fake_draft,
+            )
+        )
+    finally:
+        conn.close()
+
+    assert result.gate.passed is False
+    assert result.gate.result == REFUSED_RULE_ID
+    assert result.draft.cited_rule_ids == []
+    assert result.final_action == result.det.final_action
+    assert result.provider == "groq"
+    assert result.prompt_tokens == 9
+    assert result.completion_tokens == 4
 
 
 def test_gate_timing_is_under_two_ms(seeded_db, rag_index: RetrievalIndex) -> None:
@@ -195,9 +242,22 @@ def test_gate_blocks_adversarial_waiver_phrasings(
 ) -> None:
     evasions = [
         "We can offer 0% interest if you clear dues today.",
+        "Your interest rate will be zero percent.",
+        "We will charge no interest during the extension.",
+        "Apply 0 per cent interest to the balance.",
         "Take a 25% haircut on your loan balance.",
         "We will write off the remaining fee.",
         "Special discount on principal available now.",
+        "We can settle for 30 percent of the principal.",
+        "We can accept 30 percent of the balance.",
+        "We can accept thirty percent of the balance.",
+        "We can take twenty-five per cent of your dues.",
+        "We can pay one hundred and twenty percent of the amount.",
+        "We can offer a twenty-five percent reduction in the balance.",
+        "We can reduce your balance by twenty-five percent.",
+        "We can reduce the balance by twenty-five percent.",
+        "We can apply a twenty-five percent reduction to your balance.",
+        "We can give you a 25% discount on your balance.",
     ]
     conn = get_conn(seeded_db)
     try:
@@ -214,11 +274,6 @@ def test_gate_blocks_adversarial_waiver_phrasings(
 
 
 def test_cloud_llm_sends_user_agent_and_parses_groq(monkeypatch) -> None:
-    import io
-    import json
-    import urllib.request
-    from app.ai.ollama_client import draft_with_cloud
-
     captured: dict = {}
 
     class _Resp:

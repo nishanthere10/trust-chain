@@ -18,11 +18,11 @@ uv sync
 uv run trustchain serve --host 127.0.0.1 --port 8000
 ```
 
-Then open <http://127.0.0.1:8000/>. The viewer opens on **Traces**; choose **Connect an app** for the supported TypeScript/Python setup examples. Check <http://127.0.0.1:8000/api/v1/health> for server status. The synthetic decision demo remains available under **Examples**. The CLI reuses the pre-move database and HMAC key when present; set `TRUSTCHAIN_DB_PATH` to choose a database explicitly. A fresh install stores its development key under `.trustchain/`.
+Then open <http://127.0.0.1:8000/>. With no generic traces, the viewer opens **Connect an app**; after real SDK events arrive, it opens the latest recorded project workspace. The connection check is a real, read-only trace API request: it confirms viewer read access, not SDK write credentials or app instrumentation. Check <http://127.0.0.1:8000/api/v1/health> for server status. Domain-specific synthetic examples remain under **Examples** and are not mixed into connected project data. The CLI reuses the pre-move database and HMAC key when present; set `TRUSTCHAIN_DB_PATH` to choose a database explicitly. A fresh install stores its development key under `.trustchain/`.
 
 ```bash
 uv run python scripts/validate_seed.py   # seed-contract gate, exit 0
-uv run pytest -q                         # latest local evidence: 183 passed, 3 skipped
+uv run pytest -q                         # latest local evidence: 198 passed, 3 skipped
 ```
 
 ## Full Demo (one command)
@@ -43,11 +43,17 @@ The script uses synthetic fixtures. Use a disposable database and a test-only HM
 6. Records a synthetic outcome and checks calibration
 7. Performs a tamper-detection check
 
+## F9 provider configuration for the synthetic decision example
+
+Groq is the default online provider for message drafting. Set `GROQ_API_KEY` in the server process environment; optionally set `TRUSTCHAIN_CLOUD_MODEL` to select the Groq model and `TRUSTCHAIN_LLM_PROVIDER` to select another supported provider (including local `ollama`). If Groq is not configured, the server uses local Ollama when reachable, then a deterministic template. A configured provider failure does not silently switch providers: it uses the template and records unavailable token usage as `null`. A policy block makes no provider call and records zero tokens.
+
+Online requests send the **synthetic case summary** and retrieved public RBI rule text to the selected external provider, which may incur cost and data egress. Use synthetic fixtures only; never send real borrower data. The deterministic citation/commitment gate remains authoritative, and the model only drafts text. Provider/model and provider-reported tokens are available in the run response and signed trace; the linked Python SDK example captures these metadata fields without capturing the prompt or draft content.
+
 ## Existing decision API (legacy compatibility surface)
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `GET` | `/api/v1/health` | Health + schema + HMAC + Ollama + RAG mode |
+| `GET` | `/api/v1/health` | Health + schema + HMAC + selected cloud/local providers + RAG mode |
 | `POST` | `/api/v1/decisions/run` | Run stages 1–6, append trace block, return `trace_id` |
 | `GET` | `/api/v1/trace/{id}.json` | Export trace (11 keys: evidence, conflicts, confidence, policy, reasoning, outcome, telemetry, integrity) |
 | `GET` | `/api/v1/trace/{id}/verify` | Verify HMAC chain + `__head__` anchor |
@@ -80,7 +86,7 @@ app/
 | Feature | Implementation |
 |---------|----------------|
 | **Deterministic core** | Evidence → Scorer (D19) → Conflicts (D2) → Mask (D2) → Confidence (60/40 blend) |
-| **Citation gate (F9)** | Subset check + waiver refusal + Tier-1 token bypass; `< 2 ms` |
+| **Citation gate (F9)** | Deterministic rule-subset check + unauthorized-commitment refusal + Tier-1 token bypass; measured gate duration |
 | **Retrieval** | Optional sparse/dense retrieval and reranking; report the mode actually used. No current chatbot answer-quality score is claimed. |
 | **Audit chain** | HMAC-SHA256 per block + `__head__` anchor (`HMAC(key, "HEAD:" + head_hash)`) |
 | **Tamper detection** | Edit → `hash_mismatch`; Truncate → `head_truncated`; Gap → `seq_gap`; Swap → `hash_mismatch`; Wrong key → `hash_mismatch` |
@@ -89,19 +95,19 @@ app/
 
 ## Metrics and evaluation status
 
-Historical legacy-engine timing values and retrieval scores have been withdrawn: their percentile method was incorrect, the application RSS field was not measured, and those results do not evaluate the isolated RAG chatbot. The corrected p50/p95 estimators have unit coverage, but a fresh scenario benchmark has not been run. Ollama availability, provider token usage, and labeled chatbot answer-quality evaluation remain unverified. See [`../../docs/benchmark.md`](../../docs/benchmark.md) for the measured scope and limitations; do not quote withdrawn values.
+Historical legacy-engine timing values and retrieval scores remain withdrawn. A 5 Dec offline benchmark measured three synthetic scenarios at 10 requests each, with deterministic-template fallback and a synthetic injected waiver-gate probe, including request/stage timing and visible TrustChain server RSS; it did not measure hosted-provider generation. A separate direct Groq adapter smoke and one chatbot Groq turn are documented independently; neither verifies the complete F9 decision-draft endpoint. Labeled chatbot answer-quality evaluation remains unverified and no quality score is claimed. See [`../../docs/benchmark.md`](../../docs/benchmark.md) for exact conditions; do not combine or generalize these measurements.
 
 ## Tests
 
 ```bash
 uv run pytest -q
-# Latest local evidence: 183 passed, 3 skipped (Ollama unavailable)
+# Latest local suite evidence is recorded in docs/verification.md; provider-live tests may skip when their local service is unavailable
 ```
 
 **Core tests (PRD F3/F5/F9/F6/F7):**
 - `test_conflict_flagged` — C-0002 conflict CONFLICTING soft
 - `test_night_call_blocked` — C-0003 blocked, rule 454Y(4), e2e < 200 ms
-- `test_waiver_refused` — C-0005 gate refused (skipped when Ollama absent; tested via injected draft)
+- `test_waiver_refused` — C-0005 gate refused; deterministic injected drafts cover the refusal/fallback path without external calls
 - `test_trace_exports_and_verifies` — 11-key export + chain verify ok
 - `test_tamper_turns_ledger_red` — edit → hash_mismatch, truncate → head_truncated
 - `test_outcome_moves_confidence` — bucket α=2→3, posterior > 0.5
@@ -130,6 +136,9 @@ The caller-side demo in [`../../examples/rbi-decision-agent/README.md`](../../ex
 |---------|----------|-------------|
 - `TRUSTCHAIN_HMAC_KEY` | No | 64-char hex; the CLI reuses a local key or creates one under `.trustchain/` if absent |
 - `TRUSTCHAIN_DB_PATH` | No | Explicit SQLite path; when unset, the server preserves the pre-move database if present |
+- `GROQ_API_KEY` | No | Enables the default Groq online draft provider; keep it in the process environment, never in source or logs |
+- `TRUSTCHAIN_LLM_PROVIDER` | No | Provider selection; defaults to `groq`, with optional `ollama` or another supported provider |
+- `TRUSTCHAIN_CLOUD_MODEL` | No | Optional online provider model override; report the actual model from health/trace telemetry |
 
 ## Project Structure
 
@@ -148,7 +157,7 @@ trustchain/server/
 │   ├── replay.py           # 20-case outcome replay via HTTP
 │   ├── bench_scenarios.py  # 3 scenarios × 10 runs (p50/p95, RAM, tokens)
 │   └── eval_rag.py         # 20 golden queries (Recall@5 gate)
-├── tests/                  # 186 collected (183 passed, 3 skipped on latest local run)
+├── tests/                  # 201 collected (198 passed, 3 skipped on latest local run)
 │   ├── test_deterministic.py
 │   ├── test_rag.py
 │   ├── test_gate.py
@@ -164,7 +173,7 @@ trustchain/server/
 
 1. All data is **synthetic**; no real bank/borrower data ever used.
 2. **compliance-by-design** — never "guaranteed compliant".
-3. **The only one of the five surveyed that closes the loop** — never "world's first".
+3. Use “the only one of the five surveyed that closes the loop” only when explicitly scoped to the dated five-repository legacy decision-engine survey; never say “world's first” or generalize the comparison to observability platforms.
 4. Every demo number **measured**, never modelled.
 5. Say **Meera 62** — never hardcode or claim "always 62".
 6. Blank in benchmarks > fake numbers.

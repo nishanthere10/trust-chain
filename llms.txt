@@ -1,25 +1,35 @@
-# TrustChain developer documentation
+# TrustChain developer documentation for agents
 
-> Source Markdown for developers integrating TrustChain SDKs, agent clients, and MCP.
-
-TrustChain captures explicitly instrumented traces for applications developers own. The generic SDK path is passive, metadata-only by default, and uses read-only playback.
+TrustChain explicitly records instrumented AI application work. The generic Python and TypeScript SDKs are passive and metadata-only by default. Playback is read-only. The SDK does not infer uninstrumented events, decision semantics, or answer-quality scores.
 
 ## Start here
 
-- [Developer docs hub](docs/developer-docs.md)
-- [Get started](docs/getting-started.md)
-- [Agent guide: TrustChain and MCP](docs/agent-guide.md)
+- Landing page: `index.html`
+- Developer docs portal: `docs/`
+- Quickstart: `docs/getting-started.md`
+- SDK integration and measurement limits: `docs/developer-guide.md`
+- TypeScript SDK: `trustchain/packages/sdk-ts/README.md`
+- Python SDK: `trustchain/packages/sdk-py/README.md`
 
-## SDKs and references
+## Agent and MCP setup
 
-- [Integration guide](docs/developer-guide.md)
-- [TypeScript SDK](trustchain/packages/sdk-ts/README.md)
-- [Python SDK](trustchain/packages/sdk-py/README.md)
-- [Trace API](docs/api-design.md)
-- [Trace event contract](docs/adr/0001-domain-agnostic-debug-traces.md)
-- [Storage schema](docs/schema.md)
-- [Security and privacy](docs/threat-model.md)
+- Agent/MCP integration guide: `docs/agent-guide.md`
+- The TrustChain MCP server exposes the same guide as the fixed read-only resource `trustchain://docs/agent-guide`.
+- `llms.txt` is this static discovery index. It is not an MCP endpoint or a general file-reading API.
+- Generic SDK tracing, TrustChain agent-run MCP tools, and `trustchain-mcp proxy` are separate integration paths; do not imply one invokes another.
 
-## MCP resource
+## Verified examples
 
-The checked-out TrustChain MCP server exposes the agent guide as the read-only resource `trustchain://docs/agent-guide`. This file is a static discovery index; it is not an MCP endpoint.
+- Explicitly linked synthetic decision/outcome journey: `examples/rbi-decision-agent/README.md`
+- Isolated fictional RAG chatbot compatibility example: `apps/rbi-rag-chatbot/README.md`
+
+The decision example links a generic SDK trace to a saved synthetic decision through caller-supplied correlation. It is not automatic SDK behavior. The chatbot is separate compatibility evidence and does not emit decision/outcome semantics.
+
+## Important boundaries
+
+- Capture only the spans the application explicitly instruments; metadata-only is the default.
+- Developer-supplied attributes still require review. Do not send prompts, answers, retrieved passages, secrets, or personal data by default.
+- Missing measurements are unavailable, not zero. Only record measured or provider-reported values.
+- HMAC verifies stored signed records; it does not establish truth, complete capture, actor identity, or application correctness.
+- Demo interactions and outcomes are synthetic. The RBI source text is public source material, not synthetic.
+- Read `AGENTS.md`, `current-update.md`, `requirements/01-prd.md`, and `docs/README.md` before changing this repository. Follow `.forge/plan.md` and report only checks actually run.

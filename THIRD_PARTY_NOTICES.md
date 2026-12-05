@@ -4,14 +4,13 @@ TrustChain AI is MIT-licensed (see [LICENSE](LICENSE)). It uses the following
 third-party components. Each entry names the license published by the project;
 re-check with the installed package metadata if a version changes.
 
-## Models (run locally, not redistributed)
+## Models and hosted providers
 
-| Component | Use | License |
+| Component | Use | License / distribution |
 |---|---|---|
-| Qwen2.5-1.5B-Instruct (Ollama tag `qwen2.5:1.5b`) | Drafts the borrower message | Apache-2.0 |
+| Qwen2.5-1.5B-Instruct (Ollama tag `qwen2.5:1.5b`) | Optional local decision-message drafting when configured | Apache-2.0; weights are downloaded at runtime and are not committed here |
+| Groq API (one observed model ID: `qwen/qwen3.8-27b`) | Selected online provider for F9 text drafting; one direct adapter smoke was recorded | Hosted service/model terms apply; no weights are redistributed. The observed model ID is not a benchmark or a guarantee of the active model in another run. |
 | BAAI/bge-small-en-v1.5 (via FastEmbed) | Dense embeddings for retrieval | MIT |
-
-Model weights are downloaded at runtime and are not committed to this repository.
 
 ## Python packages
 

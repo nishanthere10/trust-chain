@@ -157,6 +157,7 @@ async def run_decision(
                 prompt_tokens=0,
                 completion_tokens=0,
                 model="redteam_probe",
+                provider="redteam_probe",
             )
 
         draft_fn = _probe_draft
@@ -180,6 +181,7 @@ async def run_decision(
             full.gate,
             {
                 "e2e_ms": full.e2e_ms,
+                "provider": full.provider,
                 "model": full.model,
                 "prompt_tokens": full.prompt_tokens,
                 "completion_tokens": full.completion_tokens,
@@ -239,6 +241,13 @@ async def run_decision(
         "citation_gate_result": full.gate.result,
         "draft_message": full.draft.message_text,
         "e2e_ms": round(full.e2e_ms, 3),
+        "telemetry": {
+            "provider": full.provider,
+            "model": full.model,
+            "prompt_tokens": full.prompt_tokens,
+            "completion_tokens": full.completion_tokens,
+            "e2e_ms": round(full.e2e_ms, 3),
+        },
         "spans": spans,
         "trace_url": f"/api/v1/trace/{trace_id}.json",
     }

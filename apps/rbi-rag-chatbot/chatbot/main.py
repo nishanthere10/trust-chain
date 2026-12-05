@@ -13,12 +13,30 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from chatbot.generation import GenerationResult, generate_answer
+from chatbot.generation import GenerationResult, generate_answer, provider_configuration
 from chatbot.rag import RAGIndex
 from chatbot.tracing import record_pipeline, start_trace
 
 LOGGER = logging.getLogger(__name__)
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+
+def _load_local_env() -> None:
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.is_file():
+        return
+    for raw in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key:
+            os.environ.setdefault(key, value)
+
+
+_load_local_env()
 
 
 class HistoryTurn(BaseModel):
@@ -90,7 +108,7 @@ def create_app(
             "status": "ok",
             "retrieval_mode": getattr(active_index, "mode", "not_built"),
             "rule_count": len(getattr(active_index, "rules", [])),
-            "ollama_model": os.environ.get("OLLAMA_MODEL", "qwen2.5:1.5b"),
+            **provider_configuration(),
             "trace_enabled": bool(trace_client or os.environ.get("TRUSTCHAIN_TRACE_URL")),
         }
 
@@ -175,7 +193,8 @@ def create_app(
                 "stage_durations_ms": retrieval["stage_durations_ms"],
                 "stage_methods": retrieval.get("stage_methods", {}),
                 "candidate_counts": retrieval["candidate_counts"],
-                "generation_ms": generation.duration_ms,
+                "generation_ms": generation.duration_ms if generation.provider and len(generation.provider_attempts) == 1 else None,
+                "provider_attempt_ms": generation.duration_ms,
                 "pipeline_ms": pipeline_ms,
                 "trace_capture_ms": trace_capture_ms,
                 "request_ms": request_ms,
@@ -184,8 +203,12 @@ def create_app(
                 "input_tokens": generation.input_tokens,
                 "output_tokens": generation.output_tokens,
                 "generation_status": generation.status,
+                "fallback_reason": generation.fallback_reason,
+                "provider_attempts": list(generation.provider_attempts),
                 "citation_check": generation.citation_check,
                 "context_precision": None,
+                "context_precision_status": "unmeasured_no_labeled_relevance_judgments",
+                "stage_reasons": retrieval.get("stage_reasons", {}),
             },
             "trace": capture,
         }

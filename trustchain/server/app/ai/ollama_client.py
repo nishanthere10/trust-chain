@@ -41,6 +41,11 @@ def is_cloud_configured() -> bool:
     return resolve_cloud_provider() is not None
 
 
+def cloud_provider_name() -> str | None:
+    cfg = resolve_cloud_provider()
+    return cfg[0] if cfg else None
+
+
 def cloud_model_name() -> str | None:
     cfg = resolve_cloud_provider()
     return cfg[3] if cfg else None

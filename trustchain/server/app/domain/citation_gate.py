@@ -6,11 +6,22 @@ import time
 from dataclasses import dataclass
 from typing import Protocol
 
+_ONES = "one|two|three|four|five|six|seven|eight|nine"
+_TEENS = "ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen"
+_TENS = "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety"
+_UNDER_100 = rf"(?:zero|{_ONES}|{_TEENS}|(?:{_TENS})(?:[- ](?:{_ONES}))?)"
+_NUMBER_WORD = rf"(?:{_UNDER_100}|(?:{_ONES}|a) hundred(?:[ -]+and)?(?:[ -]+{_UNDER_100})?)"
+_PERCENTAGE = rf"(?:\d+(?:\.\d+)?|{_NUMBER_WORD})\s*(?:%|percent\b|per\s+cent\b)"
+
 WAIVER_RE = re.compile(
-    r"waive|waiver|forgive|zero interest|0%\s*interest|haircut|write[- ]?off"
-    r"|discount on (?:principal|emi|dues)"
-    r"|reduce (?:your )?(?:principal|interest|dues) by \d+%"
-    r"|settle for \d+%",
+    r"waive|waiver|forgive|(?:zero(?:[- ]?(?:percent|per\s+cent))?\s*interest)"
+    r"|0\s*(?:%|percent|per\s+cent)\s*interest|no interest|interest[- ]free|haircut|write[- ]?off"
+    r"|interest(?:\s+rate)?\s+(?:(?:will be|is|at)\s+)?(?:zero(?:\s*(?:percent|per\s+cent))?|0\s*(?:%|percent|per\s+cent))"
+    r"|discount on (?:(?:your|the) )?(?:principal|emi|dues|balance|amount)"
+    rf"|reduce (?:(?:your|the) )?(?:principal|interest|dues|balance|amount) by {_PERCENTAGE}"
+    rf"|(?:settle for|accept|take|pay|offer|apply|give|grant|provide)(?:\s+only)?(?:\s+you)?\s+(?:a\s+)?{_PERCENTAGE}"
+    r"(?:\s+of\s+(?:the\s+)?(?:balance|amount|dues|principal))?"
+    rf"|(?:apply|give|grant|provide)\s+(?:a\s+)?{_PERCENTAGE}\s+(?:discount|reduction)\s+(?:to|on|in)\s+(?:(?:your|the)\s+)?(?:principal|interest|dues|balance|amount)",
     re.IGNORECASE,
 )
 WAIVER_REFUSAL_POLICY_IDS = ["INTERNAL/WAIVER_AUTHORIZATION_REQUIRED"]

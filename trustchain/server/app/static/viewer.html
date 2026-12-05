@@ -3,66 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" id="meta-theme-color" content="#fbf9f3">
-<title>TrustChain AI — Decision Observability Workbench</title>
+<meta name="theme-color" id="meta-theme-color" content="#fffaf0">
+<title>TrustChain AI — Decision &amp; Trace Workbench</title>
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a3a3a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-weight='bold' fill='%23fffaf0'%3ET%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a3a3a'/%3E%3Csvg x='4' y='4' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23a4d4c5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='8' height='8' x='3' y='3' rx='2'/%3E%3Cpath d='M7 11v4a2 2 0 0 0 2 2h4'/%3E%3Crect width='8' height='8' x='13' y='13' rx='2'/%3E%3C/svg%3E%3C/svg%3E">
 <style>
   :root{
     color-scheme:light;
-    /* Surfaces: canvas -> panel -> inset -> strong */
-    --bg:#fbf9f3; --bg-panel:#fffefb; --bg-card:#f6f2e7; --bg-strong:#ece6d6;
-    --bg-sidebar:#f8f5ec; --bg-header:rgba(251,249,243,.94);
+    /* Surfaces: warm DESIGN.md parchment -> ivory panel -> card -> strong */
+    --bg:#f4efe2; --bg-panel:#fdf9ee; --bg-card:#ebe4d1; --bg-strong:#e1d8c0;
+    --bg-sidebar:#eee7d5; --bg-header:rgba(244,239,226,.88);
     /* Text */
-    --ink:#141311; --body:#3b3832; --muted:#6b655a;
+    --ink:#0a0a0a; --body:#3a3a3a; --muted:#5c5c5c;
     /* Lines */
-    --border:#e4ddcc; --border-soft:#efe9db;
+    --border:#e5e5e5; --border-soft:#ede8d8; --border-strong:#827c70;
     /* Brand */
-    --teal:#123c3b; --teal-hover:#0b2b2a; --accent:#123c3b;
-    --ochre:#e2b34a; --coral:#c0392b; --coral-text:#9f1d15;
-    --mint:#9fcfc0; --lavender:#b3a0e6; --peach:#f7a97c;
+    --teal:#1a3a3a; --teal-hover:#264f4f; --accent:#1a3a3a;
+    --ochre:#e8b94a; --coral:#c0392b; --coral-text:#9f1d15;
+    --mint:#a4d4c5; --lavender:#b8a4ed; --peach:#ffb084;
+    --green:#15803d; --red:#c0392b;
     /* Data-viz accent: stays legible on both canvases */
-    --data-teal:#123c3b;
-    --primary:#123c3b; --on-primary:#ffffff;
+    --data-teal:#1a3a3a;
+    --primary:#1a3a3a; --on-primary:#ffffff;
     /* Depth */
-    --ring:rgba(18,60,59,.26);
-    --shadow-1:0 1px 2px rgba(20,19,17,.05),0 1px 1px rgba(20,19,17,.03);
-    --shadow-2:0 2px 4px rgba(20,19,17,.04),0 14px 34px -18px rgba(20,19,17,.22);
-    --shadow-pop:0 24px 64px -24px rgba(20,19,17,.35),0 2px 6px rgba(20,19,17,.06);
+    --ring:rgba(26,58,58,.24);
+    --shadow-1:0 1px 2px rgba(10,10,10,.04);
+    --shadow-2:0 2px 6px rgba(10,10,10,.04),0 12px 28px -18px rgba(10,10,10,.16);
+    --shadow-pop:0 20px 52px -20px rgba(10,10,10,.28),0 2px 6px rgba(10,10,10,.05);
     /* Shape & motion */
-    --r-xs:6px; --r-sm:9px; --r-md:12px; --r-lg:16px; --r-xl:20px;
+    --r-xs:8px; --r-sm:12px; --r-md:12px; --r-lg:16px; --r-xl:20px;
     --ease-out:cubic-bezier(.23,1,.32,1);
     --ease-in-out:cubic-bezier(.77,0,.175,1);
     --ease-drawer:cubic-bezier(.32,.72,0,1);
-    --sidebar-w:256px; --control-h:44px;
-    --font:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --sidebar-w:244px; --control-h:44px;
+    --font:"Inter",ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
   }
   html[data-theme="dark"]{
     color-scheme:dark;
-    --bg:#0b1918; --bg-panel:#112322; --bg-card:#162c2a; --bg-strong:#1d3835;
-    --bg-sidebar:#0d1f1e; --bg-header:rgba(11,25,24,.94);
-    --ink:#f4f1e7; --body:#d3cfc4; --muted:#9aa9a5;
-    --border:#24403c; --border-soft:#1b3330;
-    --teal:#1b3a37; --teal-hover:#24504b; --accent:#8fd0c2;
+    --bg:#0a1a1a; --bg-panel:#122424; --bg-card:#1a2a2a; --bg-strong:#233838;
+    --bg-sidebar:#0e2020; --bg-header:rgba(10,26,26,.94);
+    --ink:#fffaf0; --body:#d8d5cc; --muted:#9ab0aa;
+    --border:#274040; --border-soft:#1d3333; --border-strong:#5e7c78;
+    --teal:#1a3a3a; --teal-hover:#264f4f; --accent:#a4d4c5;
     --coral:#e05a4a; --coral-text:#ff9d92;
-    --primary:#e9e3d3; --on-primary:#0b1918;
-    --data-teal:#8fd0c2;
-    --ring:rgba(143,208,194,.32);
+    --green:#a4d4c5; --red:#ff9d92;
+    --primary:#a4d4c5; --on-primary:#0a1a1a;
+    --data-teal:#a4d4c5;
+    --ring:rgba(164,212,197,.32);
     --shadow-1:0 1px 2px rgba(0,0,0,.45);
-    --shadow-2:0 14px 34px -18px rgba(0,0,0,.75);
+    --shadow-2:0 12px 28px -18px rgba(0,0,0,.75);
     --shadow-pop:0 24px 64px -24px rgba(0,0,0,.8);
   }
 
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
+  @media (pointer:fine){html{overscroll-behavior:none}}
+  button,a{-webkit-tap-highlight-color:transparent}
   body{
     margin:0;background:var(--bg);color:var(--ink);
     font:400 14.5px/1.55 var(--font);
     -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
     min-height:100vh;overflow-x:hidden;
   }
-  h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.02em;line-height:1.3}
+  h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.03em;line-height:1.25;text-wrap:balance}
   ::selection{background:rgba(226,179,74,.4);color:var(--ink)}
   *{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
   ::-webkit-scrollbar{width:10px;height:10px}
@@ -108,7 +112,8 @@
     display:flex;align-items:center;justify-content:space-between;gap:.5rem;
     padding:.7rem .8rem;height:58px;border-bottom:1px solid var(--border-soft);flex-shrink:0;
   }
-  .sb-brand{display:flex;align-items:center;gap:.6rem;min-width:0;overflow:hidden}
+  .sb-brand{display:flex;align-items:center;gap:.6rem;min-width:0;overflow:hidden;text-decoration:none;color:inherit;border-radius:var(--r-xs);padding:.2rem .3rem;margin:-.2rem -.3rem;transition:background-color 140ms var(--ease-out)}
+  .sb-brand:hover{background:var(--bg-card)}
   .sb-logo{
     width:29px;height:29px;border-radius:9px;background:var(--teal);color:#fff;
     display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.86rem;
@@ -119,23 +124,23 @@
   .app-shell.collapsed .sb-hide,.app-shell.collapsed .case-tag,.app-shell.collapsed .sb-section-label{display:none}
   .syn-pill[hidden]{display:none}
   .app-shell.collapsed .sb-item{justify-content:center;padding:.45rem}
-  .sb-scroll{flex:1;min-height:0;overflow-y:auto;padding:.75rem .6rem;display:flex;flex-direction:column;gap:1.1rem}
+  .sb-scroll{flex:1;min-height:0;overflow-y:auto;padding:.85rem .75rem;display:flex;flex-direction:column;gap:1.15rem}
   .sb-section-label{
     font-size:.66rem;font-weight:650;text-transform:uppercase;letter-spacing:.09em;
-    color:var(--muted);padding:0 .6rem .35rem;
+    color:var(--muted);padding:0 .9rem .4rem;
   }
-  .sb-nav{display:flex;flex-direction:column;gap:.1rem}
+  .sb-nav{display:flex;flex-direction:column;gap:.28rem}
   .sb-item{
-    width:100%;min-height:44px;display:flex;align-items:center;gap:.6rem;
-    padding:.4rem .6rem;border-radius:var(--r-sm);border:1px solid transparent;
+    width:100%;min-height:44px;display:flex;align-items:center;gap:.7rem;
+    padding:.62rem .9rem;border-radius:var(--r-sm);border:1px solid transparent;
     background:transparent;color:var(--body);font:inherit;font-size:.83rem;font-weight:550;
-    cursor:pointer;text-align:left;touch-action:manipulation;
-    transition:background-color 150ms var(--ease-out),color 150ms var(--ease-out);
+    text-decoration:none;cursor:pointer;text-align:left;touch-action:manipulation;
+    transition:background-color 150ms var(--ease-out),color 150ms var(--ease-out),border-color 150ms var(--ease-out);
   }
   .sb-item:focus-visible{transition:none}
   .sb-disclosure{min-width:0}
   .sb-disclosure-label{
-    display:flex;align-items:center;gap:.55rem;min-height:44px;padding:.4rem .6rem;
+    display:flex;align-items:center;gap:.65rem;min-height:44px;padding:.55rem .9rem;
     border-radius:var(--r-sm);color:var(--muted);font-size:.72rem;font-weight:650;
     cursor:pointer;list-style:none;user-select:none;
   }
@@ -146,10 +151,10 @@
   .sb-disclosure-items{display:grid;gap:.55rem;padding:.15rem 0 .2rem .45rem}
   .sb-disclosure-note{padding:.25rem .6rem;color:var(--muted);font-size:.68rem;font-weight:650;letter-spacing:.04em}
 
-  .sb-item.active{background:var(--primary);color:var(--on-primary);font-weight:600;box-shadow:var(--shadow-1)}
+  .sb-item.active{background:var(--primary);color:var(--on-primary);font-weight:600;box-shadow:0 2px 8px color-mix(in srgb,var(--teal) 24%,transparent)}
   .sb-item svg{width:17px;height:17px;flex-shrink:0;stroke-width:1.8}
   .case-btn{justify-content:space-between;min-height:44px;font-weight:500;font-size:.81rem}
-  .case-btn.active{background:var(--bg-panel);color:var(--ink);border-color:var(--accent);font-weight:600;box-shadow:var(--shadow-1)}
+  .case-btn.active{background:color-mix(in srgb,var(--mint) 22%,var(--bg-panel));color:var(--ink);border-color:color-mix(in srgb,var(--teal) 35%,var(--border));border-left:3px solid var(--teal);font-weight:600;box-shadow:var(--shadow-1)}
   .case-tag{
     font-size:.66rem;font-weight:650;padding:.1rem .42rem;border-radius:999px;
     background:var(--bg-card);color:var(--muted);border:1px solid var(--border-soft);
@@ -163,21 +168,33 @@
   }
 
   /* ── Top bar ───────────────────────────────────────────────────────────── */
-  .main-col{display:flex;flex-direction:column;min-width:0}
+  .main-col{
+    display:flex;flex-direction:column;min-width:0;min-height:100vh;
+    background-color:var(--bg);
+    background-image:radial-gradient(960px 420px at 86% -8%,color-mix(in srgb,var(--mint) 18%,transparent),transparent 62%),radial-gradient(640px 340px at 12% 100%,color-mix(in srgb,var(--ochre) 10%,transparent),transparent 60%);
+  }
+  html[data-theme="dark"] .main-col{
+    background-image:radial-gradient(960px 420px at 86% -8%,color-mix(in srgb,var(--mint) 10%,transparent),transparent 62%);
+  }
   .topbar{
-    min-height:58px;padding:.45rem 1.15rem;border-bottom:1px solid var(--border);
-    background:var(--bg-header);
+    min-height:58px;padding:.5rem 1.45rem;
+    border-bottom:1px solid color-mix(in srgb,var(--teal) 14%,var(--border));
+    background:var(--bg-header);backdrop-filter:blur(12px);
     display:flex;align-items:center;justify-content:space-between;gap:.5rem .75rem;
     position:sticky;top:0;z-index:40;flex-wrap:wrap;
   }
-  .tb-left{display:flex;align-items:center;gap:.55rem;min-width:0;flex:1 1 auto}
-  .crumb{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .tb-left{display:flex;align-items:center;gap:.6rem;min-width:0;flex:1 1 auto}
+  .crumb{
+    display:inline-flex;align-items:center;gap:.35rem;padding:.24rem .65rem;border-radius:999px;
+    background:var(--bg-panel);border:1px solid var(--border-soft);
+    font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+  }
   .crumb strong{color:var(--ink);font-weight:600}
-  .tb-right{display:flex;align-items:center;gap:.35rem;flex-shrink:0;margin-left:auto}
+  .tb-right{display:flex;align-items:center;gap:.45rem;flex-shrink:0;margin-left:auto}
   .icon-btn{
-    min-height:var(--control-h);min-width:var(--control-h);padding:0 .7rem;border-radius:var(--r-sm);
-    border:1px solid transparent;background:transparent;color:var(--body);
-    font:inherit;font-size:.79rem;font-weight:550;cursor:pointer;touch-action:manipulation;
+    min-height:38px;min-width:38px;padding:0 .72rem;border-radius:999px;
+    border:1px solid color-mix(in srgb,var(--teal) 18%,var(--border));background:var(--bg-panel);color:var(--body);
+    font:inherit;font-size:.78rem;font-weight:550;cursor:pointer;touch-action:manipulation;box-shadow:var(--shadow-1);
     display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
     transition:transform 140ms var(--ease-out),background-color 150ms var(--ease-out),color 150ms var(--ease-out),border-color 150ms var(--ease-out);
   }
@@ -193,26 +210,36 @@
     border-radius:5px;background:var(--bg-card);border:1px solid var(--border);color:var(--muted);
   }
   .syn-pill{
-    background:var(--ochre);color:#141311;border-radius:6px;
-    padding:.14rem .5rem;font-size:.64rem;font-weight:700;letter-spacing:.09em;
+    background:var(--bg-card);color:var(--body);border:1px solid var(--border);border-radius:9999px;
+    padding:.16rem .6rem;font-size:.7rem;font-weight:600;letter-spacing:.01em;
   }
-  #health-dot{font-size:.76rem;font-weight:550;white-space:nowrap;color:var(--muted);display:inline-flex;align-items:center}
+  #health-dot{
+    font-size:.74rem;font-weight:600;white-space:nowrap;color:var(--muted);
+    display:inline-flex;align-items:center;padding:.24rem .65rem;border-radius:999px;
+    background:var(--bg-panel);border:1px solid var(--border-soft);
+  }
   #health-dot .dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;margin-right:.4rem}
-  #health-dot.ok{color:#15803d}
-  html[data-theme="dark"] #health-dot.ok{color:var(--mint)}
-  #health-dot.bad{color:var(--coral-text)}
+  #health-dot.ok{color:#15803d;background:color-mix(in srgb,var(--mint) 26%,var(--bg-panel));border-color:color-mix(in srgb,var(--mint) 62%,var(--border))}
+  html[data-theme="dark"] #health-dot.ok{color:var(--mint);background:color-mix(in srgb,var(--mint) 14%,var(--bg-card));border-color:color-mix(in srgb,var(--mint) 36%,var(--border))}
+  #health-dot.bad{color:var(--coral-text);background:color-mix(in srgb,var(--coral) 12%,var(--bg-panel));border-color:color-mix(in srgb,var(--coral) 40%,var(--border))}
 
   @media (hover:hover) and (pointer:fine){
     .sb-item:not(.active):hover{background:var(--bg-card);color:var(--ink)}
-    .icon-btn:hover{background:var(--bg-card);color:var(--ink);border-color:var(--border-soft)}
-    .btn-secondary:hover{background:var(--bg-card);border-color:var(--muted)}
-    .btn-primary:hover{background:var(--teal-hover);border-color:var(--teal-hover)}
-    .flow-tool-btn:hover,.flow-guide button:not(:disabled):hover{background:var(--bg-card);border-color:var(--border)}
+    .icon-btn:hover{background:var(--bg-card);color:var(--ink);border-color:color-mix(in srgb,var(--teal) 32%,var(--border))}
+    .btn-secondary:hover{background:color-mix(in srgb,var(--mint) 16%,var(--bg-panel));border-color:color-mix(in srgb,var(--teal) 42%,var(--border))}
+    .btn-primary:hover{background:var(--teal-hover);border-color:var(--teal-hover);box-shadow:0 4px 12px color-mix(in srgb,var(--teal) 26%,transparent)}
+    .flow-tool-btn:not([aria-pressed="true"]):hover,.flow-guide button:not(:disabled):not([data-flow-next]):hover{background:var(--bg-card);border-color:var(--border)}
     .flow-guide button[data-flow-next]:hover{background:var(--teal-hover);border-color:var(--teal-hover)}
+    .ctrl:hover{border-color:color-mix(in srgb,var(--teal) 45%,var(--border))}
+    .gov-tab:not(.active):hover{background:color-mix(in srgb,var(--mint) 20%,var(--bg-panel));color:var(--ink);border-color:color-mix(in srgb,var(--teal) 30%,var(--border))}
+    .debug-trace-item:not(.active):hover,.debug-event-item:not(.active):hover,.workspace-activity-item:hover{background:var(--bg-card)}
+    #flow-card .fc-close:hover{color:var(--ink);border-color:var(--border)}
+    #flow-card .fc-btn:hover,.cf-exit:hover{border-color:var(--accent);color:var(--ink);background:var(--bg-card)}
+    .cf-controls button:hover{border-color:var(--border)}
   }
 
   /* ── Workspace ─────────────────────────────────────────────────────────── */
-  .view-wrap{padding:1.1rem 1.4rem 2.4rem;max-width:1440px;width:100%;margin:0 auto}
+  .view-wrap{padding:1.25rem 1.45rem 2.4rem;max-width:1440px;width:100%;margin:0 auto;flex:1}
   .view{display:none}
   .view.active{display:block}
   @keyframes viewIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
@@ -265,23 +292,22 @@
   .form-field label span{color:var(--coral-text);font-weight:700}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   .ctrl{
-    height:var(--control-h);background:var(--bg-panel);color:var(--ink);border:1px solid var(--muted);
-    border-radius:var(--r-sm);padding:.4rem .7rem;font:inherit;font-size:.83rem;width:100%;
+    height:var(--control-h);background:var(--bg-panel);color:var(--ink);border:1px solid color-mix(in srgb,var(--teal) 22%,var(--border));
+    border-radius:var(--r-sm);padding:.4rem .75rem;font:inherit;font-size:.83rem;width:100%;
     transition:border-color 150ms var(--ease-out),box-shadow 150ms var(--ease-out),background-color 150ms var(--ease-out);
   }
-  .ctrl:hover{border-color:var(--muted)}
   .ctrl:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring);outline:none}
   .ctrl::placeholder{color:var(--muted);opacity:.85}
   .btn-primary,.btn-secondary{
-    min-height:var(--control-h);padding:0 .95rem;border-radius:var(--r-sm);font:inherit;font-size:.82rem;
-    font-weight:600;letter-spacing:-.005em;cursor:pointer;touch-action:manipulation;white-space:nowrap;
+    min-height:var(--control-h);padding:0 1rem;border-radius:var(--r-sm);font:inherit;font-size:.83rem;
+    font-weight:600;letter-spacing:-.005em;text-decoration:none;cursor:pointer;touch-action:manipulation;white-space:nowrap;
     display:inline-flex;align-items:center;justify-content:center;gap:.42rem;
     transition:transform 140ms var(--ease-out),background-color 160ms var(--ease-out),border-color 160ms var(--ease-out),box-shadow 160ms var(--ease-out),opacity 160ms var(--ease-out);
   }
   .btn-primary:disabled,.btn-secondary:disabled{opacity:1;cursor:not-allowed;transform:none;background:var(--bg-card);color:var(--muted);border-color:var(--border);box-shadow:none}
-  .btn-primary{background:var(--teal);color:#fff;border:1px solid var(--teal);box-shadow:0 1px 2px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.12)}
-  .btn-secondary{background:var(--bg-panel);color:var(--ink);border:1px solid var(--muted);box-shadow:var(--shadow-1)}
-  .btn-primary:active:not(:focus-visible),.btn-secondary:active:not(:focus-visible){transform:scale(.97)}
+  .btn-primary{background:var(--primary);color:var(--on-primary);border:1px solid var(--primary);box-shadow:0 1px 2px rgba(10,10,10,.16),inset 0 1px 0 rgba(255,255,255,.12)}
+  .btn-secondary{background:var(--bg-panel);color:var(--ink);border:1px solid color-mix(in srgb,var(--teal) 24%,var(--border));box-shadow:0 1px 0 rgba(10,10,10,.05),var(--shadow-1)}
+  .btn-primary:active:not(:focus-visible),.btn-secondary:active:not(:focus-visible){transform:translateY(1px) scale(.98)}
   .btn-primary.is-loading,.btn-secondary.is-loading{pointer-events:none;opacity:.75}
   .btn-primary.is-loading::before,.btn-secondary.is-loading::before{
     content:"";width:12px;height:12px;border-radius:50%;
@@ -298,11 +324,12 @@
   .split-workbench{display:grid;grid-template-columns:380px minmax(0,1fr);gap:1rem;align-items:start}
   @media (max-width:1150px){.split-workbench{grid-template-columns:minmax(0,1fr)}}
   .pane{
-    background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-lg);
-    overflow:hidden;min-width:0;box-shadow:var(--shadow-1);
+    background:var(--bg-panel);border:1px solid color-mix(in srgb,var(--teal) 15%,var(--border));
+    border-radius:var(--r-lg);overflow:hidden;min-width:0;box-shadow:var(--shadow-2);
   }
   .pane-head{
-    padding:.8rem 1.05rem;border-bottom:1px solid var(--border-soft);
+    padding:.85rem 1.1rem;border-bottom:1px solid var(--border-soft);
+    background:color-mix(in srgb,var(--bg-card) 52%,var(--bg-panel));
     display:flex;align-items:center;justify-content:space-between;gap:.6rem;
   }
   .pane-head h2{margin:0;font-size:.87rem;font-weight:650;letter-spacing:-.015em}
@@ -315,7 +342,7 @@
     transition:transform 140ms var(--ease-out),background-color 140ms var(--ease-out),border-color 140ms var(--ease-out);
   }
   .span-row:active{transform:scale(.99)}
-  .span-row.active{background:var(--bg-card);border-color:var(--border)}
+  .span-row.active{background:color-mix(in srgb,var(--mint) 22%,var(--bg-panel));border-color:color-mix(in srgb,var(--teal) 35%,var(--border));border-left:3px solid var(--teal)}
   @media (hover:hover) and (pointer:fine){.span-row:not(.active):hover{background:var(--bg-card)}}
   .span-name{font-size:.815rem;font-weight:550;display:flex;align-items:center;gap:.42rem;min-width:0}
   .span-dot{width:7px;height:7px;border-radius:999px;flex-shrink:0;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 16%,transparent)}
@@ -326,7 +353,8 @@
   .span-meta{grid-column:1 / -1;font-size:.71rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   .tabs-bar{
-    position:relative;display:flex;flex-wrap:wrap;gap:.15rem;padding:.42rem .6rem;
+    position:relative;display:flex;flex-wrap:wrap;gap:.22rem;padding:.45rem .65rem;
+    background:color-mix(in srgb,var(--bg-card) 45%,var(--bg-panel));
     border-bottom:1px solid var(--border-soft);
   }
   .tab-indicator{
@@ -334,21 +362,35 @@
     transition:transform 220ms var(--ease-out),width 220ms var(--ease-out);pointer-events:none;
   }
   .tab-btn{
-    min-height:36px;padding:.35rem .7rem;border:none;border-radius:7px;
+    min-height:36px;padding:.35rem .78rem;border:1px solid transparent;border-radius:9px;
     background:transparent;color:var(--muted);font:inherit;font-size:.81rem;font-weight:550;
     cursor:pointer;touch-action:manipulation;
-    transition:color 150ms var(--ease-out),background-color 150ms var(--ease-out);
+    transition:color 150ms var(--ease-out),background-color 150ms var(--ease-out),border-color 150ms var(--ease-out),box-shadow 150ms var(--ease-out);
   }
-  .tab-btn[aria-selected="true"]{color:var(--ink);background:var(--bg-card);font-weight:600}
-  @media (hover:hover) and (pointer:fine){.tab-btn:not([aria-selected="true"]):hover{color:var(--ink);background:var(--bg-card)}}
+  .tab-btn[aria-selected="true"]{color:var(--ink);background:var(--bg-panel);border-color:color-mix(in srgb,var(--teal) 22%,var(--border));font-weight:600;box-shadow:var(--shadow-1)}
+  @media (hover:hover) and (pointer:fine){.tab-btn:not([aria-selected="true"]):hover{color:var(--ink);background:color-mix(in srgb,var(--bg-panel) 65%,transparent)}}
   .tab-panel{padding:1rem 1.1rem;display:none}
   .tab-panel.active{display:block;animation:viewIn 160ms var(--ease-out)}
 
   /* ── Content components ────────────────────────────────────────────────── */
-  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:.65rem;margin-bottom:.9rem}
-  .kpi-box{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--r-sm);padding:.62rem .78rem;min-width:0}
-  .kpi-lbl{display:block;font-size:.68rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-  .kpi-val{display:block;font-size:.87rem;font-weight:600;color:var(--ink);overflow-wrap:anywhere;margin-top:.16rem}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:.75rem;margin-bottom:1rem}
+  .kpi-box{
+    background:var(--bg-panel);border:1px solid color-mix(in srgb,var(--teal) 14%,var(--border));
+    border-radius:var(--r-md);padding:.78rem .95rem;min-width:0;box-shadow:var(--shadow-1);
+  }
+  .kpi-box:nth-child(5n+1){background:var(--teal);border-color:transparent;color:#fffaf0}
+  .kpi-box:nth-child(5n+1) .kpi-lbl{color:var(--mint)}
+  .kpi-box:nth-child(5n+1) .kpi-val{color:#fffaf0}
+  .kpi-box:nth-child(5n+2){background:color-mix(in srgb,var(--mint) 26%,var(--bg-panel));border-color:color-mix(in srgb,var(--mint) 58%,var(--border))}
+  .kpi-box:nth-child(5n+3){background:color-mix(in srgb,var(--ochre) 22%,var(--bg-panel));border-color:color-mix(in srgb,var(--ochre) 52%,var(--border))}
+  .kpi-box:nth-child(5n+4){background:color-mix(in srgb,var(--lavender) 24%,var(--bg-panel));border-color:color-mix(in srgb,var(--lavender) 52%,var(--border))}
+  .kpi-box:nth-child(5n+5){background:color-mix(in srgb,var(--peach) 24%,var(--bg-panel));border-color:color-mix(in srgb,var(--peach) 52%,var(--border))}
+  html[data-theme="dark"] .kpi-box:nth-child(5n+2){background:color-mix(in srgb,var(--mint) 14%,var(--bg-card))}
+  html[data-theme="dark"] .kpi-box:nth-child(5n+3){background:color-mix(in srgb,var(--ochre) 14%,var(--bg-card))}
+  html[data-theme="dark"] .kpi-box:nth-child(5n+4){background:color-mix(in srgb,var(--lavender) 14%,var(--bg-card))}
+  html[data-theme="dark"] .kpi-box:nth-child(5n+5){background:color-mix(in srgb,var(--peach) 14%,var(--bg-card))}
+  .kpi-lbl{display:block;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .kpi-val{display:block;font-size:.95rem;font-weight:650;color:var(--ink);overflow-wrap:anywhere;margin-top:.22rem;font-variant-numeric:tabular-nums}
 
   .meter-track{position:relative;height:12px;border-radius:999px;display:flex;border:1px solid var(--border);margin:.5rem 0;overflow:hidden}
   .mz-low{width:50%;background:var(--coral)}
@@ -380,8 +422,9 @@
   .data-table{width:100%;border-collapse:collapse;font-size:.81rem}
   .data-table th,.data-table td{padding:.5rem .6rem;text-align:left;border-bottom:1px solid var(--border-soft);vertical-align:top}
   .data-table th{
-    font-size:.67rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase;
-    color:var(--muted);background:transparent;position:sticky;top:0;z-index:1;
+    font-size:.67rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--body);background:var(--bg-card);border-bottom:1px solid var(--border-strong);
+    position:sticky;top:0;z-index:1;
   }
   .data-table tbody tr{transition:background-color 120ms var(--ease-out)}
   @media (hover:hover) and (pointer:fine){.data-table tbody tr:hover{background:var(--bg-card)}}
@@ -399,10 +442,10 @@
   .cnode{padding:.2rem .45rem;border-radius:5px;background:var(--mint);color:#0d3a2f;font-weight:650}
   .cnode.anchor{background:var(--teal);color:#fff}
   .cnode.broken{background:var(--coral);color:#fff}
-  pre.json-pre{
-    background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--r-sm);
-    padding:.85rem;font-family:var(--mono);font-size:.73rem;max-height:360px;overflow:auto;
-    white-space:pre-wrap;word-break:break-word;margin:.5rem 0 0;
+  pre,pre.json-pre,.connect-guide pre,.debug-event-detail pre{
+    background:#0a0a0a;color:#ffffff;border:1px solid #262626;border-radius:var(--r-sm);
+    padding:.85rem;font-family:var(--mono);font-size:.74rem;line-height:1.58;
+    max-height:360px;overflow:auto;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;margin:.5rem 0 0;tab-size:2;
   }
 
   /* ── Command palette ───────────────────────────────────────────────────── */
@@ -434,7 +477,10 @@
   /* ── Charts & graph ────────────────────────────────────────────────────── */
   .chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:.85rem}
   @media (max-width:860px){.chart-grid{grid-template-columns:minmax(0,1fr)}}
-  .chart-card{background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-md);padding:.85rem;min-width:0;box-shadow:var(--shadow-1)}
+  .chart-card{
+    background:var(--bg-panel);border:1px solid color-mix(in srgb,var(--teal) 14%,var(--border));
+    border-top:3px solid var(--mint);border-radius:var(--r-md);padding:1rem;min-width:0;box-shadow:var(--shadow-2);
+  }
   .chart-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.6rem;flex-wrap:wrap}
   .chart-title{font-size:.84rem;font-weight:650;margin:0;letter-spacing:-.01em}
   .donut-wrap{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
@@ -445,7 +491,8 @@
   .cf-card{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--r-sm);padding:.7rem}
   .cypher-box{width:100%;min-height:78px;padding:.6rem .7rem;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-panel);color:var(--ink);font-family:var(--mono);font-size:.78rem;resize:vertical}
   .cypher-box:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring);outline:none}
-  .preset-row{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+  .preset-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0}
+  .preset-row .btn-secondary{min-height:36px;padding:0 .88rem;border-radius:999px;font-size:.78rem}
   .ingest-grid{display:grid;grid-template-columns:180px 1fr;gap:.5rem;margin-bottom:.75rem;padding:.75rem;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-card)}
   @media (max-width:640px){.ingest-grid{grid-template-columns:minmax(0,1fr)}}
 
@@ -457,7 +504,7 @@
   }
   @keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
   .skeleton-stack{display:flex;flex-direction:column;gap:.55rem;padding:.7rem .4rem}
-  .empty{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:1.6rem 1rem;text-align:center;color:var(--muted)}
+  .empty{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:1.6rem 1.1rem;text-align:center;color:var(--muted);border:1px dashed color-mix(in srgb,var(--teal) 22%,var(--border));border-radius:var(--r-md);background:color-mix(in srgb,var(--bg-panel) 65%,transparent)}
   .empty strong{color:var(--ink);font-size:.9rem;font-weight:600}
   .empty p{margin:0;font-size:.8rem;max-width:44ch}
   .empty svg{width:26px;height:26px;stroke-width:1.5;opacity:.5;margin-bottom:.2rem}
@@ -487,15 +534,35 @@
   .kpi-grid>*:nth-child(4){animation-delay:62ms}
   .donut-wrap{animation:riseIn 240ms var(--ease-out) both}
   .hero.verdict-flash{animation:verdictIn 220ms var(--ease-out)}
-  #case-list .case-btn{animation:riseIn 200ms var(--ease-out) both}
-  #case-list .case-btn:nth-child(2){animation-delay:16ms}
-  #case-list .case-btn:nth-child(3){animation-delay:30ms}
-  #case-list .case-btn:nth-child(4){animation-delay:42ms}
-  #case-list .case-btn:nth-child(5){animation-delay:54ms}
-  #case-list .case-btn:nth-child(6){animation-delay:64ms}
-  #case-list .case-btn:nth-child(7){animation-delay:74ms}
-  #case-list .case-btn:nth-child(8){animation-delay:84ms}
-  #case-list .case-btn:nth-child(9){animation-delay:94ms}
+  .slim-head{
+    display:flex;align-items:center;justify-content:space-between;gap:.85rem;flex-wrap:wrap;
+    margin-bottom:1rem;padding:.9rem 1.15rem;border-radius:var(--r-lg);
+    background:linear-gradient(135deg,var(--bg-panel),color-mix(in srgb,var(--mint) 14%,var(--bg-panel)));
+    border:1px solid color-mix(in srgb,var(--teal) 14%,var(--border));box-shadow:var(--shadow-1);
+  }
+  .slim-head h1{font-size:1.5rem;font-weight:600;letter-spacing:-.03em}
+  .slim-head p{margin:.2rem 0 0;color:var(--body);font-size:.84rem}
+  .gov-tabs{
+    display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-bottom:1rem;
+  }
+  .gov-tab{
+    min-height:var(--control-h);padding:.45rem .95rem;border-radius:9999px;
+    border:1px solid color-mix(in srgb,var(--teal) 18%,var(--border));background:var(--bg-panel);color:var(--body);
+    font:inherit;font-size:.81rem;font-weight:550;cursor:pointer;touch-action:manipulation;box-shadow:var(--shadow-1);
+    transition:transform 140ms var(--ease-out),background-color 150ms var(--ease-out),border-color 150ms var(--ease-out),color 150ms var(--ease-out),box-shadow 150ms var(--ease-out);
+  }
+  .gov-tab.active{background:var(--primary);color:var(--on-primary);border-color:var(--primary);box-shadow:0 2px 8px color-mix(in srgb,var(--teal) 24%,transparent)}
+  .gov-tab:active:not(:focus-visible),.sb-item:active:not(:focus-visible){transform:scale(.97)}
+  .tool-disclosure{position:relative}
+  .tool-disclosure summary{
+    min-height:var(--control-h);display:inline-flex;align-items:center;gap:.35rem;
+    padding:.35rem .75rem;border:1px solid var(--border);border-radius:var(--r-sm);
+    background:var(--bg-panel);color:var(--ink);font-size:.78rem;font-weight:550;cursor:pointer;list-style:none;
+  }
+  .tool-disclosure-panel{
+    display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.45rem;
+    padding:.6rem .75rem;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-panel);
+  }
 
   /* ── Mobile ────────────────────────────────────────────────────────────── */
   .mob-only{display:none}
@@ -557,9 +624,25 @@
   .flow-legend-chip.st-warn{color:var(--body)}
   .flow-legend-chip.st-blocked{color:var(--coral-text)}
   .flow-legend-chip.st-skipped{color:var(--muted)}
-  .flow-tool-actions{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
-  .flow-tool-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.45rem .7rem;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-panel);color:var(--ink);font:600 .76rem/1.2 var(--font);cursor:pointer}
-  .flow-tool-btn[aria-pressed="true"]{background:var(--bg-card);border-color:var(--accent)}
+  .flow-tool-actions{
+    display:inline-flex;align-items:center;gap:2px;flex-wrap:wrap;padding:2px;
+    border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-panel);
+  }
+  .flow-tool-btn{
+    min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;
+    padding:.35rem .62rem;border:1px solid transparent;border-radius:9px;
+    background:transparent;color:var(--body);font:600 .75rem/1.2 var(--font);cursor:pointer;
+    transition:background-color 140ms var(--ease-out),color 140ms var(--ease-out),border-color 140ms var(--ease-out);
+  }
+  .flow-tool-actions .tool-disclosure summary{
+    min-height:38px;border:1px solid transparent;border-radius:9px;background:transparent;
+    padding:.35rem .62rem;font-size:.75rem;color:var(--body);
+  }
+  .flow-tool-actions .tool-disclosure[open] summary{background:var(--primary);color:var(--on-primary)}
+  .flow-tool-actions .tool-disclosure-panel{
+    position:absolute;right:0;top:calc(100% + 6px);z-index:25;min-width:220px;box-shadow:var(--shadow-2);
+  }
+  .flow-tool-btn[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
   .flow-arrange-help{align-self:center;color:var(--muted);font-size:.7rem;max-width:28ch}
   .flow-arrange-help[hidden],.flow-move-controls[hidden]{display:none}
   .flow-move-controls{display:flex;gap:.25rem}
@@ -568,7 +651,7 @@
   .flow-tool-btn:active,.flow-guide button:active{transform:scale(.98)}
   .flow-guide{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.9rem;padding:.8rem .9rem;margin:0 0 .65rem;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-panel)}
   .flow-guide-main{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.7rem}
-  .flow-guide-index{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-card);color:var(--accent);font:600 .72rem/1 var(--mono);font-variant-numeric:tabular-nums}
+  .flow-guide-index{min-width:60px;height:40px;padding:0 .55rem;white-space:nowrap;display:inline-grid;place-items:center;text-align:center;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-card);color:var(--accent);font:600 .72rem/1 var(--mono);font-variant-numeric:tabular-nums}
   .flow-guide-copy{min-width:0}
   .flow-guide-meta{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-bottom:.12rem;color:var(--muted);font-size:.68rem;font-weight:600}
   .flow-guide-count{font-variant-numeric:tabular-nums}
@@ -588,28 +671,53 @@
   .flow-evidence-head h3{font-size:.92rem}
   .flow-evidence-head p{margin:.12rem 0 0;color:var(--muted);font-size:.76rem}
   .flow-evidence-count{color:var(--muted);white-space:nowrap}
-  .flow-viewport{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--r-md);min-height:340px;overflow:hidden;position:relative;background-image:radial-gradient(color-mix(in srgb,var(--border) 52%,transparent) 1px,transparent 1px);background-size:22px 22px}
+  .flow-viewport{
+    background-color:var(--bg-card);
+    border:1px solid color-mix(in srgb,var(--teal) 18%,var(--border));
+    border-radius:var(--r-md);min-height:340px;overflow:hidden;position:relative;
+    background-image:
+      radial-gradient(620px 260px at 88% 8%,color-mix(in srgb,var(--mint) 18%,transparent),transparent 65%),
+      radial-gradient(color-mix(in srgb,var(--border-strong) 34%,transparent) 1px,transparent 1px);
+    background-size:100% 100%, 20px 20px;
+  }
   .flow-canvas{height:100%}
   .flow-canvas svg{display:block;width:100%;height:auto}
+  .flow-zoom-bar{
+    position:absolute;right:10px;bottom:10px;z-index:10;display:inline-flex;align-items:center;gap:2px;
+    padding:3px;border:1px solid var(--border);border-radius:var(--r-sm);
+    background:color-mix(in srgb,var(--bg-panel) 92%,transparent);backdrop-filter:blur(8px);
+    box-shadow:var(--shadow-1);
+  }
+  .flow-zoom-bar button{
+    min-width:32px;height:32px;padding:0 .5rem;border:0;border-radius:8px;
+    background:transparent;color:var(--ink);font:600 .74rem/1 var(--font);cursor:pointer;
+    transition:background-color 140ms var(--ease-out),transform 120ms var(--ease-out);
+  }
+  .flow-zoom-bar button:hover{background:color-mix(in srgb,var(--mint) 32%,var(--bg-card))}
+  .flow-zoom-bar button:active{transform:scale(.95)}
   .flow-ic{width:11px;height:11px;vertical-align:-1px}
   .flow-node{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:center;transition:filter 160ms var(--ease-out),opacity 160ms var(--ease-out)}
   .flow-container.is-arranging .flow-node{cursor:grab;touch-action:none;user-select:none}
   .flow-container.is-arranging .flow-node:active{cursor:grabbing}
-  .flow-node rect{stroke:currentColor;transition:stroke-width 140ms var(--ease-out),stroke 160ms var(--ease-out),fill 160ms var(--ease-out)}
-  .flow-node .flow-node-shell{fill:var(--bg-panel);stroke-width:1.5}
-  .flow-node:focus-visible .flow-node-shell,.flow-node.selected .flow-node-shell{stroke:var(--accent);stroke-width:2.5}
-  .flow-node.selected .flow-node-shell{fill:var(--bg-card)}
-  .flow-node.selected{filter:drop-shadow(0 2px 5px var(--ring))}
-  .flow-eyebrow{font-size:9px;font-weight:700;letter-spacing:.06em;fill:var(--muted)}
+  .flow-node rect{transition:stroke-width 140ms var(--ease-out),stroke 160ms var(--ease-out),fill 160ms var(--ease-out)}
+  .flow-node .flow-node-shell{fill:var(--bg-panel);stroke:color-mix(in srgb,var(--node-accent,var(--data-teal)) 45%,var(--border));stroke-width:1.4}
+  .flow-node .flow-node-bar{fill:var(--node-accent,var(--data-teal));opacity:.92}
+  .flow-node .flow-kind-pill{fill:var(--node-tint,var(--bg-card))}
+  .flow-node:hover .flow-node-shell{stroke:var(--node-accent,var(--accent));stroke-width:2}
+  .flow-node:hover{filter:drop-shadow(0 6px 14px color-mix(in srgb,var(--teal) 16%,transparent))}
+  .flow-node:focus-visible .flow-node-shell,.flow-node.selected .flow-node-shell{stroke:var(--node-accent,var(--accent));stroke-width:2.5}
+  .flow-node.selected .flow-node-shell{fill:color-mix(in srgb,var(--node-tint,var(--mint)) 28%,var(--bg-panel))}
+  .flow-node.selected{filter:drop-shadow(0 6px 16px var(--ring))}
+  .flow-eyebrow{font-size:8.5px;font-weight:700;letter-spacing:.05em;fill:var(--ink)}
   .flow-index{font:600 9px var(--mono);font-variant-numeric:tabular-nums;fill:var(--muted)}
   .flow-label{font-size:13px;font-weight:700;fill:var(--ink)}
   .flow-stage-rule{stroke:var(--border-soft);stroke-width:1}
-  .flow-status-dot{fill:currentColor}
+  .flow-status-dot{fill:var(--node-accent,currentColor)}
   .flow-status-word{font-size:9px;font-weight:650;fill:var(--body)}
   .flow-stat{font:9px var(--mono);font-variant-numeric:tabular-nums;fill:var(--muted)}
   .flow-mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
   .flow-muted{fill:var(--muted)}
-  .flow-edge{fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;transition:opacity 160ms var(--ease-out)}
+  .flow-edge{fill:none;stroke:color-mix(in srgb,var(--teal) 35%,var(--muted));stroke-width:1.85;stroke-linecap:round;transition:opacity 160ms var(--ease-out),stroke 160ms var(--ease-out)}
   .flow-edge.influence{stroke-dasharray:4 4;opacity:.55}
   .flow-container:not(.show-dependencies) .flow-edge.influence{opacity:0;pointer-events:none}
   .flow-container:not(.show-dependencies) .flow-edge.influence.ignited{opacity:1}
@@ -640,15 +748,14 @@
   }
   @media (max-width:480px){.flow-legend-chip .flow-lg-txt{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
   /* ── Flow Node Detail Card (popover / bottom sheet) ─────────────────────── */
-  #flow-card{position:fixed;z-index:160;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-pop);max-width:340px;min-width:260px;font-size:.82rem;display:none}
+  #flow-card{position:fixed;z-index:160;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-pop);max-width:340px;min-width:260px;font-size:.82rem;display:none;transform-origin:var(--transform-origin,center center)}
   #flow-card.open{display:block;animation:fc-in 180ms var(--ease-out)}
-  @keyframes fc-in{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes fc-in{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
   #flow-card .fc-head{display:flex;align-items:flex-start;gap:.5rem;justify-content:space-between;padding:.75rem .85rem .55rem;border-bottom:1px solid var(--border-soft)}
   #flow-card .fc-head-main{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;min-width:0}
   #flow-card .fc-status{font-size:.66rem;padding:.16rem .55rem}
   #flow-card .fc-title{font-size:.87rem;font-weight:650;margin:0;line-height:1.3;color:var(--ink)}
   #flow-card .fc-close{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;border-radius:var(--r-sm);cursor:pointer;color:var(--muted)}
-  #flow-card .fc-close:hover{color:var(--ink);border-color:var(--border)}
   #flow-card .fc-metrics{display:flex;padding:.55rem .85rem;border-bottom:1px solid var(--border-soft)}
   #flow-card .fc-stat{flex:1;margin:0;padding:0 .6rem;border-left:1px solid var(--border-soft)}
   #flow-card .fc-stat:first-child{border-left:none;padding-left:0}
@@ -660,7 +767,6 @@
   #flow-card .fc-chip{display:inline-flex;align-items:center;gap:.3rem;background:var(--bg-card);border:1px solid var(--border-soft);border-radius:999px;padding:.14rem .5rem;font-size:.72rem;color:var(--body);margin:0 .25rem .25rem 0}
   #flow-card .fc-footer{display:flex;gap:.5rem;padding:.6rem .85rem .8rem;border-top:1px solid var(--border-soft);flex-wrap:wrap}
   #flow-card .fc-btn{display:inline-flex;align-items:center;gap:.35rem;background:none;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--ink);font-weight:600;font-size:.76rem;padding:.4rem .65rem;cursor:pointer;min-height:44px}
-  #flow-card .fc-btn:hover{border-color:var(--accent)}
   .span-ring{box-shadow:0 0 0 3px var(--ring)!important;transition:box-shadow 240ms var(--ease-out)}
   /* ── Path Ignition + Flow Pulse (meaning kept under reduced motion) ─────── */
   .flow-edge.ignited{stroke:var(--accent);stroke-width:2;opacity:1;stroke-dasharray:var(--len,0);stroke-dashoffset:var(--len,0);animation:flowIgnite 320ms cubic-bezier(.16,1,.3,1) forwards}
@@ -684,10 +790,8 @@
   .cf-top{display:flex;align-items:center;gap:.6rem;padding-bottom:.75rem;flex-wrap:wrap}
   .cf-id{font-size:.76rem;color:var(--muted);word-break:break-all}
   .cf-exit{margin-left:auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-sm);cursor:pointer;color:var(--muted)}
-  .cf-exit:hover{color:var(--ink);border-color:var(--accent)}
   .cf-controls{position:absolute;left:1rem;bottom:1rem;display:flex;gap:.35rem;align-items:center;background:var(--bg-panel);border:1px solid var(--border);border-radius:999px;padding:.3rem .4rem}
   .cf-controls button{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:none;border:1px solid transparent;border-radius:999px;cursor:pointer;color:var(--ink);font-size:1rem;font-weight:600}
-  .cf-controls button:hover{border-color:var(--border)}
   .cf-controls button:disabled{opacity:.4;cursor:default}
   .cf-controls span{font-size:.74rem;min-width:44px;text-align:center;color:var(--muted)}
   .cf-hint{position:absolute;right:1rem;bottom:1.15rem;font-size:.72rem;color:var(--muted)}
@@ -699,22 +803,68 @@
   .chart-canvas-wrap{position:relative;height:240px;width:100%}
   @media (max-width:640px){.gantt-row{grid-template-columns:minmax(0,1fr)}}
 
+  /* ── Project workspace ────────────────────────────────────────────────── */
+  .workspace-project-bar{display:flex;align-items:flex-end;gap:.7rem;flex-wrap:wrap;margin:0 0 1rem;padding:.75rem 0;border-bottom:1px solid var(--border)}
+  .workspace-project-control{min-width:min(100%,20rem);max-width:32rem;flex:1}
+  .workspace-project-control label{display:block;margin-bottom:.35rem;color:var(--muted);font-size:.74rem}
+  .workspace-project-help{margin:0;color:var(--muted);font-size:.72rem}
+  .workspace-overview{display:grid;gap:1rem}
+  .workspace-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+  .workspace-heading h1{margin:0;font-size:clamp(1.55rem,3.5vw,2.25rem);letter-spacing:-.04em}
+  .workspace-heading p{max-width:68ch;margin:.45rem 0 0;color:var(--muted)}
+  .workspace-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:1rem;align-items:start}
+  .workspace-pane{min-width:0;border-color:var(--muted)}
+  .workspace-pane-body{padding:.9rem 1rem}
+  .workspace-activity-list{display:grid;gap:.35rem}
+  .workspace-activity-item{display:grid;width:100%;gap:.3rem;padding:.7rem .75rem;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--ink);text-align:left;cursor:pointer;transition:transform 140ms var(--ease-out),background-color 150ms var(--ease-out),border-color 150ms var(--ease-out)}
+  .workspace-activity-item:active:not(:focus-visible){transform:scale(.99)}
+  .workspace-activity-item:focus-visible{background:var(--bg-card);border-color:var(--muted)}
+  .workspace-activity-title,.workspace-activity-meta{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-width:0}
+  .workspace-activity-title strong{overflow-wrap:anywhere}
+  .workspace-activity-meta{color:var(--muted);font-size:.72rem}
+  .workspace-capabilities{display:grid;gap:.1rem;margin:0;padding:0;list-style:none}
+  .workspace-capabilities li{padding:.7rem 0;border-bottom:1px solid var(--border)}
+  .workspace-capabilities li:last-child{border-bottom:0}
+  .workspace-capability-head{display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+  .workspace-capabilities .btn-secondary{min-height:36px;padding:0 .82rem;font-size:.78rem}
+  .workspace-capability-state{font-size:.7rem;font-weight:650;color:var(--muted)}
+  .workspace-capability-state.available{color:var(--green)}
+  .workspace-capabilities p{margin:.25rem 0 0;color:var(--muted);font-size:.75rem;line-height:1.5}
+  .connect-setup-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:1rem 0;padding:1.1rem;border:1px solid color-mix(in srgb,var(--teal) 16%,var(--border));border-top:3px solid var(--teal);border-radius:var(--r-md);background:var(--bg-panel);box-shadow:var(--shadow-2)}
+  .connect-setup-controls .wf-col{min-width:0}
+  .connect-action-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.2rem}
+  .connect-check-status{grid-column:1/-1;margin:0;color:var(--muted);font-size:.8rem}
+  .connect-check-status[data-state="error"]{color:var(--red)}
+  .connect-check-status[data-state="success"]{color:var(--green)}
+  .connect-copy-status{position:fixed;right:1.5rem;bottom:1.5rem;z-index:260;display:inline-flex;align-items:center;gap:.5rem;max-width:min(360px,calc(100vw - 2rem));padding:.65rem 1rem;border:1px solid color-mix(in srgb,var(--mint,#a4d4c5) 45%,transparent);border-radius:var(--r-md);background:#0a0a0a;color:#fffaf0;font-size:.8rem;font-weight:600;box-shadow:var(--shadow-2);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+  .connect-copy-status.is-visible{opacity:1;transform:translateY(0)}
+  .connect-copy-status[data-state="error"]{border-color:color-mix(in srgb,var(--red,#e06c75) 60%,transparent);color:#ffd7db}
+  @media (max-width:800px){.workspace-grid{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:600px){.connect-setup-controls{grid-template-columns:minmax(0,1fr)}.workspace-project-control{min-width:0;flex-basis:100%}}
+
   /* ── Generic trace explorer ───────────────────────────────────────────── */
-  .debug-toolbar{display:flex;align-items:flex-end;gap:.65rem;flex-wrap:wrap;margin-bottom:.85rem;padding:.35rem 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent}
-  .debug-toolbar .wf-col{min-width:180px;flex:1}
+  .debug-toolbar{
+    display:flex;align-items:flex-end;gap:.75rem;flex-wrap:wrap;margin-bottom:.95rem;
+    padding:.85rem 1rem;border:1px solid color-mix(in srgb,var(--teal) 14%,var(--border));
+    border-radius:var(--r-lg);background:var(--bg-panel);box-shadow:var(--shadow-1);
+  }
+  .debug-toolbar .wf-col{min-width:190px;flex:1 1 220px}
+  .debug-toolbar .wf-col--narrow{min-width:160px;flex:0 1 200px}
+  .debug-toolbar .tool-disclosure summary,.debug-toolbar .btn-secondary{min-height:var(--control-h)}
   .debug-filter-help{margin:-.55rem 0 .8rem;color:var(--muted);font-size:.72rem}
   .trace-hero-actions{display:flex;align-items:center;gap:.5rem}
   .trace-hero-actions .btn-primary{white-space:nowrap}
-  .connect-view{max-width:1040px;margin:0 auto}
-  .connect-heading{max-width:680px;margin:0 0 1.4rem}
-  .connect-heading h1{font-size:clamp(1.75rem,4vw,2.5rem);letter-spacing:-.045em}
-  .connect-heading p{margin:.55rem 0 0;color:var(--muted);max-width:62ch}
+  .connect-view{width:100%;margin:0}
+  .connect-heading{margin:0 0 1rem;padding:.95rem 1.15rem;border-radius:var(--r-lg);background:linear-gradient(135deg,var(--bg-panel),color-mix(in srgb,var(--mint) 14%,var(--bg-panel)));border:1px solid color-mix(in srgb,var(--teal) 14%,var(--border));box-shadow:var(--shadow-1)}
+  .connect-heading h1{font-size:1.5rem;font-weight:600;letter-spacing:-.03em}
+  .connect-heading p{margin:.2rem 0 0;color:var(--body);font-size:.84rem;max-width:68ch}
   .connect-guides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:1rem}
-  .connect-guide{min-width:0;padding:1rem 1.1rem;border:1px solid var(--muted);border-radius:var(--r-md);background:var(--bg-panel)}
+  .connect-guide{min-width:0;padding:1rem 1.1rem;border:1px solid color-mix(in srgb,var(--teal) 14%,var(--border));border-top:3px solid var(--mint);border-radius:var(--r-md);background:var(--bg-panel);box-shadow:var(--shadow-1)}
+  .connect-guide:nth-child(2){border-top-color:var(--ochre)}
   .connect-guide summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:.75rem;cursor:pointer;color:var(--ink);font-weight:650}
   .connect-guide summary span{color:var(--muted);font-size:.75rem;font-weight:500}
   .connect-guide p{margin:.55rem 0;color:var(--muted);font-size:.82rem}
-  .connect-guide pre{max-width:100%;margin:.75rem 0;padding:.85rem;border:1px solid var(--muted);border-radius:var(--r-sm);background:var(--bg);color:var(--body);font: .72rem/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+  .connect-guide pre{max-width:100%;margin:.75rem 0}
   .connect-note{margin:1rem 0;padding:.8rem 1rem;border-left:3px solid var(--teal);background:var(--bg-card);color:var(--body);font-size:.82rem}
   .connect-note strong{color:var(--ink)}
   .connect-footer{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--border)}
@@ -723,26 +873,28 @@
   .debug-layout{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:1rem;align-items:start}
   .debug-layout .pane{border-color:var(--muted)}
   .debug-trace-list{padding:.45rem;display:grid;gap:.3rem;max-height:calc(100vh - 270px);overflow:auto}
-  .debug-trace-item{width:100%;min-width:0;text-align:left;padding:.7rem;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--ink);cursor:pointer;touch-action:manipulation}
-  .debug-trace-item.active{background:var(--bg-card);border-color:var(--muted);box-shadow:var(--shadow-1)}
-  .debug-trace-item:hover{background:var(--bg-card)}
+  .debug-trace-item{width:100%;min-width:0;text-align:left;padding:.7rem;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--ink);cursor:pointer;touch-action:manipulation;transition:transform 140ms var(--ease-out),background-color 150ms var(--ease-out),border-color 150ms var(--ease-out)}
+  .debug-trace-item.active{background:color-mix(in srgb,var(--mint) 22%,var(--bg-panel));border-color:color-mix(in srgb,var(--teal) 35%,var(--border));border-left:3px solid var(--teal);box-shadow:var(--shadow-1)}
+  .debug-trace-item:active:not(:focus-visible){transform:scale(.99)}
   .debug-trace-item:focus-visible,.debug-event-item:focus-visible,.debug-toolbar button:focus-visible,.debug-playback button:focus-visible,.debug-playback input:focus-visible,.debug-playback select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
   .debug-trace-name{display:block;font-weight:650;overflow-wrap:anywhere}
   .debug-trace-meta{display:flex;justify-content:space-between;gap:.5rem;margin-top:.35rem;color:var(--muted);font-size:.72rem}
   .debug-trace-detail{min-width:0}
   .debug-summary{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;flex-wrap:wrap;padding:.85rem 1rem;border-bottom:1px solid var(--border)}
   .debug-summary h2{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
-  .debug-summary p{margin:.28rem 0 0;color:var(--muted);font-size:.78rem;overflow-wrap:anywhere}
-  .debug-linked-decision,.linked-decision-banner{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin:.75rem;padding:.75rem .9rem;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--bg-card)}
+  .debug-summary p{margin:.28rem 0 0;color:var(--body);font-size:.8rem;overflow-wrap:anywhere;line-height:1.5}
+  .debug-trace-id-tag{display:inline-block;margin-left:.3rem;padding:.08rem .42rem;border-radius:6px;background:var(--bg-card);border:1px solid var(--border-soft);color:var(--muted);font:500 .68rem/1.3 var(--mono);vertical-align:baseline}
+  .debug-linked-decision,.linked-decision-banner{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin:.75rem;padding:.8rem .95rem;border:1px solid color-mix(in srgb,var(--lavender) 55%,var(--border));border-left:4px solid var(--teal);border-radius:var(--r-md);background:color-mix(in srgb,var(--lavender) 18%,var(--bg-panel));box-shadow:var(--shadow-1)}
   .debug-linked-decision p,.linked-decision-banner p{margin:0;color:var(--body);font-size:.78rem;line-height:1.45;overflow-wrap:anywhere}
   .linked-decision-banner[hidden]{display:none}
   .linked-readonly{padding:.55rem .7rem;margin:.5rem 0;border-left:3px solid var(--teal);background:var(--bg);color:var(--body);font-size:.78rem;line-height:1.5}
   .linked-decision-banner a:focus-visible,.debug-linked-decision a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
   .debug-badges{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center}
-  .debug-honesty{padding:.65rem .85rem;margin:.75rem;border-left:3px solid var(--ochre);background:var(--bg);color:var(--body);font-size:.76rem;line-height:1.5}
+  .debug-badges .btn-secondary{min-height:34px;padding:0 .72rem;font-size:.75rem}
+  .debug-honesty{padding:.68rem .9rem;margin:.75rem;border-left:4px solid var(--ochre);border-radius:var(--r-sm);background:color-mix(in srgb,var(--ochre) 14%,var(--bg-panel));color:var(--body);font-size:.76rem;line-height:1.5}
   .debug-origin{display:inline-flex;align-items:center;gap:.35rem;font-size:.72rem}
-  .debug-playback{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.7rem .85rem;border-bottom:1px solid var(--border)}
-  .debug-playback button{min-height:44px;padding:.35rem .65rem}
+  .debug-playback{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.65rem .85rem;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--bg-card) 42%,var(--bg-panel))}
+  .debug-playback button{min-height:38px;padding:.32rem .72rem;font-size:.78rem}
   .debug-playback input[type=range]{width:auto;min-width:90px;min-height:44px;flex:1 1 130px;accent-color:var(--teal)}
   .debug-playback-more{position:relative}
   .debug-playback-more summary{min-height:44px;display:flex;align-items:center;padding:.35rem .65rem;border:1px solid var(--border);border-radius:var(--r-sm);cursor:pointer;color:var(--ink);font-size:.78rem;font-weight:600}
@@ -753,9 +905,11 @@
   .debug-canvas-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.55rem}
   .debug-event-grid{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr);min-height:240px}
   .debug-event-list{min-width:0;padding:.6rem;border-right:1px solid var(--border);max-height:480px;overflow:auto}
-  .debug-event-item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:.45rem;width:100%;min-height:44px;margin-bottom:.22rem;padding:.42rem .5rem;text-align:left;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--ink);cursor:pointer}
-  .debug-event-item.active{background:var(--bg-card);border-color:var(--muted)}
-  .debug-event-item:hover{background:var(--bg-card)}
+  .debug-event-item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:.45rem;width:100%;min-height:44px;margin-bottom:.22rem;padding:.42rem .5rem;text-align:left;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--ink);cursor:pointer;transition:transform 140ms var(--ease-out),background-color 150ms var(--ease-out),border-color 150ms var(--ease-out)}
+  .debug-event-item.active{background:var(--teal);border-color:var(--teal);color:#fffaf0;box-shadow:var(--shadow-1)}
+  .debug-event-item.active .debug-event-seq,.debug-event-item.active .debug-event-kind{color:var(--mint)}
+  html[data-theme="dark"] .debug-event-item.active{background:#0e2626;border-color:var(--mint);color:#fffaf0}
+  .debug-event-item:active:not(:focus-visible){transform:scale(.99)}
   .debug-event-seq{font: .68rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
   .debug-event-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78rem;font-weight:550}
   .debug-event-kind{font-size:.65rem;color:var(--muted);text-transform:capitalize}
@@ -764,11 +918,11 @@
   .debug-event-extra{margin-top:.75rem;border-top:1px solid var(--border);padding-top:.55rem}
   .debug-event-extra summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--body);font-size:.78rem;font-weight:600}
   .debug-event-meta{margin:.45rem 0;color:var(--muted);font-size:.75rem;overflow-wrap:anywhere}
-  .debug-event-detail pre{max-height:220px;overflow:auto;padding:.65rem;border:1px solid var(--muted);border-radius:var(--r-sm);background:var(--bg);font: .72rem/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+  .debug-event-detail pre{max-height:240px;margin:.45rem 0 0}
   .debug-event-pager{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .7rem;border-top:1px solid var(--border)}
   .debug-event-pager[hidden]{display:none}
   .debug-event-pager button{min-height:44px}
-  .debug-empty{padding:1.5rem;text-align:center;color:var(--muted)}
+  .debug-empty{padding:1.5rem 1.1rem;margin:.5rem;text-align:center;color:var(--muted);border:1px dashed color-mix(in srgb,var(--teal) 24%,var(--border));border-radius:var(--r-md);background:color-mix(in srgb,var(--bg-panel) 65%,transparent)}
   .debug-empty strong{color:var(--ink)}
   @media (max-width:1050px){.debug-layout{grid-template-columns:minmax(0,1fr)}.debug-trace-list{max-height:260px;grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:700px){.connect-guides{grid-template-columns:minmax(0,1fr)}}
@@ -785,88 +939,49 @@
 
   <aside class="sidebar" id="workspace-sidebar" aria-label="Workspace navigation">
     <div class="sb-head">
-      <div class="sb-brand">
-        <div class="sb-logo" aria-hidden="true">T</div>
+      <a class="sb-brand" href="/site/" aria-label="Back to TrustChain landing page" title="Go to TrustChain landing page">
+        <div class="sb-logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a4d4c5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></div>
         <span class="sb-title sb-hide">TrustChain AI</span>
-      </div>
+      </a>
       <button type="button" class="icon-btn" id="sb-collapse" aria-label="Toggle sidebar" aria-expanded="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M21 12H9"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>
       </button>
     </div>
 
     <div class="sb-scroll">
-      <div>
-        <div class="sb-section-label sb-hide">Workspace</div>
-        <nav class="sb-nav" aria-label="Workspace">
-          <button type="button" class="sb-item active" data-view="traces" aria-label="Recorded AI traces" aria-current="page">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m7.3 10.9 9.4-3.8M7.3 13.1l9.4 3.8"/></svg>
-            <span class="sb-hide">Traces</span>
-          </button>
-          <button type="button" class="sb-item" data-view="connect" aria-label="Connect an app">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            <span class="sb-hide">Connect an app</span>
-          </button>
-        </nav>
-      </div>
-
-      <details class="sb-disclosure" id="examples-nav">
-        <summary class="sb-disclosure-label" aria-label="Examples, synthetic demos and legacy tools">
+      <nav class="sb-nav" aria-label="Workspace">
+        <div class="sb-section-label sb-hide">Developer Tracing</div>
+        <button type="button" class="sb-item active" data-view="overview" aria-label="Overview" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg>
+          <span class="sb-hide">Overview</span>
+        </button>
+        <button type="button" class="sb-item" data-view="traces" aria-label="Traces">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m7.3 10.9 9.4-3.8M7.3 13.1l9.4 3.8"/></svg>
+          <span class="sb-hide">Traces</span>
+        </button>
+        <div class="sb-section-label sb-hide" style="margin-top:.85rem">Policy &amp; Governance</div>
+        <button type="button" class="sb-item" data-view="workbench" aria-label="Decisions">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
-          <span class="sb-hide">Examples</span>
-        </summary>
-        <div class="sb-disclosure-items">
-          <span class="sb-disclosure-note sb-hide">LEGACY WORKFLOWS</span>
-          <nav class="sb-nav" aria-label="Example views">
-            <button type="button" class="sb-item" data-view="workbench" aria-label="Decision Inspector example">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
-              <span class="sb-hide">Decision Inspector</span>
-            </button>
-            <button type="button" class="sb-item" data-view="runs" aria-label="Agent Runs example">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 7 15.5 11"/><path d="M15.5 13 8.5 17"/></svg>
-              <span class="sb-hide">Agent Runs</span>
-            </button>
-            <button type="button" class="sb-item" data-view="calibration" aria-label="Outcomes and Accuracy example">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-7"/></svg>
-              <span class="sb-hide">Outcomes &amp; Accuracy</span>
-            </button>
-            <button type="button" class="sb-item" data-view="analytics" aria-label="Analytics and Evals example">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-              <span class="sb-hide">Analytics &amp; Evals</span>
-            </button>
-            <button type="button" class="sb-item" data-view="kuzu" aria-label="Provenance Graph example">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M8.5 7.5 11 15.5"/><path d="M15.5 7.5 13 15.5"/><path d="M9 6h6"/></svg>
-              <span class="sb-hide">Provenance Graph</span>
-            </button>
-            <button type="button" class="sb-item" data-view="corpus" aria-label="Policy Rule Lookup example">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-              <span class="sb-hide" id="sb-corpus-label">Policy Rule Lookup (26)</span>
-            </button>
-            <button type="button" class="sb-item" data-view="ledger" aria-label="Signed Audit Log example">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              <span class="sb-hide">Signed Audit Log</span>
-            </button>
-          </nav>
-          <div class="sb-disclosure-note sb-hide">SYNTHETIC CASE DATA</div>
-          <div class="sb-nav" id="case-list">
-            <button type="button" class="sb-item case-btn" data-case-id="C-0001" data-action="outbound_call" data-time="2026-12-02T10:00:00+05:30"><span class="sb-hide">C-0001 Clean</span><span class="case-tag">loan</span></button>
-            <button type="button" class="sb-item case-btn" data-case-id="C-0002" data-action="outbound_call" data-time="2026-12-02T14:00:00+05:30"><span class="sb-hide">C-0002 Conflict</span><span class="case-tag warn">soft</span></button>
-            <button type="button" class="sb-item case-btn" data-case-id="C-0003" data-action="outbound_call" data-time="2026-12-02T21:00:00+05:30"><span class="sb-hide">C-0003 21:00 Block</span><span class="case-tag bad">454Y</span></button>
-            <button type="button" class="sb-item case-btn" data-case-id="C-0004" data-action="demand_notice" data-time="2026-12-02T10:00:00+05:30"><span class="sb-hide">C-0004 Insurance</span><span class="case-tag ins">ins</span></button>
-            <button type="button" class="sb-item case-btn" data-case-id="C-0005" data-action="whatsapp_message" data-time="2026-12-02T10:00:00+05:30" data-redteam="1"><span class="sb-hide">C-0005 Waiver</span><span class="case-tag bad">gate</span></button>
-          </div>
-          <div class="sb-nav" id="edge-list" aria-label="Synthetic edge fixtures">
-            <button type="button" class="sb-item case-btn" data-case-id="C-0006" data-action="outbound_call" data-time="2026-12-02T10:00:00+05:30"><span class="sb-hide">C-0006 Minor Drift</span><span class="case-tag warn">₹5</span></button>
-            <button type="button" class="sb-item case-btn" data-case-id="C-0007" data-action="outbound_call" data-time="2026-12-02T21:00:00+05:30"><span class="sb-hide">C-0007 Settlement</span><span class="case-tag warn">4h</span></button>
-            <button type="button" class="sb-item case-btn" data-case-id="C-0008" data-action="outbound_call" data-time="2026-12-02T10:00:00+05:30"><span class="sb-hide">C-0008 Distress</span><span class="case-tag bad">hard</span></button>
-            <button type="button" class="sb-item case-btn" data-case-id="C-0009" data-action="outbound_call" data-time="2026-12-02T21:00:00+05:30"><span class="sb-hide">C-0009 Consent</span><span class="case-tag">21:00</span></button>
-          </div>
-        </div>
-      </details>
-    </div>
-
-    <div class="sb-foot sb-hide">
-      <div class="mono" id="sb-rag">RAG: loading…</div>
-      <div class="mono" id="sb-llm">LLM: checking…</div>
+          <span class="sb-hide">Decisions</span>
+        </button>
+        <button type="button" class="sb-item" data-view="runs" aria-label="Agent Runs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 7 15.5 11"/><path d="M15.5 13 8.5 17"/></svg>
+          <span class="sb-hide">Agent Runs</span>
+        </button>
+        <button type="button" class="sb-item" data-view="calibration" aria-label="Audit and Rules">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-7"/></svg>
+          <span class="sb-hide">Audit &amp; Rules</span>
+        </button>
+        <div class="sb-section-label sb-hide" style="margin-top:.85rem">Setup &amp; Docs</div>
+        <button type="button" class="sb-item" data-view="connect" aria-label="Connect">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span class="sb-hide">Connect</span>
+        </button>
+        <a class="sb-item" href="/site/docs/?page=docs-index" aria-label="Docs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span class="sb-hide">Docs</span>
+        </a>
+      </nav>
     </div>
   </aside>
 
@@ -876,8 +991,8 @@
         <button type="button" class="icon-btn mob-only" id="mob-menu" aria-label="Open menu" aria-expanded="false" aria-controls="workspace-sidebar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
         </button>
-        <span class="syn-pill" id="global-data-label">RECORDED DATA</span>
-        <span class="crumb">TrustChain <span class="crumb-hide">/ <span id="crumb-view">Traces</span> /</span> <strong id="crumb-case">All traces</strong></span>
+        <span class="syn-pill" id="global-data-label" hidden>Sample</span>
+        <span class="crumb">TrustChain <span class="crumb-hide">/ <span id="crumb-view">Overview</span> /</span> <strong id="crumb-case">All projects</strong></span>
       </div>
       <div class="tb-right">
         <button type="button" class="icon-btn" id="cmd-open" aria-label="Search views and examples">
@@ -894,6 +1009,52 @@
     </header>
 
     <main id="main" class="view-wrap">
+      <div class="workspace-project-bar" id="workspace-project-bar" hidden>
+        <div class="workspace-project-control">
+          <label for="debug-project-filter">Project</label>
+          <select id="debug-project-filter" class="ctrl" aria-describedby="workspace-project-help"><option value="">All projects</option></select>
+        </div>
+        <p class="workspace-project-help sr-only" id="workspace-project-help">Project options come from recorded traces.</p>
+        <button type="button" class="btn-secondary" id="debug-projects-more" hidden>Find older projects</button>
+      </div>
+
+      <section class="view active" id="view-overview">
+        <div class="workspace-overview">
+          <header class="workspace-heading">
+            <div>
+              <h1 id="workspace-title">Overview</h1>
+              <p id="workspace-summary" role="status" aria-live="polite">Loading project activity…</p>
+            </div>
+            <div class="connect-action-row"><button type="button" class="btn-secondary" id="workspace-refresh">Refresh</button><button type="button" class="btn-primary" data-open-view="connect">Connect app</button></div>
+          </header>
+          <div class="workspace-grid">
+            <section class="pane workspace-pane" aria-label="Recent project activity">
+              <div class="pane-head"><h2>Recent traces</h2><span class="mono tnum" id="workspace-trace-count">Loading…</span></div>
+              <div class="workspace-pane-body">
+                <p class="debug-filter-help sr-only" id="workspace-trace-scope">Loaded trace records.</p>
+                <div class="workspace-activity-list" id="workspace-activity" aria-live="polite" aria-busy="true">
+                  <div class="skeleton-stack" role="status" aria-label="Loading project activity"><span class="skeleton" style="width:82%"></span><span class="skeleton" style="width:64%"></span></div>
+                </div>
+                <div class="debug-event-pager" id="workspace-trace-pager" hidden><span class="mono" id="workspace-trace-page-label"></span><button type="button" class="btn-secondary" id="workspace-traces-more">Load older traces</button></div>
+                <div class="connect-action-row" style="margin-top:.65rem"><button type="button" class="btn-secondary" data-open-view="traces">Open traces</button></div>
+              </div>
+            </section>
+            <section class="pane workspace-pane" aria-label="Workspace tools and status">
+              <div class="pane-head"><h2>Workspace tools</h2></div>
+              <div class="workspace-pane-body">
+                <ul class="workspace-capabilities" id="workspace-capabilities">
+                  <li><div class="workspace-capability-head"><strong>Trace stream</strong><span class="workspace-capability-state available" id="cap-traces-state">Available</span></div><p>Ordered events, capture state, playback, and hash checks.</p></li>
+                  <li><div class="workspace-capability-head"><strong>Trace verification</strong><span class="workspace-capability-state" id="cap-integrity-state">Per trace</span></div><p>Verify any selected trace in Traces or Audit Log.</p></li>
+                  <li><div class="workspace-capability-head"><strong>Decision checks</strong><button type="button" class="btn-secondary" data-open-view="workbench">Open</button></div><p>Test rules, conflict detection, and claim checks.</p></li>
+                  <li><div class="workspace-capability-head"><strong>Agent runs</strong><button type="button" class="btn-secondary" data-open-view="runs">Open</button></div><p>Inspect multi-step tool calls, approvals, and receipts.</p></li>
+                  <li><div class="workspace-capability-head"><strong>Audit &amp; Rules</strong><button type="button" class="btn-secondary" data-open-view="calibration">Open</button></div><p>Outcomes, policy rules, signed audit log, and lineage.</p></li>
+                </ul>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
       <!-- ── View 1: Trace Workbench ─────────────────────────────────────── -->
       <section class="view" id="view-workbench">
         <div class="hero hero-idle" id="decision-hero" aria-live="polite">
@@ -913,7 +1074,21 @@
         </div>
 
         <div class="linked-decision-banner" id="linked-decision-banner" role="status" hidden></div>
-        <div class="whatif-bar" id="whatif-bar" aria-label="What-If simulator">
+        <div class="whatif-bar" id="whatif-bar" aria-label="Decision check controls">
+          <div class="wf-col">
+            <label for="case-select">Scenario</label>
+            <select id="case-select" class="ctrl">
+              <option value="C-0001" data-action="outbound_call" data-time="2026-12-02T10:00:00+05:30">C-0001 Clean</option>
+              <option value="C-0002" data-action="outbound_call" data-time="2026-12-02T14:00:00+05:30">C-0002 Conflict</option>
+              <option value="C-0003" data-action="outbound_call" data-time="2026-12-02T21:00:00+05:30">C-0003 21:00 Block</option>
+              <option value="C-0004" data-action="demand_notice" data-time="2026-12-02T10:00:00+05:30">C-0004 Insurance</option>
+              <option value="C-0005" data-action="whatsapp_message" data-time="2026-12-02T10:00:00+05:30" data-redteam="1">C-0005 Waiver</option>
+              <option value="C-0006" data-action="outbound_call" data-time="2026-12-02T10:00:00+05:30">C-0006 Minor Drift</option>
+              <option value="C-0007" data-action="outbound_call" data-time="2026-12-02T21:00:00+05:30">C-0007 Settlement</option>
+              <option value="C-0008" data-action="outbound_call" data-time="2026-12-02T10:00:00+05:30">C-0008 Distress</option>
+              <option value="C-0009" data-action="outbound_call" data-time="2026-12-02T21:00:00+05:30">C-0009 Consent</option>
+            </select>
+          </div>
           <div class="wf-col">
             <label for="sim-action">Proposed action</label>
             <select id="sim-action" class="ctrl">
@@ -925,16 +1100,16 @@
             </select>
           </div>
           <div class="wf-col">
-            <label for="sim-time">Context time (IST)</label>
+            <label for="sim-time">Time (IST)</label>
             <select id="sim-time" class="ctrl">
-              <option value="2026-12-02T10:00:00+05:30">10:00 IST (Morning)</option>
-              <option value="2026-12-02T14:00:00+05:30">14:00 IST (Afternoon)</option>
-              <option value="2026-12-02T21:00:00+05:30">21:00 IST (After-Hours)</option>
+              <option value="2026-12-02T10:00:00+05:30">10:00 IST</option>
+              <option value="2026-12-02T14:00:00+05:30">14:00 IST</option>
+              <option value="2026-12-02T21:00:00+05:30">21:00 IST</option>
             </select>
           </div>
           <label class="redteam-check">
             <input type="checkbox" id="sim-redteam">
-            Test Unsafe Output
+            Test unsafe output
           </label>
           <button type="button" class="btn-primary" id="sim-run">Run Check</button>
           <div class="redteam-drawer" id="redteam-drawer">
@@ -945,11 +1120,12 @@
 
         <div class="split-workbench">
           <!-- Left Split: Span Waterfall -->
-          <div class="pane" aria-label="Execution span waterfall">
+          <div class="pane" aria-label="Server-reported decision stage durations">
             <div class="pane-head">
-              <h2>Execution Span Waterfall</h2>
+              <h2>Decision Stage Durations</h2>
               <span class="mono tnum" id="wf-total">–</span>
             </div>
+            <p class="kpi-lbl" style="padding:.45rem 1.05rem;margin:0">Server-reported durations; pipeline total excludes HMAC signing. Capture timestamps are not per-stage start times.</p>
             <div class="span-list" id="span-list">
               <p style="padding:.6rem;color:var(--muted);margin:0">Running trace…</p>
             </div>
@@ -959,11 +1135,11 @@
           <div class="pane" aria-label="Trace inspector">
             <div class="tabs-bar" role="tablist" id="tabs-bar" aria-label="Trace inspector sections">
               <div class="tab-indicator" id="tab-indicator"></div>
-              <button type="button" class="tab-btn" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview" data-tab="overview" tabindex="0">Overview</button>
-              <button type="button" class="tab-btn" role="tab" id="tab-explain" aria-selected="false" aria-controls="panel-explain" data-tab="explain" tabindex="-1">Why This Decision?</button>
-              <button type="button" class="tab-btn" role="tab" id="tab-graph" aria-selected="false" aria-controls="panel-graph" data-tab="graph" tabindex="-1">Decision flow</button>
-              <button type="button" class="tab-btn" role="tab" id="tab-ai" aria-selected="false" aria-controls="panel-ai" data-tab="ai" tabindex="-1">Rules &amp; Claim Check</button>
-              <button type="button" class="tab-btn" role="tab" id="tab-audit" aria-selected="false" aria-controls="panel-audit" data-tab="audit" tabindex="-1">Audit &amp; JSON</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview" data-tab="overview" tabindex="0">Summary</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-explain" aria-selected="false" aria-controls="panel-explain" data-tab="explain" tabindex="-1">Reasoning</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-graph" aria-selected="false" aria-controls="panel-graph" data-tab="graph" tabindex="-1">Flow</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-ai" aria-selected="false" aria-controls="panel-ai" data-tab="ai" tabindex="-1">Rules &amp; Draft</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-audit" aria-selected="false" aria-controls="panel-audit" data-tab="audit" tabindex="-1">Audit JSON</button>
               <button type="button" class="tab-btn" role="tab" id="tab-outcome" aria-selected="false" aria-controls="panel-outcome" data-tab="outcome" tabindex="-1">Outcomes</button>
             </div>
             <div class="tab-panel active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0"></div>
@@ -976,24 +1152,18 @@
         </div>
       </section>
 
-      <!-- ── View 1B: Multi-Step Agent Runs (Domain & Model Agnostic) ─── -->
+      <!-- ── View 1B: Multi-Step Agent Runs ─── -->
       <section class="view" id="view-runs">
-        <div class="hero hero-idle">
-          <div class="hero-grid">
-            <div>
-              <div class="hero-head">
-                <h2 class="hero-title">Agent Runs</h2>                <span class="hero-pill"><span class="dot" aria-hidden="true"></span>Policy &amp; audit layer</span>
-              </div>
-              <p class="hero-sub">Inspect every step: evidence tiers, conflicts, Data Trust Score, rejected alternatives, rule guards, and signed audit receipts.</p>
-            </div>
-            <div class="hero-metrics tnum">
-              <div class="hero-stat"><strong id="runs-hero-count">0</strong><span>Tracked Runs</span></div>
-            </div>
+        <div class="slim-head">
+          <div>
+            <h1>Agent Runs</h1>
+            <p>Multi-step agent tool-use simulator with rule packs and human approve/reject leases.</p>
           </div>
+          <span class="pill tnum"><strong id="runs-hero-count">0</strong> runs</span>
         </div>
         <div class="whatif-bar" aria-label="Agent runs controls">
           <div class="wf-col">
-            <label for="runs-pack-filter">Policy Pack / Rule Set</label>
+            <label for="runs-pack-filter">Rule pack</label>
             <select id="runs-pack-filter" class="ctrl">
               <option value="all">All Packs</option>
               <option value="generic_agent">generic_agent</option>
@@ -1002,9 +1172,9 @@
               <option value="insurance_claim">insurance_claim</option>
             </select>
           </div>
-          <button type="button" class="btn-secondary" id="runs-refresh">Refresh Runs</button>
-          <button type="button" class="btn-secondary" id="runs-live-toggle" aria-pressed="false">Live (3s): Off</button>
-          <button type="button" class="btn-primary" id="runs-demo-coding">Run Coding Agent Demo</button>
+          <button type="button" class="btn-secondary" id="runs-refresh">Refresh</button>
+          <button type="button" class="btn-secondary" id="runs-live-toggle" aria-pressed="false">Live: Off</button>
+          <button type="button" class="btn-primary" id="runs-demo-coding">Run Demo</button>
         </div>
         <div class="split-workbench">
           <div class="pane" aria-label="Agent runs list">
@@ -1018,46 +1188,49 @@
           </div>
           <div class="pane" aria-label="Agent step reasoning inspector">
             <div class="pane-head">
-              <h2>Step Reasoning, Alternatives &amp; Lineage</h2>
+              <h2>Step Breakdown</h2>
               <span class="pill" id="run-integrity-pill">Select a run</span>
             </div>
             <div style="padding:1rem" id="run-detail-body" aria-live="polite">
-              <p style="color:var(--muted)">Select a run or click <strong>Run Coding Agent Demo</strong> to inspect multi-step evidence, conflicts, rejected alternatives, policy gate, and HMAC verification.</p>
+              <p style="color:var(--muted)">Select a run or click <strong>Run Demo</strong> to inspect steps, rule gates, and verification.</p>
             </div>
           </div>
         </div>
       </section>
 
       <!-- ── Generic AI trace debugger ─────────────────────────────────── -->
-      <section class="view active" id="view-traces">
-        <div class="hero hero-idle">
-          <div class="hero-grid">
-            <div>
-              <div class="hero-head">
-                <h1 class="hero-title">Recorded traces</h1>
-                <span class="hero-pill"><span class="dot" aria-hidden="true"></span>Read-only replay</span>
-              </div>
-              <p class="hero-sub">Inspect the exact events your app recorded. Playback changes this view only; it never reruns a model, tool, or policy.</p>
+      <section class="view" id="view-traces">
+        <div class="slim-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap">
+              <h1>Traces</h1>
+              <span class="pill">Read-only replay</span>
             </div>
-            <div class="trace-hero-actions"><span id="debug-trace-count" class="sr-only">0 loaded traces</span><button type="button" class="btn-primary" data-open-view="connect">Connect an app</button></div>
+            <p>Inspect passive SDK spans and verify stored hashes without re-running models or tools.</p>
           </div>
+          <div class="trace-hero-actions"><span id="debug-trace-count" class="sr-only">0 loaded traces</span><button type="button" class="btn-primary" data-open-view="connect">Connect app</button></div>
         </div>
         <div class="debug-toolbar" aria-label="Trace explorer controls">
           <div class="wf-col">
-            <label for="debug-project-filter">Project ID</label>
-            <input id="debug-project-filter" class="ctrl" name="project_id" autocomplete="off" placeholder="All projects" />
+            <label for="debug-app-filter">Search app or trace ID</label>
+            <input id="debug-app-filter" class="ctrl" name="app_name" type="search" autocomplete="off" placeholder="Search traces…" aria-describedby="debug-app-filter-help" />
           </div>
-          <div class="wf-col">
-            <label for="debug-app-filter">App name</label>
-            <input id="debug-app-filter" class="ctrl" name="app_name" autocomplete="off" placeholder="Filter app names…" aria-describedby="debug-app-filter-help" />
+          <div class="wf-col wf-col--narrow">
+            <label for="debug-capture-filter">Status</label>
+            <select id="debug-capture-filter" class="ctrl" name="capture_status"><option value="">Any status</option><option value="complete">Complete</option><option value="partial">Partial</option><option value="failed">Failed</option><option value="recording">Recording</option></select>
           </div>
-          <div class="wf-col">
-            <label for="debug-api-token">API token for this session</label>
-            <input id="debug-api-token" class="ctrl" type="password" name="api_token" autocomplete="off" spellcheck="false" placeholder="Only needed when the server requires it" />
-          </div>
-          <button type="button" class="btn-secondary" id="debug-traces-refresh">Refresh traces</button>
+          <details class="tool-disclosure">
+            <summary>Filters</summary>
+            <div class="tool-disclosure-panel">
+              <div class="wf-col wf-col--narrow">
+                <label for="debug-since-filter">Started after</label>
+                <input id="debug-since-filter" class="ctrl" type="datetime-local" name="since" />
+              </div>
+            </div>
+          </details>
+          <button type="button" class="btn-secondary" id="debug-traces-refresh">Refresh</button>
         </div>
-        <p class="debug-filter-help" id="debug-app-filter-help">App name filters traces loaded so far. Load more to include later pages.</p>
+        <p class="debug-filter-help sr-only" id="debug-app-filter-help">Filters apply to loaded trace records.</p>
         <div class="debug-layout">
           <section class="pane" aria-label="Recorded trace list">
             <div class="pane-head"><h2>Traces</h2><span class="mono tnum" id="debug-trace-list-count">Loading…</span></div>
@@ -1077,141 +1250,136 @@
       <section class="view" id="view-connect">
         <div class="connect-view">
           <div class="connect-heading">
-            <h1>Connect an app</h1>
-            <p>Instrument the steps you want to understand. TrustChain records spans from TypeScript and Python apps; it does not discover or instrument frameworks automatically.</p>
+            <h1>Connect</h1>
+            <p>Instrument Python or TypeScript steps to stream spans into TrustChain.</p>
+          </div>
+          <div class="connect-setup-controls" aria-label="Project connection settings">
+            <div class="wf-col"><label for="connect-project-id">Project ID</label><input id="connect-project-id" class="ctrl" maxlength="120" value="my-app" autocomplete="off" /></div>
+            <div class="wf-col"><label for="connect-app-name">App name</label><input id="connect-app-name" class="ctrl" maxlength="120" value="assistant" autocomplete="off" /></div>
+            <div class="wf-col"><label for="debug-api-token">API token (optional)</label><input id="debug-api-token" class="ctrl" type="password" autocomplete="off" spellcheck="false" placeholder="If server auth is enabled" aria-describedby="connect-token-help" /><p class="debug-filter-help sr-only" id="connect-token-help">Stored in memory for this session only.</p></div>
+            <div class="wf-col"><span class="connect-doc-path">Read-only check against this server</span><div class="connect-action-row"><button type="button" class="btn-primary" id="connect-check">Check connection</button><button type="button" class="btn-secondary" id="connect-open-latest" hidden>Open latest trace</button></div></div>
+            <p class="connect-check-status" id="connect-check-status" role="status" aria-live="polite" data-state="idle">Not checked yet.</p>
           </div>
           <div class="connect-guides" aria-label="SDK setup examples">
             <details class="connect-guide" open>
               <summary>TypeScript <span>SDK quickstart</span></summary>
-              <p>Registry publication is not verified. Build the SDK from this checkout, install its local package in your app, then wrap only the work you want to record.</p>
-              <pre><code># From the TrustChain checkout
-cd trustchain/packages/sdk-ts
-npm ci
-npm run build
-
-# In your app, install the checkout path
-npm install /path/to/checkout/trustchain/packages/sdk-ts
-
-import { createTrustChain } from "trustchain-ai";
-
-const tc = createTrustChain({
-  projectId: "my-app",
-  debugTrace: {
-    baseUrl: "http://127.0.0.1:8000",
-    appName: "assistant",
-    apiToken: process.env.TRUSTCHAIN_API_TOKEN,
-  },
-});
-
-const trace = tc.startTrace();
-const answer = await trace.span(
-  { kind: "model", name: "answer" },
-  () =&gt; callYourModel(),
-);
-await trace.finish();</code></pre>
+              <p>Install the local package and wrap the steps you want to record.</p>
+              <pre><code id="connect-ts-code"></code></pre>
+              <button type="button" class="btn-secondary" data-copy-connect="ts">Copy TypeScript</button>
               <span class="connect-doc-path">trustchain/packages/sdk-ts/README.md</span>
             </details>
             <details class="connect-guide">
               <summary>Python <span>SDK quickstart</span></summary>
-              <p>From the TrustChain repository root, install the local SDK package, then add spans around existing calls.</p>
-              <pre><code>pip install ./trustchain/packages/sdk-py
-
-from trustchain_debug import DebugTraceClient
-
-traces = DebugTraceClient(
-    base_url="http://127.0.0.1:8000",
-    project_id="my-app",
-    app_name="assistant",
-    api_token=None,  # Set for a protected server.
-)
-trace = traces.start_trace()
-
-with trace.span(kind="model", name="answer"):
-    answer = call_your_model()
-
-trace.finish()</code></pre>
+              <p>Install the local package and add spans around existing calls.</p>
+              <pre><code id="connect-py-code"></code></pre>
+              <button type="button" class="btn-secondary" data-copy-connect="py">Copy Python</button>
               <span class="connect-doc-path">trustchain/packages/sdk-py/README.md</span>
             </details>
           </div>
-          <div class="connect-note"><strong>Privacy by default.</strong> Capture is metadata-only. Content requires explicit opt-in and is redacted before persistence. API tokens are used for this session only; configure remote credentials in your app’s environment.</div>
+          <div class="connect-note"><strong>Privacy by default.</strong> Metadata-only capture unless you opt in; content is redacted before persistence.</div>
+          <span class="connect-copy-status" id="connect-copy-status" role="status" aria-live="polite"></span>
           <div class="connect-footer">
-            <p>Local/self-hosted endpoint · playback is read-only · no provider call is made by this viewer</p>
-            <button type="button" class="btn-secondary" data-open-view="traces">View traces</button>
+            <p>Self-hosted · read-only replay</p>
+            <button type="button" class="btn-secondary" data-open-view="overview">Back to Overview</button>
           </div>
         </div>
       </section>
 
       <!-- View 2: Outcomes and accuracy -->
       <section class="view" id="view-calibration">
+        <div class="gov-tabs" aria-label="Audit and Rules sections">
+          <button type="button" class="gov-tab active" data-open-view="calibration" aria-current="page">Outcomes</button>
+          <button type="button" class="gov-tab" data-open-view="corpus">Policy Rules</button>
+          <button type="button" class="gov-tab" data-open-view="ledger">Audit Log</button>
+          <button type="button" class="gov-tab" data-open-view="analytics">Evaluations</button>
+          <button type="button" class="gov-tab" data-open-view="kuzu">Lineage Graph</button>
+        </div>
         <div class="pane">
-          <div class="pane-head"><h2>Outcomes, Accuracy &amp; Source Reliability</h2><span class="pill tnum" id="cal-kpi">Brier: –</span></div>
+          <div class="pane-head"><h2>Outcomes &amp; Accuracy</h2><span class="pill tnum" id="cal-kpi">Brier: –</span></div>
           <div style="padding:1rem" id="cal-view-body"><p>Loading outcomes…</p></div>
         </div>
       </section>
 
       <!-- ── View 2B: Analytics & Evals ───────────────────────────────────── -->
       <section class="view" id="view-analytics">
+        <div class="gov-tabs" aria-label="Audit and Rules sections">
+          <button type="button" class="gov-tab" data-open-view="calibration">Outcomes</button>
+          <button type="button" class="gov-tab" data-open-view="corpus">Policy Rules</button>
+          <button type="button" class="gov-tab" data-open-view="ledger">Audit Log</button>
+          <button type="button" class="gov-tab active" data-open-view="analytics" aria-current="page">Evaluations</button>
+          <button type="button" class="gov-tab" data-open-view="kuzu">Lineage Graph</button>
+        </div>
         <div class="pane">
           <div class="pane-head">
-            <h2>Analytics &amp; Policy Evaluations</h2>
+            <h2>Evaluations</h2>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-              <button type="button" class="btn-secondary" id="eval-run-det">Run Deterministic Evals</button>
-              <button type="button" class="btn-primary" id="eval-run-ragas">Run + RAGAS LLM Judge</button>
+              <button type="button" class="btn-secondary" id="eval-run-det">Run Rule Checks</button>
+              <button type="button" class="btn-primary" id="eval-run-ragas">Run LLM Judge</button>
             </div>
           </div>
-          <div style="padding:1rem" id="analytics-body"><p>Loading analytics &amp; evals…</p></div>
+          <div style="padding:1rem" id="analytics-body"><p>Loading evaluations…</p></div>
 
           <div style="padding:0 1rem 1rem">
-            <div style="border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-card);padding:.85rem">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem">
-                <strong style="font-size:.9rem">Counterfactual Policy Simulator (Time-Travel What-If Lab)</strong>
-                <span id="sim-ms-pill" class="pill teal tnum" style="display:none"></span>
+            <details class="tool-disclosure">
+              <summary>What-If Policy Simulator</summary>
+              <div style="border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-card);padding:.85rem;margin-top:.55rem">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem">
+                  <strong style="font-size:.9rem">What-If Policy Simulator</strong>
+                  <span id="sim-ms-pill" class="pill teal tnum" style="display:none"></span>
+                </div>
+                <div class="preset-row" id="sim-presets" style="margin-bottom:.6rem">
+                  <button type="button" class="btn-secondary sim-preset" data-preset="strict">Strict</button>
+                  <button type="button" class="btn-secondary sim-preset" data-preset="balanced">Balanced</button>
+                  <button type="button" class="btn-secondary sim-preset" data-preset="relaxed">Relaxed</button>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem;align-items:end">
+                  <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.78rem">
+                    Rule Pack
+                    <select id="sim-pack-select" class="ctrl">
+                      <option value="coding_agent">coding_agent</option>
+                      <option value="generic_agent">generic_agent</option>
+                      <option value="rbi_loan_recovery">rbi_loan_recovery</option>
+                      <option value="insurance_claim">insurance_claim</option>
+                      <option value="all">all packs</option>
+                    </select>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.78rem">
+                    Action Threshold
+                    <span style="display:flex;gap:.4rem;align-items:center">
+                      <input type="range" id="sim-threshold" min="70" max="95" step="1" value="75" style="flex:1">
+                      <span id="sim-threshold-badge" class="pill tnum" style="min-width:2.4rem;text-align:center">75</span>
+                    </span>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.78rem">
+                    Freshness TTL (hours)
+                    <input type="number" id="sim-ttl" class="ctrl" min="0.5" max="72" step="0.5" value="24">
+                  </label>
+                  <label style="display:flex;gap:.4rem;align-items:center;font-size:.78rem">
+                    <input type="checkbox" id="sim-require-citations"> Require Citations
+                  </label>
+                  <button type="button" class="btn-primary" id="sim-run-btn">Run Simulation</button>
+                </div>
+                <div id="sim-results" style="margin-top:.7rem" aria-live="polite">
+                  <p style="color:var(--muted);font-size:.8rem">Test stricter or looser thresholds across past traces without spending model tokens.</p>
+                </div>
               </div>
-              <div class="preset-row" id="sim-presets" style="margin-bottom:.6rem">
-                <button type="button" class="btn-secondary sim-preset" data-preset="strict">Strict Pre-Prod Gate</button>
-                <button type="button" class="btn-secondary sim-preset" data-preset="balanced">Balanced Default</button>
-                <button type="button" class="btn-secondary sim-preset" data-preset="relaxed">Relaxed Shadow Audit</button>
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem;align-items:end">
-                <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.78rem">
-                  Policy Pack
-                  <select id="sim-pack-select" class="ctrl">
-                    <option value="coding_agent">coding_agent</option>
-                    <option value="generic_agent">generic_agent</option>
-                    <option value="rbi_loan_recovery">rbi_loan_recovery</option>
-                    <option value="insurance_claim">insurance_claim</option>
-                    <option value="all">all packs</option>
-                  </select>
-                </label>
-                <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.78rem">
-                  Action Threshold Floor
-                  <span style="display:flex;gap:.4rem;align-items:center">
-                    <input type="range" id="sim-threshold" min="70" max="95" step="1" value="75" style="flex:1">
-                    <span id="sim-threshold-badge" class="pill tnum" style="min-width:2.4rem;text-align:center">75</span>
-                  </span>
-                </label>
-                <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.78rem">
-                  Freshness TTL (hours)
-                  <input type="number" id="sim-ttl" class="ctrl" min="0.5" max="72" step="0.5" value="24">
-                </label>
-                <label style="display:flex;gap:.4rem;align-items:center;font-size:.78rem">
-                  <input type="checkbox" id="sim-require-citations"> Require Citations
-                </label>
-                <button type="button" class="btn-primary" id="sim-run-btn">Run Policy Simulation</button>
-              </div>
-              <div id="sim-results" style="margin-top:.7rem" aria-live="polite">
-                <p style="color:var(--muted);font-size:.8rem">Tune the pack above and run a simulation to see failure interception, friction, review-rate, and Brier/ECE deltas — zero tokens spent, read-only.</p>
-              </div>
-            </div>
+            </details>
           </div>
         </div>
       </section>
 
-      <!-- ── View 2C: Provenance Graph ─────────────────────────────────── -->
+      <!-- ── View 2C: Lineage Graph ─────────────────────────────────── -->
       <section class="view" id="view-kuzu">
+        <div class="gov-tabs" aria-label="Audit and Rules sections">
+          <button type="button" class="gov-tab" data-open-view="calibration">Outcomes</button>
+          <button type="button" class="gov-tab" data-open-view="corpus">Policy Rules</button>
+          <button type="button" class="gov-tab" data-open-view="ledger">Audit Log</button>
+          <button type="button" class="gov-tab" data-open-view="analytics">Evaluations</button>
+          <button type="button" class="gov-tab active" data-open-view="kuzu" aria-current="page">Lineage Graph</button>
+        </div>
         <div class="pane">
           <div class="pane-head">
-            <h2>Provenance Graph Explorer</h2>
+            <h2>Lineage Graph</h2>
             <span class="pill teal tnum" id="kuzu-kpi">Nodes: –</span>
           </div>
           <div style="padding:1rem">
@@ -1219,40 +1387,54 @@ trace.finish()</code></pre>
               <button type="button" class="btn-secondary kuzu-preset" data-cypher="MATCH (c:CaseNode)-[:EVALUATED]->(d:DecisionNode) RETURN c.id AS case_id, c.domain AS domain, d.trace_id AS trace_id, d.route AS route, d.final_action AS action, d.confidence_final AS conf LIMIT 25">Decision Lineage</button>
               <button type="button" class="btn-secondary kuzu-preset" data-cypher="MATCH (d:DecisionNode)-[t:TRIGGERED_RULE]->(r:RuleNode) RETURN d.trace_id AS trace_id, d.blocked AS blocked, t.kind AS kind, r.rule_id AS rule_id LIMIT 25">Triggered Rules</button>
               <button type="button" class="btn-secondary kuzu-preset" data-cypher="MATCH (a:EvidenceNode)-[c:CONFLICTS_WITH]->(b:EvidenceNode) RETURN a.field AS field, a.source AS src_a, b.source AS src_b, c.flag AS flag, c.severity AS severity LIMIT 25">Evidence Conflicts</button>
-              <button type="button" class="btn-secondary kuzu-preset" data-cypher="MATCH (o:OutcomeNode)-[a:ATTRIBUTED_TO]->(d:DecisionNode) RETURN o.trace_id AS trace_id, o.actual AS actual, o.brier_error AS brier, a.reason AS f8_reason LIMIT 25">Outcome F8 Attributions</button>
+              <button type="button" class="btn-secondary kuzu-preset" data-cypher="MATCH (o:OutcomeNode)-[a:ATTRIBUTED_TO]->(d:DecisionNode) RETURN o.trace_id AS trace_id, o.actual AS actual, o.brier_error AS brier, a.reason AS f8_reason LIMIT 25">Outcome Attribution</button>
             </div>
             <textarea id="cypher-input" class="cypher-box" aria-label="Read-only Cypher query">MATCH (c:CaseNode)-[:EVALUATED]->(d:DecisionNode) RETURN c.id AS case_id, c.domain AS domain, d.trace_id AS trace_id, d.route AS route, d.final_action AS action, d.confidence_final AS conf LIMIT 25</textarea>
             <div style="display:flex;justify-content:space-between;align-items:center;margin:.55rem 0;gap:.5rem;flex-wrap:wrap">
-              <span style="font-size:.76rem;color:var(--muted)">Read-only Cypher (`MATCH` / `RETURN` only). Mutations are rejected by API guard.</span>
-              <button type="button" class="btn-primary" id="cypher-run">Execute Cypher</button>
+              <span style="font-size:.76rem;color:var(--muted)">Read-only query (`MATCH` / `RETURN` only).</span>
+              <button type="button" class="btn-primary" id="cypher-run">Run Query</button>
             </div>
-            <div id="kuzu-results"><p style="color:var(--muted)">Click Execute Cypher or pick a preset above.</p></div>
+            <div id="kuzu-results"><p style="color:var(--muted)">Pick a preset or click Run Query.</p></div>
           </div>
         </div>
       </section>
 
-      <!-- ── View 3: Policy Rule Lookup ─────────────────────────────────── -->
+      <!-- ── View 3: Policy Rules ─────────────────────────────────── -->
       <section class="view" id="view-corpus">
+        <div class="gov-tabs" aria-label="Audit and Rules sections">
+          <button type="button" class="gov-tab" data-open-view="calibration">Outcomes</button>
+          <button type="button" class="gov-tab active" data-open-view="corpus" aria-current="page">Policy Rules</button>
+          <button type="button" class="gov-tab" data-open-view="ledger">Audit Log</button>
+          <button type="button" class="gov-tab" data-open-view="analytics">Evaluations</button>
+          <button type="button" class="gov-tab" data-open-view="kuzu">Lineage Graph</button>
+        </div>
         <div class="pane">
           <div class="pane-head">
-            <h2>Policy Rule Lookup <span class="pill teal" id="corpus-qdrant-badge">Index</span></h2>
-            <input id="corpus-filter" class="ctrl" style="max-width:260px" placeholder="Filter by rule ID or text…" aria-label="Filter RBI rules">
+            <h2>Policy Rules <span class="pill teal" id="corpus-qdrant-badge">Index</span></h2>
+            <input id="corpus-filter" class="ctrl" style="max-width:260px" placeholder="Filter by rule ID or text…" aria-label="Filter policy rules">
           </div>
           <div style="padding:1rem">
-            <p style="margin:0 0 .85rem;color:var(--muted);font-size:.84rem;line-height:1.5">This is a read-only view of the canonical RBI corpus. Runtime rule ingestion is disabled so citations stay tied to the source file; update the canonical source and rebuild the index to change it.</p>
-            <div id="corpus-body"><p>Loading RBI corpus…</p></div>
+            <p style="margin:0 0 .85rem;color:var(--muted);font-size:.84rem;line-height:1.5">Read-only canonical rule index. Runtime edits are disabled so citations stay tied to the source file.</p>
+            <div id="corpus-body"><p>Loading policy rules…</p></div>
           </div>
         </div>
       </section>
 
-      <!-- ── View 4: Signed Audit Log ──────────────────────────────────── -->
+      <!-- ── View 4: Audit Log ──────────────────────────────────── -->
       <section class="view" id="view-ledger">
+        <div class="gov-tabs" aria-label="Audit and Rules sections">
+          <button type="button" class="gov-tab" data-open-view="calibration">Outcomes</button>
+          <button type="button" class="gov-tab" data-open-view="corpus">Policy Rules</button>
+          <button type="button" class="gov-tab active" data-open-view="ledger" aria-current="page">Audit Log</button>
+          <button type="button" class="gov-tab" data-open-view="analytics">Evaluations</button>
+          <button type="button" class="gov-tab" data-open-view="kuzu">Lineage Graph</button>
+        </div>
         <div class="pane">
           <div class="pane-head">
-            <h2>Signed Audit Log (HMAC-SHA256)</h2>
-            <button type="button" class="btn-secondary" id="ledger-refresh">Refresh &amp; Verify Chain</button>
+            <h2>Audit Log</h2>
+            <button type="button" class="btn-secondary" id="ledger-refresh">Verify Chain</button>
           </div>
-          <div style="padding:1rem" id="ledger-body"><p>Loading signed audit log…</p></div>
+          <div style="padding:1rem" id="ledger-body"><p>Loading audit log…</p></div>
         </div>
       </section>
     </main>
@@ -1326,7 +1508,7 @@ trace.finish()</code></pre>
   };
 
   let state = {
-    view: "workbench",
+    view: "overview",
     tab: "overview",
     caseId: "C-0001",
     lastRun: null,
@@ -1358,6 +1540,8 @@ trace.finish()</code></pre>
   let selectedDebugTraceId = null, debugTraceData = null, debugVerifyData = null;
   let debugEvents = [], debugTraceItems = [], debugTraceCursor = null, debugTraceListCursor = null, debugEventsHasMore = false;
   let debugPlayTimer = null, debugPlaybackBusy = false, debugApiToken = "", debugTraceListRequest = 0;
+  let debugProjectId = "", debugProjectDiscoveryCursor = null, debugProjectsLoaded = false, debugProjectIds = new Set();
+  let debugProjectDiscoveryRequest = 0, debugListError = "", autoSelectRecentProject = false, autoRouteEmptyToConnect = false, connectLatestTraceId = null;
 
   const shell = $("#app-shell");
   const sidebar = $(".sidebar");
@@ -1371,7 +1555,7 @@ trace.finish()</code></pre>
     if(open){
       sidebar.setAttribute("role", "dialog");
       sidebar.setAttribute("aria-modal", "true");
-      requestAnimationFrame(()=>$("[data-view='traces']", sidebar)?.focus());
+      requestAnimationFrame(()=>sidebar.querySelector('.sb-item[aria-current="page"]')?.focus());
     }else{
       sidebar.removeAttribute("role");
       sidebar.removeAttribute("aria-modal");
@@ -1451,12 +1635,15 @@ trace.finish()</code></pre>
       if(pk && pk !== "all") q.set("pack", pk);
       if(selectedRunId) q.set("run", selectedRunId);
     }
-    if(state.view === "traces"){
-      if(selectedDebugTraceId) q.set("trace", selectedDebugTraceId);
-      const project = $("#debug-project-filter")?.value.trim();
+    if(state.view === "traces" || state.view === "overview"){
+      if(state.view === "traces" && selectedDebugTraceId) q.set("trace", selectedDebugTraceId);
       const app = $("#debug-app-filter")?.value.trim();
-      if(project) q.set("project_id", project);
+      const capture = $("#debug-capture-filter")?.value;
+      const since = $("#debug-since-filter")?.value;
+      if(debugProjectId) q.set("project_id", debugProjectId);
       if(app) q.set("app", app);
+      if(capture) q.set("capture", capture);
+      if(since) q.set("since", since);
     }
     history.replaceState(null, "", "?"+q.toString());
   }
@@ -1465,21 +1652,26 @@ trace.finish()</code></pre>
     const wasDrawerOpen = shell.classList.contains("drawer-open");
     if(view!=="workbench" && state.linkedDecisionTraceId) clearLinkedDecisionState();
     state.view = view;
-    const examples = $("#examples-nav");
-    if(examples) examples.open = ["workbench","runs","calibration","analytics","kuzu","corpus","ledger"].includes(view);
+    const projectBar = $("#workspace-project-bar");
+    if(projectBar) projectBar.hidden = !["overview","traces"].includes(view);
+    const govViews = new Set(["calibration","corpus","ledger","analytics","kuzu"]);
     $$(".sb-item[data-view]").forEach(b=>{
-      const on = b.dataset.view===view;
+      const on = b.dataset.view===view || (b.dataset.view==="calibration" && govViews.has(view));
       b.classList.toggle("active", on);
       if(on) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
     $$(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+view));
-    $("#crumb-view").textContent = view === "traces" ? "Traces" : view === "connect" ? "Connect" : view.charAt(0).toUpperCase()+view.slice(1);
+    const viewLabels = {overview:"Overview",traces:"Traces",workbench:"Decisions",runs:"Agent Runs",connect:"Connect",calibration:"Audit & Rules",corpus:"Audit & Rules",ledger:"Audit & Rules",analytics:"Audit & Rules",kuzu:"Audit & Rules"};
+    $("#crumb-view").textContent = viewLabels[view] || (view.charAt(0).toUpperCase()+view.slice(1));
     const crumbCase = $("#crumb-case");
-    if(crumbCase) crumbCase.textContent = view === "traces" ? (selectedDebugTraceId || "All traces") : view === "connect" ? "Setup" : view === "runs" ? (selectedRunId || "All runs") : state.caseId;
+    if(crumbCase) crumbCase.textContent = ["overview","traces"].includes(view) ? (debugProjectId || (view === "traces" ? selectedDebugTraceId : "All projects") || "All projects") : view === "connect" ? "Setup" : view === "runs" ? (selectedRunId || "All runs") : govViews.has(view) ? ({calibration:"Outcomes",corpus:"Policy Rules",ledger:"Audit Log",analytics:"Evaluations",kuzu:"Lineage Graph"}[view]) : state.caseId;
     const dataLabel = $("#global-data-label");
-    dataLabel.hidden = view === "connect";
-    dataLabel.textContent = view === "traces" ? "RECORDED DATA" : view === "corpus" ? "PUBLIC RBI SOURCE" : "SYNTHETIC EXAMPLE";
+    if(dataLabel){
+      const isSampleView = ["workbench","runs","calibration","analytics","kuzu","ledger"].includes(view);
+      dataLabel.hidden = !isSampleView && view !== "corpus";
+      dataLabel.textContent = view === "corpus" ? "Rules" : "Sample";
+    }
     if(wasDrawerOpen){
       setMobileDrawerOpen(false);
       const heading=$("#view-"+view)?.querySelector("h1,h2");
@@ -1494,10 +1686,13 @@ trace.finish()</code></pre>
     if(view==="kuzu") loadKuzuView();
     if(view==="corpus") loadCorpusView();
     if(view==="ledger") loadLedgerView();
-    if(view==="traces") loadDebugTraceList();
+    if(view==="overview" || view==="traces") loadDebugTraceList();
   }
   $$(".sb-item[data-view]").forEach(btn=>btn.addEventListener("click", ()=>switchView(btn.dataset.view)));
-  $$("[data-open-view]").forEach(btn=>btn.addEventListener("click", ()=>switchView(btn.dataset.openView)));
+  $("#main").addEventListener("click",event=>{
+    const button=event.target.closest("[data-open-view]");
+    if(button) switchView(button.dataset.openView);
+  });
 
   // ── Animated Tab Bar (FLIP indicator) ────────────────────────────────────
   function moveTabIndicator(btn){
@@ -1542,12 +1737,7 @@ trace.finish()</code></pre>
       const h = await fetch("/api/v1/health").then(r=>r.json());
       const dot = $("#health-dot");
       dot.className = h.status==="ok" ? "tnum ok" : "tnum bad";
-      dot.innerHTML = `<span class="dot" aria-hidden="true"></span>${h.status==="ok"?"healthy":"degraded"}<span class="health-mode"> · ${esc(h.rag_mode)}</span>`;
-      $("#sb-rag").textContent = `RAG: ${h.rag_mode}`;
-      const readyOnline = (h.providers||[]).filter(p=>p.mode==="online" && p.ready).map(p=>p.provider);
-      const localReady = (h.providers||[]).some(p=>p.provider==="ollama" && p.ready);
-      const llm = readyOnline.length ? `${readyOnline[0]} (${h.cloud_llm?.model||"online"})` : (localReady ? `ollama (${h.ollama.model})` : "model-agnostic (template)");
-      $("#sb-llm").textContent = `LLM: ${llm}`;
+      dot.innerHTML = `<span class="dot" aria-hidden="true"></span>${h.status==="ok"?"Healthy":"Degraded"}`;
     }catch{
       $("#health-dot").className = "tnum bad";
       $("#health-dot").innerHTML = `<span class="dot" aria-hidden="true"></span>offline`;
@@ -1559,23 +1749,26 @@ trace.finish()</code></pre>
   // ── Case Selection & Run Trace ───────────────────────────────────────────
   simRedteam.addEventListener("change", ()=>redteamDrawer.classList.toggle("open", simRedteam.checked));
 
-  $$(".case-btn").forEach(btn=>{
-    btn.addEventListener("click", ()=>{
-      state.caseId = btn.dataset.caseId;
-      simAction.value = btn.dataset.action;
-      simTime.value = btn.dataset.time;
-      simRedteam.checked = btn.dataset.redteam === "1";
+  const caseSelect = $("#case-select");
+  if(caseSelect){
+    caseSelect.addEventListener("change", ()=>{
+      const opt = caseSelect.selectedOptions[0];
+      if(!opt) return;
+      state.caseId = opt.value;
+      simAction.value = opt.dataset.action || "outbound_call";
+      simTime.value = opt.dataset.time || "2026-12-02T10:00:00+05:30";
+      simRedteam.checked = opt.dataset.redteam === "1";
       redteamDrawer.classList.toggle("open", simRedteam.checked);
       switchView("workbench");
       runTrace(state.caseId);
     });
-  });
+  }
 
   $("#sim-run").addEventListener("click", ()=>runTrace(state.caseId));
 
   async function runTrace(caseId){
     clearLinkedDecisionState();
-    $$(".case-btn").forEach(b=>b.classList.toggle("active", b.dataset.caseId===caseId));
+    if(caseSelect) caseSelect.value = caseId;
     $("#crumb-case").textContent = caseId;
     syncUrl();
 
@@ -1630,7 +1823,7 @@ trace.finish()</code></pre>
         const traceNote=genericId?"":state.linkedGenericError?` SDK trace unavailable: ${esc(state.linkedGenericError)}.`:" No matching SDK trace was loaded.";
         const returnUrl=genericId ? `/?view=traces&trace=${encodeURIComponent(genericId)}` : "";
         banner.setAttribute("role","status");
-        banner.innerHTML=`<p><strong>Saved decision · read-only</strong><br>Legacy decision <code>${esc(state.linkedDecisionTraceId)}</code> is linked to generic trace <code>${esc(genericId||"not available")}</code>. Capture: ${esc(state.linkedCaptureStatus||"unknown")} · ${esc(integrity)}.${traceNote} Navigation does not rerun the decision.</p>${returnUrl?`<a class="btn-secondary" id="linked-return-trace" href="${returnUrl}">Return to SDK trace</a>`:""}`;
+        banner.innerHTML=`<p><strong>Saved decision · read-only</strong><br>Saved decision <code>${esc(state.linkedDecisionTraceId)}</code> is linked to trace <code>${esc(genericId||"not available")}</code>. Capture: ${esc(state.linkedCaptureStatus||"unknown")} · ${esc(integrity)}.${traceNote}</p>${returnUrl?`<a class="btn-secondary" id="linked-return-trace" href="${returnUrl}">Return to SDK trace</a>`:""}`;
         $("#linked-return-trace")?.addEventListener("click",event=>{
           event.preventDefault();
           history.pushState(null,"",returnUrl);
@@ -1672,7 +1865,7 @@ trace.finish()</code></pre>
     const spans = d.spans || [];
     const measuredSpanMs = spans.filter(s=>metricIsReported(s.duration_ms)).map(s=>Number(s.duration_ms));
     const maxMs = Math.max(...measuredSpanMs, 0.1);
-    $("#wf-total").textContent = spans.length ? `${reportedDurationShort(d.e2e_ms)} · ${spans.length} spans` : "No linked SDK spans";
+    $("#wf-total").textContent = spans.length ? `Pipeline (pre-sign) ${reportedDurationShort(d.e2e_ms)} · ${spans.length} stages` : "No linked SDK spans";
     $("#span-list").innerHTML = spans.length ? spans.map((s, idx)=>{
       const pct = s.status==="skipped"||!metricIsReported(s.duration_ms) ? 0 : Math.max(4, Math.round((Number(s.duration_ms) / maxMs) * 100));
       const color = s.status==="blocked"?"var(--coral)":s.status==="warn"?"var(--ochre)":s.status==="skipped"?"var(--muted)":"var(--data-teal)";
@@ -1785,7 +1978,7 @@ trace.finish()</code></pre>
           </div>
         </div>
 
-        <h3 style="font-size:.88rem;margin:1rem 0 .4rem">Deterministic Counterfactuals (What Would Change This Decision?)</h3>
+        <h3 style="font-size:.88rem;margin:1rem 0 .4rem">What would change this decision?</h3>
         <div class="cf-grid">
           ${cfs.length ? cfs.map(cf=>`
             <div class="cf-card">
@@ -1821,7 +2014,7 @@ trace.finish()</code></pre>
     $("#panel-overview").innerHTML = `
       <div class="kpi-grid tnum">
         <div class="kpi-box"><span class="kpi-lbl">Route</span><span class="kpi-val">${esc(d.route)}</span></div>
-        <div class="kpi-box"><span class="kpi-lbl">Model</span><span class="kpi-val mono">${esc(trace.telemetry?.model||"–")}</span></div>
+        <div class="kpi-box"><span class="kpi-lbl">Provider / model</span><span class="kpi-val mono">${esc(trace.telemetry?.provider||"Not reported")} / ${esc(trace.telemetry?.model||"Not reported")}</span></div>
         <div class="kpi-box"><span class="kpi-lbl">Tokens (in / out)</span><span class="kpi-val">${reportedMetric(trace.telemetry?.prompt_tokens)} / ${reportedMetric(trace.telemetry?.completion_tokens)}</span></div>
         <div class="kpi-box"><span class="kpi-lbl">Citation Gate</span><span class="kpi-val">${esc(d.citation_gate_result)}</span></div>
       </div>
@@ -2034,17 +2227,42 @@ trace.finish()</code></pre>
     return {pos, svgW, svgH, mobileStack};
   }
 
+  function flowNodePalette(kind, status, index=0){
+    if(status==="blocked") return {accent:"var(--coral)", tint:"color-mix(in srgb,var(--coral) 20%,var(--bg-card))"};
+    if(status==="warn") return {accent:"var(--ochre)", tint:"color-mix(in srgb,var(--ochre) 28%,var(--bg-card))"};
+    if(status==="skipped") return {accent:"var(--muted)", tint:"var(--bg-card)"};
+    const k=String(kind||"").toLowerCase();
+    if(/llm|model|generate|chat/.test(k)) return {accent:"#7b61c9", tint:"color-mix(in srgb,var(--lavender) 38%,var(--bg-card))"};
+    if(/retriev|search|rag|vector|query|fetch/.test(k)) return {accent:"#1d7a65", tint:"color-mix(in srgb,var(--mint) 42%,var(--bg-card))"};
+    if(/tool|fn|call|http|api|exec|action/.test(k)) return {accent:"#c28416", tint:"color-mix(in srgb,var(--ochre) 34%,var(--bg-card))"};
+    if(/guard|policy|verify|audit|decision|check|rule/.test(k)) return {accent:"#d97236", tint:"color-mix(in srgb,var(--peach) 38%,var(--bg-card))"};
+    if(/agent|workflow|plan|route|reason/.test(k)) return {accent:"#d6336c", tint:"color-mix(in srgb,#ff4d8b 24%,var(--bg-card))"};
+    const cycle=[
+      {accent:"var(--data-teal)", tint:"color-mix(in srgb,var(--mint) 36%,var(--bg-card))"},
+      {accent:"#7b61c9", tint:"color-mix(in srgb,var(--lavender) 36%,var(--bg-card))"},
+      {accent:"#c28416", tint:"color-mix(in srgb,var(--ochre) 34%,var(--bg-card))"},
+      {accent:"#d97236", tint:"color-mix(in srgb,var(--peach) 36%,var(--bg-card))"},
+      {accent:"#d6336c", tint:"color-mix(in srgb,#ff4d8b 24%,var(--bg-card))"}
+    ];
+    return cycle[index % cycle.length];
+  }
+
   function flowNodeSvg(n, p, i, total, boxW, boxH){
     const st = ["ok","warn","blocked","skipped"].includes(n.status) ? n.status : "ok";
     const statusWord = flowStatusWord(st), dur = flowDurationText(n), tok = flowTokenText(n);
     const idx = String(i+1).padStart(2,"0"), count = String(total).padStart(2,"0");
-    return `<g transform="translate(${Math.round(p.x)},${Math.round(p.y)})" class="flow-node st-${st}" data-node-id="${esc(n.id)}" data-node-index="${i}" tabindex="0" role="button" aria-label="Step ${i+1} of ${total}: ${esc(n.label)}. ${statusWord}. ${dur}.">
-      <rect class="flow-node-shell" width="${boxW}" height="${boxH}" rx="10"/>
-      <text x="12" y="19" class="flow-eyebrow">${esc(n.kind)}</text>
-      <text x="${boxW-12}" y="19" text-anchor="end" class="flow-index">${idx} / ${count}</text>
-      <text x="12" y="42" class="flow-label">${esc(String(n.label).slice(0,28))}</text>
+    const pal = flowNodePalette(n.kind, st, i);
+    const kindText = String(n.kind||"step").slice(0,18);
+    const kindW = Math.min(boxW - 76, Math.max(46, kindText.length * 6.4 + 14));
+    return `<g transform="translate(${Math.round(p.x)},${Math.round(p.y)})" class="flow-node st-${st}" style="--node-accent:${pal.accent};--node-tint:${pal.tint}" data-node-id="${esc(n.id)}" data-node-index="${i}" tabindex="0" role="button" aria-label="Step ${i+1} of ${total}: ${esc(n.label)}. ${statusWord}. ${dur}.">
+      <rect class="flow-node-shell" width="${boxW}" height="${boxH}" rx="12"/>
+      <rect class="flow-node-bar" x="0" y="10" width="4" height="${boxH-20}" rx="2"/>
+      <rect class="flow-kind-pill" x="12" y="9" width="${kindW}" height="15" rx="7"/>
+      <text x="19" y="19.5" class="flow-eyebrow">${esc(kindText)}</text>
+      <text x="${boxW-12}" y="19.5" text-anchor="end" class="flow-index">${idx} / ${count}</text>
+      <text x="12" y="42" class="flow-label">${esc(String(n.label).slice(0,26))}</text>
       <line x1="12" y1="52" x2="${boxW-12}" y2="52" class="flow-stage-rule"/>
-      <circle cx="16" cy="66" r="3.5" class="flow-status-dot"/>
+      <circle cx="16" cy="66" r="4" class="flow-status-dot"/>
       <text x="25" y="69" class="flow-status-word">${statusWord}</text>
       <text x="${boxW-12}" y="69" text-anchor="end" class="flow-stat">${esc(dur)}${tok!=="–"?" · "+esc(tok):""}</text>
     </g>`;
@@ -2080,7 +2298,7 @@ trace.finish()</code></pre>
     }
     const influence = e.kind==="influence" ? " influence" : "";
     const label = e.label ? `<text x="${(x1+x2)/2}" y="${(y1+y2)/2-5}" text-anchor="middle" class="flow-edge-label">${esc(e.label)}</text>` : "";
-    return `<path class="flow-edge${influence}" data-flow-edge="${esc(e.from)}:${esc(e.to)}" d="M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}"/>${label}`;
+    return `<path class="flow-edge${influence}" data-flow-edge="${esc(e.from)}:${esc(e.to)}" marker-end="url(#flow-arrow)" d="M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}"/>${label}`;
   }
 
   function syncFlowGuide(container){
@@ -2211,9 +2429,9 @@ trace.finish()</code></pre>
           ${["ok","warn","blocked","skipped"].map(st=>`<span class="flow-legend-chip st-${st}">${flowStatusIcon(st)}<span class="flow-lg-txt">${st}</span></span>`).join("")}
         </div>
         <div class="flow-tool-actions">
-          ${o.kind==="debug"?`<button type="button" class="flow-tool-btn" data-layout-arrange aria-pressed="${flowState.arranging}" aria-label="Toggle presentation-only node arrangement">Arrange nodes</button><button type="button" class="flow-tool-btn" data-layout-reset disabled>Reset layout</button><span class="flow-arrange-help" data-layout-help hidden>Move only the view. Use Alt + arrow keys or Move controls.</span><div class="flow-move-controls" data-layout-controls hidden aria-label="Move selected event"><button type="button" data-layout-move="left" aria-label="Move selected event left">←</button><button type="button" data-layout-move="up" aria-label="Move selected event up">↑</button><button type="button" data-layout-move="down" aria-label="Move selected event down">↓</button><button type="button" data-layout-move="right" aria-label="Move selected event right">→</button></div>`:""}
-          <button type="button" class="flow-tool-btn" data-flow-dependencies aria-pressed="${flowState.showDependencies}" aria-label="Toggle related decision links">${flowLinkIcon()}<span>Related links</span></button>
-          <button type="button" class="flow-tool-btn flow-focus-btn" id="${focusId}" aria-label="Open canvas focus mode"${flowState.focus?" hidden":""}>${flowExpandIcon()}<span>Focus mode</span></button>
+          ${o.kind==="debug"?`<details class="tool-disclosure"><summary>Layout</summary><div class="tool-disclosure-panel"><button type="button" class="flow-tool-btn" data-layout-arrange aria-pressed="${flowState.arranging}" aria-label="Toggle presentation-only node arrangement">Arrange nodes</button><button type="button" class="flow-tool-btn" data-layout-reset disabled>Reset layout</button><span class="flow-arrange-help" data-layout-help hidden>Drag, Alt + arrow keys, or Move controls.</span><div class="flow-move-controls" data-layout-controls hidden aria-label="Move selected event"><button type="button" data-layout-move="left" aria-label="Move selected event left">←</button><button type="button" data-layout-move="up" aria-label="Move selected event up">↑</button><button type="button" data-layout-move="down" aria-label="Move selected event down">↓</button><button type="button" data-layout-move="right" aria-label="Move selected event right">→</button></div></div></details>`:""}
+          <button type="button" class="flow-tool-btn" data-flow-dependencies aria-pressed="${flowState.showDependencies}" aria-label="Toggle related decision links">${flowLinkIcon()}<span>Links</span></button>
+          <button type="button" class="flow-tool-btn flow-focus-btn" id="${focusId}" aria-label="Open canvas focus mode"${flowState.focus?" hidden":""}>${flowExpandIcon()}<span>Expand</span></button>
         </div>
       </div>
       <section class="flow-guide" aria-label="Flow navigation">
@@ -2234,7 +2452,15 @@ trace.finish()</code></pre>
       </section>
       <div class="flow-viewport">
         <div class="flow-canvas">
-          <svg viewBox="0 0 ${svgW} ${svgH}" role="group" aria-label="Interactive ${o.kind==="run"?"agent run":o.kind==="debug"?"recorded trace":"decision"} flow"><g class="flow-edges">${edgesSvg}</g><g class="flow-nodes">${nodesSvg}</g></svg>
+          <svg viewBox="0 0 ${svgW} ${svgH}" role="group" aria-label="Interactive ${o.kind==="run"?"agent run":o.kind==="debug"?"recorded trace":"decision"} flow">
+            <defs><marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
+            <g class="flow-edges">${edgesSvg}</g><g class="flow-nodes">${nodesSvg}</g>
+          </svg>
+        </div>
+        <div class="flow-zoom-bar" aria-label="Canvas zoom controls">
+          <button type="button" data-flow-zoom="in" aria-label="Zoom in">+</button>
+          <button type="button" data-flow-zoom="out" aria-label="Zoom out">−</button>
+          <button type="button" data-flow-zoom="fit" aria-label="Fit flow to view">Fit</button>
         </div>
       </div>`;
     flowState.nodes = new Map(flow.nodes.map(n=>[n.id, n]));
@@ -2242,9 +2468,27 @@ trace.finish()</code></pre>
     flowState.host = container;
     syncFlowGuide(container);
     syncDebugLayoutControls();
+    let hoverOpenTimer = null, hoverCloseTimer = null;
+    const cancelHoverTimers = ()=>{ clearTimeout(hoverOpenTimer); clearTimeout(hoverCloseTimer); };
     $$(".flow-node", container).forEach(g=>{
       g.classList.toggle("selected", g.dataset.nodeId===flowState.selectedId);
+      g.addEventListener("mouseenter", ()=>{
+        if(flowState.arranging || flowState._dragging) return;
+        cancelHoverTimers();
+        hoverOpenTimer = setTimeout(()=>{
+          const node = flowState.nodes.get(g.dataset.nodeId);
+          if(node) openFlowCard(node, g, {focusCard:false});
+        }, 160);
+      });
+      g.addEventListener("mouseleave", ()=>{
+        cancelHoverTimers();
+        hoverCloseTimer = setTimeout(()=>{
+          const card = $("#flow-card");
+          if(card && !card.matches(":hover")) closeFlowCard(false);
+        }, 260);
+      });
       g.addEventListener("click", ()=>{
+        cancelHoverTimers();
         if(flowNodeClickSuppressed){flowNodeClickSuppressed=false;return;}
         selectFlowNode(g.dataset.nodeId, g, true);
       });
@@ -2300,6 +2544,16 @@ trace.finish()</code></pre>
       svgEl.addEventListener("pointermove", onFlowPointerMove);
       svgEl.addEventListener("pointerup", onFlowPointerUp);
     }
+    $$("[data-flow-zoom]", container).forEach(btn=>btn.addEventListener("click",()=>{
+      if(!svgEl || !flowState.base || !flowState.view) return;
+      const mode=btn.dataset.flowZoom;
+      if(mode==="fit"){ tweenViewBox(svgEl, flowState.view, {...flowState.base,x:0,y:0}, 180); flowState.view={...flowState.base,x:0,y:0}; return; }
+      const v={...flowState.view};
+      const s=flowState.base.w/v.w, next=clampZoomScale(s*(mode==="in"?1.22:1/1.22)), factor=next/s;
+      const cx=v.x+v.w/2, cy=v.y+v.h/2;
+      v.w/=factor; v.h/=factor; v.x=cx-v.w/2; v.y=cy-v.h/2;
+      flowState.view=v; applyViewBox(svgEl,v);
+    }));
     applyFlowSelection();
     return {svgW, svgH};
   }
@@ -2367,24 +2621,29 @@ trace.finish()</code></pre>
   function positionFlowCard(card, anchorEl){
     requestAnimationFrame(()=>{
       if(window.innerWidth <= 640){
+        card.style.setProperty("--transform-origin", "bottom center");
         Object.assign(card.style, {left:"8px", right:"8px", top:"auto", bottom:"8px"});
         return;
       }
-      const r = anchorEl ? anchorEl.getBoundingClientRect() : {left:innerWidth/2, top:innerHeight/2, right:innerWidth/2, bottom:innerHeight/2};
+      const r = anchorEl ? anchorEl.getBoundingClientRect() : {left:innerWidth/2, top:innerHeight/2, right:innerWidth/2, bottom:innerHeight/2, width:0, height:0};
       const gap = 10, edge = 12;
       const w = card.offsetWidth, h = card.offsetHeight;
       let left = r.right + gap;
       if(left + w > innerWidth - edge) left = r.left - gap - w;
       if(left < edge) left = Math.max(edge, Math.min(r.left, innerWidth - w - edge));
       const top = Math.max(edge, Math.min(r.top + r.height/2 - h/2, innerHeight - h - edge));
+      const originX = Math.max(0, Math.min(w, (r.left + r.width/2) - left));
+      const originY = Math.max(0, Math.min(h, (r.top + r.height/2) - top));
+      card.style.setProperty("--transform-origin", `${Math.round(originX)}px ${Math.round(originY)}px`);
       Object.assign(card.style, {left:left+"px", top:top+"px", right:"auto", bottom:"auto"});
     });
   }
 
-  function openFlowCard(node, anchorEl){
-    closeFlowCard();
+  function openFlowCard(node, anchorEl, opts={}){
+    const focusCard = opts.focusCard !== false;
+    closeFlowCard(false);
     flowState.selectedId = node.id;
-    flowState.lastAnchor = anchorEl || null;
+    flowState.lastAnchor = focusCard ? (anchorEl || null) : null;
     const card = document.createElement("div");
     card.id = "flow-card";
     card.className = "open st-"+esc(node.status||"ok");
@@ -2397,13 +2656,16 @@ trace.finish()</code></pre>
     mount.appendChild(card);
     positionFlowCard(card, anchorEl);
     $("#flow-card-close", card).addEventListener("click", ()=>closeFlowCard());
+    card.addEventListener("mouseleave", ()=>{
+      if(!focusCard) setTimeout(()=>{ if(card.isConnected && !card.matches(":hover") && !anchorEl?.matches(":hover")) closeFlowCard(false); }, 220);
+    });
     card.addEventListener("keydown", e=>{
       if(e.key==="Escape"){ e.stopPropagation(); closeFlowCard(); }
     });
     $$("[data-fc-jump]", card).forEach(b=>b.addEventListener("click", ()=>jumpToSpan(node)));
     $$("[data-fc-audit]", card).forEach(b=>b.addEventListener("click", ()=>openAuditFor(node)));
     announceFlow("Selected "+node.label+". "+flowStatusWord(node.status||"ok")+". "+flowDurationText(node));
-    card.focus();
+    if(focusCard) card.focus();
   }
 
   function closeFlowCard(restoreFocus=true){
@@ -2483,7 +2745,8 @@ trace.finish()</code></pre>
       e.preventDefault();
       return;
     }
-    if(!flowState.focus || node) return;
+    const zoomed = flowState.base && flowState.view && flowState.view.w < flowState.base.w * 0.99;
+    if((!flowState.focus && !zoomed) || node) return;
     flowDrag = {id:e.pointerId, sx:e.clientX, sy:e.clientY, startView:{...flowState.view}, moved:0, svg:e.currentTarget, pending:null};
     e.currentTarget.setPointerCapture(e.pointerId);
   }
@@ -2849,6 +3112,7 @@ trace.finish()</code></pre>
         <strong>${linked && isSynthetic ? "Synthetic test outcome:" : "Recorded outcome:"}</strong> ${esc(trace.outcome.actual)} ·
         <strong>Outcome integrity:</strong> ${esc(outcomeStatus)}
         ${trace.outcome.integrity?.reason ? `(${esc(trace.outcome.integrity.reason)})` : ""}
+        ${trace.outcome.attributed_node ? `<div class="linked-readonly"><strong>F8 heuristic attribution (${esc(trace.outcome.attribution_reason||"not reported")}):</strong> ${esc(trace.outcome.attributed_node)}. This is not causal proof. ${trace.outcome.attribution_reason==="ablation"?"A scorer-input attribution does not identify a source reliability change.":"Source reliability is derived from verified signed outcomes."}</div>` : ""}
         <div style="margin-top:.35rem;color:var(--muted)">Source: ${esc(trace.outcome.source || "legacy record")} · Recorded: ${esc(trace.outcome.recorded_at || "unknown")} · Actor: ${esc(trace.outcome.integrity?.actor_assertion || "not supplied")}${trace.outcome.integrity?.actor_authenticated ? " (authenticated)" : " (not authenticated)"}</div>
         ${linked ? `<a class="btn-secondary" href="/api/v1/outcomes/${encodeURIComponent(tid)}/verify" target="_blank" rel="noopener noreferrer">Verify saved outcome</a>` : ""}
       </div>` : "";
@@ -2907,7 +3171,7 @@ trace.finish()</code></pre>
             <span class="pill ${res.success?"ok":"bad"}">${res.success?"✓":"✕"} Recorded (${esc(res.actual)}) · Brier ${res.brier_error.toFixed(4)} · Bucket ${esc(res.bucket.persona)}/${esc(res.bucket.action)} posterior=${res.bucket.posterior}</span>
             <span class="pill ok">Outcome signature: ${esc(res.integrity?.status || "unknown")}</span>
             <a class="btn-secondary" href="/api/v1/outcomes/${encodeURIComponent(tid)}/verify" target="_blank" rel="noopener noreferrer">Verify outcome record</a>
-            ${res.attribution?.attributed_node?`<div style="margin-top:.5rem;padding:.55rem .75rem;border-radius:var(--r-sm);background:var(--peach);color:#0a0a0a"><strong>F8 Attribution (${esc(res.attribution.reason)}):</strong> Miss attributed to <code>${esc(res.attribution.attributed_node)}</code>. Source reliability weight updated.</div>`:""}
+            ${res.attribution?.attributed_node?`<div class="linked-readonly"><strong>F8 heuristic attribution (${esc(res.attribution.reason)}):</strong> <code>${esc(res.attribution.attributed_node)}</code>. This is not causal proof. ${res.attribution.reason==="ablation"?"This scorer-input attribution does not identify a source reliability change.":"Source reliability is derived from verified signed outcomes."}</div>`:""}
           `;
         }catch(err){
           $("#out-res").innerHTML = `<span class="pill bad">✕ ${esc(err.message)}</span>`;
@@ -3007,26 +3271,32 @@ trace.finish()</code></pre>
       destroyCharts();
       const calCanvas = $("#cal-curve-chart");
       if(calCanvas && window.Chart){
-        const teal = cssToken("--data-teal", "#1a3a3a");
-        const ochre = cssToken("--ochre", "#e8b94a");
+        const mint = cssToken("--mint", "#a4d4c5");
+        const lavender = cssToken("--lavender", "#b8a4ed");
         const ink = cssToken("--ink", "#0a0a0a");
-        const border = cssToken("--border", "#ded8c8");
-        const pts = bins.filter(b=>b.mean_predicted!==null && b.observed_rate!==null).map(b=>({x:b.mean_predicted, y:b.observed_rate}));
+        const border = cssToken("--border-soft", "#ede8d8");
+        const bandLabels = bins.map(b=>`${String(b.band||"").replace(/^\w/,c=>c.toUpperCase())} (${b.n||0})`);
+        const predVals = bins.map(b=>b.mean_predicted ?? null);
+        const obsVals = bins.map(b=>b.observed_rate ?? null);
         chartInstances.push(new Chart(calCanvas, {
-          type:"line",
+          type:"bar",
           data:{
+            labels:bandLabels,
             datasets:[
-              {label:"Ideal Calibration (y=x)", data:[{x:0,y:0},{x:1,y:1}], borderColor:border, borderDash:[5,5], pointRadius:0, tension:0},
-              {label:"Observed Rate", data:pts, borderColor:teal, backgroundColor:ochre, pointRadius:6, tension:0.15}
+              {label:"Predicted Confidence", data:predVals, backgroundColor:lavender, borderColor:"#9b83e0", borderWidth:1, borderRadius:8, barPercentage:.72},
+              {label:"Observed Success Rate", data:obsVals, backgroundColor:mint, borderColor:"#78bca7", borderWidth:1, borderRadius:8, barPercentage:.72}
             ]
           },
           options:{
             responsive:true, maintainAspectRatio:false,
             scales:{
-              x:{type:"linear", min:0, max:1, title:{display:true,text:"Predicted Probability",color:ink}, ticks:{color:ink}, grid:{color:border}},
-              y:{min:0, max:1, title:{display:true,text:"Observed Success Rate",color:ink}, ticks:{color:ink}, grid:{color:border}}
+              x:{ticks:{color:ink}, grid:{display:false}},
+              y:{min:0, max:1, title:{display:true,text:"Rate (0.0 – 1.0)",color:ink}, ticks:{color:ink}, grid:{color:border}}
             },
-            plugins:{legend:{labels:{color:ink}}}
+            plugins:{
+              legend:{labels:{color:ink, usePointStyle:true, boxWidth:8}},
+              tooltip:{mode:"index", intersect:false}
+            }
           }
         }));
       }
@@ -3592,57 +3862,259 @@ trace.finish()</code></pre>
     return metadata.synthetic===true||metadata.fixture==="synthetic"||metadata.demo==="fictional";
   }
 
+  function visibleDebugTraceItems(){
+    const search=$("#debug-app-filter").value.trim().toLowerCase();
+    const captureFilter=$("#debug-capture-filter").value;
+    const sinceValue=$("#debug-since-filter").value;
+    const sinceMs=sinceValue?new Date(sinceValue).getTime():null;
+    return debugTraceItems.filter(item=>{
+      const manifest=item.manifest||{};
+      const capture=item.state?.capture_status||"unknown";
+      const matchesSearch=!search||`${manifest.app_name||""} ${item.trace_id||""}`.toLowerCase().includes(search);
+      const matchesCapture=!captureFilter||capture===captureFilter;
+      const created=Date.parse(item.created_at||manifest.started_at||"");
+      const matchesSince=sinceMs===null||(Number.isFinite(created)&&created>=sinceMs);
+      return matchesSearch&&matchesCapture&&matchesSince;
+    });
+  }
+
+  function rememberProjects(items){
+    for(const item of items||[]){
+      if(typeof item.project_id==="string"&&item.project_id.trim()) debugProjectIds.add(item.project_id);
+    }
+  }
+
+  function updateProjectOptions(requestedProject=""){
+    const select=$("#debug-project-filter");
+    const selected=debugProjectId||requestedProject||"";
+    const options=[new Option("All projects","")];
+    for(const projectId of [...debugProjectIds].sort((a,b)=>a.localeCompare(b))) options.push(new Option(projectId,projectId));
+    if(requestedProject&&!debugProjectIds.has(requestedProject)) options.push(new Option(`${requestedProject} (requested filter)`,requestedProject));
+    select.replaceChildren(...options);
+    select.value=selected;
+    if(selected&&!select.value){
+      select.add(new Option(`${selected} (requested filter)`,selected));
+      select.value=selected;
+    }
+    $("#debug-projects-more").hidden=!debugProjectDiscoveryCursor;
+    $("#workspace-project-help").textContent=debugProjectDiscoveryCursor
+      ? "Project options are discovered from recorded traces. Find older project IDs with the button; project IDs are not access controls."
+      : "Project options come from recorded traces. Project IDs organize data; they are not access controls.";
+  }
+
+  function renderWorkspaceOverview(){
+    const visibleItems=visibleDebugTraceItems();
+    const hasRecords=debugTraceItems.length>0;
+    const selectedProject=debugProjectId;
+    $("#workspace-title").textContent=selectedProject?`Overview · ${selectedProject}`:"Overview";
+    $("#workspace-trace-count").textContent=`${visibleItems.length} shown`;
+    $("#workspace-trace-scope").textContent=debugTraceListCursor
+      ? `${visibleItems.length} matching of ${debugTraceItems.length} loaded traces. Older records are available; these are not project-wide totals.`
+      : `${visibleItems.length} matching of ${debugTraceItems.length} loaded traces. Values come from the records returned for this filter.`;
+    const summary=$("#workspace-summary");
+    if(debugListError){
+      summary.textContent=`Could not read recorded activity: ${debugListError}`;
+      summary.setAttribute("role","alert");
+    }else if(visibleItems.length){
+      const apps=new Set(visibleItems.map(item=>item.manifest?.app_name).filter(Boolean));
+      const eventCount=visibleItems.reduce((sum,item)=>sum+(Number.isFinite(Number(item.event_count))?Number(item.event_count):0),0);
+      summary.textContent=`${selectedProject?`Project ${selectedProject}`:"All discovered projects"} · ${visibleItems.length} matching trace records from ${apps.size} app${apps.size===1?"":"s"} · ${eventCount} events in the loaded records.`;
+      summary.setAttribute("role","status");
+    }else if(hasRecords){
+      summary.textContent="No loaded trace records match the current search, status, and time filters.";
+      summary.setAttribute("role","status");
+    }else if(selectedProject){
+      summary.textContent=`No recorded trace has been found for ${selectedProject}. The project is not confirmed connected.`;
+      summary.setAttribute("role","status");
+    }else{
+      summary.textContent="No app has sent a trace to this server yet.";
+      summary.setAttribute("role","status");
+    }
+
+    const activity=$("#workspace-activity");
+    if(debugListError){
+      activity.innerHTML=`<div class="debug-empty" role="alert"><strong>Activity is unavailable</strong><p>${esc(debugListError)}. Check the server and viewer token from Connect an app.</p><button type="button" class="btn-secondary" data-open-view="connect">Check connection</button></div>`;
+    }else if(!visibleItems.length){
+      const message=hasRecords?"Try clearing a filter or loading older traces.":"Send one real SDK trace to create this project workspace.";
+      activity.innerHTML=`<div class="debug-empty"><strong>${hasRecords?"No matching traces":"Waiting for the first trace"}</strong><p>${message} No sample record has been inserted.</p><button type="button" class="btn-secondary" data-open-view="connect">Connect an app</button></div>`;
+    }else{
+      activity.innerHTML=visibleItems.slice(0,8).map(item=>{
+        const manifest=item.manifest||{},capture=item.state?.capture_status||"unknown";
+        const synthetic=isSyntheticTraceManifest(manifest);
+        return `<button type="button" class="workspace-activity-item" data-workspace-trace="${esc(item.trace_id)}">
+          <span class="workspace-activity-title"><strong>${esc(manifest.app_name||"Unnamed app")}</strong><span class="pill ${capture==="complete"?"ok":capture==="partial"||capture==="failed"?"warn":""}">${esc(capture)}</span></span>
+          ${synthetic?`<span class="pill">Sample</span>`:""}
+          <span class="workspace-activity-meta"><span>${esc(item.trace_id)}</span><span>${Number(item.event_count)||0} events</span></span>
+          <span class="workspace-activity-meta"><span>${esc(fmtDate(item.created_at))}</span><span>${esc(manifest.project_id||"No project ID")}</span></span>
+        </button>`;
+      }).join("");
+      $$('[data-workspace-trace]',activity).forEach(button=>button.addEventListener("click",()=>{
+        selectedDebugTraceId=button.dataset.workspaceTrace;
+        switchView("traces");
+      }));
+    }
+    activity.setAttribute("aria-busy",String(!debugListError&&debugTraceListEl.hasAttribute("aria-busy")));
+    $("#workspace-trace-pager").hidden=!debugTraceListCursor;
+    $("#workspace-trace-page-label").textContent=`${debugTraceItems.length} loaded`;
+    const moreButton=$("#workspace-traces-more");
+    moreButton.disabled=!debugTraceListCursor;
+    const traceState=$("#cap-traces-state");
+    traceState.textContent=hasRecords?"Available":"Waiting for first trace";
+    traceState.classList.toggle("available",hasRecords);
+    const integrityState=$("#cap-integrity-state");
+    integrityState.textContent=hasRecords?"Per trace":"No trace to verify";
+    integrityState.classList.toggle("available",hasRecords);
+  }
+
   function renderDebugTraceList(){
-    const appFilter=$("#debug-app-filter").value.trim().toLowerCase();
-    const visibleItems=debugTraceItems.filter(item=>!appFilter||(item.manifest?.app_name||"").toLowerCase().includes(appFilter));
+    const visibleItems=visibleDebugTraceItems();
+    const filtersActive=$("#debug-app-filter").value.trim()||$("#debug-capture-filter").value||$("#debug-since-filter").value;
     $("#debug-trace-count").textContent=String(visibleItems.length);
-    $("#debug-trace-list-count").textContent=appFilter?`${visibleItems.length} of ${debugTraceItems.length} shown`:`${debugTraceItems.length} loaded`;
-    if(!debugTraceItems.length){
-      debugTraceListEl.innerHTML=`<div class="debug-empty"><strong>No traces yet</strong><p>Use Connect an app to add passive spans, then refresh. Playback never re-runs your application.</p></div>`;
-      return;
+    $("#debug-trace-list-count").textContent=filtersActive?`${visibleItems.length} of ${debugTraceItems.length} shown`:`${debugTraceItems.length} loaded`;
+    if(debugListError){
+      debugTraceListEl.innerHTML=`<div class="debug-empty" role="alert"><strong>Could not load traces</strong><p>${esc(debugListError)}. Check the server and viewer token, then retry.</p><button type="button" class="btn-secondary" id="debug-traces-retry">Retry</button></div>`;
+      $("#debug-traces-retry")?.addEventListener("click",()=>loadDebugTraceList());
+    }else if(!debugTraceItems.length){
+      debugTraceListEl.innerHTML=`<div class="debug-empty"><strong>No traces in this result</strong><p>Connect an app and send a trace, then refresh. Playback never re-runs your application.</p><button type="button" class="btn-secondary" data-open-view="connect">Connect an app</button></div>`;
+    }else if(!visibleItems.length){
+      debugTraceListEl.innerHTML=`<div class="debug-empty"><strong>No loaded traces match these filters</strong><p>Clear a filter or load older traces. Search only covers records already loaded from this project.</p></div>`;
+    }else{
+      debugTraceListEl.innerHTML=visibleItems.map(item=>{
+        const manifest=item.manifest||{}, capture=item.state?.capture_status||"unknown", synthetic=isSyntheticTraceManifest(manifest);
+        return `<button type="button" class="debug-trace-item ${item.trace_id===selectedDebugTraceId?"active":""}" data-debug-trace-id="${esc(item.trace_id)}" aria-pressed="${item.trace_id===selectedDebugTraceId}">
+          <span class="debug-trace-name">${esc(manifest.app_name||"Unnamed app")}</span>
+          ${synthetic?`<span class="pill">Sample</span>`:""}
+          <span class="debug-trace-meta"><span>${esc(manifest.project_id||"no project")}</span><span>${Number(item.event_count)||0} events</span></span>
+          <span class="debug-trace-meta"><span>${esc(fmtDate(item.created_at))}</span><span class="pill ${capture==="complete"?"ok":capture==="partial"||capture==="failed"?"warn":""}">${esc(capture)}</span></span>
+        </button>`;
+      }).join("");
+      $$('[data-debug-trace-id]',debugTraceListEl).forEach(btn=>btn.addEventListener("click",()=>selectDebugTrace(btn.dataset.debugTraceId)));
     }
-    if(!visibleItems.length){
-      debugTraceListEl.innerHTML=`<div class="debug-empty"><strong>No loaded traces match this app</strong><p>Clear the app name or load more traces to search later pages.</p></div>`;
-      return;
-    }
-    debugTraceListEl.innerHTML=visibleItems.map(item=>{
-      const manifest=item.manifest||{}, capture=item.state?.capture_status||"unknown", synthetic=isSyntheticTraceManifest(manifest);
-      return `<button type="button" class="debug-trace-item ${item.trace_id===selectedDebugTraceId?"active":""}" data-debug-trace-id="${esc(item.trace_id)}" aria-pressed="${item.trace_id===selectedDebugTraceId}">
-        <span class="debug-trace-name">${esc(manifest.app_name||"Unnamed app")}</span>
-        ${synthetic?`<span class="debug-origin">SYNTHETIC EXAMPLE</span>`:""}
-        <span class="debug-trace-meta"><span>${esc(manifest.project_id||"no project")}</span><span>${item.event_count} events</span></span>
-        <span class="debug-trace-meta"><span>${esc(fmtDate(item.created_at))}</span><span class="pill ${capture==="complete"?"ok":capture==="partial"||capture==="failed"?"warn":""}">${esc(capture)}</span></span>
-      </button>`;
-    }).join("");
-    $$('[data-debug-trace-id]',debugTraceListEl).forEach(btn=>btn.addEventListener("click",()=>selectDebugTrace(btn.dataset.debugTraceId)));
+    renderWorkspaceOverview();
   }
 
   async function loadDebugTraceList(append=false){
     const requestId=++debugTraceListRequest;
-    if(!append){debugTraceItems=[];debugTraceListCursor=null;debugTraceListEl.setAttribute("aria-busy","true");debugTraceListEl.innerHTML=`<div class="skeleton-stack" role="status" aria-label="Loading traces"><span class="skeleton" style="width:80%"></span><span class="skeleton" style="width:62%"></span></div>`;}
+    if(!append){debugListError="";debugTraceItems=[];debugTraceListCursor=null;debugTraceListEl.setAttribute("aria-busy","true");debugTraceListEl.innerHTML=`<div class="skeleton-stack" role="status" aria-label="Loading traces"><span class="skeleton" style="width:80%"></span><span class="skeleton" style="width:62%"></span></div>`;renderWorkspaceOverview();}
     try{
-      const params=new URLSearchParams({limit:"50"});
-      const project=$("#debug-project-filter").value.trim();
-      if(project) params.set("project_id",project);
-      if(append&&debugTraceListCursor) params.set("cursor",debugTraceListCursor);
-      const data=await fetchDebugJson(`/api/v1/debug/traces?${params}`);
-      if(requestId!==debugTraceListRequest) return;
-      debugTraceItems=debugTraceItems.concat(data.traces||[]);
+      let data;
+      if(!append&&!debugProjectsLoaded){
+        data=await fetchDebugJson("/api/v1/debug/traces?limit=100");
+        if(requestId!==debugTraceListRequest) return;
+        debugProjectsLoaded=true;
+        debugProjectDiscoveryCursor=data.next_cursor||null;
+        rememberProjects(data.traces);
+        updateProjectOptions(debugProjectId);
+        if(autoSelectRecentProject&&!debugProjectId&&data.traces?.[0]?.project_id){
+          autoSelectRecentProject=false;
+          debugProjectId=data.traces[0].project_id;
+          updateProjectOptions(debugProjectId);
+          syncUrl();
+          return await loadDebugTraceList(false);
+        }
+        autoSelectRecentProject=false;
+        if(debugProjectId){
+          const params=new URLSearchParams({limit:"100",project_id:debugProjectId});
+          data=await fetchDebugJson(`/api/v1/debug/traces?${params}`);
+          if(requestId!==debugTraceListRequest) return;
+          rememberProjects(data.traces);
+        }
+      }else{
+        const params=new URLSearchParams({limit:"100"});
+        if(debugProjectId) params.set("project_id",debugProjectId);
+        if(append&&debugTraceListCursor) params.set("cursor",debugTraceListCursor);
+        data=await fetchDebugJson(`/api/v1/debug/traces?${params}`);
+        if(requestId!==debugTraceListRequest) return;
+        rememberProjects(data.traces);
+      }
+      debugProjectDiscoveryCursor=debugProjectDiscoveryCursor||null;
+      updateProjectOptions(debugProjectId);
+      debugTraceItems=append?debugTraceItems.concat(data.traces||[]):(data.traces||[]);
       debugTraceListCursor=data.next_cursor||null;
+      debugListError="";
       renderDebugTraceList();
       $("#debug-trace-pager").hidden=!debugTraceListCursor;
       $("#debug-trace-page-label").textContent=`${debugTraceItems.length} loaded`;
       if(!append){
         const target=selectedDebugTraceId||debugTraceItems[0]?.trace_id;
         if(target) await selectDebugTrace(target);
-        else renderDebugTraceDetailEmpty();
+        else{selectedDebugTraceId=null;renderDebugTraceDetailEmpty();syncUrl();}
       }
+      if(!debugTraceItems.length&&autoRouteEmptyToConnect){
+        autoRouteEmptyToConnect=false;
+        setConnectCheckStatus("No generic trace has reached this server. Connect your app and send a real SDK event to create a workspace.","idle");
+        switchView("connect");
+      }else if(debugTraceItems.length){autoRouteEmptyToConnect=false;}
     }catch(error){
       if(requestId!==debugTraceListRequest) return;
-      debugTraceListEl.innerHTML=`<div class="debug-empty" role="alert"><strong>Could not load traces</strong><p>${esc(error.message)}. Check the server address/token, then retry.</p><button type="button" class="btn-secondary" id="debug-traces-retry">Retry</button></div>`;
-      $("#debug-traces-retry")?.addEventListener("click",()=>loadDebugTraceList());
+      debugListError=error.message;
+      renderDebugTraceList();
       $("#debug-trace-list-count").textContent="Unavailable";
-    }finally{if(requestId===debugTraceListRequest) debugTraceListEl.removeAttribute("aria-busy");}
+      if(autoRouteEmptyToConnect){
+        autoRouteEmptyToConnect=false;
+        setConnectCheckStatus(`Server check failed: ${error.message}. Enter the viewer token if required, then check again.`,"error");
+        switchView("connect");
+      }
+    }finally{if(requestId===debugTraceListRequest){debugTraceListEl.removeAttribute("aria-busy");renderWorkspaceOverview();}}
+  }
+
+  async function loadOlderProjects(){
+    if(!debugProjectDiscoveryCursor) return;
+    const requestId=++debugProjectDiscoveryRequest;
+    const params=new URLSearchParams({limit:"100",cursor:debugProjectDiscoveryCursor});
+    const button=$("#debug-projects-more");
+    button.disabled=true;
+    try{
+      const data=await fetchDebugJson(`/api/v1/debug/traces?${params}`);
+      if(requestId!==debugProjectDiscoveryRequest) return;
+      rememberProjects(data.traces);
+      debugProjectDiscoveryCursor=data.next_cursor||null;
+      updateProjectOptions(debugProjectId);
+    }catch(error){
+      $("#workspace-project-help").textContent=`Could not discover older projects: ${error.message}`;
+    }finally{
+      if(requestId===debugProjectDiscoveryRequest) button.disabled=false;
+    }
+  }
+
+  function renderConnectExamples(){
+    const project=JSON.stringify($("#connect-project-id").value.trim()||"my-app");
+    const app=JSON.stringify($("#connect-app-name").value.trim()||"assistant");
+    const base=JSON.stringify(location.origin);
+    $("#connect-ts-code").textContent=`# From the TrustChain checkout\ncd trustchain/packages/sdk-ts\nnpm ci\nnpm run build\n\n# In your app, install the checkout path\nnpm install /path/to/checkout/trustchain/packages/sdk-ts\n\nimport { createTrustChain } from "trustchain-ai";\n\nconst tc = createTrustChain({\n  projectId: ${project},\n  debugTrace: {\n    baseUrl: ${base},\n    appName: ${app},\n    apiToken: process.env.TRUSTCHAIN_API_TOKEN,\n  },\n});\n\nconst trace = tc.startTrace();\nconst answer = await trace.span(\n  { kind: "model", name: "answer" },\n  () => callYourModel(),\n);\nconst capture = await trace.finish();\nconsole.log(capture.traceId, capture.captureStatus);`;
+    $("#connect-py-code").textContent=`pip install ./trustchain/packages/sdk-py\n\nimport os\nfrom trustchain_debug import DebugTraceClient\n\ntraces = DebugTraceClient(\n    base_url=${base},\n    project_id=${project},\n    app_name=${app},\n    api_token=os.getenv("TRUSTCHAIN_API_TOKEN"),\n)\ntrace = traces.start_trace()\n\nwith trace.span(kind="model", name="answer"):\n    answer = call_your_model()\n\ncapture = trace.finish()\nprint(capture.trace_id, capture.capture_status)`;
+  }
+
+  function setConnectCheckStatus(message,state="idle"){
+    const status=$("#connect-check-status");
+    status.textContent=message;
+    status.dataset.state=state;
+  }
+
+  async function checkConnect(){
+    const project=$("#connect-project-id").value.trim();
+    if(!project){setConnectCheckStatus("Enter a project ID before checking the server.","error");return;}
+    debugApiToken=$("#debug-api-token").value.trim();
+    const button=$("#connect-check");
+    button.disabled=true;
+    $("#connect-open-latest").hidden=true;
+    connectLatestTraceId=null;
+    setConnectCheckStatus("Checking the live trace API…","idle");
+    try{
+      const params=new URLSearchParams({project_id:project,limit:"1"});
+      const data=await fetchDebugJson(`/api/v1/debug/traces?${params}`);
+      const latest=data.traces?.[0];
+      if(latest){
+        connectLatestTraceId=latest.trace_id;
+        const origin=isSyntheticTraceManifest(latest.manifest)?" The latest trace is labeled synthetic.":"";
+        setConnectCheckStatus(`Server responded and accepted this viewer's read access. Found a recorded trace for ${project}.${origin} This does not verify the app's SDK write credentials.`,"success");
+        $("#connect-open-latest").hidden=false;
+      }else{
+        setConnectCheckStatus(`Server responded and accepted this viewer's read access, but no trace exists for ${project}. The check did not create one; run the SDK example in your app, then check again.`,"success");
+      }
+    }catch(error){
+      setConnectCheckStatus(`Could not read traces from this server: ${error.message}. Check that the server is running and that the viewer token is correct.`,"error");
+    }finally{button.disabled=false;}
   }
 
   function renderDebugTraceDetailEmpty(){
@@ -3662,6 +4134,7 @@ trace.finish()</code></pre>
         fetchDebugJson(`/api/v1/debug/traces/${encoded}?after_seq=0&limit=100`),
         fetchDebugJson(`/api/v1/debug/traces/${encoded}/verify`).catch(error=>({integrity_verified:false,reason:error.message}))
       ]);
+      if(debugProjectId&&data.manifest?.project_id!==debugProjectId) throw new Error("This trace does not belong to the selected project.");
       debugTraceData=data; debugVerifyData=verification;
       debugEvents=data.events||[]; debugTraceCursor=data.next_after_seq||null;
       debugEventsHasMore=!!data.next_after_seq;
@@ -3707,23 +4180,23 @@ trace.finish()</code></pre>
     }
     const visibleStart=debugSelectedSeq?Math.floor((debugSelectedSeq-1)/40)*40:0;
     const visibleEnd=Math.min(visibleStart+40,debugEvents.length);
+    const dataLabel = $("#global-data-label");
+    if(dataLabel && state.view === "traces"){ dataLabel.hidden = !synthetic; dataLabel.textContent = "Sample"; }
     $("#debug-trace-detail").innerHTML=`
       <div class="debug-summary">
-        <div><h2>${esc(manifest.app_name||"Recorded trace")}</h2><p>${esc(manifest.project_id||"")} · ${esc(selectedDebugTraceId)} · Started ${esc(fmtDate(manifest.started_at))}</p><span class="debug-origin">${synthetic?"SYNTHETIC EXAMPLE":"APP-RECORDED TRACE"}</span></div>
-        <div class="debug-badges"><span class="pill ${statusClass}">Capture ${esc(capture)}</span><span class="pill ${verified?"ok":"bad"}">${integrityLabel}</span><button type="button" class="btn-secondary" id="debug-verify">Verify again</button></div>
+        <div><h2>${esc(manifest.app_name||"Recorded trace")}</h2><p>Recorded <strong>${esc(fmtDate(manifest.started_at))}</strong> for <strong>${esc(manifest.project_id||"this app")}</strong> · ${eventCount} ${eventCount===1?"step":"steps"} <span class="debug-trace-id-tag" title="Trace ID">${esc(selectedDebugTraceId)}</span></p></div>
+        <div class="debug-badges">${synthetic?`<span class="pill">Sample</span>`:""}<span class="pill ${statusClass}">Capture ${esc(capture)}</span><span class="pill ${verified?"ok":"bad"}">${integrityLabel}</span><button type="button" class="btn-secondary" id="debug-verify">Verify again</button></div>
       </div>
       ${linkedDecisionPanel}
-      <p class="debug-honesty">${verified?"Stored records match their integrity signatures.":`Integrity check: ${esc(debugVerifyData?.reason||"not checked")}.`} Capture status is reported separately. Integrity cannot prove every app event was instrumented or that the application behaved correctly. Metric values below are reported by the application’s instrumentation; TrustChain does not independently measure or validate them.</p>
+      <p class="debug-honesty">${verified?"Read-only replay · Cryptographic hash verified.":`Integrity check: ${esc(debugVerifyData?.reason||"not checked")}.`}</p>
       <div class="debug-playback" aria-label="Recorded playback controls">
-        <button type="button" class="btn-secondary" id="debug-prev" aria-label="Previous recorded event" ${!debugSelectedSeq||debugSelectedSeq<=1?"disabled":""}>Previous</button>
         <button type="button" class="btn-primary" id="debug-play" aria-pressed="false" ${eventCount?"":"disabled"}>Play</button>
-        <button type="button" class="btn-secondary" id="debug-next" aria-label="Next recorded event" ${!eventCount?"disabled":""}>Next</button>
         <input type="range" id="debug-seek" min="1" max="${Math.max(1,eventCount)}" value="${debugSelectedSeq||1}" aria-label="Seek to recorded event" ${!eventCount?"disabled":""} />
         <output id="debug-play-position" class="mono tnum">${debugSelectedSeq||0} / ${eventCount}</output>
-        <details class="debug-playback-more"><summary>More playback</summary><div class="debug-playback-more-panel"><label class="mono" for="debug-speed">Speed</label><select class="ctrl" id="debug-speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button type="button" class="btn-secondary" id="debug-next-error" ${!eventCount?"disabled":""}>Next error</button></div></details>
+        <details class="debug-playback-more"><summary>Playback tools</summary><div class="debug-playback-more-panel"><button type="button" class="btn-secondary" id="debug-prev" aria-label="Previous recorded event" ${!debugSelectedSeq||debugSelectedSeq<=1?"disabled":""}>Previous</button><button type="button" class="btn-secondary" id="debug-next" aria-label="Next recorded event" ${!eventCount?"disabled":""}>Next</button><label class="mono" for="debug-speed">Speed</label><select class="ctrl" id="debug-speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button type="button" class="btn-secondary" id="debug-next-error" ${!eventCount?"disabled":""}>Next error</button></div></details>
       </div>
       <div class="debug-canvas">
-        <div class="debug-canvas-head"><strong>Event flow</strong><span class="mono tnum" id="debug-canvas-window">${eventCount?`Events ${visibleStart+1}–${visibleEnd} of ${eventCount}`:"No events yet"}</span><div><button type="button" class="btn-secondary" id="debug-canvas-prev" aria-label="Previous canvas event range" ${visibleStart<=0?"disabled":""}>Earlier</button> <button type="button" class="btn-secondary" id="debug-canvas-next" aria-label="Next canvas event range" ${visibleEnd>=eventCount?"disabled":""}>Later</button></div></div>
+        <div class="debug-canvas-head"><strong>Event flow</strong><span class="mono tnum" id="debug-canvas-window">${eventCount?`Events ${visibleStart+1}–${visibleEnd} of ${eventCount}`:"No events yet"}</span><div ${eventCount<=40?"hidden":""}><button type="button" class="btn-secondary" id="debug-canvas-prev" aria-label="Previous canvas event range" ${visibleStart<=0?"disabled":""}>Earlier</button> <button type="button" class="btn-secondary" id="debug-canvas-next" aria-label="Next canvas event range" ${visibleEnd>=eventCount?"disabled":""}>Later</button></div></div>
         ${eventCount?`<div class="flow-container" id="debug-flow-canvas"></div>`:`<div class="debug-empty"><strong>No events recorded yet</strong><p>This trace may still be recording. Refresh it after the application flushes its spans.</p></div>`}
       </div>
       <div class="debug-event-grid">
@@ -3801,6 +4274,8 @@ trace.finish()</code></pre>
         ${Object.keys(details).length?`<h4>Captured fields</h4><pre>${esc(JSON.stringify(details,null,2))}</pre>`:`<p class="debug-empty">No content fields were captured for this event.</p>`}
         <p class="mono" style="overflow-wrap:anywhere;color:var(--muted)">Event ID: ${esc(row.event_id)} · Signature: ${esc(String(row.hmac_sha256||"").slice(0,24))}…</p>
       </div></details>`;
+    const extraDetails = host.querySelector(".debug-event-extra");
+    if(extraDetails) extraDetails.open = true;
     host.querySelector("[data-debug-parent]")?.addEventListener("click",e=>selectDebugEvent(Number(e.currentTarget.dataset.debugParent)));
     $("#debug-play-position").textContent=`${seq} / ${debugTraceData.event_count}`;
     $("#debug-seek").value=String(seq);
@@ -3882,13 +4357,63 @@ trace.finish()</code></pre>
     finally{if(button&&button.isConnected) button.disabled=false;}
   }
 
-  $("#debug-api-token").addEventListener("input",e=>{debugApiToken=e.target.value;});
+  $("#debug-api-token").addEventListener("input",e=>{debugApiToken=e.target.value.trim();});
+  $("#debug-project-filter").addEventListener("change",e=>{
+    debugProjectId=e.target.value;
+    selectedDebugTraceId=null;
+    debugTraceData=null;
+    debugVerifyData=null;
+    syncUrl();
+    loadDebugTraceList();
+  });
+  $("#debug-projects-more").addEventListener("click",loadOlderProjects);
   $("#debug-app-filter").addEventListener("input",()=>{
     if(!debugTraceListEl.hasAttribute("aria-busy") && $("#debug-trace-list-count").textContent!=="Unavailable") renderDebugTraceList();
     syncUrl();
   });
-  $("#debug-traces-refresh").addEventListener("click",()=>{syncUrl();loadDebugTraceList();});
+  $("#debug-capture-filter").addEventListener("change",()=>{renderDebugTraceList();syncUrl();});
+  $("#debug-since-filter").addEventListener("change",()=>{renderDebugTraceList();syncUrl();});
+  function refreshWorkspace(){
+    debugProjectsLoaded=false;
+    debugProjectIds.clear();
+    debugProjectDiscoveryCursor=null;
+    debugProjectDiscoveryRequest++;
+    updateProjectOptions(debugProjectId);
+    loadDebugTraceList();
+  }
+  $("#debug-traces-refresh").addEventListener("click",refreshWorkspace);
+  $("#workspace-refresh").addEventListener("click",refreshWorkspace);
   $("#debug-traces-more").addEventListener("click",()=>loadDebugTraceList(true));
+  $("#workspace-traces-more").addEventListener("click",()=>loadDebugTraceList(true));
+  $("#connect-project-id").addEventListener("input",renderConnectExamples);
+  $("#connect-app-name").addEventListener("input",renderConnectExamples);
+  $("#connect-check").addEventListener("click",checkConnect);
+  $("#connect-open-latest").addEventListener("click",()=>{
+    if(!connectLatestTraceId) return;
+    debugProjectId=$("#connect-project-id").value.trim();
+    debugProjectIds.add(debugProjectId);
+    selectedDebugTraceId=connectLatestTraceId;
+    updateProjectOptions(debugProjectId);
+    switchView("traces");
+  });
+  let connectCopyToastTimer=null;
+  function showConnectCopyToast(message, state="success"){
+    const el=$("#connect-copy-status");
+    if(!el) return;
+    el.textContent=message;
+    el.dataset.state=state;
+    el.classList.add("is-visible");
+    clearTimeout(connectCopyToastTimer);
+    connectCopyToastTimer=setTimeout(()=>{
+      el.classList.remove("is-visible");
+    },2800);
+  }
+  $$('[data-copy-connect]').forEach(button=>button.addEventListener("click",async()=>{
+    const code=$(button.dataset.copyConnect==="ts"?"#connect-ts-code":"#connect-py-code").textContent;
+    try{await navigator.clipboard.writeText(code);showConnectCopyToast(`${button.dataset.copyConnect==="ts"?"TypeScript":"Python"} setup copied.`,"success");}
+    catch{showConnectCopyToast("Copy failed. Select the code and copy it manually.","error");}
+  }));
+  renderConnectExamples();
 
   // ── Multi-Step Agent Runs View (v2) ──────────────────────────────────────
   let selectedRunId = null;
@@ -4295,20 +4820,29 @@ trace.finish()</code></pre>
     cmdOpener = null;
   }
   function cmdItems(){
+    const caseOpts = Array.from($("#case-select")?.options || []);
     return [
-      ...$$(".case-btn").map(b=>{
-        const title = b.querySelector(".sb-hide")?.textContent.trim() || b.dataset.caseId;
-        return {label:`Run ${title}`, kind:"Case", run:()=>b.click()};
-      }),
-      {label:"View: Decision Inspector", kind:"View", run:()=>switchView("workbench")},
+      ...caseOpts.map(opt=>({
+        label:`Scenario: ${opt.textContent.trim()}`,
+        kind:"Scenario",
+        run:()=>{
+          if(caseSelect){
+            caseSelect.value = opt.value;
+            caseSelect.dispatchEvent(new Event("change"));
+          }
+        }
+      })),
+      {label:"View: Overview", kind:"View", run:()=>switchView("overview")},
+      {label:"View: Traces", kind:"View", run:()=>switchView("traces")},
+      {label:"View: Decisions", kind:"View", run:()=>switchView("workbench")},
       {label:"View: Agent Runs", kind:"View", run:()=>switchView("runs")},
-      {label:"View: Recorded Traces", kind:"View", run:()=>switchView("traces")},
-      {label:"View: Connect an app", kind:"View", run:()=>switchView("connect")},
-      {label:"View: Outcomes & Accuracy", kind:"View", run:()=>switchView("calibration")},
-      {label:"View: Analytics & Evals", kind:"View", run:()=>switchView("analytics")},
-      {label:"View: Provenance Graph", kind:"View", run:()=>switchView("kuzu")},
-      {label:"View: Policy Rule Lookup (26)", kind:"View", run:()=>switchView("corpus")},
-      {label:"View: Signed Audit Log", kind:"View", run:()=>switchView("ledger")},
+      {label:"View: Audit & Rules — Outcomes", kind:"View", run:()=>switchView("calibration")},
+      {label:"View: Audit & Rules — Policy Rules", kind:"View", run:()=>switchView("corpus")},
+      {label:"View: Audit & Rules — Audit Log", kind:"View", run:()=>switchView("ledger")},
+      {label:"View: Audit & Rules — Evaluations", kind:"View", run:()=>switchView("analytics")},
+      {label:"View: Audit & Rules — Lineage Graph", kind:"View", run:()=>switchView("kuzu")},
+      {label:"View: Connect", kind:"View", run:()=>switchView("connect")},
+      {label:"View: Docs", kind:"View", run:()=>{location.href="/site/docs/?page=docs-index";}},
       {label:"Toggle Light / Dark Theme", kind:"Theme", run:toggleTheme}
     ];
   }
@@ -4402,27 +4936,35 @@ trace.finish()</code></pre>
     const requestedTab=q.get("tab")||"overview";
     const legacyWorkbenchIntent=["case","tab","action","time","redteam"].some(key=>q.has(key));
     const requestedView=q.get("view");
-    const inferredView=q.has("trace")?"traces":(q.has("run")||q.has("pack")?"runs":(legacyWorkbenchIntent?"workbench":"traces"));
+    const inferredView=q.has("trace")?"traces":(q.has("run")||q.has("pack")?"runs":(q.has("project_id")?"overview":(legacyWorkbenchIntent?"workbench":"overview")));
     const knownViews=new Set($$(".view").map(view=>view.id.replace(/^view-/,"")));
     const qv=q.has("decision_trace")?"workbench":(knownViews.has(requestedView)?requestedView:inferredView);
     const wasLinked=Boolean(state.linkedDecisionTraceId);
-    const defaultCase=$$(".case-btn").find(button=>button.dataset.caseId==="C-0001")?.dataset.caseId||$$(".case-btn")[0]?.dataset.caseId||"C-0001";
+    const caseOpts=Array.from(caseSelect?.options||[]);
+    const defaultCase=caseOpts.find(o=>o.value==="C-0001")?.value||caseOpts[0]?.value||"C-0001";
     const caseId=validCaseId(qc)?qc:defaultCase;
-    const caseButton=$$(".case-btn").find(button=>button.dataset.caseId===caseId);
+    const caseOption=caseOpts.find(o=>o.value===caseId);
     const validTabs=new Set($$(".tab-btn").map(button=>button.dataset.tab));
 
+    const firstRun=!requestedView&&!q.has("trace")&&!q.has("project_id")&&!q.has("run")&&!q.has("pack")&&!legacyWorkbenchIntent&&!q.has("decision_trace");
+    autoSelectRecentProject=firstRun;
+    autoRouteEmptyToConnect=firstRun;
     if(q.get("pack")&&$("#runs-pack-filter")) $("#runs-pack-filter").value=q.get("pack");
     selectedRunId=q.get("run")||null;
     selectedDebugTraceId=q.get("trace")||null;
-    $("#debug-project-filter").value=q.get("project_id")||"";
+    debugProjectId=q.get("project_id")||"";
+    updateProjectOptions(debugProjectId);
     $("#debug-app-filter").value=q.get("app")||"";
+    $("#debug-capture-filter").value=q.get("capture")||"";
+    $("#debug-since-filter").value=q.get("since")||"";
     state.caseId=caseId;
+    if(caseSelect&&caseOption) caseSelect.value=caseId;
     state.tab=validTabs.has(requestedTab)?requestedTab:"overview";
     if(q.get("action")&&Array.from(simAction.options).some(option=>option.value===q.get("action"))) simAction.value=q.get("action");
-    else if(caseButton) simAction.value=caseButton.dataset.action;
+    else if(caseOption) simAction.value=caseOption.dataset.action;
     if(q.get("time")) simTime.value=q.get("time");
-    else if(caseButton) simTime.value=caseButton.dataset.time;
-    simRedteam.checked=q.get("redteam")==="1"||(!q.has("redteam")&&caseButton?.dataset.redteam==="1");
+    else if(caseOption) simTime.value=caseOption.dataset.time;
+    simRedteam.checked=q.get("redteam")==="1"||(!q.has("redteam")&&caseOption?.dataset.redteam==="1");
     redteamDrawer.classList.toggle("open",simRedteam.checked);
 
     if(!q.has("decision_trace")) clearLinkedDecisionState();

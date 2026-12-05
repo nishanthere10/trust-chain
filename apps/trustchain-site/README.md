@@ -20,6 +20,6 @@ From the repository root:
 node .forge/site-browser-check.mjs
 ```
 
-The check serves the repository locally and exercises landing/docs routes, curated developer-only navigation, agent-guide discovery, Markdown emphasis and syntax-colored code, document navigation, search, copy behavior, mobile navigation, responsive overflow, reduced motion, and browser errors. The focused MCP server test also verifies the `trustchain://docs/agent-guide` resource. If Edge is installed in a non-default location, set `TC_EDGE` to its executable path before running the script.
+The check serves the repository locally and exercises landing/docs routes, the caller-linked decision example subroute, curated developer-only navigation, agent-guide discovery, Markdown emphasis and syntax-colored code, document navigation, search, copy behavior, mobile navigation, responsive overflow, reduced motion, and browser errors. The focused MCP server test also verifies the `trustchain://docs/agent-guide` resource. If Edge is installed in a non-default location, set `TC_EDGE` to its executable path before running the script.
 
 No npm install or build step is required for the website; the browser renderer and sanitizer are vendored and served locally with their notices in `THIRD_PARTY_NOTICES.md`. Public site deployment and npm publication are separate release actions and are not performed here.

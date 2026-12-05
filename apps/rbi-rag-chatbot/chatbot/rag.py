@@ -49,6 +49,7 @@ class RAGIndex:
         self._vectors: np.ndarray | None = None
         self._ranker = None
         self.mode = "not_built"
+        self.stage_reasons: dict[str, str] = {}
         self.built = False
 
     def build(self) -> None:
@@ -77,6 +78,8 @@ class RAGIndex:
             }
         if dense_enabled:
             self._build_dense()
+        else:
+            self.stage_reasons["dense"] = "disabled_by_configuration"
 
         reranker_enabled = self.enable_reranker
         if reranker_enabled is None:
@@ -85,6 +88,10 @@ class RAGIndex:
             }
         if reranker_enabled and (self._bm25 is not None or self._vectors is not None):
             self._build_reranker()
+        elif not reranker_enabled:
+            self.stage_reasons["rerank"] = "disabled_by_configuration"
+        else:
+            self.stage_reasons["rerank"] = "no_available_retriever"
 
         if self._bm25 is not None and self._vectors is not None:
             self.mode = "hybrid_reranked" if self._ranker is not None else "hybrid_rrf"
@@ -126,6 +133,7 @@ class RAGIndex:
             LOGGER.warning("Dense retrieval unavailable; continuing without embeddings: %s", exc)
             self._vectors = None
             self._embedder = None
+            self.stage_reasons["dense"] = "model_unavailable_at_startup"
 
     def _build_reranker(self) -> None:
         try:
@@ -137,6 +145,7 @@ class RAGIndex:
         except Exception as exc:
             LOGGER.warning("FlashRank unavailable; continuing with RRF order: %s", exc)
             self._ranker = None
+            self.stage_reasons["rerank"] = "model_unavailable_at_startup"
 
     def _sparse(self, query: str) -> list[str]:
         if self._bm25 is None:
@@ -236,6 +245,7 @@ class RAGIndex:
                 rerank_ms = (time.perf_counter() - rerank_started) * 1000
             except Exception as exc:
                 LOGGER.warning("FlashRank failed for this query; using RRF order: %s", exc)
+                self.stage_reasons["rerank"] = "failed_for_query_rrf_order_used"
                 self._ranker = None
                 self.mode = "hybrid_rrf" if dense else "bm25_only"
                 rerank_ms = (time.perf_counter() - rerank_started) * 1000
@@ -266,6 +276,7 @@ class RAGIndex:
                 "fusion": "reciprocal_rank_fusion",
                 "rerank": RERANK_MODEL if self._ranker is not None else None,
             },
+            "stage_reasons": dict(self.stage_reasons),
             "candidate_counts": {
                 "sparse": len(sparse),
                 "dense": len(dense),

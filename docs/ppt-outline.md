@@ -2,7 +2,7 @@
 
 **Problem:** SNH-AI-05 · **Registration ID:** SNH-YLVDNAQT · **Submission target:** 6 Dec 2026, noon IST.
 
-This is an outline, not an exported PPT/PDF. Preserve the organizer's five required sections and the required AI checklist. For SNH-AI-05, lead with the synthetic decision → signed outcome → verified calibration workflow. Present the Python/TypeScript SDKs as the reusable audit layer, and the fictional RBI RAG app only as supporting compatibility evidence. Do not claim the generic SDK trace is correlated to the legacy decision record unless that exact linkage is verified. Never imply that public RBI source text is synthetic.
+This is an outline, not an exported PPT/PDF. Preserve the organizer's five required sections and the required AI checklist. For SNH-AI-05, lead with the synthetic decision → signed outcome → verified calibration workflow. Present the Python/TypeScript SDKs as the reusable audit layer, and the fictional RBI RAG app only as supporting compatibility evidence. The caller-side generic trace → distinct signed decision-ID link and real viewer journey were verified; describe it as an explicit example, not automatic SDK correlation. Never imply that public RBI source text is synthetic.
 
 ## 01 — Basic information
 
@@ -33,24 +33,24 @@ Reusable developer layer (shown separately):
 Python / TypeScript SDK → generic trace API → inspect → replay → verify
 ```
 
-- SDK capture is passive and fail-open by default; no provider calls are made by TrustChain.
+- Generic SDK capture is passive and fail-open; it never calls a provider. The separate legacy F9 message-draft path can use Groq when configured, while deterministic code owns policy and decisions.
 - HMAC covers stored records; events are not re-executed during playback.
 - TypeScript and Python packages are included in this checkout. Public registry publication is not verified; show the local build/install workflow.
-- The decision/outcome demonstration is synthetic and separate from generic SDK semantics. No single SDK-to-decision correlation is claimed in this version.
+- The decision/outcome demonstration is synthetic and separate from generic SDK semantics. The example caller explicitly stores the distinct legacy decision ID in its generic trace; this is not automatic correlation for other applications.
 
 ## 04 — AI block, decision/outcome proof, and compatibility
 
 - Lead with the synthetic legacy decision example: show the decision, its evidence/conflict/confidence/policy context, record an outcome, verify the separate outcome HMAC chain, and inspect calibration derived from verified events.
 - The LLM is not the decision-maker. Outcomes are stored-integrity verified; this does not authenticate the asserted actor or prove the reported outcome true. Existing pre-ledger outcomes are unverified and excluded from calibration.
-- The generic trace SDK/viewer is a separate reusable instrumentation surface. The current demo does not claim a correlated generic SDK trace for that legacy decision.
-- Supporting compatibility proof: a fictional local chatbot over public RBI text used BM25-only retrieval and a locally built Python SDK wheel; its synthetic interactions were captured metadata-only. Dense retrieval and live Ollama generation were unavailable in that run.
+- The generic trace SDK/viewer is a separate reusable instrumentation surface. The verified example caller links its generic trace to the distinct saved decision record; no SDK schema or decision API coupling is implied.
+- Supporting compatibility proof: a fictional local chatbot over public RBI text used BM25-only retrieval and a locally built Python SDK wheel; its synthetic interactions were captured metadata-only. Dense retrieval and live chatbot generation were unavailable in that run. This is separate from the decision example's optional Groq F9 draft path.
 - No chatbot context precision/recall, faithfulness, answer relevance, or accuracy score is claimed; no labeled chatbot evaluation dataset or disclosed judge was used.
 - No fine-tuning or training is claimed. List exact model/provider only if it was active in the actual recording.
 
 ## 05 — Impact and demo summary
 
-- The live demo should show synthetic evidence → decision → recorded outcome, separate outcome verification, and calibration; then show the generic SDK trace viewer and the chatbot integration as supporting examples.
-- State clearly that the generic SDK and legacy decision/outcome path are not yet correlated in one trace. Demonstrate missing telemetry as **Not reported**; do not infer missing values or answer quality.
+- The live demo should show the caller-linked generic trace → saved synthetic decision → separately signed outcome → verified calibration journey; then show the chatbot integration as separate compatibility evidence.
+- State clearly that linkage is explicit and caller-side, with separate trace/decision IDs and signatures; it is not automatic instrumentation. Demonstrate missing telemetry as **Not reported**; do not infer missing values or answer quality.
 - Explain boundaries: attribution is partial/heuristic, no automatic instrumentation, no chatbot quality judge, HMAC is not proof of truth/actor identity, and the local service is not multi-tenant.
 - Do not claim superiority over LangSmith/Langfuse or broad observability products. The existing five-repository survey applies only to the legacy decision-engine comparison; any use of the prescribed line must remain exactly: “the only one of the five surveyed that closes the loop.” Never say “world’s first”.
 
@@ -58,12 +58,12 @@ Python / TypeScript SDK → generic trace API → inspect → replay → verify
 
 | Item | Disclose accurately |
 |---|---|
-| Models/providers | BM25 has no model. FastEmbed BGE-small, FlashRank TinyBERT, and local Ollama/Qwen are optional; state which were actually loaded in the recorded demo. |
+| Models/providers | Groq is the selected online provider for the synthetic decision F9 path; Ollama remains optional local. One direct adapter smoke succeeded with model `qwen/qwen3.8-27b` and 73/72 provider-reported tokens, but the full live decision-draft path remains unverified. The separate chatbot's one Groq turn returned 642/88 tokens; its latest offline compatibility run used BM25-only retrieval fallback. These are separate runs—report only the provider/model active in the final recording. |
 | Dataset | Public RBI text for the chatbot corpus; synthetic prompt/example interactions; no real borrower data. |
 | Fine-tuning/training | None unless separately performed and evidenced. |
-| Token usage | Show provider-reported tokens only. Current integration has `null` token counts because no live Ollama generation ran. |
-| Latency | Use measured values from a documented run; the current single reranker query is not p50/p95 and should not be presented as a benchmark. |
-| GPU/memory | Report only measured values; otherwise “not measured”. |
+| Token usage | Show provider-reported tokens only and label their exact run: direct decision-provider adapter smoke 73/72; separate chatbot Groq turn 642/88; offline chatbot integration `null`. The direct adapter smoke does not verify the full F9 endpoint. Do not combine values. |
+| Latency | A 10-run-per-scenario offline decision benchmark is recorded in `benchmark.md`; it measured deterministic fallback and an injected gate probe, not Groq. Quote only with those conditions. The separate single reranker query is not p50/p95. |
+| GPU/memory | The offline decision run measured TrustChain server RSS only; hosted-provider RSS and GPU usage were unavailable. Report only values and conditions from `benchmark.md`. |
 | Embedding/vector DB | Dense embedding stage optional and currently unverified; no chatbot quality metric follows from the retrieval ranking score. |
 | RAG/agent/multimodal | Describe the real pipeline and active fallback. No general agent or multimodal claim. |
 

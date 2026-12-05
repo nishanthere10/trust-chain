@@ -84,7 +84,7 @@ With the SDK installed, run:
 python -m unittest discover -s tests -v
 ```
 
-The full integration/browser verifier is `.forge/verify-sdk-linked-decision.py`.
+The full integration/browser verifier is [`../../.forge/verify-sdk-linked-decision.py`](../../.forge/verify-sdk-linked-decision.py).
 It uses a temporary seeded database and synthetic HMAC/token values, builds and
 installs a local SDK wheel into a temporary consumer environment, and drives the
 real viewer in Edge. It does not publish a package or touch the normal local DB.

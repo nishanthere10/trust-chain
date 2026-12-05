@@ -11,6 +11,7 @@ from app.ai.ollama_client import (
     DraftResponse,
     OllamaUnavailable,
     build_prompt,
+    cloud_provider_name,
     draft_with_cloud,
     draft_with_ollama,
     is_cloud_configured,
@@ -40,8 +41,9 @@ class FullPipelineResult:
     final_action: str
     route: str
     e2e_ms: float
-    prompt_tokens: int
-    completion_tokens: int
+    provider: str
+    prompt_tokens: int | None
+    completion_tokens: int | None
     model: str
     spans: list[dict] = field(default_factory=list)
 
@@ -56,39 +58,55 @@ def _case_summary(det: PipelineResult) -> str:
     )
 
 
-def _template_response(action: str, reason: str) -> DraftResponse:
+def _template_response(
+    action: str,
+    reason: str,
+    *,
+    provider: str = TEMPLATE_MODEL,
+    prompt_tokens: int | None = 0,
+    completion_tokens: int | None = 0,
+) -> DraftResponse:
     return DraftResponse(
         draft=DraftOutput(
             message_text=template_for(action),
             cited_rule_ids=[],
             reasoning_summary=reason,
         ),
-        prompt_tokens=0,
-        completion_tokens=0,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
         model=TEMPLATE_MODEL,
+        provider=provider,
     )
 
 
 async def _default_draft(prompt: str, rules: list[dict]) -> DraftResponse:
-    """Cloud LLM (if key set for testing) -> local Ollama -> deterministic template.
+    """Use the selected cloud provider, optional local Ollama, then a template.
 
-    Blocking provider calls run in a worker thread so the FastAPI event loop
-    stays free (zero new dependencies).
+    A configured provider failure does not silently switch providers. Blocking
+    calls run in a worker thread so the FastAPI event loop stays free.
     """
     if is_cloud_configured():
         try:
             return await asyncio.to_thread(draft_with_cloud, prompt)
-        except OllamaUnavailable as exc:
+        except OllamaUnavailable:
             return _template_response(
-                "whatsapp_message", f"cloud llm failed ({exc}); template used"
+                "whatsapp_message",
+                "selected cloud provider failed; deterministic template used",
+                provider=cloud_provider_name() or "unknown",
+                prompt_tokens=None,
+                completion_tokens=None,
             )
     if not is_ollama_reachable():
-        return _template_response("whatsapp_message", "ollama unavailable; template used")
+        return _template_response("whatsapp_message", "no LLM provider available; deterministic template used")
     try:
         return await asyncio.to_thread(draft_with_ollama, prompt)
-    except OllamaUnavailable as exc:
+    except OllamaUnavailable:
         return _template_response(
-            "whatsapp_message", f"ollama failed ({exc}); template used"
+            "whatsapp_message",
+            "local Ollama provider failed; deterministic template used",
+            provider="ollama",
+            prompt_tokens=None,
+            completion_tokens=None,
         )
 
 
@@ -160,12 +178,18 @@ async def run_full_pipeline(
                 prompt_tokens=response.prompt_tokens,
                 completion_tokens=response.completion_tokens,
                 model=response.model,
+                provider=response.provider,
             )
 
     # Keep the signed route and the effective route identical.
     det.confidence.route = route
 
     conf_status = "ok" if det.confidence.band == "high" else "warn" if det.confidence.band == "medium" else "blocked"
+    usage_summary = (
+        f"{response.prompt_tokens}/{response.completion_tokens} tok"
+        if response.prompt_tokens is not None and response.completion_tokens is not None
+        else "usage not reported"
+    )
     conflict_status = "blocked" if any(c.severity == "hard" for c in det.conflicts) else "warn" if det.conflicts else "ok"
     spans = [
         {
@@ -221,8 +245,12 @@ async def run_full_pipeline(
             "name": "LLM Draft Generation",
             "group": "ai",
             "duration_ms": llm_ms,
-            "status": "skipped" if response.model == TEMPLATE_MODEL else "ok",
-            "summary": f"{response.model} ({response.prompt_tokens}/{response.completion_tokens} tok)",
+            "status": "skipped" if response.provider == TEMPLATE_MODEL else "warn" if response.model == TEMPLATE_MODEL else "ok",
+            "summary": f"{response.provider}/{response.model} ({usage_summary})",
+            "provider": response.provider,
+            "model": response.model,
+            "input_tokens": response.prompt_tokens,
+            "output_tokens": response.completion_tokens,
         },
         {
             "id": "gate",
@@ -243,6 +271,7 @@ async def run_full_pipeline(
         final_action=final_action,
         route=route,
         e2e_ms=e2e_ms,
+        provider=response.provider,
         prompt_tokens=response.prompt_tokens,
         completion_tokens=response.completion_tokens,
         model=response.model,

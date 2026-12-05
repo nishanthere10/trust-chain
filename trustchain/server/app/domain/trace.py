@@ -137,9 +137,10 @@ def build_payload(
             "attributed_node": None,
         },
         "telemetry": {
-            "model": timing.get("model", ""),
-            "prompt_tokens": int(timing.get("prompt_tokens", 0)),
-            "completion_tokens": int(timing.get("completion_tokens", 0)),
+            "provider": timing.get("provider", "deterministic_template"),
+            "model": timing.get("model", "deterministic_template"),
+            "prompt_tokens": timing.get("prompt_tokens"),
+            "completion_tokens": timing.get("completion_tokens"),
             "e2e_ms": round(float(timing.get("e2e_ms", 0.0)), 3),
         },
         "integrity": {"prev_hash": "", "hmac_sha256": "", "verified": True},
@@ -265,7 +266,7 @@ def get_trace(conn: sqlite3.Connection, trace_id: str) -> dict:
     predicted = _predicted_label(payload["policy_check"]["final_action"])
 
     outcome_row = conn.execute(
-        "SELECT actual, brier_error, attributed_node FROM outcomes WHERE trace_id = ?",
+        "SELECT actual, brier_error, attributed_node, attribution_reason FROM outcomes WHERE trace_id = ?",
         (trace_id,),
     ).fetchone()
     from app.domain.outcome_ledger import outcome_event_for_trace
@@ -314,6 +315,10 @@ def get_trace(conn: sqlite3.Connection, trace_id: str) -> dict:
         "attributed_node": (
             outcome.get("attributed_node") if outcome is not None
             else outcome_row["attributed_node"] if outcome_row else None
+        ),
+        "attribution_reason": (
+            outcome.get("attribution_reason") if outcome is not None
+            else outcome_row["attribution_reason"] if outcome_row else None
         ),
         "recorded_at": outcome.get("recorded_at") if outcome is not None else None,
         "source": outcome.get("source") if outcome is not None else None,

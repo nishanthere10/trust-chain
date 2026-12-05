@@ -107,6 +107,7 @@ def decision_attributes(decision: dict, signed_trace: dict | None) -> dict:
     policy = (signed_trace or {}).get("policy_check") or decision.get("policy") or {}
     confidence = (signed_trace or {}).get("confidence") or decision.get("confidence") or {}
     reasoning = (signed_trace or {}).get("reasoning_path") or {}
+    telemetry = (signed_trace or {}).get("telemetry") or decision.get("telemetry") or {}
     return {
         "event_type": "decision_result",
         "case_id": decision.get("case_id"),
@@ -122,7 +123,11 @@ def decision_attributes(decision: dict, signed_trace: dict | None) -> dict:
         "confidence_band": confidence.get("band"),
         "citation_gate_passed": decision.get("citation_gate_passed"),
         "citation_gate_result": reasoning.get("gate_result") or decision.get("citation_gate_result"),
-        "server_e2e_ms": (signed_trace or {}).get("telemetry", {}).get("e2e_ms", decision.get("e2e_ms")),
+        "llm_provider": telemetry.get("provider"),
+        "llm_model": telemetry.get("model"),
+        "llm_prompt_tokens": telemetry.get("prompt_tokens"),
+        "llm_completion_tokens": telemetry.get("completion_tokens"),
+        "server_e2e_ms": telemetry.get("e2e_ms", decision.get("e2e_ms")),
         "span_source": "decision_api_response",
     }
 
@@ -143,6 +148,22 @@ def record_decision_events(handle, decision: dict, signed_trace: dict | None, cl
 
     for span in decision.get("spans", []):
         legacy_status = str(span.get("status") or "ok")
+        span_attributes = {
+            "event_type": "decision_stage",
+            "legacy_decision_trace_id": decision.get("trace_id"),
+            "legacy_span_id": span.get("id"),
+            "group": span.get("group"),
+            "decision_status": legacy_status,
+            "summary": span.get("summary"),
+            "duration_source": "decision_api_response",
+        }
+        if span.get("id") == "llm":
+            span_attributes.update({
+                "provider": span.get("provider"),
+                "model": span.get("model"),
+                "input_tokens": span.get("input_tokens"),
+                "output_tokens": span.get("output_tokens"),
+            })
         handle.record(
             kind="span",
             name=str(span.get("name") or span.get("id") or "Decision stage"),
@@ -150,15 +171,7 @@ def record_decision_events(handle, decision: dict, signed_trace: dict | None, cl
             event_id=f"{root_id}-{span.get('id') or uuid.uuid4().hex}",
             parent_event_id=root_id,
             duration_ms=span.get("duration_ms"),
-            attributes={
-                "event_type": "decision_stage",
-                "legacy_decision_trace_id": decision.get("trace_id"),
-                "legacy_span_id": span.get("id"),
-                "group": span.get("group"),
-                "decision_status": legacy_status,
-                "summary": span.get("summary"),
-                "duration_source": "decision_api_response",
-            },
+            attributes=span_attributes,
         )
     return root_id
 

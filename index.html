@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#18332a">
-    <meta name="description" content="TrustChain is a passive, domain-agnostic trace layer for inspecting and replaying the AI work your application already performs.">
+    <meta name="theme-color" content="#1a3a3a">
+    <meta name="description" content="Explicitly trace AI application work, inspect saved events, replay them read-only, and verify stored-record integrity with TrustChain.">
     <title>TrustChain — trace the work behind your AI app</title>
     <link rel="icon" href="apps/trustchain-site/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="apps/trustchain-site/site.css">
@@ -15,20 +15,14 @@
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="#top" aria-label="TrustChain home">
-          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M8 8.5 16 16l8-7.5M8 23.5 16 16l8 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="8" cy="8.5" r="3" fill="currentColor" />
-            <circle cx="8" cy="23.5" r="3" fill="currentColor" />
-            <circle cx="24" cy="8.5" r="3" fill="currentColor" />
-            <circle cx="24" cy="23.5" r="3" fill="currentColor" />
-            <circle cx="16" cy="16" r="3.5" fill="currentColor" />
-          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="brand-mark lucide lucide-workflow preview-icon" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
           <span>TrustChain</span>
         </a>
         <nav class="desktop-nav" aria-label="Main navigation">
           <a href="#top">Overview</a>
           <a href="#how-it-works">How it works</a>
           <a href="#install">SDKs</a>
+          <a href="docs/?page=linked-decision-example">Example</a>
           <a href="docs/?page=docs-index">Docs</a>
         </nav>
         <a class="header-cta" href="#install">Get started</a>
@@ -38,6 +32,7 @@
             <a href="#top">Overview</a>
             <a href="#how-it-works">How it works</a>
             <a href="#install">SDKs</a>
+            <a href="docs/?page=linked-decision-example">Example</a>
             <a href="docs/?page=docs-index">Docs</a>
           </nav>
         </details>
@@ -47,12 +42,12 @@
     <main id="main">
       <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot"></span> Open trace tooling for your own AI stack</p>
-          <h1 id="hero-title">See the work behind your AI app.</h1>
-          <p class="hero-lede">TrustChain is a passive, domain-agnostic trace layer. Instrument the retrieval, model, tool, and policy steps you choose, then inspect what happened without rerunning the work.</p>
+          <p class="eyebrow"><span class="status-dot"></span> Explicit traces for the AI stack you already run</p>
+          <h1 id="hero-title">See the work<br>behind your AI app.</h1>
+          <p class="hero-lede">Wrap the retrieval, model, tool, or policy steps you choose. TrustChain records them for inspection and read-only replay. The linked decision demo uses explicit caller-side correlation; the SDK does not infer domain semantics.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#install">Start with the SDK</a>
-            <a class="button button-quiet" href="docs/?page=developer-guide">Read the docs</a>
+            <a class="button button-primary" href="/">Open Workbench</a>
+            <a class="button button-dark" href="#install">Get started</a>
           </div>
           <ul class="hero-facts" aria-label="TrustChain at a glance">
             <li>TypeScript and Python</li>
@@ -61,47 +56,61 @@
           </ul>
         </div>
 
-        <figure class="trace-preview" aria-labelledby="trace-caption">
-          <div class="trace-window-bar">
-            <span class="window-controls" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span>Trace preview</span>
-            <span class="preview-tag">Illustrative · synthetic</span>
+        <div class="hero-stage">
+          <div class="hero-stage-layers" aria-hidden="true">
+            <span class="stage-layer stage-layer-mint"></span>
+            <span class="stage-layer stage-layer-peach"></span>
+            <span class="stage-rail-line"></span>
           </div>
-          <div class="trace-summary">
-            <div><span class="trace-label">Project</span><strong>support-assistant</strong></div>
-            <span class="trace-state"><i></i> Recorded</span>
-          </div>
-          <div class="trace-events" aria-label="Illustrative sequence of recorded events">
-            <div class="trace-event">
-              <span class="event-rail"><i class="event-node node-green"></i></span>
-              <span class="event-copy"><strong>retrieval.search</strong><small>BM25 · completed</small></span>
-              <span class="event-kind">retrieval</span>
+          <figure class="trace-preview" aria-labelledby="trace-caption">
+            <div class="trace-window-bar">
+              <span class="window-controls" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>Linked decision example</span>
+              <span class="preview-tag">Synthetic example</span>
             </div>
-            <div class="trace-event">
-              <span class="event-rail"><i class="event-node node-blue"></i></span>
-              <span class="event-copy"><strong>reranker.score</strong><small>cross-encoder · completed</small></span>
-              <span class="event-kind">custom span</span>
+            <div class="trace-summary">
+              <div><span class="trace-label">Integration</span><strong>rbi-decision-agent</strong></div>
+              <span class="trace-state"><i></i> Caller-linked</span>
             </div>
-            <div class="trace-event">
-              <span class="event-rail"><i class="event-node node-coral"></i></span>
-              <span class="event-copy"><strong>model.generate</strong><small>provider-reported metadata</small></span>
-              <span class="event-kind">model</span>
+            <div class="trace-events" role="group" aria-label="Illustrative linked decision journey">
+              <button type="button" class="trace-event is-active" data-trace-step="evidence" aria-pressed="true" aria-controls="trace-detail-panel">
+                <span class="event-rail"><i class="event-node node-mint"></i></span>
+                <span class="event-copy"><strong>Evidence and provenance</strong><small>Application-owned inputs</small></span>
+                <span class="event-kind">trace</span>
+              </button>
+              <button type="button" class="trace-event" data-trace-step="decision" aria-pressed="false" aria-controls="trace-detail-panel">
+                <span class="event-rail"><i class="event-node node-teal"></i></span>
+                <span class="event-copy"><strong>Saved decision</strong><small>Linked by the example caller</small></span>
+                <span class="event-kind">decision</span>
+              </button>
+              <button type="button" class="trace-event" data-trace-step="outcome" aria-pressed="false" aria-controls="trace-detail-panel">
+                <span class="event-rail"><i class="event-node node-peach"></i></span>
+                <span class="event-copy"><strong>Synthetic outcome</strong><small>Explicitly recorded for the demo</small></span>
+                <span class="event-kind">outcome</span>
+              </button>
+              <button type="button" class="trace-event event-last" data-trace-step="audit" aria-pressed="false" aria-controls="trace-detail-panel">
+                <span class="event-rail"><i class="event-node node-ink"></i></span>
+                <span class="event-copy"><strong>Calibration verified</strong><small>Read from signed outcome records</small></span>
+                <span class="event-kind">audit</span>
+              </button>
             </div>
-            <div class="trace-event event-last">
-              <span class="event-rail"><i class="event-node node-ink"></i></span>
-              <span class="event-copy"><strong>response.return</strong><small>application event</small></span>
-              <span class="event-kind">custom span</span>
+            <div class="trace-inspector" id="trace-detail-panel" role="region" aria-live="polite" aria-label="Selected step detail">
+              <div class="trace-inspector-head">
+                <span class="trace-inspector-kicker" id="trace-detail-kind">step 01 · trace</span>
+                <span class="trace-inspector-badge" id="trace-detail-meta">trustchain.debug.v1 · metadata_only</span>
+              </div>
+              <p class="trace-inspector-summary" id="trace-detail-text">Application-owned evidence items (core_ledger, payment_gateway, consent_ledger) are wrapped by explicit SDK spans without altering your app’s return values.</p>
             </div>
-          </div>
-          <figcaption id="trace-caption">A conceptual trace only. No live service or measured metrics are shown.</figcaption>
-        </figure>
+            <figcaption id="trace-caption">A static illustration of one verified local journey, not a live session or automatic SDK behavior.</figcaption>
+          </figure>
+        </div>
       </section>
 
       <section class="trust-strip" aria-label="Product boundaries">
         <div class="trust-strip-inner">
-          <p><span class="strip-symbol" aria-hidden="true">↳</span> Your app still owns every decision.</p>
-          <p><span class="strip-symbol" aria-hidden="true">⌁</span> Capture only the steps you instrument.</p>
-          <p><span class="strip-symbol" aria-hidden="true">⌕</span> Playback never reruns tools or models.</p>
+          <p><span class="strip-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span> Your app still owns every decision.</p>
+          <p><span class="strip-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/></svg></span> Capture only the steps you instrument.</p>
+          <p><span class="strip-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span> Playback never reruns tools or models.</p>
         </div>
       </section>
 
@@ -143,14 +152,13 @@
 
           <div class="registry-note" role="status">
             <span class="registry-mark" aria-hidden="true">i</span>
-            <p><strong>The package is not currently published on npm as <code>trustchain-ai</code>.</strong> As checked on 4 Dec 2026, the registry returned 404. You can build and install the TypeScript package from this repository today; the public install command below is a future step, not a working download link.</p>
+            <p><strong>Not published on npm or PyPI.</strong> Download or clone the source from <a class="registry-link" href="https://github.com/nishanthere10/trust-chain" target="_blank" rel="noopener noreferrer">github.com/nishanthere10/trust-chain</a> and build/install the SDKs locally below.</p>
           </div>
 
           <div class="install-grid">
             <article class="install-card install-card-featured">
               <div class="card-heading">
                 <div><span class="language-label">TypeScript</span><h3>Build the package from source</h3></div>
-                <span class="supported-pill">Supported now</span>
               </div>
               <p>Run from the repository root to build and pack the SDK.</p>
               <div class="code-shell">
@@ -171,7 +179,6 @@ npm pack</code></pre>
             <article class="install-card">
               <div class="card-heading">
                 <div><span class="language-label">Python</span><h3>Install from this checkout</h3></div>
-                <span class="supported-pill">Supported now</span>
               </div>
               <p>From the repository root:</p>
               <div class="code-shell">
@@ -196,17 +203,7 @@ uv run trustchain serve --host 127.0.0.1 --port 8000</code></pre>
             </div>
           </div>
 
-          <details class="future-install">
-            <summary>What will the npm install command be after publication?</summary>
-            <div class="future-install-content">
-              <p>The package manifest is named <code>trustchain-ai</code>. Once publication is completed and verified, the registry install command will be:</p>
-              <div class="code-shell">
-                <div class="code-topline"><span>After public release</span><button class="copy-button" type="button" data-copy="npm-registry" aria-label="Copy future npm install command">Copy</button></div>
-                <pre><code id="npm-registry">npm install trustchain-ai</code></pre>
-              </div>
-              <p class="muted-note">Do not use this command until the package is confirmed on npm.</p>
-            </div>
-          </details>
+
         </div>
       </section>
 
@@ -328,6 +325,7 @@ finally:
         </div>
         <div class="docs-list">
           <a class="doc-row" href="docs/?page=getting-started"><span class="doc-type">Start here</span><span class="doc-name">Get started</span><span class="doc-description">Run locally and capture your first explicit trace</span></a>
+          <a class="doc-row" href="docs/?page=linked-decision-example"><span class="doc-type">Example</span><span class="doc-name">Linked decision journey</span><span class="doc-description">Inspect the caller-linked synthetic decision and outcome flow</span></a>
           <a class="doc-row" href="docs/?page=agent-guide"><span class="doc-type">Agents</span><span class="doc-name">Agents &amp; MCP</span><span class="doc-description">Connect an agent and avoid common MCP setup gotchas</span></a>
           <a class="doc-row" href="docs/?page=developer-guide"><span class="doc-type">Guide</span><span class="doc-name">Integration guide</span><span class="doc-description">Instrument work and record measured telemetry safely</span></a>
           <a class="doc-row" href="docs/?page=typescript-sdk"><span class="doc-type">SDK</span><span class="doc-name">TypeScript</span><span class="doc-description">Install from the checkout and trace existing app code</span></a>
@@ -351,14 +349,22 @@ finally:
     <footer class="site-footer">
       <div class="section-wrap footer-main">
         <div class="footer-about">
-          <a class="brand footer-brand" href="#top"><span class="footer-mark" aria-hidden="true">TC</span><span>TrustChain</span></a>
+          <a class="brand footer-brand" href="#top">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="brand-mark lucide lucide-workflow preview-icon" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
+            <span>TrustChain</span>
+          </a>
           <p>Passive traces for applications you own. Metadata-only by default.</p>
+          <a class="footer-github-link" href="https://github.com/nishanthere10/trust-chain" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            <span>nishanthere10/trust-chain</span>
+          </a>
         </div>
         <nav class="footer-group" aria-label="Documentation links">
           <h2>Documentation</h2>
           <a href="docs/?page=getting-started">Get started</a>
           <a href="docs/?page=docs-index">Developer docs</a>
           <a href="docs/?page=agent-guide">Agents &amp; MCP</a>
+          <a href="docs/?page=linked-decision-example">Linked decision example</a>
         </nav>
         <nav class="footer-group" aria-label="SDK and reference links">
           <h2>SDKs &amp; reference</h2>
@@ -370,7 +376,7 @@ finally:
           <h2>Project</h2>
           <a href="docs/?page=threat-model">Security &amp; privacy</a>
           <a href="docs/?page=schema">Trace schema</a>
-          <span class="footer-note">npm publication is pending</span>
+          <a href="https://github.com/nishanthere10/trust-chain" target="_blank" rel="noopener noreferrer">GitHub repository</a>
         </nav>
       </div>
       <div class="section-wrap footer-bottom">
