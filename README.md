@@ -1,6 +1,6 @@
 # Docket
 
-**See the exact path behind your AI app.** Docket is a lightweight, self-hosted tracing, read-only replay, and integrity-verification layer for TypeScript and Python AI applications.
+**See the exact path behind your AI app.** Docket is a lightweight, self-hosted tracing, read-only replay, and integrity-verification platform powered by the **TrustChain** cryptographic protocol and SDKs (`trustchain-ai` for TypeScript, `trustchain_debug` for Python).
 
 Your application keeps full control of its models, retrievers, tools, and decisions. Docket's SDKs capture the spans you instrument—with **built-in PII redaction and configurable payload capture**—and verify every stored record with an **HMAC-SHA256 hash chain**.
 
@@ -166,8 +166,8 @@ Open <http://127.0.0.1:8090/>, ask a question, and click **Open trace in Docket*
 | [`trustchain/server/`](trustchain/server/) | FastAPI server, SQLite/HMAC storage, and Trace Workbench UI |
 | [`trustchain/packages/sdk-py/`](trustchain/packages/sdk-py/) | Python passive tracing SDK |
 | [`trustchain/packages/sdk-ts/`](trustchain/packages/sdk-ts/) | TypeScript passive tracing SDK & CLI |
-| [`apps/rbi-rag-chatbot/`](apps/rbi-rag-chatbot/) | Sample local RAG app instrumented with Docket |
-| [`examples/rbi-decision-agent/`](examples/rbi-decision-agent/) | Synthetic linked decision-to-outcome walkthrough |
+| [`apps/rbi-rag-chatbot/`](apps/rbi-rag-chatbot/) | Reference RAG app instrumented with the TrustChain Python SDK |
+| [`examples/rbi-decision-agent/`](examples/rbi-decision-agent/) | Reference linked decision-to-outcome walkthrough (synthetic demo) |
 | [`apps/trustchain-site/`](apps/trustchain-site/) | Landing page and docs portal assets |
 | [`docs/`](docs/) | Markdown documentation and portal |
 

@@ -23,7 +23,8 @@ RUN uv sync --no-dev --frozen \
     && uv run --no-sync python -c "from app.ai.rag import RetrievalIndex; idx = RetrievalIndex(); idx.build(); idx.close()"
 
 ENV PORT=8000 \
-    TRUSTCHAIN_DB_PATH=/app/trustchain/server/data/trustchain.db
+    TRUSTCHAIN_DB_PATH=/app/trustchain/server/data/trustchain.db \
+    DOCKET_SITE_ONLY=1
 
 EXPOSE 8000
 

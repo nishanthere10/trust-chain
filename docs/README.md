@@ -1,16 +1,12 @@
 # Docket — documentation index
 
-**Last reviewed:** 5 Dec 2026. **Submission target:** 6 Dec 2026, noon IST. Final readiness reconciliation distinguishes the offline F1–F12 benchmark, the direct Groq adapter smoke, and the separate chatbot smoke; the full live F9 decision path remains unverified.
+Docket is powered by the **TrustChain** cryptographic trace protocol (`trustchain.debug.v1`) and SDKs (`trustchain-ai`, `trustchain_debug`).
 
-## Source-of-truth hierarchy
+## Contract hierarchy
 
-1. [`../requirements/01-prd.md`](../requirements/01-prd.md) — product scope and acceptance; authoritative.
-2. [`adr/0001-domain-agnostic-debug-traces.md`](adr/0001-domain-agnostic-debug-traces.md) — generic event, API, privacy, authentication, integrity, and retention contract.
-3. [`techstack.md`](techstack.md), [`schema.md`](schema.md), and [`api-design.md`](api-design.md) — implementation/runtime contracts. Legacy engine behavior remains documented for compatibility.
-4. [`frontend-design.md`](frontend-design.md) and [`DESIGN.md`](DESIGN.md) — viewer adaptation and visual reference; not behavior specifications.
-5. [`current-update.md`](../current-update.md) and [`../AGENTS.md`](../AGENTS.md) — operational state and agent workflow, not normative product requirements.
-
-`DESIGN.md` (uppercase) is visual reference. `../requirements/design.md` (lowercase) documents the legacy deterministic engine. Do not conflate them.
+1. [`adr/0001-domain-agnostic-debug-traces.md`](adr/0001-domain-agnostic-debug-traces.md) — generic event, API, privacy, authentication, integrity, and retention contract.
+2. [`techstack.md`](techstack.md), [`schema.md`](schema.md), and [`api-design.md`](api-design.md) — implementation and runtime contracts.
+3. [`frontend-design.md`](frontend-design.md) and [`DESIGN.md`](DESIGN.md) — viewer visual reference; not behavior specifications.
 
 ## Developer website
 
@@ -57,4 +53,3 @@ Python/TypeScript explicit spans → local/self-hosted SQLite trace storage (`tr
 - HMAC-SHA256 verifies signed stored records, detecting any post-capture tampering of persisted fields.
 - The public RBI source corpus (`data/rbi_guidelines.json`) is real public text; chatbot interactions and all fixture/demo cases are synthetic.
 - Deterministic checks implement a curated rule subset and route conflicts to human review (**compliance-by-design**).
-- Actual PPT/PDF, video, Project ID confirmation, and repository access check remain owner/external actions. Deadline: **6 Dec 2026, noon IST**.

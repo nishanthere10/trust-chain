@@ -1,7 +1,6 @@
 # Docket — API Design
 
 **Status:** normative for the HTTP contract.
-**Authority:** implements `../requirements/01-prd.md` §6.6/§7 and `../requirements/02-agent-prompt.md` "API endpoints". PRD wins on conflict.
 **Base URL:** `http://127.0.0.1:8000` (localhost only).
 **Storage contract:** `schema.md`. **Stack:** `techstack.md`.
 
@@ -72,7 +71,7 @@ A conflict is **hard** if any of these is true; otherwise it is **soft**:
 2. `flag = DISTRESS_OVERRIDE`
 3. `flag = CONFLICTING`, `tier_delta = 0`, and `highest_tier <= 2`
 
-`tier_delta` is the absolute difference between the highest and lowest `trust_tier` among the conflict's nodes. `PENDING_SETTLEMENT` and `MINOR_DRIFT` are always soft; `BALANCE_MISMATCH` and `DISTRESS_OVERRIDE` are always hard. This is locked in `../requirements/design.md` D2.
+`tier_delta` is the absolute difference between the highest and lowest `trust_tier` among the conflict's nodes. `PENDING_SETTLEMENT` and `MINOR_DRIFT` are always soft; `BALANCE_MISMATCH` and `DISTRESS_OVERRIDE` are always hard.
 
 **Routing precedence (exact):**
 
@@ -97,10 +96,10 @@ The PRD says "6 endpoints"; the list actually defines **7 routes** because the l
 | 5 | GET | `/api/v1/cases/{id}` | Case + evidence + consent | no |
 | 6 | GET | `/` | Static trace viewer | no |
 | 7 | GET | `/api/v1/health` | Liveness + dependency status | no |
-| 8 | GET | `/api/v1/calibration` | Signed-event-derived reliability table + persona buckets (F7) | no |
+| 8 | GET | `/api/v1/calibration` | Signed-event-derived reliability table + persona buckets | no |
 | 9 | GET | `/api/v1/outcomes/{trace_id}/verify` | Verify the signed outcome event chain independently | no |
 
-No other legacy decision routes. The additive generic-debugger route family is defined in §15. There is **no** `GET /api/v1/cases` list route (see Gap G1).
+Generic debug trace routes are defined in §15.
 
 ---
 

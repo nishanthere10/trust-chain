@@ -273,7 +273,7 @@ def test_clean_root_landing_and_libs_routes(tmp_path, monkeypatch, rag_index) ->
         landing = client.get("/")
         assert landing.status_code == 200
         assert 'id="hero-title"' in landing.text
-        assert 'href="/workbench"' in landing.text
+        assert 'href="docs/?page=docs-index"' in landing.text
         for path in (
             "/workbench",
             "/traces",
@@ -287,6 +287,25 @@ def test_clean_root_landing_and_libs_routes(tmp_path, monkeypatch, rag_index) ->
             "/static/libs/dagre.min.js",
         ):
             assert client.get(path).status_code == 200, path
+
+
+def test_site_only_mode_hides_workbench_routes(tmp_path, monkeypatch, rag_index) -> None:
+    db_path = tmp_path / "site_only.db"
+    monkeypatch.setattr(app_db, "DB_PATH", db_path)
+    monkeypatch.setenv("TRUSTCHAIN_HMAC_KEY", TEST_KEY)
+    monkeypatch.setenv("DOCKET_SITE_ONLY", "1")
+    monkeypatch.setattr(app_main, "RetrievalIndex", lambda: _Prebuilt(rag_index))
+    app_db.init_db(db_path)
+    with TestClient(app_main.app) as client:
+        assert client.get("/").status_code == 200
+        assert client.get("/?view=workbench").status_code == 200
+        assert 'id="hero-title"' in client.get("/?view=workbench").text
+        assert client.get("/docs/").status_code == 200
+        assert client.get("/api/v1/health").status_code == 200
+        for path in ("/workbench", "/traces", "/decisions", "/runs", "/calibration", "/connect"):
+            resp = client.get(path, follow_redirects=False)
+            assert resp.status_code == 307, path
+            assert resp.headers["location"] == "/"
 
 
 def test_generic_trace_details_and_advanced_playback_start_collapsed(tmp_path, monkeypatch, rag_index) -> None:

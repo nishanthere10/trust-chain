@@ -14,7 +14,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.ai.ollama_client import MODEL as OLLAMA_MODEL
@@ -282,7 +282,13 @@ def health() -> dict:
     }
 
 
-def _viewer_response() -> FileResponse:
+def _is_site_only() -> bool:
+    return os.environ.get("DOCKET_SITE_ONLY", "").strip().lower() in ("1", "true", "yes")
+
+
+def _viewer_response():
+    if _is_site_only():
+        return RedirectResponse(url="/", status_code=307)
     return FileResponse(
         STATIC_DIR / "viewer.html",
         media_type="text/html; charset=utf-8",
@@ -294,9 +300,9 @@ def _viewer_response() -> FileResponse:
 
 
 @app.get("/", response_class=FileResponse, include_in_schema=False)
-def root_page(view: str | None = None, trace: str | None = None) -> FileResponse:
-    # Deep trace/workbench links (?view=... or ?trace=...) open the viewer directly.
-    if view is not None or trace is not None:
+def root_page(view: str | None = None, trace: str | None = None):
+    # Deep trace/workbench links (?view=... or ?trace=...) open the viewer directly unless site-only mode is active.
+    if (view is not None or trace is not None) and not _is_site_only():
         return _viewer_response()
     landing = REPO_ROOT / "index.html"
     if landing.is_file():

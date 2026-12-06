@@ -1,6 +1,6 @@
 const catalog = [
   { id: "docs-index", title: "Developer docs", group: "Start here", description: "A focused map of setup, SDK, API, and security guidance.", source: "developer-docs.md" },
-  { id: "getting-started", title: "Get started", group: "Start here", description: "Run TrustChain locally and capture your first explicit trace.", source: "getting-started.md" },
+  { id: "getting-started", title: "Get started", group: "Start here", description: "Run Docket locally and capture your first explicit trace with the TrustChain SDK.", source: "getting-started.md" },
   { id: "agent-guide", title: "Agents & MCP", group: "Start here", description: "Agent integration modes, MCP resources, setup, and gotchas.", source: "agent-guide.md" },
   { id: "developer-guide", title: "Integration guide", group: "Guides", description: "Instrument SDK calls, record measured telemetry, and keep data safe.", source: "developer-guide.md" },
   { id: "typescript-sdk", title: "TypeScript SDK", group: "SDKs", description: "Install from the checkout and instrument an existing TypeScript app.", source: "../trustchain/packages/sdk-ts/README.md" },
@@ -321,14 +321,14 @@ async function renderDocument({ focusArticle = false, targetHash = window.locati
     elements.error.querySelector("h2").textContent = "That document isn’t in the index";
     elements.errorMessage.textContent = "Choose a page from the documentation sidebar or open the full documentation index.";
     elements.source.hidden = true;
-    document.title = "Page not found · TrustChain Docs";
+    document.title = "Page not found · Docket Docs";
     if (focusArticle) elements.article?.focus({ preventScroll: true });
     return;
   }
 
   elements.source.href = new URL(entry.source, portalBase).href;
   elements.source.hidden = false;
-  document.title = `${entry.title} · TrustChain Docs`;
+  document.title = `${entry.title} · Docket Docs`;
   try {
     const markdown = await loadSource(entry);
     if (generation !== renderGeneration) return;
