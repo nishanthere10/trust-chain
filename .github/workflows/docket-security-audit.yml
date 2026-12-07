@@ -1,0 +1,145 @@
+name: Docket Security Audit
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  security-audit:
+    name: AST Security Analysis
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+          
+      - name: Run Docket Security Audit
+        id: audit
+        run: |
+          # Install Docket MCP server
+          cd docket/server
+          uv sync
+          
+          # Run evaluate_action on all Python files
+          find ../.. -name "*.py" -not -path "*/.*" -not -path "*/node_modules/*" > files.txt
+          
+          python << 'EOF'
+          import sys
+          import json
+          sys.path.insert(0, ".")
+          
+          from app.mcp.agent_tools import evaluate_action
+          
+          files = []
+          with open("files.txt") as f:
+              for line in f:
+                  path = line.strip()
+                  if path:
+                      try:
+                          with open(f"../{path}", "r") as pf:
+                              content = pf.read()
+                              files.append({"path": path, "content": content})
+                      except:
+                          pass
+          
+          if not files:
+              print("No Python files found")
+              sys.exit(0)
+          
+          result = evaluate_action(
+              action_type="code_change",
+              proposed_changes={"files": files},
+              context={"attempt_number": 1}
+          )
+          
+          print(json.dumps(result, indent=2))
+          
+          # Set outputs
+          critical_count = len([v for v in result.get("violations", []) if v.get("severity") == "critical"])
+          high_count = len([v for v in result.get("violations", []) if v.get("severity") == "high"])
+          
+          with open("audit-result.json", "w") as f:
+              json.dump(result, f, indent=2)
+          
+          print(f"\n::set-output name=critical_violations::{critical_count}")
+          print(f"::set-output name=high_violations::{high_count}")
+          print(f"::set-output name=safety_score::{result.get('safety_score', 100)}")
+          print(f"::set-output name=safety_grade::{result.get('safety_grade', 'A+')}")
+          
+          if critical_count > 0:
+              print(f"\n::error::Found {critical_count} critical security violations")
+              sys.exit(1)
+          EOF
+          
+      - name: Upload audit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docket-security-audit
+          path: docket/server/audit-result.json
+          
+      - name: Comment on PR
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const result = JSON.parse(fs.readFileSync('docket/server/audit-result.json', 'utf8'));
+            
+            const critical = result.violations.filter(v => v.severity === 'critical').length;
+            const high = result.violations.filter(v => v.severity === 'high').length;
+            const medium = result.violations.filter(v => v.severity === 'medium').length;
+            
+            let emoji = '✅';
+            if (critical > 0) emoji = '🔴';
+            else if (high > 0) emoji = '🟠';
+            else if (medium > 0) emoji = '🟡';
+            
+            const violations = result.violations.slice(0, 5).map(v => 
+              `- **${v.severity.toUpperCase()}**: ${v.rule} (${v.file}:${v.line})\n  ${v.message}`
+            ).join('\n');
+            
+            const comment = `## ${emoji} Docket Security Audit
+            
+            **Safety Score**: ${result.safety_score}/100 (${result.safety_grade})
+            
+            **Violations Found**:
+            - 🔴 Critical: ${critical}
+            - 🟠 High: ${high}
+            - 🟡 Medium: ${medium}
+            
+            ${violations ? `### Top Issues\n\n${violations}` : ''}
+            
+            ${violations.length < result.violations.length ? `\n*... and ${result.violations.length - 5} more*` : ''}
+            
+            ${result.recommendations.length > 0 ? `\n### Recommendations\n\nSee [audit results](../actions/runs/${context.runId}) for detailed fixes.` : ''}
+            
+            ---
+            Powered by [Docket](https://github.com/nishanthere10/trust-chain) - Agent Control Plane
+            `;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+            
+      - name: Check for critical violations
+        if: steps.audit.outputs.critical_violations > 0
+        run: |
+          echo "❌ Found ${{ steps.audit.outputs.critical_violations }} critical security violations"
+          echo "Review the audit results and fix critical issues before merging."
+          exit 1

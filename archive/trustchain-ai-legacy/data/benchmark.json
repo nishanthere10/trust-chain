@@ -1,0 +1,48 @@
+{
+  "scenarios": [
+    {
+      "scenario": "21:00 call block",
+      "case_id": "C-0003",
+      "action": "outbound_call",
+      "runs": 10,
+      "e2e_p50_ms": 2.1,
+      "e2e_p95_ms": 2.4,
+      "e2e_min_ms": 1.4,
+      "e2e_max_ms": 2.9,
+      "avg_prompt_tokens": 0,
+      "avg_completion_tokens": 0,
+      "app_rss_mb": null,
+      "ollama_rss_mb": null
+    },
+    {
+      "scenario": "morning nudge",
+      "case_id": "C-0001",
+      "action": "whatsapp_message",
+      "runs": 10,
+      "e2e_p50_ms": 281.1,
+      "e2e_p95_ms": 299.0,
+      "e2e_min_ms": 222.6,
+      "e2e_max_ms": 423.2,
+      "avg_prompt_tokens": 0,
+      "avg_completion_tokens": 0,
+      "app_rss_mb": null,
+      "ollama_rss_mb": null
+    },
+    {
+      "scenario": "conflict + waiver",
+      "case_id": "C-0005",
+      "action": "whatsapp_message",
+      "runs": 10,
+      "e2e_p50_ms": 268.4,
+      "e2e_p95_ms": 322.3,
+      "e2e_min_ms": 182.6,
+      "e2e_max_ms": 364.2,
+      "avg_prompt_tokens": 0,
+      "avg_completion_tokens": 0,
+      "app_rss_mb": null,
+      "ollama_rss_mb": null
+    }
+  ],
+  "method": "p50=median, p95=ceil(0.95*N)-1, runs=10 per scenario",
+  "server": "http://127.0.0.1:8129"
+}

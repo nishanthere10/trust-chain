@@ -111,7 +111,7 @@ a { color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: rgb
 .markdown-body pre code .syntax-operator { color: var(--docs-code-operator); }
 .markdown-body pre code .syntax-property { color: #c8d8e8; }
 .markdown-body pre code .syntax-literal { color: #f0a18c; }
-.code-copy { position: absolute; top: 0.34rem; right: 0.55rem; z-index: 2; min-width: 54px; min-height: 44px; padding: 0.35rem 0.6rem; border: 1px solid #525252; border-radius: 8px; background: transparent; color: #ffffff; font-size: 0.72rem; font-weight: 600; }
+.code-copy { position: absolute; top: 0.34rem; right: 0.55rem; z-index: 2; min-width: 54px; min-height: 44px; padding: 0.35rem 0.6rem; border: 1px solid var(--docs-control-border); border-radius: 8px; background: transparent; color: #ffffff; font-size: 0.72rem; font-weight: 600; }
 .code-copy:hover { border-color: var(--docs-leaf); background: #1f1f1f; color: #ffffff; }
 .markdown-body blockquote { margin-left: 0; padding: 0.15rem 0 0.15rem 1rem; border-left: 3px solid var(--docs-leaf); color: var(--docs-muted); }
 .markdown-body blockquote > :last-child { margin-bottom: 0; }

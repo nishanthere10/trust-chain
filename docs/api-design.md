@@ -98,8 +98,9 @@ The PRD says "6 endpoints"; the list actually defines **7 routes** because the l
 | 7 | GET | `/api/v1/health` | Liveness + dependency status | no |
 | 8 | GET | `/api/v1/calibration` | Signed-event-derived reliability table + persona buckets | no |
 | 9 | GET | `/api/v1/outcomes/{trace_id}/verify` | Verify the signed outcome event chain independently | no |
+| 10 | POST | `/api/v1/traces/{trace_id}/ask` | Text-only Q&A about one recorded trace, cited and audited | conditional |
 
-Generic debug trace routes are defined in §15.
+Generic debug trace routes are defined in §15. The ask endpoint is defined in §16.
 
 ---
 
@@ -407,7 +408,7 @@ Before any outcome exists, `table.n = 0`, every bin is empty (`n: 0`, `null` rat
   "case": {
     "id": "C-1042",
     "borrower_id": "B-1042",
-    "display_name": "Meera (synthetic)",
+    "display_name": "borrower_03 (synthetic)",
     "persona": "salaried",
     "domain": "loan_recovery",
     "loan_type": "personal_loan",
@@ -510,7 +511,7 @@ Returns `503` only when the SQLite database cannot be opened. A provider being d
 | G2 | `policy_check.scheduled_for` is not in the PRD's subkey list. | Added as an **optional additive** field; the five required subkeys are unchanged. |
 | G3 | PRD says "6 endpoints" but defines 7 routes, and F7 needs an 8th. | Treat 7 as the PRD baseline; calibration is route 8 (G8). |
 | G4 | `/trace/{id}.json` vs `/api/v1/trace/{trace_id}.json` appear in different sections. | Use the prefixed path above; `trace_url` always returns it. |
-| G5 | Routing says "any conflict → escalate" but Meera's conflict case is specified as `verify_and_nudge`. | **Resolved and locked (D2):** hard = `BALANCE_MISMATCH`, `DISTRESS_OVERRIDE`, or `CONFLICTING` with `tier_delta = 0` and `highest_tier <= 2`; soft = all other conflicts. Any conflict blocks `act`; soft caps at `verify_and_nudge`; hard escalates. Meera is Tier 1 vs Tier 3 → soft. |
+| G5 | Routing says "any conflict → escalate" but the C-0003 conflict case is specified as `verify_and_nudge`. | **Resolved and locked (D2):** hard = `BALANCE_MISMATCH`, `DISTRESS_OVERRIDE`, or `CONFLICTING` with `tier_delta = 0` and `highest_tier <= 2`; soft = all other conflicts. Any conflict blocks `act`; soft caps at `verify_and_nudge`; hard escalates. C-0003 is Tier 1 vs Tier 3 → soft. |
 | G6 | `actual` is 4-valued but Beta-Binomial is binary. | `paid = 1`, all others `= 0` (schema S7). |
 | G7 | Outcomes arrive after signing. | Resolved with the additive signed `outcome_events` chain; the decision block remains immutable and outcome verification is separate (schema S5/S12). Legacy rows remain unverified. |
 | G8 | F7/Beat 3 needs the calibration table, but no PRD endpoint returns it. | `GET /api/v1/calibration` exposes the signed-event-derived calibration table; the separate outcome-verification route is additive. |
@@ -545,3 +546,57 @@ Create request fields: `project_id`, `app_name`, timezone-qualified `started_at`
 Limits: 64 KiB actual request bytes; 10 events/batch; 4 KiB canonical redacted event envelope; 10,000 events/trace; 100 events/page. A limit rejection writes no partial batch and marks capture partial when a trace ID is available. No automatic retention TTL. Delete is logical, not secure filesystem erasure; operators own WAL and backup retention.
 
 Privacy: metadata-only mode drops `input`/`output`; opt-in mode retains these fields only after recursive secret redaction (including token/password/API-key, cookie/session, and authorization fields). This is not complete PII detection. All generic endpoints are authenticated using the existing shared operator token. `project_id` is not a tenant authorization boundary; do not expose this MVP to an untrusted shared network.
+
+---
+
+## 16. `POST /api/v1/traces/{trace_id}/ask`
+
+Text-only question answering about **one recorded trace**. The model writes prose with citations; it never decides, blocks, approves, scores, or recommends, and the endpoint performs no writes. Added for the P4 "ask the trace" flow; the viewer's Traces panel is the reference caller.
+
+### Request
+
+```http
+POST /api/v1/traces/{trace_id}/ask
+Content-Type: application/json
+
+{ "question": "Why did this trace fail?" }
+```
+
+`question` is required, 1–500 characters; unknown fields are rejected.
+
+### Response `200 OK`
+
+```json
+{
+  "trace_id": "dt_8ab316f41df6b0e14f3db7c528be9c62",
+  "answer": "The retrieval step errored at [event:demo_evt_014].",
+  "citations": { "events": ["demo_evt_014"], "rules": [] },
+  "grounded": true,
+  "provider": "groq",
+  "model": "qwen/qwen3.8-27b",
+  "prompt_tokens": 4530,
+  "completion_tokens": 221,
+  "latency_ms": 942.8
+}
+```
+
+- `citations` are parsed from the answer text (`[event:<id>]`, `[rule:<rule_id>]`), de-duplicated in order of appearance.
+- `grounded` is a deterministic audit, `true` only when at least one citation was made **and** every cited event ID exists in the target trace **and** every cited rule ID exists in the rule corpus (`requirements/05-rbi-guidelines.json` as loaded by the index). A `false` value is a normal, visible outcome; callers must show it as ungrounded rather than hide it.
+- `prompt_tokens` / `completion_tokens` are provider-reported and `null` when the provider reports none. `latency_ms` measures the provider call — measured, never modelled.
+- `Cache-Control: no-store`.
+
+Trace families: generic debug traces resolve first, then saved decision traces. For debug traces the prompt carries metadata-only event fields (IDs, kind, name, status, timings, provider/model, token counts, error, attributes) and never `input`/`output` content; for decision traces it carries the stored payload minus its integrity MAC. Rule grounding uses the existing hybrid retrieval (top 5 excerpts); the trace JSON is capped at 24 KiB with an explicit truncation marker — never silently truncated. Temperature is 0.
+
+### Errors
+
+| Status | Code | When |
+|---|---|---|
+| 401 | `UNAUTHORIZED` | Non-loopback client without the shared operator token, or a wrong bearer token. |
+| 404 | `TRACE_NOT_FOUND` | Unknown trace in either family. |
+| 422 | `VALIDATION_ERROR` | `question` missing, empty, or over 500 characters; unknown fields. |
+| 503 | `INTERNAL_ERROR` | Retrieval index not ready. |
+| 503 | `PROVIDER_UNAVAILABLE` | No configured or reachable LLM provider, or the provider call failed. |
+
+### Side effects
+
+None. Read-only selects only — a row-count test proves zero rows are written to any table. No chat history, no memory, no actions, no stored answers. The HMAC key never enters the prompt or logs.

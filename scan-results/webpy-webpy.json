@@ -1,0 +1,68 @@
+{
+  "repo": "webpy/webpy",
+  "url": "https://github.com/webpy/webpy",
+  "files_analyzed": 10,
+  "violations": [
+    {
+      "severity": "high",
+      "rule": "HARDCODED_SECRET",
+      "file": "web\\db.py",
+      "line": 42,
+      "message": "Hardcoded credential detected",
+      "method": "Pattern matching"
+    },
+    {
+      "severity": "high",
+      "rule": "DANGEROUS_EVAL",
+      "file": "web\\db.py",
+      "line": 353,
+      "message": "Use of dangerous eval() function",
+      "method": "Pattern matching"
+    },
+    {
+      "severity": "high",
+      "rule": "DANGEROUS_EVAL",
+      "file": "web\\db.py",
+      "line": 1681,
+      "message": "Use of dangerous eval() function",
+      "method": "Pattern matching"
+    },
+    {
+      "severity": "high",
+      "rule": "DANGEROUS_EVAL",
+      "file": "web\\db.py",
+      "line": 1693,
+      "message": "Use of dangerous eval() function",
+      "method": "Pattern matching"
+    },
+    {
+      "severity": "high",
+      "rule": "DANGEROUS_EVAL",
+      "file": "web\\db.py",
+      "line": 1736,
+      "message": "Use of dangerous eval() function",
+      "method": "Pattern matching"
+    },
+    {
+      "severity": "high",
+      "rule": "DANGEROUS_EVAL",
+      "file": "web\\db.py",
+      "line": 1738,
+      "message": "Use of dangerous eval() function",
+      "method": "Pattern matching"
+    },
+    {
+      "severity": "high",
+      "rule": "DANGEROUS_EVAL",
+      "file": "web\\db.py",
+      "line": 1749,
+      "message": "Use of dangerous eval() function",
+      "method": "Pattern matching"
+    }
+  ],
+  "violation_count": {
+    "critical": 0,
+    "high": 7,
+    "medium": 0
+  }
+}

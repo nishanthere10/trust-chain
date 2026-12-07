@@ -1,0 +1,11 @@
+{
+  "repo": "pallets/click",
+  "url": "https://github.com/pallets/click",
+  "files_analyzed": 10,
+  "violations": [],
+  "violation_count": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0
+  }
+}

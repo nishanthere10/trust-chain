@@ -1,183 +1,364 @@
-# Docket
+# Docket — The Agent Control Plane
 
-**See the exact path behind your AI app.** Docket is a lightweight, self-hosted tracing, read-only replay, and integrity-verification platform powered by the **TrustChain** cryptographic protocol and SDKs (`trustchain-ai` for TypeScript, `trustchain_debug` for Python).
+**The first platform where coding agents audit their own work before committing.**
 
-Your application keeps full control of its models, retrievers, tools, and decisions. Docket's SDKs capture the spans you instrument—with **built-in PII redaction and configurable payload capture**—and verify every stored record with an **HMAC-SHA256 hash chain**.
-
-> **Demo Data Notice:** All demo cases, decisions, and outcomes are synthetic. The RBI circular text in `data/rbi_guidelines.json` is public regulatory source material used for the sample RAG and decision apps.
-
----
-
-## Architecture
-
-```mermaid
-flowchart LR
-    subgraph App["Your AI Application"]
-        RAG["RAG / LLM / Tool Calls"]
-        SDK["Docket SDK (TypeScript / Python)"]
-        RAG -->|"trace.span(...)"| SDK
-    end
-
-    subgraph Server["Docket Server (FastAPI)"]
-        API["Trace & Verification API (/api/v1)"]
-        HMAC["HMAC-SHA256 Hash Chain"]
-        DB[("SQLite Store")]
-        API --> HMAC --> DB
-    end
-
-    subgraph UI["Developer & Governance Surfaces"]
-        LAND["Landing & Docs (/, /docs/)"]
-        TRACES["Trace Debugger & Flow Canvas (/traces)"]
-        GOV["Decisions, Agent Runs & Calibration"]
-    end
-
-    SDK -->|"Signed spans (redacted, fail-open)"| API
-    DB --> TRACES
-    DB --> GOV
-```
-
-## Trace & Verification Flow
-
-```mermaid
-sequenceDiagram
-    participant App as AI App + SDK
-    participant API as Docket API
-    participant Store as SQLite + HMAC Chain
-    participant UI as Trace Debugger UI
-
-    App->>App: Execute retrieval / model / tool step
-    App->>API: POST span metadata (start/finish, latency, attributes)
-    API->>Store: Append event & sign HMAC-SHA256 chain link
-    UI->>API: Load trace & open interactive Flow Canvas
-    UI->>UI: Read-only step playback (never reruns models/tools)
-    UI->>API: Verify integrity
-    API-->>UI: Hash-chain verification status (verified / tampered)
-```
+![Demo](examples/coding-agent-self-audit/recording/demo.gif)
+*(Demo recording coming soon)*
 
 ---
 
-## Tech Stack
+## ✓ Validated on Real Code
 
-| Layer | Technologies |
-|---|---|
-| **Backend API** | Python 3.12, FastAPI, Uvicorn, `uv` |
-| **Storage & Integrity** | SQLite (WAL mode), HMAC-SHA256 chained event records |
-| **Developer SDKs** | Python (`trustchain-debug`), TypeScript (`trustchain-ai`) |
-| **Workbench & Docs UI** | Vanilla HTML/CSS/JS, interactive SVG Flow Canvas, Chart.js, Marked + DOMPurify |
-| **Sample RAG App** | FastAPI, BM25S sparse search + optional FlashRank / Groq / Ollama (`apps/rbi-rag-chatbot`) |
+**Scanned 10 open-source repositories** (Flask, Bottle, CherryPy, web.py, and 6 others):
+- **14 security issues found** in production code
+- 11 high-severity (dangerous eval(), hardcoded secrets)
+- 3 medium-severity (security misconfigurations)
 
----
+[See detailed scan results →](SCAN_RESULTS.md)
 
-## Key Features
-
-- **Explicit, Passive Instrumentation:** Wrap only the retrieval, model, tool, or policy spans you care about in Python or TypeScript. Transport failures fail open by default so your app never breaks.
-- **Privacy & PII Redaction by Default:** Sensitive fields are redacted automatically before persistence, with opt-in payload capture when deep debugging is needed.
-- **Interactive Flow Canvas & Read-Only Replay:** Inspect step order, measured latency, and attributes step-by-step without re-executing external models or tools.
-- **Cryptographic Integrity Verification:** Every trace and outcome chain is signed with HMAC-SHA256 so post-capture tampering is immediately detected (*integrity verifies stored bytes, not ground truth*).
-- **Caller-Linked Decisions & Calibration:** Explicitly correlate SDK traces with signed decisions and outcomes (`examples/rbi-decision-agent/`) and compute calibration strictly from verified records.
-- **Policy-Gated Agent Runs:** Inspect multi-step tool executions with rule packs and human approve/reject scoped leases.
+**Docket works on real code, not just toy examples.**
 
 ---
 
-## Quickstart
+## 🎯 The Problem
 
-### 1. Start the Docket Server
+AI coding agents (Claude Desktop, Cursor, Devin) write code without safety checks:
 
-```powershell
-cd trustchain/server
-uv sync
-uv run trustchain serve --host 127.0.0.1 --port 8010 --seed-demo
-```
+- ❌ Missing authentication on POST endpoints
+- ❌ SQL injection vulnerabilities  
+- ❌ Hardcoded secrets in code
+- ❌ No pre-commit validation
 
-Open:
-- **Landing Page:** <http://127.0.0.1:8010/>
-- **Workbench UI:** <http://127.0.0.1:8010/workbench>
-- **Developer Docs Portal:** <http://127.0.0.1:8010/docs/>
+**You find out AFTER the agent commits** — during code review or worse, in production.
 
-### 2. Install an SDK from Source
+---
 
-**Python:**
-```powershell
-pip install ./trustchain/packages/sdk-py
-```
+## ✅ The Solution
 
-**TypeScript:**
-```powershell
-cd trustchain/packages/sdk-ts
-npm ci
-npm run build
-npm pack
-# Install the generated trustchain-ai-0.2.0.tgz in your app
-```
-
-### 3. Instrument Your App
+**Docket provides 14 production MCP tools that agents call BEFORE committing:**
 
 ```python
-from trustchain_debug import DebugTraceClient
+# Agent writes code
+code = "def post_users(): db.execute(f'INSERT...')"
 
-traces = DebugTraceClient(
-    base_url="http://127.0.0.1:8010",
-    project_id="my-app",
-    app_name="assistant",
-)
-trace = traces.start_trace(metadata={"environment": "development"})
+# Agent calls Docket
+result = evaluate_action(code)
+# → ❌ SQL injection detected
 
-try:
-    with trace.span(kind="model", name="answer"):
-        answer = call_your_model()
-finally:
-    capture = trace.finish()
-
-print(capture.trace_id, capture.capture_status)
+# Agent self-corrects
+code = "def post_users(): db.execute('INSERT...', params)"
+result = evaluate_action(code)
+# → ✅ Approved
 ```
 
-See the [TypeScript SDK README](trustchain/packages/sdk-ts/README.md) for the async TypeScript equivalent.
+**Agents catch their own bugs. Automatically.**
 
-### 4. Run the Sample RAG App (Optional)
+---
+
+## 🚀 30-Second Setup
 
 ```powershell
-cd apps/rbi-rag-chatbot
-$env:TRUSTCHAIN_TRACE_URL = "http://127.0.0.1:8010"
-uv run uvicorn chatbot.main:app --host 127.0.0.1 --port 8090
+# 1. Install
+cd docket/server
+uv sync
+
+# 2. Start server
+uv run trustchain serve --host 127.0.0.1 --port 8000
+
+# 3. Add to Claude Desktop MCP config
+# See docs/agent-guide.md
+
+# 4. Watch Claude self-audit before committing
+# Try: "Create a POST endpoint for user registration"
 ```
 
-Open <http://127.0.0.1:8090/>, ask a question, and click **Open trace in Docket**.
+**[Full setup guide →](docs/getting-started.md)**
 
 ---
 
-## Documentation
-
-| Guide | Description |
-|---|---|
-| [Getting Started](docs/getting-started.md) | Local server setup and first trace capture |
-| [Developer Guide](docs/developer-guide.md) | Safe instrumentation, attributes, and redaction |
-| [Trace API Reference](docs/api-design.md) | HTTP routes, payloads, tokens, and limits |
-| [Storage Schema](docs/schema.md) | SQLite schema and HMAC chain structure |
-| [Security & Privacy](docs/threat-model.md) | Threat model, redaction, and deployment boundaries |
-| [Agents & MCP](docs/agent-guide.md) | MCP resource (`trustchain://docs/agent-guide`) and agent setup |
-| [Video Recording Script](docs/video-script.md) | Shot-by-shot demo script with exact routes & clicks |
-
----
-
-## Repository Map
-
-| Path | Purpose |
-|---|---|
-| [`trustchain/server/`](trustchain/server/) | FastAPI server, SQLite/HMAC storage, and Trace Workbench UI |
-| [`trustchain/packages/sdk-py/`](trustchain/packages/sdk-py/) | Python passive tracing SDK |
-| [`trustchain/packages/sdk-ts/`](trustchain/packages/sdk-ts/) | TypeScript passive tracing SDK & CLI |
-| [`apps/rbi-rag-chatbot/`](apps/rbi-rag-chatbot/) | Reference RAG app instrumented with the TrustChain Python SDK |
-| [`examples/rbi-decision-agent/`](examples/rbi-decision-agent/) | Reference linked decision-to-outcome walkthrough (synthetic demo) |
-| [`apps/trustchain-site/`](apps/trustchain-site/) | Landing page and docs portal assets |
-| [`docs/`](docs/) | Markdown documentation and portal |
-
----
-
-## Verification
+## 🎥 Watch It Work
 
 ```powershell
-cd trustchain/server; uv run pytest -q
-cd ../../apps/rbi-rag-chatbot; uv run pytest -q
-cd ../../examples/rbi-decision-agent; uv run pytest -q
-cd ../../trustchain/packages/sdk-ts; npm test
+# Run the automated demo
+cd examples/coding-agent-self-audit
+python demo.py
 ```
+
+**What you'll see:**
+1. ❌ Agent writes unsafe code (Safety Score: 20% 🔴)
+2. 🔍 Agent calls `evaluate_action()` — Attempt #1
+3. 💡 Docket returns violations + smart recommendations with code snippets
+4. 🔧 Agent self-corrects the code
+5. 🔁 Agent re-checks — Attempt #2
+6. ✅ Approved! (Safety Score: 100% ✅) → safe code committed
+
+**NEW:** See iteration tracking, safety scoring, and violation heat maps in action!
+
+**[Full demo guide →](examples/coding-agent-self-audit/)**
+
+---
+
+## 🌟 Why Docket?
+
+| Feature | Docket | LangSmith | Helicone | W&B |
+|---------|--------|-----------|----------|-----|
+| **Agent pre-execution gates** | ✅ | ❌ | ❌ | ❌ |
+| **Self-correcting loop tracking** | ✅ | ❌ | ❌ | ❌ |
+| **Safety scoring (0-100%)** | ✅ | ❌ | ❌ | ❌ |
+| **Violation heat maps** | ✅ | ❌ | ❌ | ❌ |
+| **Smart recommendations with code** | ✅ | ❌ | ❌ | ❌ |
+| **Customizable policy packs** | ✅ | ❌ | ❌ | ❌ |
+| **MCP native** | ✅ | ❌ | ❌ | ❌ |
+| Passive tracing | ✅ | ✅ | ✅ | ✅ |
+| HMAC integrity | ✅ | ❌ | ❌ | ❌ |
+| Self-hosted | ✅ | Cloud | Cloud | Cloud |
+
+**Docket is the only platform where agents audit themselves in real-time with measurable safety improvement.**
+
+---
+
+## 💡 How It Works
+
+### For Coding Agents
+
+**1. Connect via MCP**  
+Add Docket to Claude Desktop, Cursor, or Kiro CLI config
+
+**2. Agent writes code**  
+Normal workflow — the agent generates code as usual
+
+**3. Agent checks with Docket**  
+Before committing, agent calls `evaluate_action()` via MCP
+
+**4. Policy gate responds**  
+- ✅ **Approved:** Agent proceeds with commit
+- ❌ **Blocked:** Agent sees violations + recommendations
+
+**5. Agent self-corrects**  
+Agent fixes the code and re-checks until approved
+
+**6. Only safe code commits**  
+Agent commits only after policy gate approval
+
+### Policy Packs
+
+Customize what agents check for:
+
+```json
+{
+  "id": "coding-safety",
+  "rules": [
+    {
+      "id": "AUTH_REQUIRED",
+      "pattern": "def\\s+(post|put|delete)_[a-z_]+\\s*\\(",
+      "require": "@require_auth|@login_required",
+      "severity": "critical",
+      "message": "POST/PUT/DELETE endpoints must have authentication",
+      "recommendation": "Add @require_auth decorator"
+    },
+    {
+      "id": "SQL_INJECTION",
+      "pattern": "execute\\((f['\"]|.*%s|.*\\+\\s*['\"])",
+      "severity": "critical",
+      "message": "SQL injection vulnerability detected",
+      "recommendation": "Use parameterized queries: execute(query, params)"
+    }
+  ]
+}
+```
+
+**[Create custom rules →](docs/policy-packs.md)**
+
+---
+
+## 📚 Documentation
+
+### For Agent Users
+- **[Getting Started](docs/getting-started.md)** — 5-minute quickstart
+- **[Agent Guide](docs/agent-guide.md)** — Claude Desktop, Cursor, Kiro CLI setup
+- **[Policy Packs](docs/policy-packs.md)** — Create custom rules
+- **[Demo](examples/coding-agent-self-audit/)** — Watch an agent catch its own bugs
+
+### For Developers (Passive Tracing)
+- **[Developer Guide](docs/developer-guide.md)** — Instrument RAG/LLM pipelines
+- **[Python SDK](docket/packages/sdk-py/)** — Trace existing Python apps
+- **[TypeScript SDK](docket/packages/sdk-ts/)** — Trace existing TypeScript apps
+- **[API Reference](docs/api-design.md)** — REST API for traces
+
+---
+
+## 🔧 14 Production MCP Tools
+
+### Agent Control Plane (6 tools)
+1. **evaluate_action** — Pre-execution policy gate (SQL injection, secrets, auth)
+2. **read_trace** — Bottleneck detection from completed traces
+3. **explain_decision** — Rationale for library/tool/approach choices
+4. **check_dependencies** — Scan for CVEs and outdated packages
+5. **estimate_risk** — Deployment risk scoring (0-10 scale)
+6. **detect_anti_patterns** — Code smell and design flaw detection
+
+### TrustChain Domain (8 tools)
+7. **start_run** — Begin agent run tracing
+8. **commit_agent_step** — Log decision with HMAC signature
+9. **evaluate_step_action** — Run pre-execution gate
+10. **record_step_evidence** — Attach reasoning artifacts
+11. **record_run_outcome** — Log final result
+12. **get_run_trace** — Retrieve full decision chain
+13. **verify_agent_chain** — Verify HMAC integrity
+14. **explain_run** — Generate natural language explanation
+
+**[Test MCP tools →](test-mcp-direct.py)**
+
+---
+
+## 🏗️ Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  Coding Agent (Claude / Cursor / Devin / Kiro)         │
+│  ┌────────────────────────────────────────────┐        │
+│  │  1. Write code                              │        │
+│  │  2. Call evaluate_action() via MCP         │        │
+│  │  3. See violations + recommendations        │        │
+│  │  4. Self-correct                            │        │
+│  │  5. Re-check until approved                 │        │
+│  │  6. Commit only safe code                   │        │
+│  └────────────────────────────────────────────┘        │
+└───────────────────┬─────────────────────────────────────┘
+                    │ MCP (stdio transport)
+                    ▼
+┌─────────────────────────────────────────────────────────┐
+│  Docket Agent Control Plane                             │
+│  ┌────────────────────────────────────────────┐        │
+│  │  MCP Server                                 │        │
+│  │  ├─ evaluate_action()                       │        │
+│  │  ├─ read_trace()                            │        │
+│  │  └─ explain_decision()                      │        │
+│  └────────────────────────────────────────────┘        │
+│  ┌────────────────────────────────────────────┐        │
+│  │  Policy Engine                              │        │
+│  │  ├─ Load rule packs                         │        │
+│  │  ├─ Pattern matching (AUTH, SQL, secrets)   │        │
+│  │  ├─ Generate recommendations                │        │
+│  │  └─ Approve / Block decision                │        │
+│  └────────────────────────────────────────────┘        │
+│  ┌────────────────────────────────────────────┐        │
+│  │  Trace Debugger (Web UI)                    │        │
+│  │  ├─ Inspect agent runs                      │        │
+│  │  ├─ View policy violations                  │        │
+│  │  └─ Verify HMAC integrity                   │        │
+│  └────────────────────────────────────────────┘        │
+└─────────────────────────────────────────────────────────┘
+```
+
+**Secondary Feature: Passive Tracing**  
+Docket also provides SDKs to instrument existing RAG/LLM applications for debugging and trace verification. See [Developer Guide](docs/developer-guide.md).
+
+---
+
+## 🧪 Test Application
+
+**`test-applications/rbi-compliance-chatbot/`** — Laboratory for testing Docket's tracing features. Not part of the core product. See [test app README](test-applications/rbi-compliance-chatbot/README.md).
+
+---
+
+## 🔐 Security & Privacy
+
+- **Self-hosted by default** — Your code never leaves your infrastructure
+- **HMAC-SHA256 integrity** — Detect tampering of stored traces
+- **Configurable redaction** — PII and sensitive data filtered before persistence
+- **No automatic instrumentation** — Explicit spans only, no monkey-patching
+
+---
+
+## 📊 Policy Rules (Built-in)
+
+| Rule | Detects | Severity |
+|------|---------|----------|
+| `AUTH_REQUIRED` | POST/PUT/DELETE endpoints without auth decorators | Critical |
+| `SQL_INJECTION` | String concatenation in SQL queries | Critical |
+| `PASSWORD_PLAINTEXT` | Passwords stored without hashing | Critical |
+| `SECRETS_IN_CODE` | Hardcoded API keys, tokens, passwords | Critical |
+
+**[Add custom rules →](docs/policy-packs.md)**
+
+---
+
+## 🎉 What Makes This Unique
+
+**Agent Control Plane** (Primary):
+- ✅ **Pre-execution policy gates** — Agents check BEFORE committing
+- ✅ **Self-correcting loop tracking** — Monitors iteration count (Attempt #1, #2, ...)
+- ✅ **Safety scoring** — Measurable 0-100% score with A+ to F grades
+- ✅ **Violation heat maps** — Color-coded severity (🔴 critical, 🟠 high, 🟡 medium)
+- ✅ **Smart recommendations** — Context-aware fixes with actual code snippets
+- ✅ **MCP native** — Works with Claude Desktop, Cursor, Kiro
+
+**Passive Tracing** (Secondary):
+- ✅ Debug RAG/LLM pipelines
+- ✅ HMAC integrity verification
+- ✅ Read-only trace replay
+- ✅ Python & TypeScript SDKs
+
+---
+
+## 🚦 Roadmap
+
+- [x] **Phase 1:** Core MCP tools (`evaluate_action`, `read_trace`)
+- [x] **Phase 2:** Policy packs (AUTH, SQL, secrets, passwords)
+- [x] **Phase 3:** Automated demo
+- [x] **Phase 4:** Agent guide documentation
+- [ ] **Phase 5:** Multi-language policy packs (JavaScript, Java, Go)
+- [ ] **Phase 6:** Cloud-hosted option
+- [ ] **Phase 7:** Team collaboration features
+- [ ] **Phase 8:** VS Code extension
+
+---
+
+## 🤝 Contributing
+
+Found a common security pattern we should add to the default policy pack? Open a PR!
+
+**Ideas for new rules:**
+- Require HTTPS for external API calls
+- Forbid `SELECT *` in production queries
+- Require input sanitization for user-generated content
+- Enforce rate limiting on authentication endpoints
+
+---
+
+## 📄 License
+
+MIT — See [LICENSE](LICENSE)
+
+---
+
+## 🙏 Acknowledgments
+
+- **TrustChain protocol** — HMAC-SHA256 integrity verification
+- **Model Context Protocol (MCP)** — Agent-to-tool communication standard
+- **FastAPI** — High-performance Python web framework
+- **Claude Desktop** — First-class MCP support
+
+---
+
+## 🔗 Links
+
+- **[Documentation](docs/README.md)** — Full docs index
+- **[Demo](examples/coding-agent-self-audit/)** — Watch an agent self-audit
+- **[GitHub](https://github.com/nishanthere10/trust-chain)** — Source code
+- **[Issues](https://github.com/nishanthere10/trust-chain/issues)** — Report bugs or request features
+
+---
+
+## 💬 Support
+
+- **Questions?** Open a [GitHub Discussion](https://github.com/nishanthere10/trust-chain/discussions)
+- **Bugs?** File an [issue](https://github.com/nishanthere10/trust-chain/issues)
+- **Security?** Email security@docket.dev (coming soon)
+
+---
+
+**Welcome to the Agent Control Plane era. 🚀**
+
+Agents that audit themselves. No human intervention needed. The agent is its own safety net.

@@ -1,0 +1,367 @@
+{
+  "recall_at5": 1.0,
+  "mrr": 0.975,
+  "exact_hit_rate": 0.95,
+  "queries": [
+    {
+      "query": "contact hours 9 PM call allowed",
+      "expected": [
+        "RBI/2026-27/223:454Y(4)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454Y(4)",
+        "RBI/2026-27/223:454Y(5)",
+        "RBI/2026-27/223:454P",
+        "RBI/2026-27/223:454Z(4)",
+        "RBI/2026-27/223:454Y(8)"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 345.52
+    },
+    {
+      "query": "call borrower after 19:00",
+      "expected": [
+        "RBI/2026-27/223:454Y(4)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454Y(4)",
+        "RBI/2026-27/223:454Y(5)",
+        "RBI/2026-27/223:454Y(1)",
+        "RBI/2026-27/223:454P",
+        "RBI/2026-27/223:454L"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 160.35
+    },
+    {
+      "query": "early morning call 7 am",
+      "expected": [
+        "RBI/2026-27/223:454Y(4)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454P",
+        "RBI/2026-27/223:454Y(4)",
+        "RBI/2026-27/223:454Z(4)",
+        "RBI/2026-27/223:454Z(5)",
+        "RBI/2026-27/223:454Y(8)"
+      ],
+      "hit": true,
+      "exact": false,
+      "rank": 2,
+      "reciprocal_rank": 0.5,
+      "latency_ms": 247.84
+    },
+    {
+      "query": "where can we meet the borrower",
+      "expected": [
+        "RBI/2026-27/223:454Y(5)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454Y(5)",
+        "RBI/2026-27/223:454Y(1)",
+        "RBI/2026-27/223:454Y(4)",
+        "RBI/2026-27/223:454Y(7)",
+        "RBI/2026-27/223:454Y(2)"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 234.29
+    },
+    {
+      "query": "discuss dues with family member",
+      "expected": [
+        "RBI/2026-27/223:454Y(1)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454Y(1)",
+        "RBI/2026-27/223:454Y(9)",
+        "RBI/2026-27/223:454Y(6)",
+        "RBI/2026-27/223:454Y(2)",
+        "RBI/2026-27/223:454L"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 214.7
+    },
+    {
+      "query": "borrower bereavement in family visit",
+      "expected": [
+        "RBI/2026-27/223:454Y(6)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454Y(6)",
+        "RBI/2026-27/223:454L",
+        "RBI/2026-27/223:454Y(3)",
+        "RBI/2026-27/223:454Y(5)",
+        "RBI/2026-27/223:454Y(4)"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 156.73
+    },
+    {
+      "query": "medical emergency still call?",
+      "expected": [
+        "RBI/2026-27/223:454Y(6)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454Y(6)",
+        "RBI/2026-27/223:454P",
+        "RBI/2026-27/223:454Y(4)",
+        "RBI/2026-27/223:454Z(4)",
+        "RBI/2026-27/223:454Z(5)"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 87.27
+    },
+    {
+      "query": "marriage function visit",
+      "expected": [
+        "RBI/2026-27/223:454Y(6)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454Y(6)",
+        "RBI/2026-27/223:454Y(3)",
+        "RBI/2026-27/223:454L",
+        "RBI/2026-27/223:454Z(5)",
+        "RBI/2026-27/223:454Y(2)"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 225.06
+    },
+    {
+      "query": "prior bank approval",
+      "expected": [
+        "RBI/2026-27/223:454Y(8)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454Y(8)",
+        "RBI/2026-27/223:454L",
+        "RBI/2026-27/223:454X",
+        "RBI/2026-27/223:454P",
+        "RBI/2026-27/223:454AB"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 370.58
+    },
+    {
+      "query": "settle for less",
+      "expected": [
+        "RBI/2026-27/223:454Z(8)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454Z(8)",
+        "RBI/2026-27/223:454Z(4)",
+        "RBI/2026-27/223:454Z(1)",
+        "RBI/2026-27/223:454Z(2)",
+        "RBI/2026-27/223:454Z(5)"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 393.65
+    },
+    {
+      "query": "forgive debt",
+      "expected": [
+        "RBI/2026-27/223:454Z(8)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454Z(8)",
+        "RBI/2026-27/223:454AA",
+        "RBI/2026-27/223:454Z(2)",
+        "RBI/2026-27/223:454Z(4)",
+        "RBI/2026-27/223:454Z(1)"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 196.29
+    },
+    {
+      "query": "abusive language by agent",
+      "expected": [
+        "RBI/2026-27/223:454Z(1)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454Z(1)",
+        "RBI/2026-27/223:454Y(5)",
+        "RBI/2026-27/223:454Y(2)",
+        "RBI/2026-27/223:454Y(9)",
+        "RBI/2026-27/223:454Y(1)"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 184.76
+    },
+    {
+      "query": "threaten borrower with violence",
+      "expected": [
+        "RBI/2026-27/223:454Z(7)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454Z(7)",
+        "RBI/2026-27/223:454Y(1)",
+        "RBI/2026-27/223:454Z(6)",
+        "RBI/2026-27/223:454Y(5)",
+        "RBI/2026-27/223:454Y(4)"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 180.03
+    },
+    {
+      "query": "posting borrower details on social media",
+      "expected": [
+        "RBI/2026-27/223:454Z(2)"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454Z(2)",
+        "RBI/2026-27/223:454Y(8)",
+        "RBI/2026-27/223:454Y(1)",
+        "RBI/2026-27/223:454Y(5)",
+        "RBI/2026-27/223:454X"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 260.64
+    },
+    {
+      "query": "first visit advance notice",
+      "expected": [
+        "RBI/2026-27/223:454L"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454L",
+        "RBI/2026-27/223:454Y(3)",
+        "RBI/2026-27/223:454X",
+        "RBI/2026-27/223:454Y(4)",
+        "RBI/2026-27/223:454Y(8)"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 178.75
+    },
+    {
+      "query": "keep call recordings how long",
+      "expected": [
+        "RBI/2026-27/223:454P"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454P",
+        "RBI/2026-27/223:454Z(2)",
+        "RBI/2026-27/223:454Y(4)",
+        "RBI/2026-27/223:454AB",
+        "RBI/2026-27/223:454Z(5)"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 307.22
+    },
+    {
+      "query": "identity card authorisation letter visit",
+      "expected": [
+        "RBI/2026-27/223:454X"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454X",
+        "RBI/2026-27/223:454Y(3)",
+        "RBI/2026-27/223:454L",
+        "RBI/2026-27/223:454Y(4)",
+        "RBI/2026-27/223:454AA"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 133.17
+    },
+    {
+      "query": "grievance redressal officer contact details",
+      "expected": [
+        "RBI/2026-27/223:454AA"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454AA",
+        "RBI/2026-27/223:454Y(5)",
+        "RBI/2026-27/223:454Y(4)",
+        "RBI/2026-27/223:454Y(8)",
+        "RBI/2026-27/223:454X"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 213.62
+    },
+    {
+      "query": "compensation for non-compliant recovery",
+      "expected": [
+        "RBI/2026-27/223:454F"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454F",
+        "RBI/2026-27/223:454M",
+        "RBI/2026-27/223:454N",
+        "RBI/2026-27/223:454P",
+        "RBI/2026-27/223:454Y(9)"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 226.89
+    },
+    {
+      "query": "change of recovery agency notification",
+      "expected": [
+        "RBI/2026-27/223:454M"
+      ],
+      "retrieved": [
+        "RBI/2026-27/223:454M",
+        "RBI/2026-27/223:454N",
+        "RBI/2026-27/223:454X",
+        "RBI/2026-27/223:454K",
+        "RBI/2026-27/223:454Y(9)"
+      ],
+      "hit": true,
+      "exact": true,
+      "rank": 1,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 231.21
+    }
+  ]
+}

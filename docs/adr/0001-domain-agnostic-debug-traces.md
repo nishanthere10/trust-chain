@@ -9,7 +9,7 @@
 
 Docket's current decision traces (`trustchain.v1`) and policy-enforced agent runs (`trustchain.agent.v2`) are useful domain-specific products, but neither is a passive, domain-agnostic debugger. The new path must capture what an existing AI application did without asking Docket to decide, gate, or rerun it. Existing routes, schemas, signed bytes, SDK methods, MCP tools, CLI semantics, viewer URLs, and outcomes remain compatibility contracts.
 
-The product direction is approved: Docket's primary product is a developer-first AI trace debugger; the existing loan-recovery decision engine remains an optional synthetic example/domain pack. The delivery schedule is moved from post-freeze to active implementation by the owner's instruction. Keep the 6 Dec 2026, noon-IST submission target visible and do not claim that the new feature has passed submission gates until it has.
+The product direction is approved: Docket's primary product is a developer-first AI trace debugger; the existing loan-recovery decision engine remains an optional synthetic example/domain pack. The delivery schedule is moved from post-freeze to active implementation by the owner's instruction. Keep the 8 Dec 2026, 11:59 PM IST submission target visible (extended from 6 Dec noon IST) and do not claim that the new feature has passed submission gates until it has.
 
 ## Decisions
 

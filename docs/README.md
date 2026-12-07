@@ -29,11 +29,9 @@ The static product and SDK landing page is [`../index.html`](../index.html), and
 | [`index.html`](index.html) | Searchable developer docs portal with a sidebar, article outline, and Markdown source links |
 | [`developer-guide.md`](developer-guide.md) | Integrate Python/TypeScript SDKs, custom metrics, privacy, and evaluation boundaries |
 | [`../apps/rbi-rag-chatbot/README.md`](../apps/rbi-rag-chatbot/README.md) | Interactive local RAG showcase and its model/retrieval setup |
-| [`trace-debugger-acceptance.md`](trace-debugger-acceptance.md) | Trace debugger acceptance matrix and evidence |
 | [`verification.md`](verification.md) | Test, live integration, and browser verification evidence |
 | [`benchmark.md`](benchmark.md) | Measured latency, memory, and stage benchmark provenance |
 | [`threat-model.md`](threat-model.md) | Security boundaries, residual risk, and safe deployment checklist |
-| [`video-script.md`](video-script.md) | Shot-by-shot demo script with exact routes & clicks |
 
 ## Implementation and reference docs
 

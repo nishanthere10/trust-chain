@@ -1,0 +1,11 @@
+{
+  "repo": "jazzband/pip-tools",
+  "url": "https://github.com/jazzband/pip-tools",
+  "files_analyzed": 10,
+  "violations": [],
+  "violation_count": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0
+  }
+}

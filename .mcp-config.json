@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "docket": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "C:/Users/kirti/Downloads/trustchain-agent-context-pack/trustchain-agent-context-pack/docket/server",
+        "docket-mcp",
+        "--transport",
+        "stdio"
+      ],
+      "env": {
+        "TRUSTCHAIN_HMAC_KEY": "demo-key-replace-in-production"
+      }
+    }
+  }
+}

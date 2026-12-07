@@ -1,0 +1,11 @@
+{
+  "repo": "pypa/packaging",
+  "url": "https://github.com/pypa/packaging",
+  "files_analyzed": 10,
+  "violations": [],
+  "violation_count": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0
+  }
+}

@@ -3,12 +3,13 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#1a3a3a">
-    <meta name="description" content="Explicitly trace AI application work, inspect saved events, replay them read-only, and verify stored-record integrity with Docket.">
-    <title>Docket — trace the work behind your AI app</title>
+    <meta name="theme-color" content="#22c55e">
+    <meta name="description" content="The first Agent Control Plane where AI coding agents (Claude, Cursor, Devin) audit their own code before committing, with pre-execution policy gates and self-correction loops.">
+    <title>Docket — Agents That Audit Themselves</title>
     <link rel="icon" href="apps/trustchain-site/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="apps/trustchain-site/site.css">
     <script src="apps/trustchain-site/site.js" defer></script>
+    <script src="apps/trustchain-site/live-canvas.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -42,17 +43,18 @@
     <main id="main">
       <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot"></span> Docket · powered by the TrustChain protocol</p>
-          <h1 id="hero-title">See and verify<br>every AI decision.</h1>
-          <p class="hero-lede">Instrument retrieval, model, tool, and policy spans with fail-open Python and TypeScript SDKs. Built on the TrustChain cryptographic protocol, Docket pairs HMAC-SHA256 trace verification with deterministic policy gates and verified-only outcome calibration.</p>
+          <p class="eyebrow"><span class="status-dot"></span> Docket · The Agent Control Plane</p>
+          <h1 id="hero-title">Agents that audit<br>their own code.</h1>
+          <p class="hero-lede">The first platform where AI coding agents (Claude, Cursor, Devin) check their work BEFORE committing. MCP tools let agents call policy gates, see violations, self-correct, and re-check until approved. Ship safe code, every time.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="docs/?page=docs-index">Read Docs</a>
-            <a class="button button-dark" href="#install">Install SDKs</a>
+            <a class="button button-primary" href="docs/?page=agent-guide">Connect Claude Desktop</a>
+            <a class="button button-dark" href="#demo">Watch the Demo</a>
+            <a class="button button-dark" href="#install">Get Started</a>
           </div>
           <ul class="hero-facts" aria-label="Docket at a glance">
-            <li>TypeScript and Python</li>
-            <li>Self-hosted by default</li>
-            <li>HMAC-SHA256 trace verification</li>
+            <li>Pre-execution policy gates</li>
+            <li>Self-correcting agents</li>
+            <li>MCP native (Claude, Cursor, Kiro)</li>
           </ul>
         </div>
 
@@ -101,7 +103,7 @@
               </div>
               <p class="trace-inspector-summary" id="trace-detail-text">Application-owned evidence items (core_ledger, payment_gateway, consent_ledger) are wrapped by explicit SDK spans without altering your app’s return values.</p>
             </div>
-            <figcaption id="trace-caption">Illustrative end-to-end audit flow: SDK trace capture, linked decision gate, signed outcome, and HMAC verification.</figcaption>
+            <figcaption id="trace-caption">Illustrative end-to-end audit flow — a static preview, not a live session: SDK trace capture, linked decision gate, signed outcome, and HMAC verification.</figcaption>
           </figure>
         </div>
       </section>
@@ -111,6 +113,91 @@
           <p><span class="strip-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span> Your app still owns every decision.</p>
           <p><span class="strip-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/></svg></span> Capture only the steps you instrument.</p>
           <p><span class="strip-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span> Playback never reruns tools or models.</p>
+        </div>
+      </section>
+
+      <section class="section-wrap rbi-preview-section" id="rbi-preview" aria-labelledby="rbi-preview-title">
+        <div class="section-heading">
+          <p class="eyebrow">Recorded example · RBI RAG chatbot</p>
+          <h2 id="rbi-preview-title">A real Groq-backed run, replayed read-only.</h2>
+          <p>One trace recorded on 5 Dec 2026: seven metadata-only events, HMAC-verified, replayed here without any live call. Select a step to inspect what was actually measured.</p>
+        </div>
+        <div class="rbi-preview-grid">
+          <figure class="trace-preview rbi-trace" aria-labelledby="rbi-trace-caption">
+            <div class="trace-window-bar">
+              <span class="window-controls" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>rbi-rag-groq-live-demo</span>
+              <span class="preview-tag">Recorded · 5 Dec 2026</span>
+            </div>
+            <div class="trace-summary">
+              <div><span class="trace-label">Question</span><strong>What are the permitted contact hours in the RBI circular?</strong></div>
+              <span class="trace-state"><i></i> Metadata-only</span>
+            </div>
+            <div class="trace-events" role="group" aria-label="Recorded chatbot trace events">
+              <button type="button" class="trace-event is-active" data-rbi-step="request" aria-pressed="true" aria-controls="rbi-detail-panel">
+                <span class="event-rail"><i class="event-node node-mint"></i></span>
+                <span class="event-copy"><strong>chat_request</strong><small>842.829 ms pipeline</small></span>
+                <span class="event-kind">app</span>
+              </button>
+              <button type="button" class="trace-event" data-rbi-step="bm25" aria-pressed="false" aria-controls="rbi-detail-panel">
+                <span class="event-rail"><i class="event-node node-teal"></i></span>
+                <span class="event-copy"><strong>bm25_search</strong><small>32.718 ms · 10 candidates</small></span>
+                <span class="event-kind">retrieval</span>
+              </button>
+              <button type="button" class="trace-event" data-rbi-step="dense" aria-pressed="false" aria-controls="rbi-detail-panel">
+                <span class="event-rail"><i class="event-node node-peach"></i></span>
+                <span class="event-copy"><strong>dense_embedding</strong><small>skipped by configuration</small></span>
+                <span class="event-kind">retrieval</span>
+              </button>
+              <button type="button" class="trace-event" data-rbi-step="rrf" aria-pressed="false" aria-controls="rbi-detail-panel">
+                <span class="event-rail"><i class="event-node node-teal"></i></span>
+                <span class="event-copy"><strong>rrf_fusion</strong><small>0.073 ms · 10 fused</small></span>
+                <span class="event-kind">retrieval</span>
+              </button>
+              <button type="button" class="trace-event" data-rbi-step="rerank" aria-pressed="false" aria-controls="rbi-detail-panel">
+                <span class="event-rail"><i class="event-node node-peach"></i></span>
+                <span class="event-copy"><strong>flashrank_reranking</strong><small>skipped by configuration</small></span>
+                <span class="event-kind">retrieval</span>
+              </button>
+              <button type="button" class="trace-event" data-rbi-step="context" aria-pressed="false" aria-controls="rbi-detail-panel">
+                <span class="event-rail"><i class="event-node node-teal"></i></span>
+                <span class="event-copy"><strong>context_assembly</strong><small>5 passages in context</small></span>
+                <span class="event-kind">retrieval</span>
+              </button>
+              <button type="button" class="trace-event event-last" data-rbi-step="generation" aria-pressed="false" aria-controls="rbi-detail-panel">
+                <span class="event-rail"><i class="event-node node-ink"></i></span>
+                <span class="event-copy"><strong>answer_generation</strong><small>groq · 642 / 88 tokens · 808.983 ms</small></span>
+                <span class="event-kind">model</span>
+              </button>
+            </div>
+            <div class="trace-inspector" id="rbi-detail-panel" role="region" aria-live="polite" aria-label="Selected event detail">
+              <div class="trace-inspector-head">
+                <span class="trace-inspector-kicker" id="rbi-detail-kind">event 01 · application</span>
+                <span class="trace-inspector-badge" id="rbi-detail-meta">app-measured · 842.829 ms</span>
+              </div>
+              <p class="trace-inspector-summary" id="rbi-detail-text">Root span for the chat request. Pipeline duration and request duration are measured locally by the app; the trace itself was captured metadata-only and later HMAC-verified.</p>
+            </div>
+            <figcaption id="rbi-trace-caption">Recorded telemetry replayed read-only — no model or tool runs on this page. Token counts are provider-reported; all timings measured locally.</figcaption>
+          </figure>
+          <div class="rbi-metrics" aria-label="Measured metrics from the recorded run">
+            <h3>Measured in that run</h3>
+            <dl class="rbi-metric-list">
+              <div><dt>Provider / model</dt><dd>groq · qwen/qwen3.8-27b</dd></div>
+              <div><dt>Generation status</dt><dd>ok · 1 attempt</dd></div>
+              <div><dt>Provider tokens</dt><dd>642 in / 88 out</dd></div>
+              <div><dt>BM25 retrieval</dt><dd>32.718 ms · 10 candidates</dd></div>
+              <div><dt>RRF fusion</dt><dd>0.073 ms · 10 fused</dd></div>
+              <div><dt>Context documents</dt><dd>5</dd></div>
+              <div><dt>Generation</dt><dd>808.983 ms</dd></div>
+              <div><dt>Pipeline total</dt><dd>842.829 ms</dd></div>
+              <div><dt>Trace capture</dt><dd>133.408 ms</dd></div>
+              <div><dt>Request total</dt><dd>977.048 ms</dd></div>
+              <div><dt>Trace</dt><dd>7 events · metadata-only · HMAC verified</dd></div>
+              <div><dt>Dense / rerank</dt><dd>skipped by configuration</dd></div>
+              <div><dt>Context precision</dt><dd>not measured — no labeled judgments</dd></div>
+            </dl>
+            <p class="rbi-metrics-note">One recorded run — a smoke observation, not a benchmark. Skipped stages are recorded as skipped, never as zero.</p>
+          </div>
         </div>
       </section>
 
@@ -146,8 +233,8 @@
         <div class="section-wrap">
           <div class="section-heading install-heading">
             <p class="eyebrow">Start locally</p>
-            <h2 id="install-title">Connect an app in a few steps.</h2>
-            <p>The server and SDK are separate pieces: run a local or self-hosted server, then point your application’s SDK at it.</p>
+            <h2 id="install-title">Run the demo, then connect your app.</h2>
+            <p>One command seeds a sample workspace with traces, decisions, and outcomes; then run the server and point your application’s SDK at it.</p>
           </div>
 
           <div class="registry-note" role="status">
@@ -158,9 +245,35 @@
           <div class="install-grid">
             <article class="install-card install-card-featured">
               <div class="card-heading">
+                <div><span class="language-label">One command</span><h3>Run the bundled demo</h3></div>
+              </div>
+              <p>Seed a sample workspace and walk the golden path: cases, signed decisions, outcomes, and a tamper check.</p>
+              <div class="code-shell">
+                <div class="code-topline"><span>Shell · Git Bash on Windows</span><button class="copy-button" type="button" data-copy="demo-run" aria-label="Copy demo commands">Copy</button></div>
+                <pre><code id="demo-run">cd trustchain/server
+uv sync
+bash demo.sh</code></pre>
+              </div>
+              <p class="code-help">Open <code>http://127.0.0.1:8000/</code> when it finishes. Re-seed any time with <code>uv run python scripts/seed.py</code>.</p>
+            </article>
+
+            <article class="install-card">
+              <div class="card-heading">
+                <div><span class="language-label">Python</span><h3>Install from this checkout</h3></div>
+              </div>
+              <p>From the repository root:</p>
+              <div class="code-shell">
+                <div class="code-topline"><span>Shell</span><button class="copy-button" type="button" data-copy="py-install" aria-label="Copy Python install command">Copy</button></div>
+                <pre><code id="py-install">pip install ./trustchain/packages/sdk-py</code></pre>
+              </div>
+              <a class="text-link" href="docs/?page=python-sdk">Python SDK README</a>
+            </article>
+
+            <article class="install-card install-card-note">
+              <div class="card-heading">
                 <div><span class="language-label">TypeScript</span><h3>Build the package from source</h3></div>
               </div>
-              <p>Run from the repository root to build and pack the SDK.</p>
+              <p>Secondary path: run from the repository root to build and pack the SDK.</p>
               <div class="code-shell">
                 <div class="code-topline"><span>PowerShell or shell</span><button class="copy-button" type="button" data-copy="ts-build" aria-label="Copy TypeScript build commands">Copy</button></div>
                 <pre><code id="ts-build">cd trustchain/packages/sdk-ts
@@ -174,18 +287,6 @@ npm pack</code></pre>
                 <pre><code id="ts-tarball-install">npm install ./trustchain-ai-0.2.0.tgz</code></pre>
               </div>
               <a class="text-link" href="docs/?page=typescript-sdk">TypeScript SDK README</a>
-            </article>
-
-            <article class="install-card">
-              <div class="card-heading">
-                <div><span class="language-label">Python</span><h3>Install from this checkout</h3></div>
-              </div>
-              <p>From the repository root:</p>
-              <div class="code-shell">
-                <div class="code-topline"><span>Shell</span><button class="copy-button" type="button" data-copy="py-install" aria-label="Copy Python install command">Copy</button></div>
-                <pre><code id="py-install">pip install ./trustchain/packages/sdk-py</code></pre>
-              </div>
-              <a class="text-link" href="docs/?page=python-sdk">Python SDK README</a>
             </article>
           </div>
 
@@ -340,7 +441,13 @@ finally:
 
       <section class="closing-cta" aria-labelledby="closing-title">
         <div class="section-wrap closing-inner">
-          <div><p class="eyebrow">Begin with one span</p><h2 id="closing-title">Make the path visible.</h2></div>
+          <div>
+            <p class="eyebrow">Begin with one span</p>
+            <h2 id="closing-title">Make the path visible.</h2>
+            <p style="margin-top: 1rem; color: rgba(255, 255, 255, 0.85); font-size: 1.0625rem; line-height: 1.65; max-width: 560px; font-weight: 400;">
+              Start instrumenting your code with a single span. Add the SDK, wrap your business logic, and see every step in the trace viewer. No frameworks to learn, no infrastructure to deploy.
+            </p>
+          </div>
           <a class="button button-primary" href="#install">Connect your app</a>
         </div>
       </section>
@@ -378,12 +485,17 @@ finally:
           <a href="docs/?page=schema">Trace schema</a>
           <a href="https://github.com/nishanthere10/trust-chain" target="_blank" rel="noopener noreferrer">GitHub repository</a>
         </nav>
+        <span class="footer-note">npm registry check 4 Dec 2026: 404 — install from source, not npm.</span>
       </div>
       <div class="section-wrap footer-bottom">
         <span>Docket · passive tracing for AI applications</span>
+        <span>Submission target: 8 Dec 2026, 11:59 PM IST</span>
         <span>Powered by TrustChain · Self-hosted SDKs</span>
       </div>
     </footer>
     <div class="copy-status" role="status" aria-live="polite" aria-atomic="true"></div>
+    
+    <!-- Visual Feedback Overlay System -->
+    <script src="docket/server/app/static/feedback-overlay.js"></script>
   </body>
 </html>

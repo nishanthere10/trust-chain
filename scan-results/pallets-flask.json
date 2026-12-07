@@ -1,0 +1,44 @@
+{
+  "repo": "pallets/flask",
+  "url": "https://github.com/pallets/flask",
+  "files_analyzed": 10,
+  "violations": [
+    {
+      "severity": "high",
+      "rule": "DANGEROUS_EVAL",
+      "file": "src\\flask\\cli.py",
+      "line": 150,
+      "message": "Use of dangerous eval() function",
+      "method": "Pattern matching"
+    },
+    {
+      "severity": "high",
+      "rule": "DANGEROUS_EVAL",
+      "file": "src\\flask\\cli.py",
+      "line": 152,
+      "message": "Use of dangerous eval() function",
+      "method": "Pattern matching"
+    },
+    {
+      "severity": "high",
+      "rule": "DANGEROUS_EVAL",
+      "file": "src\\flask\\cli.py",
+      "line": 1022,
+      "message": "Use of dangerous eval() function",
+      "method": "Pattern matching"
+    },
+    {
+      "severity": "medium",
+      "rule": "DANGEROUS_EXEC",
+      "file": "src\\flask\\config.py",
+      "line": 209,
+      "message": "Use of exec() can be dangerous",
+      "method": "Pattern matching"
+    }
+  ],
+  "violation_count": {
+    "critical": 0,
+    "high": 3,
+    "medium": 1
+  }
+}

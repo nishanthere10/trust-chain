@@ -1,6 +1,6 @@
 # Verification and release evidence
 
-**Last updated:** 5 Dec 2026 (final-readiness reconciliation; includes the latest TypeScript 9/10 test result and remaining release gates). **Submission target:** 6 Dec 2026, noon IST.
+**Last updated:** 6 Dec 2026 (self-audit layer + deadline extension). **Submission target:** 8 Dec 2026, 11:59 PM IST (extended from 6 Dec noon IST).
 
 This file distinguishes automated contract checks, live local integration, browser evidence, and submission artifacts. A passing test suite does not mean a cloud package is published, a model is installed, or a video/PPT has been produced.
 

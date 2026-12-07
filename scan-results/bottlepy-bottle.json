@@ -1,0 +1,28 @@
+{
+  "repo": "bottlepy/bottle",
+  "url": "https://github.com/bottlepy/bottle",
+  "files_analyzed": 2,
+  "violations": [
+    {
+      "severity": "high",
+      "rule": "DANGEROUS_EVAL",
+      "file": "bottle.py",
+      "line": 3802,
+      "message": "Use of dangerous eval() function",
+      "method": "Pattern matching"
+    },
+    {
+      "severity": "medium",
+      "rule": "DANGEROUS_EXEC",
+      "file": "bottle.py",
+      "line": 4193,
+      "message": "Use of exec() can be dangerous",
+      "method": "Pattern matching"
+    }
+  ],
+  "violation_count": {
+    "critical": 0,
+    "high": 1,
+    "medium": 1
+  }
+}

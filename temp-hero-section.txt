@@ -1,0 +1,48 @@
+﻿<div class="hero-stage">
+          <div class="hero-stage-layers" aria-hidden="true">
+            <span class="stage-layer stage-layer-mint"></span>
+            <span class="stage-layer stage-layer-peach"></span>
+            <span class="stage-rail-line"></span>
+          </div>
+          <figure class="trace-preview" aria-labelledby="trace-caption">
+            <div class="trace-window-bar">
+              <span class="window-controls" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>Linked decision example</span>
+              <span class="preview-tag">Synthetic example</span>
+            </div>
+            <div class="trace-summary">
+              <div><span class="trace-label">Integration</span><strong>rbi-decision-agent</strong></div>
+              <span class="trace-state"><i></i> Caller-linked</span>
+            </div>
+            <div class="trace-events" role="group" aria-label="Illustrative linked decision journey">
+              <button type="button" class="trace-event is-active" data-trace-step="evidence" aria-pressed="true" aria-controls="trace-detail-panel">
+                <span class="event-rail"><i class="event-node node-mint"></i></span>
+                <span class="event-copy"><strong>Evidence and provenance</strong><small>Application-owned inputs</small></span>
+                <span class="event-kind">trace</span>
+              </button>
+              <button type="button" class="trace-event" data-trace-step="decision" aria-pressed="false" aria-controls="trace-detail-panel">
+                <span class="event-rail"><i class="event-node node-teal"></i></span>
+                <span class="event-copy"><strong>Saved decision</strong><small>Linked by the example caller</small></span>
+                <span class="event-kind">decision</span>
+              </button>
+              <button type="button" class="trace-event" data-trace-step="outcome" aria-pressed="false" aria-controls="trace-detail-panel">
+                <span class="event-rail"><i class="event-node node-peach"></i></span>
+                <span class="event-copy"><strong>Synthetic outcome</strong><small>Explicitly recorded for the demo</small></span>
+                <span class="event-kind">outcome</span>
+              </button>
+              <button type="button" class="trace-event event-last" data-trace-step="audit" aria-pressed="false" aria-controls="trace-detail-panel">
+                <span class="event-rail"><i class="event-node node-ink"></i></span>
+                <span class="event-copy"><strong>Calibration verified</strong><small>Read from signed outcome records</small></span>
+                <span class="event-kind">audit</span>
+              </button>
+            </div>
+            <div class="trace-inspector" id="trace-detail-panel" role="region" aria-live="polite" aria-label="Selected step detail">
+              <div class="trace-inspector-head">
+                <span class="trace-inspector-kicker" id="trace-detail-kind">step 01 Â· trace</span>
+                <span class="trace-inspector-badge" id="trace-detail-meta">trustchain.debug.v1 Â· redacted</span>
+              </div>
+              <p class="trace-inspector-summary" id="trace-detail-text">Application-owned evidence items (core_ledger, payment_gateway, consent_ledger) are wrapped by explicit SDK spans without altering your appâ€™s return values.</p>
+            </div>
+            <figcaption id="trace-caption">Illustrative end-to-end audit flow â€” a static preview, not a live session: SDK trace capture, linked decision gate, signed outcome, and HMAC verification.</figcaption>
+          </figure>
+        </div>
