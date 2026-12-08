@@ -23,7 +23,7 @@ dev = [
 package = false
 
 [tool.uv.sources]
-trustchain-ai-traces = { path = "../../trustchain/packages/sdk-py", editable = true }
+trustchain-ai-traces = { path = "../../docket/packages/sdk-py", editable = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

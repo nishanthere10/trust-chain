@@ -8,8 +8,8 @@ Docket explicitly records instrumented AI application work. The generic Python a
 - Developer docs portal: `docs/`
 - Quickstart: `docs/getting-started.md`
 - SDK integration and measurement limits: `docs/developer-guide.md`
-- TypeScript SDK: `trustchain/packages/sdk-ts/README.md`
-- Python SDK: `trustchain/packages/sdk-py/README.md`
+- TypeScript SDK: `docket/packages/sdk-ts/README.md`
+- Python SDK: `docket/packages/sdk-py/README.md`
 
 ## Agent and MCP setup
 

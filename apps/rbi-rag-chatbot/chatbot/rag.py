@@ -13,7 +13,13 @@ import numpy as np
 LOGGER = logging.getLogger(__name__)
 HERE = Path(__file__).resolve().parent
 CORPUS_PATH = HERE / "data" / "rbi_guidelines.json"
+REPO_ROOT = HERE.parents[2]
 CACHE_ROOT = Path(os.environ.get("RBI_CHATBOT_CACHE_DIR", HERE.parent / ".cache"))
+# Reuse the server's warmed model cache by default so a clean checkout does not
+# need a second download before the demo can answer a question.
+SERVER_CACHE_ROOT = Path(
+    os.environ.get("RBI_CHATBOT_SERVER_CACHE_DIR", REPO_ROOT / "docket" / "server" / ".cache")
+)
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"
 RERANK_MODEL = "ms-marco-TinyBERT-L-2-v2"
 RRF_K = 60
@@ -21,6 +27,24 @@ SPARSE_TOP = 10
 DENSE_TOP = 10
 FINAL_TOP = 5
 TOKEN_RE = re.compile(r"[a-z0-9]+(?:\([0-9]+\))?", re.IGNORECASE)
+
+
+def _has_model_files(path: Path) -> bool:
+    try:
+        return path.is_dir() and any(path.iterdir())
+    except OSError:
+        return False
+
+
+def _model_cache(name: str) -> Path:
+    """Prefer the app cache, then fall back to the warmed ``docket/server`` cache."""
+    primary = CACHE_ROOT / name
+    if _has_model_files(primary):
+        return primary
+    fallback = SERVER_CACHE_ROOT / name
+    if _has_model_files(fallback):
+        return fallback
+    return primary
 
 
 def _tokens(text: str) -> list[str]:
@@ -122,7 +146,7 @@ class RAGIndex:
         try:
             from fastembed import TextEmbedding
 
-            cache = CACHE_ROOT / "fastembed"
+            cache = _model_cache("fastembed")
             cache.mkdir(parents=True, exist_ok=True)
             embedder = TextEmbedding(model_name=EMBED_MODEL, cache_dir=str(cache))
             vectors = np.asarray(list(embedder.embed(self.texts)), dtype=np.float32)
@@ -139,7 +163,7 @@ class RAGIndex:
         try:
             from flashrank import Ranker
 
-            cache = CACHE_ROOT / "flashrank"
+            cache = _model_cache("flashrank")
             cache.mkdir(parents=True, exist_ok=True)
             self._ranker = Ranker(model_name=RERANK_MODEL, cache_dir=str(cache))
         except Exception as exc:

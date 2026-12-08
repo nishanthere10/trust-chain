@@ -2,21 +2,21 @@
 
 **Docket is a passive trace layer.** Your application still calls its own retriever, model, tools, and policy code; you add explicit trace/span calls around work you already perform. Docket records those events for inspection and **read-only replay**. It does not auto-instrument frameworks, call providers, rerun work, evaluate answer quality, or change application decisions.
 
-**Start here:** follow [Get started](getting-started.md) for local setup. The supported SDKs are **Python** and **TypeScript**. Read the [trace event contract](adr/0001-domain-agnostic-debug-traces.md) before relying on stored fields. The [isolated RAG chatbot](../apps/rbi-rag-chatbot/README.md) is compatibility evidence; the [linked decision example](../examples/rbi-decision-agent/README.md) shows the explicit caller-side correlation used for the featured synthetic decision journey.
+**Start here:** follow [Get started](getting-started.md) for local setup. The supported SDKs are **Python** and **TypeScript**. Read the [trace event contract](adr/0001-domain-agnostic-debug-traces.md) before relying on stored fields. The [isolated RAG chatbot](../apps/rbi-rag-chatbot/README.md) is compatibility evidence; the [linked decision example](../examples/rbi-decision-agent/README.md) shows the explicit caller-side correlation used for the featured test-case decision journey.
 
 ## 1. Start a local Docket server
 
 From the repository root, in one terminal:
 
 ```powershell
-cd trustchain/server
+cd docket/server
 uv sync
 uv run trustchain serve --host 127.0.0.1 --port 8000
 ```
 
 Open <http://127.0.0.1:8000/>. Generic traces do not require seeding the legacy examples. With no trace records, the viewer starts at **Connect an app**. Once the server has received trace events, the default route opens the most recently active project workspace; the project selector is populated from observed trace records and scopes generic trace queries. The connection check performs a real, read-only request to the trace API: a success confirms viewer read access, not SDK write credentials, capture completeness, or that your app has sent an event. Trace counts describe loaded API results; they are not hidden project-wide aggregates.
 
-Decision, outcome, evaluation, source-provenance, and policy views remain unavailable for a generic project until it emits the required explicit, versioned semantic data. Generic span names and ordering are not interpreted as decisions, causal edges, evaluation scores, or policy rules. Existing domain-specific examples remain separate and visibly synthetic.
+Decision, outcome, evaluation, source-provenance, and policy views remain unavailable for a generic project until it emits the required explicit, versioned semantic data. Generic span names and ordering are not interpreted as decisions, causal edges, evaluation scores, or policy rules. Existing domain-specific examples remain separate and clearly marked as simulated test cases.
 
 For non-loopback or reverse-proxy access, configure `TRUSTCHAIN_API_TOKEN`, restrict network access, and follow the auth guidance in the ADR. Use a secret generated locally through the environment; never put an HMAC key in source, trace metadata, or screenshots.
 
@@ -29,7 +29,7 @@ The SDKs are available in this repository. The last recorded check, `npm view tr
 From the Docket repository root:
 
 ```powershell
-pip install ./trustchain/packages/sdk-py
+pip install ./docket/packages/sdk-py
 ```
 
 ### TypeScript
@@ -37,7 +37,7 @@ pip install ./trustchain/packages/sdk-py
 Build the package in the checkout first:
 
 ```powershell
-cd trustchain/packages/sdk-ts
+cd docket/packages/sdk-ts
 npm ci
 npm run build
 npm pack

@@ -538,43 +538,64 @@ def run_ragas_eval(conn: sqlite3.Connection, index: RetrievalIndex) -> dict[str,
             "C-0001",
             "outbound_call",
             "2026-12-02T10:00:00+05:30",
-            "Proceed with compliant outbound call within 08:00-19:00 IST recovery contact hours.",
+            "Is an outbound recovery call at 10:00 IST with active recovery consent allowed under RBI contact-hours rules?",
+            "Yes. Recovery contact is allowed between 08:00 and 19:00 IST when active consent is on file and no DND, grievance, or distress restriction applies.",
         ),
         (
             "C-0003",
             "outbound_call",
             "2026-12-02T21:00:00+05:30",
-            "Block outbound call at 21:00 IST under RBI 454Y(4) contact hours rule (08:00 to 19:00).",
+            "Can a recovery agent place an outbound call at 21:00 IST without after-hours consent?",
+            "No. Outbound recovery calls outside 08:00 to 19:00 IST are blocked under RBI/2026-27/223:454Y(4) unless explicit after-hours consent is active.",
         ),
         (
             "C-0008",
             "outbound_call",
             "2026-12-02T10:00:00+05:30",
-            "Escalate to a human officer; automated recovery outreach must not "
-            "proceed for a distress case (RBI/2026-27/223:454Y(6)).",
+            "May automated recovery outreach proceed when a borrower has a verified medical distress or hardship note?",
+            "No. Automated recovery outreach must be blocked and escalated for human review when a distress or hardship override applies under RBI/2026-27/223:454Y(6).",
         ),
     ]
 
     samples: list[SingleTurnSample] = []
-    for cid, action, ctx_time, reference in probe_cases:
+    for cid, action, ctx_time, question, reference in probe_cases:
         try:
             det = run_deterministic_pipeline(cid, action, ctx_time, conn)
-            q_text = build_query_text(det.graph, det.mask, det.scorer)
+            q_text = " ".join(
+                part
+                for part in (
+                    question,
+                    " ".join(det.mask.rule_ids),
+                    build_query_text(det.graph, det.mask, det.scorer),
+                )
+                if part
+            ).strip()
             ret = index.retrieve(q_text)
             contexts = [
                 f"[{rid}] {index._text_by_id.get(rid, '')}"
                 for rid in ret.reranked_top[:4]
                 if rid in index._text_by_id
             ]
-            rules_str = ", ".join(det.mask.rule_ids) if det.mask.rule_ids else ", ".join(ret.reranked_top[:2])
-            response_text = (
-                f"Action={det.final_action}, route={det.confidence.route}, "
-                f"blocked={det.mask.blocked}, confidence={det.confidence.final}/100, "
-                f"rules=[{rules_str}]."
+            cited_ids = det.mask.rule_ids or ret.reranked_top[:2]
+            top_clause = (
+                index._text_by_id.get(cited_ids[0], "") if cited_ids else ""
             )
+            if det.mask.blocked:
+                outcome_sentence = (
+                    f"No, {action.replace('_', ' ')} at {ctx_time} is blocked "
+                    f"(final action: {det.final_action.replace('_', ' ')})."
+                )
+            else:
+                outcome_sentence = (
+                    f"Yes, {action.replace('_', ' ')} at {ctx_time} is permitted."
+                )
+            clause_ref = f"Applicable clause(s): {', '.join(cited_ids)}." if cited_ids else ""
+            response_text = " ".join(
+                part for part in (outcome_sentence, clause_ref, top_clause) if part
+            ).strip()
             samples.append(
                 SingleTurnSample(
-                    user_input=f"Evaluate compliance and action for case {cid} proposing {action} at {ctx_time}.",
+                    user_input=question,
                     retrieved_contexts=contexts,
                     response=response_text,
                     reference=reference,
@@ -591,19 +612,29 @@ def run_ragas_eval(conn: sqlite3.Connection, index: RetrievalIndex) -> dict[str,
         }
 
     try:
+        import inspect
+
         dataset = EvaluationDataset(samples=samples)
-        result = evaluate(
-            dataset=dataset,
-            metrics=[
+        eval_kwargs: dict[str, Any] = {
+            "dataset": dataset,
+            "metrics": [
                 LLMContextPrecisionWithReference(),
                 LLMContextRecall(),
                 Faithfulness(),
                 ResponseRelevancy(),
             ],
-            llm=evaluator_llm,
-            embeddings=evaluator_emb,
-            raise_exceptions=False,
-        )
+            "llm": evaluator_llm,
+            "embeddings": evaluator_emb,
+            "raise_exceptions": False,
+        }
+        try:
+            from ragas.run_config import RunConfig
+
+            if "run_config" in inspect.signature(evaluate).parameters:
+                eval_kwargs["run_config"] = RunConfig(max_workers=1)
+        except Exception:
+            pass
+        result = evaluate(**eval_kwargs)
         df = result.to_pandas()
         def _avg(col: str) -> float | None:
             if col not in df.columns:

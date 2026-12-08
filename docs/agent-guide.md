@@ -1,10 +1,10 @@
-# Agent Guide — MCP Setup
+# Agent guide — MCP setup
 
 **How to connect AI coding agents (Claude Desktop, Cursor, Kiro CLI) to Docket's Agent Control Plane.**
 
 ---
 
-## 🎯 What This Enables
+## What This Enables
 
 Once connected, your coding agent can:
 
@@ -18,7 +18,7 @@ Once connected, your coding agent can:
 
 ---
 
-## 🔌 Available MCP Tools
+## Available MCP Tools
 
 When connected to Docket's MCP server, agents have access to:
 
@@ -28,9 +28,18 @@ When connected to Docket's MCP server, agents have access to:
 | `read_trace` | Retrieve a specific trace by ID | Full trace with spans, timings, attributes |
 | `explain_decision` | Get explanation for why an action was blocked | Natural language explanation with rule IDs |
 
+### MCP Resources
+
+| Resource URI | Contents |
+|--------------|----------|
+| `trustchain://packs` | Installed policy packs and their rule counts |
+| `trustchain://runs/{run_id}` | One recorded agent run with steps and outcome |
+| `trustchain://calibration` | The signed calibration ledger summary |
+| `trustchain://docs/agent-guide` | This guide, served read-only over MCP |
+
 ---
 
-## 🚀 Setup: Claude Desktop
+## Setup: Claude Desktop
 
 ### Prerequisites
 
@@ -50,9 +59,9 @@ Keep this running in one terminal.
 
 ### 2. Find Claude Desktop Config
 
-**Windows:** `%APPDATA%\Claude\claude_desktop_config.json`  
-**macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`  
-**Linux:** `~/.config/Claude/claude_desktop_config.json`
+- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Linux:** `~/.config/Claude/claude_desktop_config.json`
 
 If the file doesn't exist, create it.
 
@@ -74,7 +83,7 @@ Edit `claude_desktop_config.json`:
         "stdio"
       ],
       "env": {
-        "TRUSTCHAIN_HMAC_KEY": "demo-key-replace-in-production"
+        "TRUSTCHAIN_HMAC_KEY": "<generate-with-secrets.token_hex(32)>"
       }
     }
   }
@@ -92,7 +101,7 @@ Completely quit Claude Desktop (right-click tray icon → Quit) and reopen.
 
 ### 5. Verify Connection
 
-Click the 🔌 icon in Claude Desktop. You should see:
+Click the MCP plug icon in Claude Desktop. You should see:
 
 - **docket** in the server list
 - Status: **Connected** (green dot)
@@ -115,13 +124,13 @@ Ask Claude:
    - Parameterized SQL query
    - `bcrypt.hashpw()` for password
 6. Claude calls `evaluate_action` again
-7. ✅ Approved — Claude shows you the safe code
+7. Approved — Claude shows you the safe code
 
-**🎉 Claude just audited its own code!**
+**Claude just audited its own code.**
 
 ---
 
-## 🚀 Setup: Cursor
+## Setup: Cursor
 
 ### Prerequisites
 
@@ -147,7 +156,7 @@ uv run trustchain serve --host 127.0.0.1 --port 8000
    - **Command:** `uv`
    - **Args:** `run --project /absolute/path/to/docket/server trustchain-mcp --transport stdio`
    - **Environment Variables:**
-     - `TRUSTCHAIN_HMAC_KEY` = `demo-key-replace-in-production`
+     - `TRUSTCHAIN_HMAC_KEY` = `<generate-with-secrets.token_hex(32)>`
 
 ### 3. Restart Cursor
 
@@ -167,7 +176,7 @@ Cursor will automatically call `evaluate_action` and self-correct violations.
 
 ---
 
-## 🚀 Setup: Kiro CLI
+## Setup: Kiro CLI
 
 ### Prerequisites
 
@@ -201,7 +210,7 @@ uv run trustchain serve --host 127.0.0.1 --port 8000
         "stdio"
       ],
       "env": {
-        "TRUSTCHAIN_HMAC_KEY": "demo-key-replace-in-production"
+        "TRUSTCHAIN_HMAC_KEY": "<generate-with-secrets.token_hex(32)>"
       }
     }
   }
@@ -230,7 +239,7 @@ Kiro's agent will use `evaluate_action` to check the code before showing it.
 
 ---
 
-## 🔍 How Agents Use the Tools
+## How Agents Use the Tools
 
 ### `evaluate_action` — Pre-Commit Code Check
 
@@ -346,7 +355,7 @@ explanation = explain_decision(
 
 ---
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### Claude Desktop: "docket" doesn't appear in MCP server list
 
@@ -369,10 +378,10 @@ If this errors, your JSON has syntax issues (missing comma, extra comma, wrong q
 
 **Check the path is absolute:**
 ```json
-// ❌ Wrong (relative path)
+// Wrong (relative path)
 "--project", "./docket/server"
 
-// ✅ Correct (absolute path)
+// Correct (absolute path)
 "--project", "C:/Users/YourName/repos/docket/server"
 ```
 
@@ -458,27 +467,27 @@ Get-Content .trustchain/packs/coding-safety.json | ConvertFrom-Json
 
 ---
 
-## 🔐 Security Best Practices
+## Security Best Practices
 
 ### For Local Development
 
-✅ **Keep server on loopback** (`127.0.0.1`)  
-✅ **Use demo HMAC key** (`demo-key-replace-in-production`)  
-✅ **No authentication needed** for localhost
+- **Keep server on loopback** (`127.0.0.1`)
+- **Generate a per-session 64-hex HMAC key** (`python -c "import secrets; print(secrets.token_hex(32))"`)
+- **No authentication needed** for localhost
 
 ### For Production / Team Use
 
-🔒 **Bind to private network** (not public internet)  
-🔒 **Set real HMAC key** (`openssl rand -base64 32`)  
-🔒 **Enable API token auth** (`TRUSTCHAIN_API_TOKEN`)  
-🔒 **Use HTTPS** (reverse proxy with TLS)  
-🔒 **Restrict access** (firewall, VPN, or IP allowlist)
+- **Bind to private network** (not public internet)
+- **Set real HMAC key** (`openssl rand -hex 32`)
+- **Enable API token auth** (`TRUSTCHAIN_API_TOKEN`)
+- **Use HTTPS** (reverse proxy with TLS)
+- **Restrict access** (firewall, VPN, or IP allowlist)
 
 **Never expose an unauthenticated Docket server to the public internet.**
 
 ---
 
-## 📊 Agent Workflow Example
+## Agent Workflow Example
 
 ```mermaid
 sequenceDiagram
@@ -503,7 +512,7 @@ sequenceDiagram
 
 ---
 
-## 📚 Next Steps
+## Next Steps
 
 - **[Run the demo](../examples/coding-agent-self-audit/)** — See the full workflow
 - **[Customize policy packs](policy-packs.md)** — Add your own rules
@@ -511,7 +520,7 @@ sequenceDiagram
 
 ---
 
-## 💬 Support
+## Support
 
 **Still stuck?**
 - Check [GitHub Issues](https://github.com/nishanthere10/trust-chain/issues)

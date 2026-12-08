@@ -5,7 +5,7 @@ The passive trace API records explicitly instrumented, domain-agnostic events to
 As checked on 4 Dec 2026, `npm view trustchain-ai version` returned registry 404, so this package is not currently available at that public npm name. Build and consume it from this repository checkout:
 
 ```powershell
-cd trustchain/packages/sdk-ts
+cd docket/packages/sdk-ts
 npm ci
 npm run build
 npm pack

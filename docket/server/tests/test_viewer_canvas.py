@@ -185,11 +185,11 @@ def test_connect_guidance_matches_supported_sdk_surface(tmp_path, monkeypatch, r
     html = _viewer_html(tmp_path, monkeypatch, rag_index)
     assert 'id="view-connect"' in html
     assert "npm run build" in html
-    assert 'npm install /path/to/checkout/trustchain/packages/sdk-ts' in html
+    assert 'npm install /path/to/checkout/docket/packages/sdk-ts' in html
     assert 'import { createTrustChain } from "trustchain-ai"' in html
     assert 'tc.startTrace()' in html
     assert 'const capture = await trace.finish()' in html
-    assert 'pip install ./trustchain/packages/sdk-py' in html
+    assert 'pip install ./docket/packages/sdk-py' in html
     assert 'from trustchain_debug import DebugTraceClient' in html
     assert 'trace = traces.start_trace()' in html
     assert 'capture = trace.finish()' in html

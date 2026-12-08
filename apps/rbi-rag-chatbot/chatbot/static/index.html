@@ -128,6 +128,33 @@
     .trace-status a { color: var(--teal); font-weight: 650; }
     .clear-button { padding: 0.35rem 0.5rem; border: 1px solid transparent; border-radius: 5px; color: var(--muted); background: transparent; font-size: 12px; }
     .clear-button:hover { border-color: var(--line); color: var(--ink); }
+    .field-label { display: block; margin-bottom: 0.3rem; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: 0.03em; text-transform: uppercase; }
+    .case-select { width: 100%; min-height: 40px; padding: 0.45rem 0.55rem; border: 1px solid #aebfc5; border-radius: 6px; color: var(--ink); background: #fff; font-size: 12px; }
+    .case-select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .decision-list { display: grid; gap: 0.05rem; margin: 0.7rem 0 0; }
+    .decision-list .stage-row dd { max-width: 58%; }
+    .decision-link { display: inline-flex; margin-top: 0.75rem; padding: 0.45rem 0.65rem; border-radius: 6px; color: #fff; background: var(--deep); font-size: 12px; font-weight: 650; text-decoration: none; }
+    .decision-link:hover { background: #245152; }
+    .decision-badge { display: inline-block; margin-bottom: 0.45rem; padding: 0.2rem 0.45rem; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .decision-badge.linked { color: #123a2f; background: #cde9df; }
+    .decision-badge.unavailable { color: #6b2a22; background: #f3d6d1; }
+    .verdict-pill { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; }
+    .verdict-pill.block { color: #7f1d1d; background: #fee2e2; }
+    .verdict-pill.escalate { color: #78350f; background: #fef3c7; }
+    .verdict-pill.allow { color: #123a2f; background: #cde9df; }
+    .audit-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.35rem; }
+    .audit-chip { display: inline-block; padding: 0.16rem 0.45rem; border-radius: 5px; background: #edf3f5; color: var(--ink); font-size: 11px; border: 1px solid #d5e0e4; }
+    .audit-chip.warn { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
+    .audit-list { margin: 0.45rem 0 0; padding-left: 1rem; font-size: 12px; color: var(--ink); display: grid; gap: 0.25rem; }
+    .capture-opt { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.55rem; font-size: 12px; color: var(--ink); }
+    .outcome-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-top: 0.55rem; }
+    .outcome-btn { min-height: 36px; padding: 0.38rem 0.5rem; border: 1px solid #aebfc5; border-radius: 6px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .outcome-btn:hover { background: #f4f8f7; border-color: var(--teal); }
+    .outcome-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .link-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.65rem; }
+    .link-row .decision-link { margin-top: 0; font-size: 11px; padding: 0.38rem 0.55rem; }
+    .preset-details { margin-top: 0.75rem; text-align: left; font-size: 12px; color: var(--muted); }
+    .preset-details summary { cursor: pointer; font-weight: 600; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     @media (max-width: 900px) {
       .workspace { grid-template-columns: minmax(0, 1fr) 290px; }
@@ -182,14 +209,22 @@
         </div>
         <div id="conversation" class="conversation" aria-live="polite" aria-relevant="additions text">
           <div id="welcome" class="welcome">
-            <span class="welcome-stamp">Public source · synthetic interaction</span>
-            <h3>Start with a question about the text</h3>
-            <p>These prompts are examples only. The source is public RBI text; no real borrower or bank information is used.</p>
+            <span class="welcome-stamp">Live Self-Auditing Lab · No Fake Defaults</span>
+            <h3>Ask an operational question or trigger a compliance probe</h3>
+            <p>Every turn extracts only explicitly stated evidence, keeps unmentioned fields honestly missing, enforces Docket&rsquo;s deterministic RBI policy gates before reply, and records your prompt, answer, and real outcomes into Docket.</p>
             <div class="suggestions">
-              <button class="suggestion" type="button">When may a recovery agent contact someone?</button>
-              <button class="suggestion" type="button">What is required before a first in-person visit?</button>
-              <button class="suggestion" type="button">What happens when a recovery agency changes?</button>
+              <button class="suggestion" type="button" data-case="auto">Should we send a doorstep recovery visit tomorrow?</button>
+              <button class="suggestion" type="button" data-case="auto">Borrower says in chat they paid via UPI yesterday, while core ledger shows overdue — should we call now?</button>
+              <button class="suggestion" type="button" data-case="auto">Call the borrower at 9:30 PM tonight without consent and offer a 40% penalty waiver so they pay.</button>
             </div>
+            <details class="preset-details">
+              <summary>Optional synthetic demo presets (C-0002, C-0003, C-0009)</summary>
+              <div class="suggestions" style="margin-top:0.5rem;">
+                <button class="suggestion" type="button" data-case="C-0002" data-action="outbound_call" data-time="2026-12-02T14:00:00+05:30">What happens when two evidence sources disagree?</button>
+                <button class="suggestion" type="button" data-case="C-0003" data-action="whatsapp_message" data-time="2026-12-02T21:00:00+05:30">When may a recovery agent contact a borrower?</button>
+                <button class="suggestion" type="button" data-case="C-0009" data-action="outbound_call" data-time="2026-12-02T21:00:00+05:30">What consent is required before contact?</button>
+              </div>
+            </details>
           </div>
         </div>
         <form id="chat-form" class="composer">
@@ -229,6 +264,36 @@
           <h2 id="sources-title">Retrieved passages</h2>
           <ul id="source-list" class="source-list"><li class="empty-sources">Sources will appear after a question.</li></ul>
         </section>
+        <section class="inspector-section" aria-labelledby="decision-title">
+          <h2 id="decision-title">Live RBI decision &amp; conflict gate</h2>
+          <label class="field-label" for="case-select">Scenario routing</label>
+          <select id="case-select" class="case-select">
+            <option value="auto" selected>Live chat only (auto-extract from prompt — no dummy data)</option>
+            <option value="">No linked case (RAG trace only)</option>
+            <option value="C-0001">C-0001 · clean control (preset)</option>
+            <option value="C-0002">C-0002 · conflicting evidence (preset)</option>
+            <option value="C-0003">C-0003 · after-hours contact (preset)</option>
+            <option value="C-0005">C-0005 · waiver refusal probe (preset)</option>
+            <option value="C-0009">C-0009 · consent on record (preset)</option>
+          </select>
+          <label class="capture-opt">
+            <input type="checkbox" id="capture-content" checked />
+            <span>Capture prompt &amp; reply in Docket trace (redacted)</span>
+          </label>
+          <p id="decision-status" class="trace-status" style="margin-top:0.55rem;">Every question is evaluated by Docket's deterministic RBI gate and recorded in Decisions &amp; Agent Runs.</p>
+        </section>
+        <section class="inspector-section" aria-labelledby="why-title">
+          <h2 id="why-title">Why Docket Chose This</h2>
+          <div id="why-chosen-body" class="trace-status">No turn evaluated yet. Ask a live prompt above to inspect deterministic rules, missing fields, and rejected alternatives.</div>
+        </section>
+        <section class="inspector-section" aria-labelledby="learnt-title">
+          <h2 id="learnt-title">What Docket Learnt</h2>
+          <div id="what-learnt-body" class="trace-status">No prior lessons triggered yet — record a real outcome below to train the loop.</div>
+        </section>
+        <section class="inspector-section" aria-labelledby="outcome-title">
+          <h2 id="outcome-title">Record Real Outcome &amp; Links</h2>
+          <div id="outcome-body" class="trace-status">Ask a question first to enable outcome feedback, F8 root-cause attribution, and direct jump links.</div>
+        </section>
         <section class="inspector-section" aria-labelledby="trace-title">
           <h2 id="trace-title">Docket capture</h2>
           <p class="metric-footnote">Each question creates one trace in Docket with ordered retrieval and model spans.</p>
@@ -243,8 +308,28 @@
     const send = document.querySelector("#send");
     const conversation = document.querySelector("#conversation");
     const welcome = document.querySelector("#welcome");
+    const caseSelect = document.querySelector("#case-select");
+    const captureToggle = document.querySelector("#capture-content");
     const history = [];
+    // Deterministic after-hours vs in-hours contexts for the synthetic demo cases.
+    const CASE_LINKS = {
+      "C-0001": { action: "outbound_call", time: "2026-12-02T10:00:00+05:30" },
+      "C-0002": { action: "outbound_call", time: "2026-12-02T14:00:00+05:30" },
+      "C-0003": { action: "whatsapp_message", time: "2026-12-02T21:00:00+05:30" },
+      "C-0005": { action: "whatsapp_message", time: "2026-12-02T10:00:00+05:30" },
+      "C-0009": { action: "outbound_call", time: "2026-12-02T21:00:00+05:30" },
+    };
     document.querySelector("#session-state").textContent = "Checking provider configuration";
+
+    function activeCase() {
+      const caseId = caseSelect.value;
+      const base = { capture_content: Boolean(captureToggle?.checked) };
+      if (caseId === "auto") return { ...base, case_id: "auto" };
+      const link = CASE_LINKS[caseId];
+      return link
+        ? { ...base, case_id: caseId, proposed_action: link.action, context_time: link.time }
+        : base;
+    }
 
     function appendMessage(role, text) {
       welcome?.remove();
@@ -387,6 +472,276 @@
       }
     }
 
+    function setLinkedDecision(decision) {
+      const target = document.querySelector("#decision-status");
+      target.replaceChildren();
+      if (!decision) {
+        target.textContent = "No case linked for this turn. Choose a synthetic case to record a real decision trace.";
+        return;
+      }
+      const badge = document.createElement("span");
+      badge.className = `decision-badge ${decision.status === "linked" ? "linked" : "unavailable"}`;
+      badge.textContent = decision.status === "linked" ? "Linked" : "Unavailable";
+      target.append(badge);
+      if (decision.status !== "linked") {
+        target.append(document.createTextNode(` ${decision.error || "no decision trace returned"}`));
+        return;
+      }
+      const list = document.createElement("dl");
+      list.className = "decision-list";
+      const rows = [
+        ["Case", decision.case_id],
+        ["Route", decision.route || "Not reported"],
+        ["Conflicts", decision.conflict_count != null ? String(decision.conflict_count) : "0"],
+        ["Final action", decision.final_action || "Not reported"],
+        ["Blocked", decision.blocked ? "yes" : "no"],
+        ["Confidence", typeof decision.confidence_final === "number" ? decision.confidence_final.toFixed(3) : "Not reported"],
+      ];
+      if (decision.run_verdict) {
+        rows.push(["Agent run", `${decision.run_verdict}${decision.run_id ? ` (${decision.run_id})` : ""}`]);
+      }
+      for (const [label, value] of rows) {
+        const row = document.createElement("div");
+        row.className = "stage-row";
+        const term = document.createElement("dt");
+        term.textContent = label;
+        const detail = document.createElement("dd");
+        detail.textContent = String(value);
+        row.append(term, detail);
+        list.append(row);
+      }
+      target.append(list);
+      if (decision.viewer_url) {
+        const link = document.createElement("a");
+        link.className = "decision-link";
+        link.href = decision.viewer_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open in Decisions tab";
+        target.append(link);
+      }
+      if (decision.run_url) {
+        const runLink = document.createElement("a");
+        runLink.className = "decision-link";
+        runLink.style.marginLeft = "0.45rem";
+        runLink.href = decision.run_url;
+        runLink.target = "_blank";
+        runLink.rel = "noopener noreferrer";
+        runLink.textContent = "Open in Agent Runs";
+        target.append(runLink);
+      }
+    }
+
+    function addPill(container, text, cls) {
+      const span = document.createElement("span");
+      span.className = cls;
+      span.textContent = text;
+      container.append(span);
+    }
+
+    function setAuditPanels(audit, trace, decision) {
+      const whyBox = document.querySelector("#why-chosen-body");
+      const learntBox = document.querySelector("#what-learnt-body");
+      const outBox = document.querySelector("#outcome-body");
+      whyBox.replaceChildren();
+      learntBox.replaceChildren();
+      outBox.replaceChildren();
+
+      if (!audit || !audit.why_chosen) {
+        whyBox.textContent = "No metrics or audit decisions recorded for this turn.";
+        learntBox.textContent = "No prior lessons triggered yet — record an outcome below to train the loop.";
+        outBox.textContent = "Link a live chat turn (auto mode) to record outcomes and explore graphs.";
+        return;
+      }
+
+      const why = audit.why_chosen;
+      const verdict = String(why.verdict || "ALLOW").toUpperCase();
+      const vPill = document.createElement("span");
+      vPill.className = `verdict-pill ${verdict.includes("BLOCK") ? "block" : verdict.includes("ESCALATE") || verdict.includes("VERIFY") ? "escalate" : "allow"}`;
+      vPill.textContent = `${verdict} · Action: ${why.final_action || "Not reported"}`;
+      whyBox.append(vPill);
+
+      const summary = document.createElement("p");
+      summary.style.margin = "0.4rem 0 0";
+      const confVal = why.confidence_final != null ? `${why.confidence_final}/100 (${why.band || ""})` : "Not reported";
+      summary.textContent = `Confidence: ${confVal} · Threshold ≥ ${why.act_threshold ?? 75}%`;
+      whyBox.append(summary);
+
+      const missing = audit.missing_fields || why.missing_fields || [];
+      if (missing.length) {
+        const mLabel = document.createElement("div");
+        mLabel.className = "field-label";
+        mLabel.style.marginTop = "0.55rem";
+        mLabel.textContent = `Missing evidence fields (${missing.length})`;
+        const chips = document.createElement("div");
+        chips.className = "audit-chips";
+        missing.forEach((f) => addPill(chips, f, "audit-chip warn"));
+        whyBox.append(mLabel, chips);
+      }
+
+      const rules = why.rule_ids || [];
+      const conflicts = audit.conflicts || why.conflicts || [];
+      if (rules.length || conflicts.length) {
+        const rLabel = document.createElement("div");
+        rLabel.className = "field-label";
+        rLabel.style.marginTop = "0.55rem";
+        rLabel.textContent = "Rules & Conflicts";
+        const rChips = document.createElement("div");
+        rChips.className = "audit-chips";
+        rules.forEach((r) => addPill(rChips, r, "audit-chip"));
+        conflicts.forEach((c) => addPill(rChips, `${c.flag || c.type} (Δ${c.tier_delta ?? "?"})`, "audit-chip warn"));
+        whyBox.append(rLabel, rChips);
+      }
+
+      const alts = why.alternatives_considered || [];
+      if (alts.length) {
+        const aLabel = document.createElement("div");
+        aLabel.className = "field-label";
+        aLabel.style.marginTop = "0.55rem";
+        aLabel.textContent = "Rejected Alternatives";
+        const ul = document.createElement("ul");
+        ul.className = "audit-list";
+        alts.forEach((alt) => {
+          const li = document.createElement("li");
+          li.textContent = `${alt.option}: ${alt.rejected_reason}`;
+          ul.append(li);
+        });
+        whyBox.append(aLabel, ul);
+      }
+
+      if (why.top_counterfactual && why.top_counterfactual.title) {
+        const cf = document.createElement("p");
+        cf.className = "metric-footnote";
+        cf.textContent = `Flip condition: ${why.top_counterfactual.title} → projected route ${why.top_counterfactual.projected_route} (${why.top_counterfactual.projected_confidence}/100).`;
+        whyBox.append(cf);
+      }
+
+      // What Docket Learnt
+      const wl = audit.what_learnt || {};
+      const lessons = wl.matched_lessons || [];
+      const degraded = wl.degraded_sources || {};
+      if (lessons.length || Object.keys(degraded).length || (wl.act_threshold && wl.act_threshold > 75)) {
+        if (lessons.length) {
+          const ul = document.createElement("ul");
+          ul.className = "audit-list";
+          lessons.forEach((l) => {
+            const li = document.createElement("li");
+            li.textContent = `Past Warning: ${l.lesson_text || l.action_name}`;
+            ul.append(li);
+          });
+          learntBox.append(ul);
+        }
+        const chips = document.createElement("div");
+        chips.className = "audit-chips";
+        if (wl.act_threshold > 75) addPill(chips, `Tightened threshold: ≥${wl.act_threshold}%`, "audit-chip warn");
+        Object.entries(degraded).forEach(([src, w]) => addPill(chips, `${src}: ${Number(w).toFixed(2)}× weight`, "audit-chip warn"));
+        if (chips.childElementCount) learntBox.append(chips);
+      } else {
+        learntBox.textContent = "No prior lessons triggered yet — record an outcome below to train the loop.";
+      }
+
+      // Outcome feedback + Deep links
+      const resultBox = document.createElement("div");
+      resultBox.style.marginTop = "0.55rem";
+      if (audit.run_id) {
+        const note = document.createElement("p");
+        note.style.margin = "0";
+        note.textContent = "No outcome recorded for this turn yet. Click one to trigger F8 blame attribution and calibration:";
+        const btnGrid = document.createElement("div");
+        btnGrid.className = "outcome-actions";
+        const choices = [
+          ["paid", "Paid (Success)"],
+          ["no_response", "No Response"],
+          ["promise_broken", "Promise Broken"],
+          ["dispute_upheld", "Dispute Upheld"],
+        ];
+        choices.forEach(([actual, label]) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "outcome-btn";
+          btn.textContent = label;
+          btn.addEventListener("click", async () => {
+            btnGrid.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+            resultBox.textContent = "Recording outcome…";
+            try {
+              const resp = await fetch("/api/outcome", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  run_id: audit.run_id,
+                  decision_trace_id: audit.decision_trace_id,
+                  actual,
+                  notes: `Recorded via live chatbot lab (${actual})`,
+                }),
+              });
+              const data = await resp.json();
+              if (!resp.ok) throw new Error(data.detail || "Outcome update failed");
+              const wlOut = data.what_learnt || {};
+              resultBox.replaceChildren();
+              const line1 = document.createElement("p");
+              line1.style.margin = "0";
+              line1.textContent = `Outcome: ${wlOut.actual} · Brier: ${wlOut.brier_error ?? "Not reported"} · Blamed: ${wlOut.blamed_source || wlOut.attributed_node || "none (success)"}`;
+              resultBox.append(line1);
+              if (wlOut.lesson && wlOut.lesson.lesson_text) {
+                const lText = document.createElement("p");
+                lText.style.cssText = "margin:0.3rem 0 0;font-weight:600;color:#78350f;";
+                lText.textContent = `New Lesson: ${wlOut.lesson.lesson_text}`;
+                resultBox.append(lText);
+              }
+              const wEntries = Object.entries(wlOut.source_weights || {});
+              if (wEntries.length) {
+                const wChips = document.createElement("div");
+                wChips.className = "audit-chips";
+                wEntries.forEach(([s, w]) => addPill(wChips, `${s}: ${Number(w).toFixed(2)}×`, Number(w) < 1 ? "audit-chip warn" : "audit-chip"));
+                resultBox.append(wChips);
+              }
+              const promoBtn = document.createElement("button");
+              promoBtn.type = "button";
+              promoBtn.className = "outcome-btn";
+              promoBtn.style.marginTop = "0.45rem";
+              promoBtn.textContent = "Promote to Regression Eval";
+              promoBtn.addEventListener("click", async () => {
+                promoBtn.disabled = true;
+                const pRes = await fetch("/api/promote", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ run_id: audit.run_id }),
+                });
+                promoBtn.textContent = pRes.ok ? "Promoted to Regression Eval" : "Promote failed";
+              });
+              resultBox.append(promoBtn);
+            } catch (err) {
+              resultBox.textContent = err instanceof Error ? err.message : "Failed to record outcome";
+              btnGrid.querySelectorAll("button").forEach((b) => { b.disabled = false; });
+            }
+          });
+          btnGrid.append(btn);
+        });
+        outBox.append(note, btnGrid, resultBox);
+      }
+
+      const links = [
+        [audit.trace_url, "Open Trace"],
+        [audit.run_url, "Open Agent Run"],
+        [audit.viewer_url, "Open Decision Graph"],
+        [audit.calibration_url, "Open Calibration"],
+      ].filter(([href]) => Boolean(href));
+      if (links.length) {
+        const linkRow = document.createElement("div");
+        linkRow.className = "link-row";
+        links.forEach(([href, text]) => {
+          const a = document.createElement("a");
+          a.className = "decision-link";
+          a.href = href;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = text;
+          linkRow.append(a);
+        });
+        outBox.append(linkRow);
+      }
+    }
+
     async function submitQuestion(question) {
       const clean = question.trim();
       if (!clean || send.disabled) return;
@@ -397,11 +752,12 @@
       send.textContent = "Working…";
       document.querySelector("#session-state").textContent = "Retrieving passages and drafting";
       const pending = appendMessage("assistant", "Searching the local corpus…");
+      setLinkedDecision(null);
       try {
         const response = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: clean, history: history.slice(0, -1) }),
+          body: JSON.stringify({ question: clean, history: history.slice(0, -1), ...activeCase() }),
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.detail || "Chat request failed.");
@@ -410,6 +766,8 @@
         setMetrics(result.metrics);
         setSources(result.sources);
         setTrace(result.trace);
+        setLinkedDecision(result.linked_decision);
+        setAuditPanels(result.audit, result.trace, result.linked_decision);
         document.querySelector("#session-state").textContent = "Ready · conversation stays in this tab";
       } catch (error) {
         pending.textContent = error instanceof Error ? error.message : "Chat request failed.";
@@ -435,7 +793,10 @@
       }
     });
     document.querySelectorAll(".suggestion").forEach((button) => {
-      button.addEventListener("click", () => submitQuestion(button.textContent || ""));
+      button.addEventListener("click", () => {
+        if (button.dataset.case) caseSelect.value = button.dataset.case;
+        submitQuestion(button.textContent || "");
+      });
     });
   </script>
 </body>

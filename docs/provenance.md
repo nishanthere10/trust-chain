@@ -4,8 +4,8 @@
 
 ## Architecture Overview
 
-- Built as a clean-slate, modular platform: a FastAPI trace & decision server (`trustchain/server/`), fail-open Python and TypeScript SDKs (`trustchain/packages/`), an embedded Trace & Decision Viewer, and an interactive RBI compliance RAG reference app (`apps/rbi-rag-chatbot/`) plus a linked decision/outcome example (`examples/rbi-decision-agent/`).
-- Every core guarantee — dual HMAC-SHA256 hash chains, deterministic policy conflict gates, verified-only Beta-Binomial calibration, counterfactual attribution, and fail-open SDK redaction — is backed by automated tests in `trustchain/server/tests/`, `apps/rbi-rag-chatbot/tests/`, `examples/rbi-decision-agent/`, and `trustchain/packages/sdk-ts/`.
+- Built as a clean-slate, modular platform: a FastAPI trace & decision server (`docket/server/`), fail-open Python and TypeScript SDKs (`docket/packages/`), an embedded Trace & Decision Viewer, and an interactive RBI compliance RAG reference app (`apps/rbi-rag-chatbot/`) plus a linked decision/outcome example (`examples/rbi-decision-agent/`).
+- Every core guarantee — dual HMAC-SHA256 hash chains, deterministic policy conflict gates, verified-only Beta-Binomial calibration, counterfactual attribution, and fail-open SDK redaction — is backed by automated tests in `docket/server/tests/`, `apps/rbi-rag-chatbot/tests/`, `examples/rbi-decision-agent/`, and `docket/packages/sdk-ts/`.
 
 ## Third-party components
 

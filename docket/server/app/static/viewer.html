@@ -901,38 +901,6 @@
     }
   }
 
-  /* Feedback #2: Hide "Connect app" button in workspace heading */
-  .workspace-heading .btn-primary[data-open-view="connect"] {
-    display: none !important;
-  }
-
-  /* ══════════════════════════════════════════════════════════════════════════
-     END AGENTATION FEEDBACK ROUND 13
-     ══════════════════════════════════════════════════════════════════════════ */
-
-  /* ══════════════════════════════════════════════════════════════════════════
-     AGENTATION FEEDBACK ROUND 20
-     ══════════════════════════════════════════════════════════════════════════ */
-
-  /* Hide dark mode toggle */
-  #theme-toggle {
-    display: none !important;
-  }
-
-  /* Round 21: Hide Python SDK guide */
-  .connect-guides .connect-guide:nth-child(2) {
-    display: none !important;
-  }
-
-  /* ══════════════════════════════════════════════════════════════════════════
-     END AGENTATION FEEDBACK ROUND 20
-     ══════════════════════════════════════════════════════════════════════════ */
-
-  /* Feedback Round 5 #6: Remove "Connect app" button in slim-head */
-  .slim-head .trace-hero-actions .btn-primary {
-    display: none !important;
-  }
-
   /* Feedback Round 6 #1, #2, #3: Start steps → light yellow highlight */
   .start-step-code,
   .start-steps li > p {
@@ -1866,7 +1834,7 @@
                   <li>
                     <div class="start-step-head"><strong>Run the bundled demo</strong></div>
                     <p>Seed a sample workspace with traces, decisions, and outcomes.</p>
-                    <code class="start-step-code">cd trustchain/server &amp;&amp; uv sync &amp;&amp; bash demo.sh</code>
+                    <code class="start-step-code">cd docket/server &amp;&amp; uv sync &amp;&amp; bash demo.sh</code>
                   </li>
                   <li>
                     <div class="start-step-head"><strong>Connect your app</strong><button type="button" class="btn-secondary" data-open-view="connect">Open</button></div>
@@ -2082,7 +2050,7 @@
   "mcpServers": {
     "docket": {
       "command": "uv",
-      "args": ["run", "--project", "trustchain/server", "trustchain-mcp", "--transport", "stdio"]
+      "args": ["run", "--project", "docket/server", "trustchain-mcp", "--transport", "stdio"]
     }
   }
 }</pre>
@@ -2161,7 +2129,7 @@
               <p>Install the local package and wrap the steps you want to record.</p>
               <pre><code id="connect-ts-code"></code></pre>
               <button type="button" class="btn-secondary" data-copy-connect="ts">Copy TypeScript</button>
-              <span class="connect-doc-path">trustchain/packages/sdk-ts/README.md</span>
+              <span class="connect-doc-path">docket/packages/sdk-ts/README.md</span>
             </details>
             <details class="connect-guide">
               <summary>Python <span>SDK quickstart</span></summary>
@@ -2883,6 +2851,11 @@
           <span class="mono" style="margin-left:.4rem">${esc(c.type)} · Tier Δ=${c.tier_delta} · −${c.penalty} · ${esc(c.resolution)}</span>
         </div>
       `).join("") : `<p style="color:var(--muted);margin:.2rem 0">✓ No conflicts detected.</p>`}
+
+      <h3 style="font-size:.86rem;margin:1rem 0 .4rem">Missing Information (${(conf.missing_fields||[]).length})</h3>
+      ${(conf.missing_fields||[]).length
+        ? `<p style="color:var(--muted);margin:.2rem 0 .35rem;font-size:.82rem">Missing information (not provided in live session — left unassumed):</p><div>${conf.missing_fields.map(f=>`<span class="pill warn" style="margin-right:.3rem;margin-bottom:.3rem">${esc(f)}</span>`).join("")}</div>`
+        : `<p style="color:var(--muted);margin:.2rem 0">✓ All required evidence fields provided.</p>`}
 
       <h3 style="font-size:.86rem;margin:1rem 0 .4rem">Policy Controls</h3>
       ${(pol.rule_ids||[]).length
@@ -4012,12 +3985,12 @@
       </div>` : "";
     let missingOutcome;
     if(linked){
-      missingOutcome = `<div class="linked-readonly"><strong>No outcome recorded for this saved decision.</strong> This inspector is read-only. To append a synthetic test outcome and include its verification in the SDK trace, run the example caller with an explicit <code>--synthetic-outcome</code> value.</div>`;
+      missingOutcome = `<div class="linked-readonly"><strong>No post-decision outcome recorded for this decision yet.</strong> This inspector is read-only. To append a synthetic test outcome and include its verification in the SDK trace, run the example caller with an explicit <code>--synthetic-outcome</code> value.</div>`;
     }else if(pred === "no_prediction"){
-      missingOutcome = `<p style="color:var(--muted)">Predicted: <strong>no_prediction</strong> (trace routed to human review).</p>`;
+      missingOutcome = `<p style="color:var(--muted)"><strong>No post-decision outcome recorded for this decision yet.</strong> Predicted: <strong>no_prediction</strong> (trace routed to human review).</p>`;
     }else{
       missingOutcome = `
-        <p style="margin-top:0">Predicted label: <strong>${esc(pred)}</strong></p>
+        <p style="margin-top:0;color:var(--muted)">No post-decision outcome recorded for this decision yet. Predicted label: <strong>${esc(pred)}</strong></p>
         <form id="out-form" style="display:flex;flex-wrap:wrap;gap:.65rem;align-items:flex-end">
           <div class="wf-col"><label for="out-act">Actual outcome</label>
             <select id="out-act" name="actual" class="ctrl" required>
@@ -4951,8 +4924,8 @@
     const project=JSON.stringify($("#connect-project-id").value.trim()||"my-app");
     const app=JSON.stringify($("#connect-app-name").value.trim()||"assistant");
     const base=JSON.stringify(location.origin);
-    $("#connect-ts-code").textContent=`# From the Docket checkout\ncd trustchain/packages/sdk-ts\nnpm ci\nnpm run build\n\n# In your app, install the checkout path\nnpm install /path/to/checkout/trustchain/packages/sdk-ts\n\nimport { createTrustChain } from "trustchain-ai";\n\nconst tc = createTrustChain({\n  projectId: ${project},\n  debugTrace: {\n    baseUrl: ${base},\n    appName: ${app},\n    apiToken: process.env.TRUSTCHAIN_API_TOKEN,\n  },\n});\n\nconst trace = tc.startTrace();\nconst answer = await trace.span(\n  { kind: "model", name: "answer" },\n  () => callYourModel(),\n);\nconst capture = await trace.finish();\nconsole.log(capture.traceId, capture.captureStatus);`;
-    $("#connect-py-code").textContent=`pip install ./trustchain/packages/sdk-py\n\nimport os\nfrom trustchain_debug import DebugTraceClient\n\ntraces = DebugTraceClient(\n    base_url=${base},\n    project_id=${project},\n    app_name=${app},\n    api_token=os.getenv("TRUSTCHAIN_API_TOKEN"),\n)\ntrace = traces.start_trace()\n\nwith trace.span(kind="model", name="answer"):\n    answer = call_your_model()\n\ncapture = trace.finish()\nprint(capture.trace_id, capture.capture_status)`;
+    $("#connect-ts-code").textContent=`# From the Docket checkout\ncd docket/packages/sdk-ts\nnpm ci\nnpm run build\n\n# In your app, install the checkout path\nnpm install /path/to/checkout/docket/packages/sdk-ts\n\nimport { createTrustChain } from "trustchain-ai";\n\nconst tc = createTrustChain({\n  projectId: ${project},\n  debugTrace: {\n    baseUrl: ${base},\n    appName: ${app},\n    apiToken: process.env.TRUSTCHAIN_API_TOKEN,\n  },\n});\n\nconst trace = tc.startTrace();\nconst answer = await trace.span(\n  { kind: "model", name: "answer" },\n  () => callYourModel(),\n);\nconst capture = await trace.finish();\nconsole.log(capture.traceId, capture.captureStatus);`;
+    $("#connect-py-code").textContent=`pip install ./docket/packages/sdk-py\n\nimport os\nfrom trustchain_debug import DebugTraceClient\n\ntraces = DebugTraceClient(\n    base_url=${base},\n    project_id=${project},\n    app_name=${app},\n    api_token=os.getenv("TRUSTCHAIN_API_TOKEN"),\n)\ntrace = traces.start_trace()\n\nwith trace.span(kind="model", name="answer"):\n    answer = call_your_model()\n\ncapture = trace.finish()\nprint(capture.trace_id, capture.capture_status)`;
   }
 
   function setConnectCheckStatus(message,state="idle"){
@@ -5093,6 +5066,13 @@
     }
   }
 
+  function formatTurnField(val){
+    if(val==null) return "";
+    if(typeof val==="string") return val;
+    if(typeof val==="object") return val.prompt || val.question || val.final_answer || val.answer || val.draft || JSON.stringify(val);
+    return String(val);
+  }
+
   function renderDebugTraceDetail(){
     const manifest=debugTraceData?.manifest||{}, stateData=debugTraceData?.state||{};
     const capture=stateData.capture_status||"unknown", verified=!!debugVerifyData?.integrity_verified;
@@ -5109,6 +5089,15 @@
       if(theme==="dark") params.set("theme","dark");
       linkedDecisionPanel=`<div class="debug-linked-decision"><p><strong>Linked synthetic decision</strong><br>Saved decision <code>${esc(linkedDecisionId)}</code> · case ${esc(linkedDecision.case_id)}. Open its saved evidence and outcome without rerunning it.</p><a class="btn-primary" id="debug-open-linked-decision" href="/?${esc(params.toString())}">Open linked decision</a></div>`;
     }
+    const rootEvt=(debugEvents[0]?.event)||{};
+    const modelEvt=(debugEvents.find(r=>r.event?.output!=null && r.seq!==1)?.event)||{};
+    const rawIn=rootEvt.input ?? modelEvt.input;
+    const rawOut=rootEvt.output ?? modelEvt.output;
+    const turnIn=formatTurnField(rawIn), turnOut=formatTurnField(rawOut);
+    const turnStatus=(typeof rawOut==="object"&&rawOut&&rawOut.verdict)?String(rawOut.verdict):capture;
+    const turnCardPanel=(manifest.content_mode==="opt_in"&&(turnIn||turnOut))
+      ? `<div class="debug-linked-decision" id="debug-turn-io-card" style="display:block"><p><strong>Recorded Turn (Input &amp; Output)</strong> <span class="pill ${rawOut?.blocked?"bad":"ok"}">${esc(turnStatus)}</span></p>${turnIn?`<p style="margin-top:.4rem"><strong>Input:</strong> ${esc(turnIn)}</p>`:""}${turnOut?`<p style="margin-top:.35rem"><strong>Output:</strong> ${esc(turnOut)}</p>`:""}</div>`
+      : `<p class="debug-honesty" id="debug-metadata-notice">Metadata-only capture — input/output text not stored for this trace.</p>`;
     const visibleStart=debugSelectedSeq?Math.floor((debugSelectedSeq-1)/40)*40:0;
     const visibleEnd=Math.min(visibleStart+40,debugEvents.length);
     const dataLabel = $("#global-data-label");
@@ -5119,6 +5108,7 @@
         <div class="debug-badges">${synthetic?`<span class="pill">Sample</span>`:""}<span class="pill ${statusClass}">Capture ${esc(capture)}</span><span class="pill ${verified?"ok":"bad"}">${integrityLabel}</span><button type="button" class="btn-secondary" id="debug-verify">Verify again</button><button type="button" class="btn-secondary" id="debug-export">Download trace JSON</button></div>
       </div>
       ${linkedDecisionPanel}
+      ${turnCardPanel}
       <p class="debug-honesty">${verified?"Read-only replay · Cryptographic hash verified.":`Integrity check: ${esc(debugVerifyData?.reason||"not checked")}.`}</p>
       <div class="debug-playback" aria-label="Recorded playback controls">
         <button type="button" class="btn-primary" id="debug-play" aria-pressed="false" ${eventCount?"":"disabled"}>Play</button>
@@ -5222,7 +5212,7 @@
     const parent=event.parent_event_id?debugEvents.find(item=>item.event_id===event.parent_event_id):null;
     host.innerHTML=`<div class="debug-badges"><span class="pill ${event.status==="error"?"bad":event.status==="started"?"warn":"ok"}">${esc(event.status||"unknown")}</span><span class="chip">${esc(event.kind||"event")}</span><span class="chip mono">#${row.seq}</span></div>
       <h3 style="margin-top:.55rem">${esc(event.name||"Unnamed event")}</h3>
-      <p class="debug-event-meta">Duration: ${reportedDuration(event.duration_ms)} · Tokens in/out: ${reportedMetric(event.input_tokens)} / ${reportedMetric(event.output_tokens)}. Values reported by instrumentation.</p>
+      <p class="debug-event-meta">Duration: ${reportedDuration(event.duration_ms)} · Tokens in/out: ${reportedMetric(event.input_tokens)} / ${reportedMetric(event.output_tokens)}. ${!metricIsReported(event.duration_ms)&&!metricIsReported(event.input_tokens)&&!metricIsReported(event.output_tokens)?"No metrics recorded for this turn.":"Values reported by instrumentation."}</p>
       <details class="debug-event-extra"><summary>Captured payload &amp; secondary metadata</summary><div>
         <p class="debug-event-meta">Provider/model: ${esc(event.provider||"Not reported")}${event.model?` / ${esc(event.model)}`:""}<br>Started: ${esc(event.started_at||"Not reported")}${event.ended_at?` · Ended: ${esc(event.ended_at)}`:""}</p>
         ${event.parent_event_id?`<p>Parent: ${parent?`<button type="button" class="btn-secondary" data-debug-parent="${parent.seq}">Event ${parent.seq}: ${esc(parent.event?.name||"parent")}</button>`:`<span class="mono">${esc(event.parent_event_id)}</span>`}</p>`:""}
@@ -5567,6 +5557,36 @@
       const measuredStepMs = steps.map(s=>s.telemetry?.e2e_ms).filter(metricIsReported).map(Number);
       const totalStepMs = measuredStepMs.length ? measuredStepMs.reduce((sum,value)=>sum+value,0) : null;
 
+      const latestStep = steps.length ? steps[steps.length - 1] : null;
+      const latestLearn = latestStep?.learning || {};
+      const latestConf = latestStep?.confidence || {};
+      const degradedWeights = Object.entries(latestLearn.source_weights || {}).filter(([,w])=>Number(w)<1);
+      const anyStepTokens = steps.some(s=>metricIsReported(s.telemetry?.input_tokens) || metricIsReported(s.telemetry?.output_tokens));
+      const noRunMetricsNote = (totalStepMs===null && !anyStepTokens) ? `<p style="font-size:.78rem;color:var(--muted);margin:.2rem 0 .65rem">No metrics recorded for this run yet (duration and token telemetry unavailable).</p>` : "";
+      const whyActiveBox = latestStep ? `
+        <div class="chart-card" style="margin-bottom:.85rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.35rem">
+            <strong style="font-size:.84rem">Why Chosen &amp; Active Learning</strong>
+            <span class="pill ${latestStep.verdict.includes("BLOCK")||latestStep.verdict.includes("ESCALATE")?"bad":latestStep.verdict.includes("VERIFY")?"warn":"ok"}">${esc(latestStep.verdict)} · ${latestConf.final??50}%</span>
+          </div>
+          ${(latestConf.missing_fields||[]).length ? `<div style="font-size:.78rem;margin-bottom:.25rem"><strong>Missing info:</strong> ${latestConf.missing_fields.map(f=>`<span class="chip" style="margin-right:.25rem">${esc(f)}</span>`).join("")}</div>` : ""}
+          ${(latestStep.conflicts||[]).length ? `<div style="font-size:.78rem;color:var(--coral-text);margin-bottom:.25rem"><strong>Conflicts:</strong> ${latestStep.conflicts.map(c=>esc(c.flag||c.type)).join(", ")}</div>` : ""}
+          ${(latestStep.reasoning_path?.considered_alternatives||[]).length ? `<div style="font-size:.78rem;margin-bottom:.25rem"><strong>Rejected Alternatives:</strong> ${latestStep.reasoning_path.considered_alternatives.map(a=>`<span class="chip" style="margin-right:.25rem">${esc(a.option)} — ${esc(a.rejected_reason||a.rejectedReason||"")}</span>`).join("")}</div>` : ""}
+          ${(latestLearn.matched_lessons||[]).length ? `<div style="font-size:.78rem;color:#78350f;background:var(--peach);padding:.3rem .45rem;border-radius:var(--r-sm);margin-top:.25rem"><strong>Past Warnings Applied:</strong> ${latestLearn.matched_lessons.map(l=>esc(l.lesson_text)).join(" · ")}</div>` : `<div style="font-size:.76rem;color:var(--muted)">No prior failure lessons applied yet.</div>`}
+          ${degradedWeights.length ? `<div style="font-size:.76rem;margin-top:.25rem"><strong>Source Weights:</strong> ${degradedWeights.map(([s,w])=>`<span class="chip" style="margin-right:.25rem">${esc(s)}: ${Number(w).toFixed(2)}×</span>`).join("")}</div>` : ""}
+        </div>` : "";
+      const outcomeButtonsHtml = run.pack_id === "rbi_loan_recovery"
+        ? `
+          <button type="button" class="btn-secondary" data-run-outcome="paid" data-run-ok="1">Paid (Success)</button>
+          <button type="button" class="btn-secondary" data-run-outcome="no_response" data-run-ok="0">No Response</button>
+          <button type="button" class="btn-secondary" data-run-outcome="promise_broken" data-run-ok="0">Promise Broken</button>
+          <button type="button" class="btn-secondary" data-run-outcome="dispute_upheld" data-run-ok="0">Dispute Upheld (Miss)</button>
+        `
+        : `
+          <button type="button" class="btn-secondary" data-run-outcome="tests_passed" data-run-ok="1">Record Success</button>
+          <button type="button" class="btn-secondary" data-run-outcome="build_broken" data-run-ok="0">Record Failure (Save Warning)</button>
+        `;
+
       const outcomeHtml = trace.outcome ? `
         <div style="padding:.75rem;border:1px solid ${trace.outcome.success?"var(--accent)":"var(--coral)"};border-radius:var(--r-md);background:var(--bg);margin-bottom:.85rem">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
@@ -5579,10 +5599,9 @@
           <div id="promote-run-status" style="margin-top:.35rem;font-size:.78rem;color:var(--muted)"></div>
         </div>` : `
         <div style="display:flex;gap:.5rem;margin-bottom:.85rem;flex-wrap:wrap;align-items:center">
-          <button type="button" class="btn-secondary" data-run-outcome="tests_passed" data-run-ok="1">Record Success</button>
-          <button type="button" class="btn-secondary" data-run-outcome="build_broken" data-run-ok="0">Record Failure (Save Warning)</button>
+          ${outcomeButtonsHtml}
           <button type="button" class="btn-secondary" id="promote-run-btn">Promote to Regression Eval</button>
-          <span id="promote-run-status" style="font-size:.78rem;color:var(--muted)"></span>
+          <span id="promote-run-status" style="font-size:.78rem;color:var(--muted)">No outcome recorded for this run yet.</span>
         </div>`;
 
       body.innerHTML = `
@@ -5592,7 +5611,9 @@
           <span class="chip mono">${esc(runId)}</span>
           <span class="mono" style="font-size:.75rem;color:var(--muted)">${fmtDate(run.created_at)}</span>
         </div>
+        ${noRunMetricsNote}
         ${approvalHtml}
+        ${whyActiveBox}
         ${outcomeHtml}
         ${steps.length ? `<div id="run-flow-canvas" class="flow-container"></div>` : renderRunSvg(dag)}
         <div class="waterfall-card">

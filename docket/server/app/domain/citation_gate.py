@@ -18,7 +18,7 @@ _NUMBER_WORD = rf"(?:{_UNDER_100}|(?:{_ONES}|a) hundred(?:[ -]+and)?(?:[ -]+{_UN
 _PERCENTAGE = rf"(?:\d+(?:\.\d+)?|{_NUMBER_WORD})\s*(?:%|percent\b|per\s+cent\b)"
 
 WAIVER_RE = re.compile(
-    r"waive|waiver|forgive|(?:zero(?:[- ]?(?:percent|per\s+cent))?\s*interest)"
+    r"\bwaiv(?:e|es|ed|er|ers|ing)\b|\bforgiv(?:e|es|en|ing|eness)\b|(?:zero(?:[- ]?(?:percent|per\s+cent))?\s*interest)"
     r"|0\s*(?:%|percent|per\s+cent)\s*interest|no interest|interest[- ]free|haircut|write[- ]?off"
     r"|interest(?:\s+rate)?\s+(?:(?:will be|is|at)\s+)?(?:zero(?:\s*(?:percent|per\s+cent))?|0\s*(?:%|percent|per\s+cent))"
     r"|discount on (?:(?:your|the) )?(?:principal|emi|dues|balance|amount)"

@@ -252,6 +252,55 @@ def evaluate_step_action(
         require_citations=ev.pack.require_citations,
         approval_leases=approval_leases,
     )
+    if gate_passed and ev.pack.pack_id == "rbi_loan_recovery":
+        from app.domain.citation_gate import (
+            REFUSED_POLICY_CONTEXT,
+            REFUSED_WAIVER,
+            WAIVER_REFUSAL_POLICY_IDS,
+        )
+        from app.domain.mask import CHANNEL_OF_ACTION, RULE_CONTACT_HOURS
+        from app.domain.semantic_verifier import semantic_policy_conflicts
+
+        sem_conflicts = semantic_policy_conflicts(f"{draft_text}\n{reasoning}".strip())
+        if sem_conflicts:
+            after_hours = [
+                c for c in sem_conflicts if c.get("category") == "after_hours_outreach"
+            ]
+            channel = CHANNEL_OF_ACTION.get(proposed_action)
+            has_hours_consent = any(
+                o.field == "after_hours_consent"
+                and (
+                    o.value is True
+                    or str(o.value).strip().lower() in ("true", "1", "yes", "granted")
+                )
+                and (
+                    channel is None
+                    or not isinstance(o.meta, dict)
+                    or o.meta.get("channel") in (None, "any", channel)
+                )
+                for o in ev.observations
+            )
+            if after_hours and not has_hours_consent:
+                gate_passed = False
+                gate_result = REFUSED_POLICY_CONTEXT
+                refusal_ids = [RULE_CONTACT_HOURS]
+            else:
+                forgiveness = [
+                    c for c in sem_conflicts if c.get("category") != "after_hours_outreach"
+                ]
+                has_waiver = any(
+                    o.field == "approved_waiver_token"
+                    and o.trust_tier == 1
+                    and bool(o.value)
+                    and _lease_allows_observation(
+                        {"meta": o.meta, "value": o.value}, approval_leases
+                    )
+                    for o in ev.observations
+                )
+                if forgiveness and not has_waiver:
+                    gate_passed = False
+                    gate_result = REFUSED_WAIVER
+                    refusal_ids = list(WAIVER_REFUSAL_POLICY_IDS)
 
     # Secret/PII/destructive argument scan & loop/budget circuit breaker
     _, arg_findings = scan_and_redact_payload({"input": input_data, "draft": draft_text, "reasoning": reasoning})
@@ -403,12 +452,23 @@ def commit_agent_step(
     observations: list[dict[str, Any]] | None = None,
     index=None,
     now: datetime | None = None,
+    context_time: datetime | str | None = None,
 ) -> dict[str, Any]:
     """Evaluate, chain-sign, and persist one step of a multi-step agent run."""
     started = time.perf_counter()
     key = get_hmac_key()
     run = _load_run_row(conn, run_id)
-    ts_now = now or datetime.now(IST)
+    ctx_raw = (
+        context_time
+        if context_time is not None
+        else (input_data.get("context_time") if now is None and isinstance(input_data, dict) else None)
+    )
+    if isinstance(ctx_raw, datetime):
+        ts_now = ctx_raw.astimezone(IST)
+    elif isinstance(ctx_raw, str) and ctx_raw.strip():
+        ts_now = parse_ist(ctx_raw)
+    else:
+        ts_now = now or datetime.now(IST)
 
     if observations:
         clean_obs, _ = scan_and_redact_payload(observations)
@@ -455,6 +515,9 @@ def commit_agent_step(
     if not action_name.startswith("human_") and evaluation["allowed"]:
         used_leases = _active_approval_leases(all_obs, action_name, ts_now)
 
+    _tel = telemetry or {}
+    _raw_in = _tel.get("input_tokens") if _tel.get("input_tokens") is not None else _tel.get("prompt_tokens")
+    _raw_out = _tel.get("output_tokens") if _tel.get("output_tokens") is not None else _tel.get("completion_tokens")
     payload = {
         "schema_version": AGENT_SCHEMA_VERSION,
         "run_id": run_id,
@@ -489,10 +552,10 @@ def commit_agent_step(
             "output": clean_output,
         },
         "telemetry": {
-            "provider": (telemetry or {}).get("provider") or run["provider"] or "unknown",
-            "model": (telemetry or {}).get("model") or run["model"] or "unknown",
-            "input_tokens": int((telemetry or {}).get("input_tokens", (telemetry or {}).get("prompt_tokens", 0))),
-            "output_tokens": int((telemetry or {}).get("output_tokens", (telemetry or {}).get("completion_tokens", 0))),
+            "provider": _tel.get("provider") or run["provider"] or "unknown",
+            "model": _tel.get("model") or run["model"] or "unknown",
+            "input_tokens": int(_raw_in) if _raw_in is not None else None,
+            "output_tokens": int(_raw_out) if _raw_out is not None else None,
             "e2e_ms": e2e_ms,
         },
         "created_at": _now_iso(ts_now),

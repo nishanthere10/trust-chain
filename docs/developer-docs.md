@@ -9,7 +9,7 @@ Docket adds **explicit trace capture** to work your application already performs
 | Run Docket locally and capture a first trace | [Get started](getting-started.md) |
 | Connect a coding agent or MCP client | [Agents & MCP](agent-guide.md) |
 | Add trace calls to an existing app | [Integration guide](developer-guide.md) |
-| Use TypeScript or Python | [TypeScript SDK](../trustchain/packages/sdk-ts/README.md) · [Python SDK](../trustchain/packages/sdk-py/README.md) |
+| Use TypeScript or Python | [TypeScript SDK](../docket/packages/sdk-ts/README.md) · [Python SDK](../docket/packages/sdk-py/README.md) |
 | See a saved decision explicitly linked to a generic SDK trace | [Linked decision example](../examples/rbi-decision-agent/README.md) |
 | Inspect event fields and HTTP routes | [Trace contract](adr/0001-domain-agnostic-debug-traces.md) · [Trace API](api-design.md) · [Storage schema](schema.md) |
 | Review data handling and deployment boundaries | [Security & privacy](threat-model.md) |
@@ -22,7 +22,7 @@ Docket adds **explicit trace capture** to work your application already performs
 
 ## The linked decision example
 
-[`examples/rbi-decision-agent/`](../examples/rbi-decision-agent/README.md) explicitly correlates a Python SDK trace with a synthetic signed decision and outcome. One viewer journey connects evidence and provenance to the saved decision, the synthetic outcome, and verified calibration. The isolated [RBI RAG chatbot](../apps/rbi-rag-chatbot/README.md) is a separate SDK compatibility example for retrieval and drafting.
+[`examples/rbi-decision-agent/`](../examples/rbi-decision-agent/README.md) explicitly correlates a Python SDK trace with a simulated signed decision and outcome. One viewer journey connects evidence and provenance to the saved decision, the simulated outcome, and verified calibration. The isolated [RBI RAG chatbot](../apps/rbi-rag-chatbot/README.md) is a separate SDK compatibility example for retrieval and drafting.
 
 ## Important boundaries
 

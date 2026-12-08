@@ -15,7 +15,7 @@ Use two terminals from the repository root.
 ### 1. Start Docket
 
 ```powershell
-cd trustchain/server
+cd docket/server
 uv sync
 uv run trustchain serve --host 127.0.0.1 --port 8000
 ```

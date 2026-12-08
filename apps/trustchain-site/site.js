@@ -152,7 +152,7 @@ const RBI_STEP_DETAILS = {
   generation: {
     kicker: "event 07 · model",
     meta: "provider-reported · 642 / 88 tokens",
-    text: "Groq answered with qwen/qwen3.8-27b in 808.983 ms on one attempt. Token counts are provider-reported; the answer text is never stored in the trace.",
+    text: "Model qwen/qwen3.8-27b (model provider: Groq) answered in 808.983 ms on one attempt. Token counts are provider-reported; the answer text is never stored in the trace.",
   },
 };
 

@@ -172,7 +172,8 @@ def test_evaluate_action_includes_recommendations():
     )
 
     assert len(response["recommendations"]) > 0
-    assert any("@require_auth" in rec for rec in response["recommendations"])
+    assert any("@require_auth" in rec["code_snippet"] for rec in response["recommendations"])
+    assert {rec["rule_id"] for rec in response["recommendations"]} == {"AUTH_REQUIRED"}
 
 
 def test_evaluate_action_missing_policy_pack():

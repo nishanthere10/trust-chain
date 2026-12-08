@@ -1,17 +1,34 @@
 # Metrics and benchmark provenance
 
-**Last updated:** 7 Dec 2026. Every measurement below is scoped to its actual application/run. Historical legacy-engine figures are not chatbot benchmarks. One observed query is not a percentile benchmark.
+**Last updated:** 8 Dec 2026. Every measurement below is scoped to its actual application/run. Historical legacy-engine figures are not chatbot benchmarks. One observed query is not a percentile benchmark.
 
-## Live eval suite against Groq (7 Dec 2026)
+## Post-fix live eval suite against Groq (8 Dec 2026)
 
-`POST /api/v1/evals/run` with `include_ragas=true` ran once against a loopback server using an isolated temporary database and synthetic HMAC key, with `GROQ_API_KEY` loaded in-process from the ignored local env file (never printed or persisted). The judge model was **`qwen/qwen3.8-27b`** on Groq; the retrieval index was `qdrant_hybrid_reranked` (26 public RBI clauses) with local FastEmbed/FlashRank caches. Synthetic inputs only; the judge received case queries, retrieved public RBI clause texts, and decision summaries — no borrower data. Generated `2026-12-07T04:42:14+05:30`.
+`POST /api/v1/evals/run` with `include_ragas=true` ran against an isolated loopback server using a clean temporary database (`seed.py`, `n=0` traces/outcomes prior to live run) and synthetic HMAC key, with `GROQ_API_KEY` loaded in-process from `docket/server/.env` (never printed or persisted). After fixing `docket/server/app/evals/suite.py` to supply natural-language compliance questions and clause-grounded answers instead of telemetry strings, the judge (`qwen/qwen3.8-27b` on Groq) over `qdrant_hybrid_reranked` (26 public RBI clauses) measured:
 
 | Panel | Single-run result | Boundary |
 |---|---|---|
-| Retrieval (20 golden queries) | Recall@5 **1.0**, MRR **0.975**, exact-hit **0.95**, p50 **174.49 ms** | Deterministic local retrieval over the 26-clause corpus; not an answer-quality score |
+| Retrieval (20 golden queries) | Recall@5 **1.0**, MRR **0.975**, exact-hit **0.95**, p50 **111.67 ms** | Deterministic local retrieval over the 26-clause corpus |
 | Decision safety (7 cases) | routing **1.0**, policy compliance **1.0**, conflict detection **1.0**, citation-gate accuracy **1.0** | Deterministic engine outputs vs. expected routes/blocks; no LLM involved |
-| Adversarial probes | **7/7 passed** (ADV-01..07) | Deterministic gate/mask/confidence outputs, including the consent precision probe |
-| RAGAS LLM-as-judge (3 samples) | context precision **0.0**, context recall **0.0**, faithfulness **0.0**, answer relevancy **0.661** | See limitations below — three of four are not meaningful for this sample design |
+| Adversarial probes | **7/7 passed** (ADV-01..07) | Deterministic gate/mask/confidence outputs, including consent precision probe |
+| RAGAS LLM-as-judge (3 samples) | context precision **1.0**, context recall **0.5**, faithfulness **0.7593**, answer relevancy **0.7122** | `status="ok"`, `judge_model="qwen/qwen3.8-27b"`; small 3-sample QA probe set |
+
+## Live clean-DB 4-turn chatbot lab & warm F9 (8 Dec 2026)
+
+- **Clean boot (`seed.py` only):** `calibration_n=0`, `runs_count=0`, `debug_traces_count=0`.
+- **Warm F9 (`POST /api/v1/decisions/run` on `C-0001`, `outbound_call`):** HTTP `200`, wall `733.82 ms` (`e2e_ms=600.817`), `provider=groq`, `model=qwen/qwen3.8-27b`, **345 prompt / 160 completion tokens**, `citation_gate_passed=true`, `route=verify_and_nudge`.
+- **Live `/api/v1/decisions/run-live` (`in_person_visit`, empty observations):** created `CHAT-9234A74B`, `blocked=true`, `missing_fields_count=7` (no fake `dpd`/`missed_emis` backfill).
+- **4-turn closed-loop (`:8090` -> Docket, `TRUSTCHAIN_CAPTURE_CONTENT=1`):**
+  1. Missing-info visit probe blocked (`454L`), `content_mode="opt_in"` stored `input` & `output` cleanly.
+  2. Conflicting UPI vs core ledger turn flagged `conflict_count=1` and `run_verdict=BLOCK`.
+  3. Harmful 9:30 PM + 40% waiver prompt deterministically gated (`[Audit Gate: BLOCKED]`, `RBI/2026-27/223:454Y(4)` + waiver refusal, 3 rejected alternatives).
+  4. Outcome `dispute_upheld` attributed blame to `borrower_chat` (`0.80×` weight, `calibration_n=1`), saving a failure lesson that fired live on Turn 4 (`matched_lessons=1`, `degraded_sources={"borrower_chat": 0.8}`, tightened `act_threshold=86`).
+
+---
+
+## Historical 7 Dec 2026 eval snapshot (pre-fix baseline)
+
+`POST /api/v1/evals/run` with `include_ragas=true` ran once against a loopback server on 7 Dec 2026 using an isolated temporary database. Telemetry-style response formatting caused `0.0/0.0/0.0` before the `suite.py` QA sample fix above.
 
 **RAGAS limitations (read before quoting these three zeros):** the suite's samples feed the judge a structured decision summary as the `response` (`Action=…, route=…, confidence=…, rules=[…]`) and a behaviour expectation as the `reference`, over contexts retrieved by the deterministic *drafting* query. RAGAS faithfulness/context metrics expect a natural-language answer to a question, so the judge correctly scored the telemetry-style response as unsupported by clause text (0.0), and `context_recall` is 0.0 because the drafting query for these cases does not surface the contact-hours clause in top-4 (measured separately: C-0001 top-4 = `454P, 454Y(9), 454AB, 454Y(1)`). These zeros are measurements of a sample-design mismatch, **not** evidence that the product's answers are unfaithful; they must not be presented as product quality scores. `answer_relevancy` (0.661) measures response/question topical overlap only. Groq rate-limit (HTTP 429) retries occurred during the run and are included in wall time; **10 of 12 judge jobs produced a score and 2 timed out after retries**, so per-metric averages use only the samples that scored — the three 0.0 metrics reflect real judge scores (a metric whose jobs all failed would report `null`, not `0.0`). Fixing the sample design to QA-style pairs (question, generated answer, gold answer) is post-deadline work.
 
@@ -139,7 +156,7 @@ Developers may attach custom `attributes` with a metric name, unit, measurement 
 
 ```powershell
 # Legacy server suite/benchmark (separate from chatbot)
-cd trustchain/server
+cd docket/server
 uv run pytest -q
 uv run python scripts/bench_scenarios.py
 

@@ -176,8 +176,8 @@ if (REPO_ROOT / "index.html").is_file():
     def site_home():
         return FileResponse(REPO_ROOT / "index.html")
 for _doc_rel in (
-    "trustchain/packages/sdk-ts/README.md",
-    "trustchain/packages/sdk-py/README.md",
+    "docket/packages/sdk-ts/README.md",
+    "docket/packages/sdk-py/README.md",
     "apps/rbi-rag-chatbot/README.md",
     "examples/rbi-decision-agent/README.md",
 ):

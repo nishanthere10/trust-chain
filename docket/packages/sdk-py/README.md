@@ -5,7 +5,7 @@ This small package records explicit, domain-agnostic spans to a self-hosted Dock
 ## Install from this repository
 
 ```bash
-pip install ./trustchain/packages/sdk-py
+pip install ./docket/packages/sdk-py
 ```
 
 ## Quickstart

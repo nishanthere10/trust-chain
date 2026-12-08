@@ -96,7 +96,7 @@ def check_run_circuit_breaker(
     for row in rows:
         payload = json.loads(row["payload_json"])
         tel = payload.get("telemetry") or {}
-        total_tokens += int(tel.get("input_tokens", 0)) + int(tel.get("output_tokens", 0))
+        total_tokens += int(tel.get("input_tokens") or 0) + int(tel.get("output_tokens") or 0)
 
     for row in reversed(rows):
         payload = json.loads(row["payload_json"])

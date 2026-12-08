@@ -30,6 +30,17 @@ trustchain/server/data/benchmark.json
 trustchain/server/data/rag_eval.json
 trustchain/server/data/eval_report.json
 trustchain/server/.cache/
+docket/server/data/*.db
+docket/server/data/*.db-wal
+docket/server/data/*.db-shm
+docket/server/data/kuzu_db
+docket/server/data/kuzu_db.wal
+docket/server/data/qdrant_db/
+docket/server/data/benchmark.json
+docket/server/data/rag_eval.json
+docket/server/data/eval_report.json
+docket/server/.cache/
+apps/rbi-rag-chatbot/.cache/
 .cache/
 .trustchain/
 backup/
@@ -120,3 +131,10 @@ test-applications/
 
 # Agentation Chrome extension build
 agentation-chrome/
+
+# Local handoff dumps, backups, pitch decks, and legacy archive
+IMPLEMENTATION_SUMMARY.md
+docket-context-dump.md
+*.backup
+*.pptx
+archive/

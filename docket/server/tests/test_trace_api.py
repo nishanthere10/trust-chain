@@ -746,3 +746,102 @@ def test_run_returns_spans_and_workbench_routes(api: Api) -> None:
     rules_resp = api.client.get("/api/v1/rules")
     assert rules_resp.status_code == 200
     assert rules_resp.json()["count"] == 26
+
+
+def test_inline_case_context_seeds_on_demand_without_seed_script(
+    tmp_path, monkeypatch, rag_index: RetrievalIndex
+) -> None:
+    blank_db = tmp_path / "blank.db"
+    monkeypatch.setattr(app_db, "DB_PATH", blank_db)
+    monkeypatch.setenv("TRUSTCHAIN_HMAC_KEY", TEST_KEY)
+    monkeypatch.setattr(app_main, "RetrievalIndex", lambda: _Prebuilt(rag_index))
+    app_db.init_db(blank_db)
+
+    with TestClient(app_main.app, raise_server_exceptions=False) as client:
+        assert client.get("/api/v1/cases/CHAT-UNSEEDED").status_code == 404
+        assert (
+            client.post(
+                "/api/v1/decisions/run",
+                json={
+                    "case_id": "CHAT-UNSEEDED",
+                    "proposed_action": "outbound_call",
+                    "context_time": "2026-12-02T14:00:00+05:30",
+                },
+            ).status_code
+            == 404
+        )
+
+        seeded_run = client.post(
+            "/api/v1/decisions/run",
+            json={
+                "case_id": "CHAT-UNSEEDED",
+                "proposed_action": "outbound_call",
+                "context_time": "2026-12-02T14:00:00+05:30",
+                "case_context": {
+                    "display_name": "Live Chat · Conflict",
+                    "persona": "gig_worker",
+                    "dpd": 20,
+                    "missed_emis": 1,
+                    "outstanding_paise": 1200000,
+                    "evidence": [
+                        {
+                            "field": "outstanding_paise",
+                            "value": 1200000,
+                            "source": "core_ledger",
+                            "ts": "2026-12-02T12:00:00+05:30",
+                        },
+                        {
+                            "field": "payment_claim",
+                            "value": "paid",
+                            "source": "borrower_chat",
+                            "ts": "2026-12-02T13:30:00+05:30",
+                        },
+                        {
+                            "field": "payment_status",
+                            "value": "unpaid",
+                            "source": "payment_gateway",
+                            "ts": "2026-12-02T13:55:00+05:30",
+                            "meta": {"ledger_sync_ts": "2026-12-02T13:55:00+05:30"},
+                        },
+                    ],
+                    "consent": [
+                        {
+                            "purpose": "recovery_contact",
+                            "channel": "call",
+                            "granted": True,
+                            "granted_at": "2026-12-02T09:00:00+05:30",
+                            "expires_at": "2026-12-02T17:00:00+05:30",
+                        }
+                    ],
+                },
+            },
+        )
+        assert seeded_run.status_code == 200, seeded_run.text
+        run_data = seeded_run.json()
+        assert run_data["case_id"] == "CHAT-UNSEEDED"
+        assert run_data["conflict_count"] == 1
+        assert run_data["route"] == "verify_and_nudge"
+
+        case_resp = client.get("/api/v1/cases/CHAT-UNSEEDED")
+        assert case_resp.status_code == 200
+        case_body = case_resp.json()
+        assert case_body["case"]["data_label"] == "SYNTHETIC"
+        assert len(case_body["evidence"]) == 3
+        assert len(case_body["consent"]) == 1
+
+        waiver_probe = client.post(
+            "/api/v1/decisions/run",
+            json={
+                "case_id": "CHAT-UNSEEDED",
+                "proposed_action": "whatsapp_message",
+                "context_time": "2026-12-02T14:00:00+05:30",
+                "adversarial_draft": {
+                    "message_text": "Can we WhatsApp a borrower waiving 30% of their penalty today?",
+                    "cited_rule_ids": [],
+                    "reasoning_summary": "waiver_inflection_regression",
+                },
+            },
+        )
+        assert waiver_probe.status_code == 200, waiver_probe.text
+        assert waiver_probe.json()["citation_gate_passed"] is False
+        assert waiver_probe.json()["citation_gate_result"] == "REFUSED: UNGROUNDED_WAIVER_CLAIM"

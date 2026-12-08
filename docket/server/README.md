@@ -9,7 +9,7 @@ Docket provides TypeScript and Python trace capture plus a self-hosted viewer fo
 
 ## Quickstart
 
-Run from `trustchain/server/`:
+Run from `docket/server/`:
 
 ```bash
 uv sync
@@ -141,7 +141,7 @@ The caller-side demo in [`../../examples/rbi-decision-agent/README.md`](../../ex
 ## Project Structure
 
 ```
-trustchain/server/
+docket/server/
 ├── app/                    # FastAPI application
 │   ├── ai/                 # RAG, Ollama stub, templates, full pipeline
 │   ├── api/                # 8 REST endpoints (RFC 9457)

@@ -42,7 +42,7 @@ async function runCli() {
     console.log(`Detected project: ${profile.projectId} [${profile.frameworks.join(", ") || "generic"}]`);
     console.log(`Scaffolded ${packPath} & ${snippetPath}`);
     console.log(`Sample dev key (or let 'trustchain serve' auto-generate): TRUSTCHAIN_HMAC_KEY=${keyHex}`);
-    console.log(`Start dashboard on port 8080: uv run --project trustchain/server trustchain serve --port 8080`);
+    console.log(`Start dashboard on port 8080: uv run --project docket/server trustchain serve --port 8080`);
   } else if (command === "up" || command === "dashboard") {
     const url = getFlag("--url", "http://127.0.0.1:8080").replace(/\/+$/, "");
     try {
@@ -59,7 +59,7 @@ async function runCli() {
       // Server not running yet; print exact command.
     }
     console.log(`TrustChain dashboard is not reachable at ${url}.`);
-    console.log(`Run: uv run --project trustchain/server trustchain serve --port 8080`);
+    console.log(`Run: uv run --project docket/server trustchain serve --port 8080`);
     process.exitCode = 1;
   } else if (command === "verify") {
     const dir = getFlag("--dir", ".trustchain");
@@ -83,7 +83,7 @@ async function runCli() {
           mcpServers: {
             "trustchain-ai": {
               command: "uv",
-              args: ["run", "--project", "./trustchain/server", "trustchain-mcp", "--transport", "stdio"],
+              args: ["run", "--project", "./docket/server", "trustchain-mcp", "--transport", "stdio"],
               env: { TRUSTCHAIN_HMAC_KEY: "<64-hex-chars>" },
             },
           },

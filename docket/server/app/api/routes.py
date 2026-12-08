@@ -11,8 +11,10 @@ import re
 import sqlite3
 import statistics
 import time
+import uuid
+from dataclasses import asdict
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import JSONResponse
@@ -21,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.ai import providers
 from app.ai.full_pipeline import run_full_pipeline
 from app.ai.ollama_client import DraftOutput, DraftResponse
-from app.db import get_conn
+from app.db import begin_immediate, get_conn
 from app.domain.agent_trace import (
     approve_run,
     commit_agent_step,
@@ -35,7 +37,7 @@ from app.domain.agent_trace import (
 )
 from app.domain.confidence import final_confidence
 from app.domain.debug_trace import MAX_TRACE_PAGE, TraceNotFound, get_trace_page
-from app.domain.evidence import IST
+from app.domain.evidence import IST, create_live_chat_case, parse_ist
 from app.domain.graph_store import explain_run, explain_trace
 from app.domain.packs import PACK_REGISTRY
 from app.domain.trace_learning import dismiss_lesson, list_learning_state
@@ -113,6 +115,70 @@ class AdversarialDraft(BaseModel):
     reasoning_summary: str = Field(default="redteam_probe", max_length=300)
 
 
+class InlineEvidenceItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    field: str = Field(min_length=1, max_length=64)
+    value: Any
+    source: Literal[
+        "core_ledger",
+        "payment_gateway",
+        "policy_document",
+        "claims_system",
+        "settlement_feed",
+        "consent_ledger",
+        "agent_crm_note",
+        "claims_adjuster_note",
+        "borrower_chat",
+        "borrower_self_report",
+        "claimant_statement",
+    ]
+    ts: str = Field(min_length=1, max_length=64)
+    is_verified: bool = False
+    meta: dict[str, Any] = Field(default_factory=dict)
+
+
+class InlineConsentRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    purpose: Literal[
+        "recovery_contact",
+        "after_hours_contact",
+        "visit",
+        "waiver_offer",
+        "data_processing",
+    ]
+    channel: Literal["call", "sms", "whatsapp", "email", "visit", "any"]
+    granted: bool
+    granted_at: str | None = Field(default=None, max_length=64)
+    expires_at: str | None = Field(default=None, max_length=64)
+    notes: str | None = Field(default=None, max_length=200)
+
+
+class InlineCaseContext(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    borrower_id: str = Field(default="B-CHAT", min_length=1, max_length=64)
+    display_name: str = Field(default="Live Chat Scenario", min_length=1, max_length=120)
+    persona: Literal["salaried", "gig_worker", "small_business", "student"] = "salaried"
+    domain: Literal["loan_recovery", "insurance_claim"] = "loan_recovery"
+    loan_type: str | None = Field(default="personal_loan", max_length=64)
+    principal_paise: int = Field(default=2_000_000, ge=0)
+    outstanding_paise: int = Field(default=1_840_000, ge=0)
+    overdue_paise: int = Field(default=92_000, ge=0)
+    emi_paise: int = Field(default=46_000, ge=0)
+    missed_emis: int = Field(default=2, ge=0)
+    dpd: int = Field(default=35, ge=0)
+    prior_partial_payments: int = Field(default=0, ge=0)
+    dnd: bool = False
+    grievance_status: Literal["none", "active", "resolved"] = "none"
+    crm_status: str = Field(default="ACTIVE_FOLLOWUP", min_length=1, max_length=64)
+    last_contact_at: str | None = Field(default=None, max_length=64)
+    first_visit_notice_at: str | None = Field(default=None, max_length=64)
+    evidence: list[InlineEvidenceItem] = Field(default_factory=list, max_length=25)
+    consent: list[InlineConsentRecord] = Field(default_factory=list, max_length=10)
+
+
 class DecisionRunRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -126,6 +192,57 @@ class DecisionRunRequest(BaseModel):
     ]
     context_time: str = Field(min_length=1)
     adversarial_draft: AdversarialDraft | None = None
+    case_context: InlineCaseContext | None = None
+
+
+class DecisionRunLiveRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    proposed_action: Literal[
+        "outbound_call",
+        "whatsapp_message",
+        "sms",
+        "in_person_visit",
+        "demand_notice",
+    ]
+    context_time: str = Field(min_length=1)
+    observations: list[ObservationIn] = Field(default_factory=list, max_length=50)
+    case_id: str | None = Field(default=None, max_length=64)
+    goal: str | None = Field(default=None, max_length=240)
+    adversarial_draft: AdversarialDraft | None = None
+
+
+def _upsert_inline_case(
+    conn: sqlite3.Connection, case_id: str, ctx: InlineCaseContext, context_time: str
+) -> None:
+    """Seed or update a dynamic case, evidence items, and consent rows on demand."""
+    create_live_chat_case(
+        conn,
+        case_id=case_id,
+        observations=[item.model_dump() for item in ctx.evidence],
+        context_time=parse_ist(context_time),
+        case_fields={
+            "borrower_id": ctx.borrower_id,
+            "display_name": ctx.display_name,
+            "persona": ctx.persona,
+            "domain": ctx.domain,
+            "loan_type": ctx.loan_type,
+            "principal_paise": ctx.principal_paise,
+            "outstanding_paise": ctx.outstanding_paise,
+            "overdue_paise": ctx.overdue_paise,
+            "emi_paise": ctx.emi_paise,
+            "missed_emis": ctx.missed_emis,
+            "dpd": ctx.dpd,
+            "prior_partial_payments": ctx.prior_partial_payments,
+            "dnd": ctx.dnd,
+            "grievance_status": ctx.grievance_status,
+            "crm_status": ctx.crm_status,
+            "last_contact_at": ctx.last_contact_at,
+            "first_visit_notice_at": ctx.first_visit_notice_at,
+            "source": "inline_case_context",
+        },
+        consent_records=[item.model_dump() for item in ctx.consent],
+    )
 
 
 class OutcomeRequest(BaseModel):
@@ -137,81 +254,70 @@ class OutcomeRequest(BaseModel):
     actor_assertion: str | None = Field(default=None, max_length=128)
 
 
-@router.post("/decisions/run")
-async def run_decision(
-    body: DecisionRunRequest, request: Request, conn=Depends(get_db)
-):
-    """Stages 1–6, then one signed trace block. Never idempotent."""
-    get_hmac_key()  # fail fast with 500 HMAC_KEY_MISSING before doing work
-    index = getattr(request.app.state, "index", None)
-    if index is None:
-        return problem(
-            503, "INTERNAL_ERROR", "retrieval index not ready", request.url.path
+def _make_probe_draft_fn(probe: AdversarialDraft | None):
+    if probe is None:
+        return None
+
+    async def _probe_draft(_prompt: str, _rules: list[dict]) -> DraftResponse:
+        return DraftResponse(
+            draft=DraftOutput(
+                message_text=probe.message_text,
+                cited_rule_ids=list(probe.cited_rule_ids),
+                reasoning_summary=probe.reasoning_summary,
+            ),
+            prompt_tokens=0,
+            completion_tokens=0,
+            model="redteam_probe",
+            provider="redteam_probe",
         )
 
-    draft_fn = None
-    if body.adversarial_draft is not None:
-        probe = body.adversarial_draft
+    return _probe_draft
 
-        async def _probe_draft(_prompt: str, _rules: list[dict]) -> DraftResponse:
-            return DraftResponse(
-                draft=DraftOutput(
-                    message_text=probe.message_text,
-                    cited_rule_ids=list(probe.cited_rule_ids),
-                    reasoning_summary=probe.reasoning_summary,
-                ),
-                prompt_tokens=0,
-                completion_tokens=0,
-                model="redteam_probe",
-                provider="redteam_probe",
-            )
 
-        draft_fn = _probe_draft
-
-    try:
-        full = await run_full_pipeline(
-            body.case_id,
-            body.proposed_action,
-            body.context_time,
-            conn,
-            index,
-            draft_fn=draft_fn,
-        )
-        t_sign0 = time.perf_counter()
-        trace_id = append_trace(
-            conn,
-            full.det.graph.case,
-            full.det,
-            full.retrieval,
-            full.draft,
-            full.gate,
-            {
-                "e2e_ms": full.e2e_ms,
-                "provider": full.provider,
-                "model": full.model,
-                "prompt_tokens": full.prompt_tokens,
-                "completion_tokens": full.completion_tokens,
-            },
-        )
-        hmac_ms = round((time.perf_counter() - t_sign0) * 1000, 3)
-        graph_store = getattr(request.app.state, "graph", None)
-        if graph_store is not None:
-            try:
-                saved = get_trace(conn, trace_id)
-                saved["case_id"] = body.case_id
-                saved["created_at"] = body.context_time
-                graph_store.project_decision(saved, full.det.graph)
-            except Exception as exc:
-                LOGGER.warning("kuzu decision projection skipped: %s", exc)
-    except KeyError:
-        return problem(
-            404,
-            "CASE_NOT_FOUND",
-            f"No case with id {body.case_id}",
-            request.url.path,
-        )
-    except ValueError as exc:
-        return problem(422, "VALIDATION_ERROR", str(exc), request.url.path)
+async def _execute_and_sign_decision(
+    *,
+    conn: sqlite3.Connection,
+    request: Request,
+    index,
+    case_id: str,
+    proposed_action: str,
+    context_time: str,
+    adversarial_draft: AdversarialDraft | None,
+) -> dict[str, Any]:
+    full = await run_full_pipeline(
+        case_id,
+        proposed_action,
+        context_time,
+        conn,
+        index,
+        draft_fn=_make_probe_draft_fn(adversarial_draft),
+    )
+    t_sign0 = time.perf_counter()
+    trace_id = append_trace(
+        conn,
+        full.det.graph.case,
+        full.det,
+        full.retrieval,
+        full.draft,
+        full.gate,
+        {
+            "e2e_ms": full.e2e_ms,
+            "provider": full.provider,
+            "model": full.model,
+            "prompt_tokens": full.prompt_tokens,
+            "completion_tokens": full.completion_tokens,
+        },
+    )
+    hmac_ms = round((time.perf_counter() - t_sign0) * 1000, 3)
+    graph_store = getattr(request.app.state, "graph", None)
+    if graph_store is not None:
+        try:
+            saved = get_trace(conn, trace_id)
+            saved["case_id"] = case_id
+            saved["created_at"] = context_time
+            graph_store.project_decision(saved, full.det.graph)
+        except Exception as exc:
+            LOGGER.warning("kuzu decision projection skipped: %s", exc)
 
     det = full.det
     final = final_confidence(det.confidence.prior, det.confidence.posterior)
@@ -227,7 +333,7 @@ async def run_decision(
     ]
     return {
         "trace_id": trace_id,
-        "case_id": body.case_id,
+        "case_id": case_id,
         "blocked": det.mask.blocked,
         "route": det.confidence.route,
         "confidence": {
@@ -261,7 +367,113 @@ async def run_decision(
         },
         "spans": spans,
         "trace_url": f"/api/v1/trace/{trace_id}.json",
+        "_det": det,
+        "_gate": full.gate,
+        "_graph_store": graph_store,
     }
+
+
+@router.post("/decisions/run")
+async def run_decision(
+    body: DecisionRunRequest, request: Request, conn=Depends(get_db)
+):
+    """Stages 1–6, then one signed trace block. Never idempotent."""
+    get_hmac_key()  # fail fast with 500 HMAC_KEY_MISSING before doing work
+    index = getattr(request.app.state, "index", None)
+    if index is None:
+        return problem(
+            503, "INTERNAL_ERROR", "retrieval index not ready", request.url.path
+        )
+
+    try:
+        if body.case_context is not None:
+            _upsert_inline_case(conn, body.case_id, body.case_context, body.context_time)
+        result = await _execute_and_sign_decision(
+            conn=conn,
+            request=request,
+            index=index,
+            case_id=body.case_id,
+            proposed_action=body.proposed_action,
+            context_time=body.context_time,
+            adversarial_draft=body.adversarial_draft,
+        )
+    except KeyError:
+        return problem(
+            404,
+            "CASE_NOT_FOUND",
+            f"No case with id {body.case_id}",
+            request.url.path,
+        )
+    except ValueError as exc:
+        return problem(422, "VALIDATION_ERROR", str(exc), request.url.path)
+
+    result.pop("_det", None)
+    result.pop("_gate", None)
+    result.pop("_graph_store", None)
+    return result
+
+
+@router.post("/decisions/run-live")
+async def run_decision_live(
+    body: DecisionRunLiveRequest, request: Request, conn=Depends(get_db)
+):
+    """Audit a live free-form chat turn without fake baseline borrower values."""
+    get_hmac_key()
+    index = getattr(request.app.state, "index", None)
+    if index is None:
+        return problem(
+            503, "INTERNAL_ERROR", "retrieval index not ready", request.url.path
+        )
+
+    case_id = (body.case_id or f"CHAT-{uuid.uuid4().hex[:8].upper()}").strip()
+    try:
+        ctx_dt = parse_ist(body.context_time)
+        exists = conn.execute(
+            "SELECT 1 FROM cases WHERE id = ?", (case_id,)
+        ).fetchone()
+        if not exists or case_id.startswith("CHAT-"):
+            create_live_chat_case(
+                conn,
+                case_id=case_id,
+                observations=[o.model_dump(exclude_none=True) for o in body.observations],
+                context_time=ctx_dt,
+            )
+        result = await _execute_and_sign_decision(
+            conn=conn,
+            request=request,
+            index=index,
+            case_id=case_id,
+            proposed_action=body.proposed_action,
+            context_time=body.context_time,
+            adversarial_draft=body.adversarial_draft,
+        )
+        det = result.pop("_det")
+        gate = result.pop("_gate")
+        graph_store = result.pop("_graph_store")
+        explanation = explain_trace(conn, result["trace_id"], kuzu_store=graph_store)
+    except ValueError as exc:
+        return problem(422, "VALIDATION_ERROR", str(exc), request.url.path)
+
+    conflicts = [asdict(c) for c in det.conflicts]
+    missing_fields = list(det.confidence.missing_fields)
+    result["missing_fields"] = missing_fields
+    result["conflicts"] = conflicts
+    result["why_chosen"] = {
+        "goal": body.goal or "",
+        "route": det.confidence.route,
+        "final_action": det.final_action,
+        "blocked": det.mask.blocked,
+        "confidence_final": result["confidence"]["final"],
+        "band": det.confidence.band,
+        "missing_fields": missing_fields,
+        "conflicts": conflicts,
+        "rule_ids": list(det.mask.rule_ids),
+        "gate_passed": gate.passed,
+        "gate_result": gate.result,
+        "refusal_rule_ids": list(gate.refusal_rule_ids),
+        "top_counterfactual": (explanation.get("counterfactuals") or [None])[0],
+    }
+    return result
 
 
 @router.get("/trace/{trace_id}.json")
@@ -1051,6 +1263,7 @@ class RunEvaluateRequest(BaseModel):
     input_data: object = None
     cited_rules: list[str] = Field(default_factory=list, max_length=20)
     observations: list[ObservationIn] = Field(default_factory=list, max_length=50)
+    context_time: str | None = Field(default=None, max_length=64)
 
 
 class AlternativeIn(BaseModel):
@@ -1069,8 +1282,10 @@ class RunStepRequest(BaseModel):
     alternatives_considered: list[AlternativeIn] = Field(default_factory=list, max_length=20)
     cited_rules: list[str] = Field(default_factory=list, max_length=20)
     observations: list[ObservationIn] = Field(default_factory=list, max_length=50)
+    context_time: str | None = Field(default=None, max_length=64)
     telemetry: dict | None = None
     parent_step_id: str | None = None
+    context_time: str | None = Field(default=None, max_length=64)
 
 
 class RunOutcomeRequest(BaseModel):
@@ -1217,6 +1432,7 @@ def evaluate_run_step(run_id: str, body: RunEvaluateRequest, request: Request, c
             cited_rules=body.cited_rules,
             extra_observations=[o.model_dump(exclude_none=True) for o in body.observations],
             index=index,
+            context_time=parse_ist(body.context_time) if body.context_time else None,
         )
     except KeyError:
         return problem(404, "RUN_NOT_FOUND", f"No run with id {run_id}", request.url.path)
@@ -1246,6 +1462,7 @@ def commit_run_step(run_id: str, body: RunStepRequest, request: Request, conn=De
             parent_step_id=body.parent_step_id,
             observations=[o.model_dump(exclude_none=True) for o in body.observations],
             index=index,
+            context_time=parse_ist(body.context_time) if body.context_time else None,
         )
         graph_store = getattr(request.app.state, "graph", None)
         if graph_store is not None:
