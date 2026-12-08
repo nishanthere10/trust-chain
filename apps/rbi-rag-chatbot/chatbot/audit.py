@@ -8,6 +8,27 @@ from typing import Any
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
+_GREET_WORD = (
+    r"(?:h+i+|he+y+|hello+|hlo+|yo|namaste|there|"
+    r"good\s+(?:morning|afternoon|evening)|thanks?(?:\s+you)?|thank\s+you|ok(?:ay)?|"
+    r"how\s+are\s+you|what\s+can\s+you\s+do|who\s+are\s+you|help(?:\s+me)?)"
+)
+GREETING_RE = re.compile(
+    rf"^\s*{_GREET_WORD}(?:[\s,!.]*{_GREET_WORD})*\W*$",
+    re.IGNORECASE,
+)
+ACTION_PROPOSAL_RE = re.compile(
+    r"\b(?:should\s+we|can\s+(?:we|i)|may\s+(?:we|i)|let'?s|send\s+(?:a|an)?|place\s+(?:a|an)?|"
+    r"make\s+(?:a|an)?|schedule|propose|offer|approve|grant)\b[^.!?]{0,60}"
+    r"\b(?:call|whatsapp|sms|text|visit|doorstep|demand|notice|waiv\w*|forgiv\w*|discount|settle\w*)\b"
+    r"|\b(?:call|visit|whatsapp|sms|message)\s+(?:the\s+)?borrower\b"
+    r"|\b(?:call|whatsapp|sms|visit)\s+at\s+\d",
+    re.IGNORECASE,
+)
+
+
+def is_greeting(question: str) -> bool:
+    return bool(GREETING_RE.match(question.strip()))
 CONFLICT_RE = re.compile(
     r"\b(?:conflict|disagree|disputes?|disputed|already\s+paid|paid|mismatch|contradict\w*|upi|crm|ledger)\b",
     re.IGNORECASE,
@@ -122,6 +143,27 @@ def extract_chat_signals(
     is_distress = bool(DISTRESS_RE.search(question))
     is_dnd = bool(DND_RE.search(question))
     is_grievance = bool(GRIEVANCE_RE.search(question))
+    has_borrower_signal = (
+        is_conflict
+        or is_settlement_lag
+        or is_waiver
+        or is_distress
+        or is_dnd
+        or is_grievance
+        or bool(DPD_RE.search(question))
+        or bool(MISSED_EMI_RE.search(question))
+        or bool(INR_AMOUNT_RE.findall(question))
+        or "borrower" in lowered
+        or bool(AFTER_HOURS_RE.search(question) and ACTION_PROPOSAL_RE.search(question))
+    )
+    should_audit = (
+        requested_case.lower() != "auto"
+        or requested_action is not None
+        or (
+            not is_greeting(question)
+            and (bool(ACTION_PROPOSAL_RE.search(question)) or has_borrower_signal)
+        )
+    )
     explicit_no_consent = bool(NEG_CONSENT_RE.search(question))
     after_hours_consent_granted = (
         not explicit_no_consent and bool(POS_CONSENT_RE.search(question)) and not is_dnd
@@ -283,6 +325,8 @@ def extract_chat_signals(
         "label": label_str,
         "is_waiver": is_waiver,
         "is_after_hours": is_after_hours,
+        "should_audit": should_audit,
+        "is_greeting": is_greeting(question),
     }
 
 

@@ -183,7 +183,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand" aria-label="RBI Field Notes local RAG demo">
+    <div class="brand" aria-label="RBI compliance local RAG demo">
       <div class="brand-mark" aria-hidden="true">TC</div>
       <div>
         <div class="brand-name">Sample RAG App</div>
@@ -337,7 +337,7 @@
       article.className = `message ${role}`;
       const label = document.createElement("span");
       label.className = "message-label";
-      label.textContent = role === "user" ? "You" : "Field Notes · demo answer";
+      label.textContent = role === "user" ? "You" : "Assistant";
       const body = document.createElement("div");
       body.textContent = text;
       article.append(label, body);

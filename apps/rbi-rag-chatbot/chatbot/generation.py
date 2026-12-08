@@ -57,10 +57,12 @@ def _prompt(question: str, history: list[dict[str, str]], hits: list[dict[str, A
         for hit in hits
     )
     system = (
-        "You answer questions about a public RBI circular using only the supplied passages. "
-        "Cite factual claims with the exact rule ID in square brackets, such as [RBI/2026-27/223:454Y(4)]. "
-        "If the passages do not answer the question, say so. Do not invent rules, borrower facts, or legal advice. "
-        "This is a synthetic local demo, not a real financial service.\n\n"
+        "You are a helpful, plain-English assistant for a local RBI loan-recovery compliance demo. "
+        "If the user sends a greeting (such as hi, hello, hey, or thanks) or asks what you can do, "
+        "reply warmly and naturally in 1-2 sentences and invite them to ask about RBI rules or test a recovery scenario. "
+        "For compliance and policy questions, answer directly in plain language grounded in the supplied passages "
+        "and cite relevant rule IDs in square brackets like [RBI/2026-27/223:454Y(4)]. "
+        "Do not invent rules, borrower facts, or legal advice.\n\n"
         f"RETRIEVED PASSAGES:\n{context}"
     )
     messages = [{"role": "system", "content": system}]
@@ -181,12 +183,27 @@ def _ollama_response(
     )
 
 
+def _greeting_reply() -> str:
+    return (
+        "Hi! I'm the RBI Recovery Compliance Assistant. Ask me any question about RBI/2026-27/223 guidelines "
+        "(contact hours, notice periods, distress rules), or try an operational scenario—like a late-night call, "
+        "conflicting UPI payment claim, doorstep visit, or fee waiver—and Docket will audit the decision live."
+    )
+
+
 def generate_answer(
     question: str,
     history: list[dict[str, str]],
     hits: list[dict[str, Any]],
 ) -> GenerationResult:
+    from chatbot.audit import is_greeting
+
     if not hits:
+        if is_greeting(question):
+            return GenerationResult(
+                _greeting_reply(), None, None, None, None, None,
+                "ok", "not_applicable", fallback_reason=None,
+            )
         return GenerationResult(
             _extractive_answer(hits), None, None, None, None, None,
             "no_context", "not_run", fallback_reason="no_retrieved_passages",
@@ -248,6 +265,13 @@ def generate_answer(
     else:
         fallback_reason = "no_provider_available"
     LOGGER.info("RBI chatbot used retrieval fallback: %s", fallback_reason)
+    if is_greeting(question):
+        return GenerationResult(
+            _greeting_reply(),
+            None, None, None, None, duration_ms, "ok", "not_applicable",
+            fallback_reason=None,
+            provider_attempts=tuple(attempted),
+        )
     return GenerationResult(
         _extractive_answer(hits, "No configured model returned an answer"),
         None, None, None, None, duration_ms, "retrieval_fallback", "not_run",

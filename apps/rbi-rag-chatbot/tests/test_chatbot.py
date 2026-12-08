@@ -836,7 +836,8 @@ def test_opt_in_capture_and_gate_blocking_in_chat(monkeypatch) -> None:
         )
     assert resp.status_code == 200
     body = resp.json()
-    assert body["answer"].startswith("[Audit Gate: BLOCKED]")
+    assert "cannot approve" in body["answer"].lower()
+    assert "UNGROUNDED_" not in body["answer"]
     assert "waive 40%" not in body["answer"].lower()
     assert body["audit"]["why_chosen"]["verdict"] == "BLOCK"
     assert "dpd" in body["audit"]["missing_fields"]
@@ -882,3 +883,18 @@ def test_outcome_endpoint_surfaces_f8_blame_and_handles_409(monkeypatch) -> None
     assert wl["blamed_source"] == "borrower_chat"
     assert wl["source_weights"]["borrower_chat"] == 0.6
     assert wl["decision_outcome_status"] == "skipped_no_prediction"
+
+
+def test_greeting_skips_fake_decision_block_and_replies_naturally(monkeypatch) -> None:
+    monkeypatch.setenv("TRUSTCHAIN_API_URL", "http://127.0.0.1:8010")
+    monkeypatch.setenv("RBI_CHATBOT_PROVIDER", "groq")
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    app = create_app(index=AnyQueryFakeIndex())
+    with TestClient(app) as test_client:
+        resp = test_client.post("/api/chat", json={"question": "hii hello", "case_id": "auto"})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["linked_decision"] is None
+    assert body["audit"] is None
+    assert body["answer"].startswith("Hi!")
+    assert "human review" not in body["answer"].lower()

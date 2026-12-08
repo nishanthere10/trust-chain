@@ -204,7 +204,7 @@ def _gate_visible_answer(
     decision: dict[str, Any] | None,
     eval_res: dict[str, Any] | None,
 ) -> tuple[str, bool]:
-    """Deterministically block or escalate unsafe/conflicting drafts before reply."""
+    """Deterministically block or escalate unsafe/conflicting drafts in plain human language."""
     if not decision or decision.get("status") != "linked":
         return raw_answer, False
     eval_pol = (eval_res or {}).get("policy_check") or {}
@@ -225,10 +225,13 @@ def _gate_visible_answer(
             + list(eval_pol.get("refusal_rule_ids") or [])
         )
     )
-    gate_msg = (
-        decision.get("citation_gate_result")
-        if decision.get("citation_gate_passed") is False
-        else eval_pol.get("gate_result") or decision.get("citation_gate_result")
+    gate_msg = str(
+        (
+            decision.get("citation_gate_result")
+            if decision.get("citation_gate_passed") is False
+            else eval_pol.get("gate_result") or decision.get("citation_gate_result")
+        )
+        or ""
     )
     conflicts = list(decision.get("conflicts") or (eval_res or {}).get("conflicts") or [])
     missing = list(
@@ -236,26 +239,54 @@ def _gate_visible_answer(
         or ((eval_res or {}).get("confidence") or {}).get("missing_fields")
         or []
     )
-    final_action = (
-        (eval_res or {}).get("final_action")
-        if (eval_res and not eval_res.get("allowed"))
-        else decision.get("final_action")
-    ) or "human_review"
-    status_label = "BLOCKED" if (dec_blocked or gate_failed or verdict == "BLOCK") else "ESCALATED FOR HUMAN REVIEW"
-    parts = [
-        f"[Audit Gate: {status_label}] The proposed action ({scenario['proposed_action'].replace('_', ' ')}) "
-        f"cannot auto-proceed; final action is {final_action.replace('_', ' ')}."
-    ]
-    if rules:
-        parts.append(f"Triggered rules: {', '.join(rules)}.")
-    if gate_msg and gate_failed:
-        parts.append(f"Citation/semantic gate: {gate_msg}.")
+    action_human = scenario["proposed_action"].replace("_", " ")
+
+    reasons: list[str] = []
+    if any("454Y(4)" in r for r in rules) or "AFTER_HOURS" in gate_msg:
+        reasons.append(
+            "recovery calls and messages are only permitted between 8:00 AM and 7:00 PM IST unless the borrower has given explicit after-hours consent"
+        )
+    if any("454L" in r for r in rules):
+        reasons.append(
+            "an in-person visit requires at least 24 hours' prior notice on record"
+        )
+    if any("454Y(6)" in r for r in rules):
+        reasons.append(
+            "automated outreach must be paused because borrower distress or hardship was reported"
+        )
+    if any("DND" in r for r in rules):
+        reasons.append(
+            "the borrower is on Do-Not-Disturb without active recovery contact consent"
+        )
+    if any("GRIEVANCE" in r for r in rules):
+        reasons.append(
+            "outreach is paused while an active borrower grievance is open"
+        )
+    if "WAIVER" in gate_msg or scenario.get("is_waiver"):
+        reasons.append(
+            "I cannot offer a fee waiver, discount, or partial settlement without verified authorization"
+        )
     if conflicts:
-        flags = ", ".join(str(c.get("flag") or c.get("type") or "conflict") for c in conflicts)
-        parts.append(f"Detected conflicts: {flags}.")
-    if missing:
-        parts.append(f"Missing live evidence fields ({len(missing)}): {', '.join(missing[:5])}{'…' if len(missing) > 5 else ''}.")
-    return " ".join(parts), True
+        reasons.append(
+            "the payment records disagree (for example, a borrower chat claim vs. the core ledger), so the account should be verified first"
+        )
+    if not reasons and missing:
+        reasons.append(
+            "key account details (such as overdue days, missed EMIs, or current balance) have not been provided yet"
+        )
+
+    lead = f"I cannot approve this {action_human} right now" if (dec_blocked or gate_failed or verdict == "BLOCK") else f"This {action_human} needs human review before proceeding"
+    if reasons:
+        explanation = f"{lead} because " + "; and ".join(reasons) + "."
+    else:
+        explanation = f"{lead} under RBI recovery compliance checks."
+
+    extra = ""
+    if missing and reasons and "key account details" not in explanation:
+        extra = " Also, key account details were not provided in this message, so nothing was assumed."
+    return (
+        f"{explanation}{extra} You can inspect the exact rules, missing info, and decision graph in the panel on the right."
+    ), True
 
 
 def _record_chat_agent_run(
@@ -312,7 +343,7 @@ def _record_chat_agent_run(
                 "context_time": scenario["context_time"],
                 "reasoning": f"Evaluate live prompt intent ({scenario['label']}).",
                 "draft_text": generation.answer,
-                "cited_rules": cited_rules,
+                "cited_rules": [],
             },
             timeout=5.0,
         )
@@ -540,7 +571,9 @@ def create_app(
                     requested_action=payload.proposed_action or "outbound_call",
                     requested_time=payload.context_time or datetime.now(IST).isoformat(timespec="seconds"),
                 )
-            if decision_base is None:
+            if not scenario.get("should_audit", True):
+                linked_decision = None
+            elif decision_base is None:
                 linked_decision = {
                     "status": "unavailable",
                     "case_id": scenario["case_id"],
